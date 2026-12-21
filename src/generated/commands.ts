@@ -7,7 +7,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:member:write"
+        "agenda:waitlist:write"
       ],
       "scopeMatch": "any"
     },
@@ -148,6 +148,7 @@ export const commands = {
         "patient": {
           "type": "object",
           "required": [
+            "documentNumber",
             "name"
           ],
           "properties": {
@@ -179,22 +180,10 @@ export const commands = {
             "name": {
               "type": "string",
               "description": "Patient display name with surrounding whitespace removed."
-            },
-            "document": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "deprecated": true,
-              "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Patient identity copied into the booking; null when no patient identity was supplied."
         },
         "payer": {
           "anyOf": [
@@ -348,7 +337,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:member:write"
+        "agenda:appointments:book"
       ],
       "scopeMatch": "any"
     },
@@ -438,6 +427,7 @@ export const commands = {
             {
               "type": "object",
               "required": [
+                "documentNumber",
                 "name"
               ],
               "properties": {
@@ -469,21 +459,9 @@ export const commands = {
                 "name": {
                   "type": "string",
                   "description": "Patient display name with surrounding whitespace removed."
-                },
-                "document": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "deprecated": true,
-                  "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
                 }
               },
+              "description": "Name and document identifying the patient requesting the appointment.",
               "additionalProperties": false
             },
             {
@@ -556,7 +534,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:member:write"
+        "agenda:appointments:status"
       ],
       "scopeMatch": "any"
     },
@@ -649,7 +627,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:member:write"
+        "agenda:appointments:book"
       ],
       "scopeMatch": "any"
     },
@@ -761,6 +739,7 @@ export const commands = {
             {
               "type": "object",
               "required": [
+                "documentNumber",
                 "name"
               ],
               "properties": {
@@ -792,21 +771,9 @@ export const commands = {
                 "name": {
                   "type": "string",
                   "description": "Patient display name with surrounding whitespace removed."
-                },
-                "document": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "deprecated": true,
-                  "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
                 }
               },
+              "description": "Name and document identifying the patient requesting the appointment.",
               "additionalProperties": false
             },
             {
@@ -860,7 +827,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:admin:write"
+        "agenda:catalog:write"
       ],
       "scopeMatch": "any"
     },
@@ -1134,7 +1101,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:admin:write"
+        "agenda:resources:write"
       ],
       "scopeMatch": "any"
     },
@@ -1320,7 +1287,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:admin:write"
+        "agenda:schedules:write"
       ],
       "scopeMatch": "any"
     },
@@ -1385,29 +1352,15 @@ export const commands = {
         "name": "from",
         "flag": "from",
         "kind": "string",
-        "required": false,
+        "required": true,
         "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
       },
       {
         "name": "to",
         "flag": "to",
         "kind": "string",
-        "required": false,
+        "required": true,
         "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
-      },
-      {
-        "name": "endTime",
-        "flag": "end-time",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `to`. Answered until 2027-01-28."
-      },
-      {
-        "name": "startTime",
-        "flag": "start-time",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `from`. Answered until 2027-01-28."
       }
     ],
     "inputSchema": {
@@ -1502,25 +1455,15 @@ export const commands = {
           "type": "string",
           "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
           "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
-        },
-        "endTime": {
-          "type": "string",
-          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-          "deprecated": true,
-          "description": "Deprecated: use `to`. Answered until 2027-01-28."
-        },
-        "startTime": {
-          "type": "string",
-          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-          "deprecated": true,
-          "description": "Deprecated: use `from`. Answered until 2027-01-28."
         }
       },
       "additionalProperties": false,
       "required": [
         "kind",
         "resourceId",
-        "timezone"
+        "timezone",
+        "from",
+        "to"
       ]
     },
     "title": "Create Schedule Rule",
@@ -1536,7 +1479,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:admin:write"
+        "agenda:catalog:write"
       ],
       "scopeMatch": "any"
     },
@@ -1632,7 +1575,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:member:write"
+        "agenda:waitlist:write"
       ],
       "scopeMatch": "any"
     },
@@ -1783,6 +1726,7 @@ export const commands = {
         "patient": {
           "type": "object",
           "required": [
+            "documentNumber",
             "name"
           ],
           "properties": {
@@ -1814,22 +1758,10 @@ export const commands = {
             "name": {
               "type": "string",
               "description": "Patient display name with surrounding whitespace removed."
-            },
-            "document": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "deprecated": true,
-              "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Patient identity copied into the booking; null when no patient identity was supplied."
         },
         "patientId": {
           "type": "string",
@@ -1974,7 +1906,7 @@ export const commands = {
       ]
     },
     "title": "Create Waitlist Entry",
-    "description": "An authenticated staff user records a consented waitlist request without sending or queuing messages, emails, offers or patient follow-ups. A repeat for the same patient, service and reason returns the existing open entry without changing it; use update with expectedVersion to amend it. Read the returned entry before claiming any preference was saved. This operation never books an appointment. Requires a user login with agenda:member:write; service tokens and native agents cannot call it.",
+    "description": "An authenticated staff user records a consented waitlist request without sending or queuing messages, emails, offers or patient follow-ups. A repeat for the same patient, service and reason returns the existing open entry without changing it; use update with expectedVersion to amend it. Read the returned entry before claiming any preference was saved. This operation never books an appointment. Requires a user login with agenda:waitlist:write; service tokens and native agents cannot call it.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -1986,8 +1918,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read",
-        "agenda:member:write"
+        "agenda:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -2196,8 +2127,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read",
-        "agenda:member:write"
+        "agenda:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -2426,8 +2356,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read",
-        "agenda:member:write"
+        "agenda:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -2508,8 +2437,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read",
-        "agenda:member:write"
+        "agenda:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -2593,8 +2521,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read",
-        "agenda:member:write"
+        "agenda:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -2984,8 +2911,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read",
-        "agenda:member:write"
+        "agenda:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -3110,8 +3036,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read",
-        "agenda:member:write"
+        "agenda:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -3125,7 +3050,7 @@ export const commands = {
         "name": "documentNumber",
         "flag": "document-number",
         "kind": "string",
-        "required": false,
+        "required": true,
         "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
       },
       {
@@ -3153,13 +3078,6 @@ export const commands = {
         "kind": "string",
         "required": false,
         "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
-      },
-      {
-        "name": "document",
-        "flag": "document",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
       }
     ],
     "inputSchema": {
@@ -3196,14 +3114,12 @@ export const commands = {
           "maxLength": 128,
           "minLength": 1,
           "pattern": "^[\\w-]+$"
-        },
-        "document": {
-          "type": "string",
-          "deprecated": true,
-          "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "required": [
+        "documentNumber"
+      ]
     },
     "title": "Look up a patient's appointments",
     "description": "Find a patient by their exact documentNumber (and documentType, such as CC or TI, when known) and list their appointments, newest first, each with id, start, status and agendas; upcoming ones also carry guidance (patientInstructions, arrivalOrder, who attends and the site's address). Use it before cancelling or rescheduling; found=false means no patient has that document. When several patients share the number under different types, patients lists them and appointments is empty: ask which one and call again with documentType.",
@@ -3218,8 +3134,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read",
-        "agenda:member:write"
+        "agenda:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -4193,8 +4108,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read",
-        "agenda:member:write"
+        "agenda:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -4312,7 +4226,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:admin:write"
+        "agenda:schedules:write"
       ],
       "scopeMatch": "any"
     },
@@ -4355,7 +4269,9 @@ export const commands = {
           "items": {
             "type": "object",
             "required": [
-              "kind"
+              "kind",
+              "from",
+              "to"
             ],
             "properties": {
               "date": {
@@ -4438,18 +4354,6 @@ export const commands = {
                 "type": "string",
                 "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
                 "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
-              },
-              "endTime": {
-                "type": "string",
-                "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-                "deprecated": true,
-                "description": "Deprecated: use `to`. Answered until 2027-01-28."
-              },
-              "startTime": {
-                "type": "string",
-                "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-                "deprecated": true,
-                "description": "Deprecated: use `from`. Answered until 2027-01-28."
               }
             },
             "additionalProperties": false
@@ -4483,7 +4387,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:member:write"
+        "agenda:appointments:reschedule"
       ],
       "scopeMatch": "any"
     },
@@ -4577,7 +4481,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:member:write"
+        "agenda:appointments:reschedule"
       ],
       "scopeMatch": "any"
     },
@@ -4685,8 +4589,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read",
-        "agenda:member:write"
+        "agenda:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -4872,13 +4775,6 @@ export const commands = {
         "kind": "string",
         "required": false,
         "description": "Patient name or document search text; provide this or a complete instant range."
-      },
-      {
-        "name": "query",
-        "flag": "query",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `q`. Answered until 2027-01-28."
       }
     ],
     "inputSchema": {
@@ -5136,11 +5032,6 @@ export const commands = {
         "q": {
           "type": "string",
           "description": "Patient name or document search text; provide this or a complete instant range."
-        },
-        "query": {
-          "type": "string",
-          "deprecated": true,
-          "description": "Deprecated: use `q`. Answered until 2027-01-28."
         }
       },
       "additionalProperties": false
@@ -5158,8 +5049,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read",
-        "agenda:member:write"
+        "agenda:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -5235,13 +5125,6 @@ export const commands = {
         "kind": "string",
         "required": false,
         "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
-      },
-      {
-        "name": "query",
-        "flag": "query",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `q`. Answered until 2027-01-28."
       }
     ],
     "inputSchema": {
@@ -5309,11 +5192,6 @@ export const commands = {
           "maxLength": 128,
           "minLength": 1,
           "pattern": "^[\\w-]+$"
-        },
-        "query": {
-          "type": "string",
-          "deprecated": true,
-          "description": "Deprecated: use `q`. Answered until 2027-01-28."
         }
       },
       "additionalProperties": false
@@ -5331,7 +5209,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:member:write"
+        "agenda:appointments:status"
       ],
       "scopeMatch": "any"
     },
@@ -5448,7 +5326,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:admin:write"
+        "agenda:catalog:write"
       ],
       "scopeMatch": "any"
     },
@@ -5710,7 +5588,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:admin:write"
+        "agenda:resources:write"
       ],
       "scopeMatch": "any"
     },
@@ -5905,7 +5783,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:admin:write"
+        "agenda:schedules:write"
       ],
       "scopeMatch": "any"
     },
@@ -5963,14 +5841,14 @@ export const commands = {
         "name": "from",
         "flag": "from",
         "kind": "string",
-        "required": false,
+        "required": true,
         "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
       },
       {
         "name": "to",
         "flag": "to",
         "kind": "string",
-        "required": false,
+        "required": true,
         "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
       },
       {
@@ -5986,20 +5864,6 @@ export const commands = {
         "kind": "string",
         "required": false,
         "description": "The rule's agenda. A rule cannot move to another agenda."
-      },
-      {
-        "name": "endTime",
-        "flag": "end-time",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `to`. Answered until 2027-01-28."
-      },
-      {
-        "name": "startTime",
-        "flag": "start-time",
-        "kind": "string",
-        "required": false,
-        "description": "Deprecated: use `from`. Answered until 2027-01-28."
       }
     ],
     "inputSchema": {
@@ -6100,18 +5964,6 @@ export const commands = {
           "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
           "description": "The rule's agenda. A rule cannot move to another agenda."
         },
-        "endTime": {
-          "type": "string",
-          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-          "deprecated": true,
-          "description": "Deprecated: use `to`. Answered until 2027-01-28."
-        },
-        "startTime": {
-          "type": "string",
-          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-          "deprecated": true,
-          "description": "Deprecated: use `from`. Answered until 2027-01-28."
-        },
         "scheduleRuleId": {
           "type": "string",
           "pattern": "^sch_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
@@ -6122,6 +5974,8 @@ export const commands = {
       "required": [
         "kind",
         "timezone",
+        "from",
+        "to",
         "scheduleRuleId"
       ]
     },
@@ -6138,7 +5992,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:admin:write"
+        "agenda:catalog:write"
       ],
       "scopeMatch": "any"
     },
@@ -6248,7 +6102,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:member:write"
+        "agenda:waitlist:write"
       ],
       "scopeMatch": "any"
     },
@@ -6284,7 +6138,7 @@ export const commands = {
         "flag": "resource-id",
         "kind": "string",
         "required": false,
-        "description": ""
+        "description": "Selected resource ID or null to remove the restriction."
       },
       {
         "name": "resourceName",
@@ -6403,7 +6257,8 @@ export const commands = {
               "default": null
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Preferred dates and times for a replacement slot."
         },
         "resourceId": {
           "anyOf": [
@@ -6415,7 +6270,8 @@ export const commands = {
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "Selected resource ID or null to remove the restriction."
         },
         "resourceName": {
           "type": "string",
@@ -6478,7 +6334,7 @@ export const commands = {
       ]
     },
     "title": "Update Waitlist Entry",
-    "description": "An authenticated staff user amends one existing waitlist entry with expectedVersion, preserving its ID, patient, service and queue position. Omitted preferences, professional, priority and appointment association are preserved. Send the complete consented date/time window when replacing preferences. Use resourceId:null only to clear the Agenda resource filter and retain any external or multiple-professional restriction explicitly in note. Sends and queues no messages, emails, offers or patient follow-ups and never changes a booking. Requires a user login with agenda:member:write; service tokens and native agents cannot call it.",
+    "description": "An authenticated staff user amends one existing waitlist entry with expectedVersion, preserving its ID, patient, service and queue position. Omitted preferences, professional, priority and appointment association are preserved. Send the complete consented date/time window when replacing preferences. Use resourceId:null only to clear the Agenda resource filter and retain any external or multiple-professional restriction explicitly in note. Sends and queues no messages, emails, offers or patient follow-ups and never changes a booking. Requires a user login with agenda:waitlist:write; service tokens and native agents cannot call it.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -16201,6 +16057,666 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations sura book-appointment": {
+    "operation": "integrations.sura.bookAppointment",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "sura:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "bookAppointment"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "areaId",
+        "flag": "area-id",
+        "kind": "string",
+        "required": false,
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+      },
+      {
+        "name": "coveragePlan",
+        "flag": "coverage-plan",
+        "kind": "string",
+        "required": false,
+        "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening.",
+        "choices": [
+          "POS"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length.",
+        "choices": [
+          "ASI",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "DE",
+          "IFE",
+          "MS",
+          "NIT",
+          "NUIP",
+          "PA",
+          "PC",
+          "PD",
+          "PE",
+          "PF",
+          "PT",
+          "RC",
+          "RCP",
+          "RES",
+          "SC",
+          "TE",
+          "TI"
+        ]
+      },
+      {
+        "name": "idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": false,
+        "description": "Stable 32-character lowercase hexadecimal command key supplied by a trusted coordinator. Reuse it only for the same accepted offer."
+      },
+      {
+        "name": "professional",
+        "flag": "professional",
+        "kind": "string",
+        "required": false,
+        "description": "Doctor's name when the caller chose one. Pass the same value used in find_availability, so the hour booked is that doctor's."
+      },
+      {
+        "name": "serviceId",
+        "flag": "service-id",
+        "kind": "string",
+        "required": true,
+        "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
+      },
+      {
+        "name": "startsAt",
+        "flag": "starts-at",
+        "kind": "string",
+        "required": false,
+        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
+      },
+      {
+        "name": "date",
+        "flag": "date",
+        "kind": "string",
+        "required": false,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      {
+        "name": "time",
+        "flag": "time",
+        "kind": "string",
+        "required": false,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several."
+      },
+      {
+        "name": "channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "areaId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+        },
+        "coveragePlan": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "POS"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening."
+        },
+        "documentNumber": {
+          "type": "string",
+          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "ASI"
+            },
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "CD"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "CN"
+            },
+            {
+              "type": "string",
+              "const": "DE"
+            },
+            {
+              "type": "string",
+              "const": "IFE"
+            },
+            {
+              "type": "string",
+              "const": "MS"
+            },
+            {
+              "type": "string",
+              "const": "NIT"
+            },
+            {
+              "type": "string",
+              "const": "NUIP"
+            },
+            {
+              "type": "string",
+              "const": "PA"
+            },
+            {
+              "type": "string",
+              "const": "PC"
+            },
+            {
+              "type": "string",
+              "const": "PD"
+            },
+            {
+              "type": "string",
+              "const": "PE"
+            },
+            {
+              "type": "string",
+              "const": "PF"
+            },
+            {
+              "type": "string",
+              "const": "PT"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "RCP"
+            },
+            {
+              "type": "string",
+              "const": "RES"
+            },
+            {
+              "type": "string",
+              "const": "SC"
+            },
+            {
+              "type": "string",
+              "const": "TE"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            }
+          ],
+          "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
+        },
+        "idempotencyKey": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Stable 32-character lowercase hexadecimal command key supplied by a trusted coordinator. Reuse it only for the same accepted offer."
+        },
+        "professional": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Doctor's name when the caller chose one. Pass the same value used in find_availability, so the hour booked is that doctor's."
+        },
+        "serviceId": {
+          "type": "string",
+          "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
+        },
+        "startsAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
+        },
+        "date": {
+          "type": "string",
+          "deprecated": true,
+          "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+        },
+        "time": {
+          "type": "string",
+          "deprecated": true,
+          "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+        },
+        "agentMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "voice"
+            },
+            {
+              "type": "string",
+              "const": "whatsapp"
+            },
+            {
+              "type": "string",
+              "const": "web"
+            }
+          ],
+          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentNumber",
+        "documentType",
+        "serviceId"
+      ]
+    },
+    "title": "Book an appointment",
+    "description": "Book one appointment at an exact moment for one patient: startsAt, exactly as an option or the ready booking arguments answered it (or the former date and time). Only call it after the caller has confirmed the day, the hour and the service out loud. The moment must be one that find_availability just returned; the tool re-checks it against the live agenda and refuses if it was taken in the meantime. ok:true with booked:true means the appointment exists.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sura cancel-appointment": {
+    "operation": "integrations.sura.cancelAppointment",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "sura:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "cancelAppointment"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length.",
+        "choices": [
+          "ASI",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "DE",
+          "IFE",
+          "MS",
+          "NIT",
+          "NUIP",
+          "PA",
+          "PC",
+          "PD",
+          "PE",
+          "PF",
+          "PT",
+          "RC",
+          "RCP",
+          "RES",
+          "SC",
+          "TE",
+          "TI"
+        ]
+      },
+      {
+        "name": "reason",
+        "flag": "reason",
+        "kind": "string",
+        "required": false,
+        "description": "Why it is being cancelled. Defaults to patient_request. Use reschedule when the caller wants a different time and you are about to book another one.",
+        "choices": [
+          "patient_request",
+          "reschedule",
+          "provider_request"
+        ]
+      },
+      {
+        "name": "serviceId",
+        "flag": "service-id",
+        "kind": "string",
+        "required": false,
+        "description": "Only needed when the patient has more than one appointment at that exact date and time, which the tool will tell you."
+      },
+      {
+        "name": "startsAt",
+        "flag": "starts-at",
+        "kind": "string",
+        "required": false,
+        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
+      },
+      {
+        "name": "date",
+        "flag": "date",
+        "kind": "string",
+        "required": false,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      {
+        "name": "time",
+        "flag": "time",
+        "kind": "string",
+        "required": false,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several."
+      },
+      {
+        "name": "channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentNumber": {
+          "type": "string",
+          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "ASI"
+            },
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "CD"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "CN"
+            },
+            {
+              "type": "string",
+              "const": "DE"
+            },
+            {
+              "type": "string",
+              "const": "IFE"
+            },
+            {
+              "type": "string",
+              "const": "MS"
+            },
+            {
+              "type": "string",
+              "const": "NIT"
+            },
+            {
+              "type": "string",
+              "const": "NUIP"
+            },
+            {
+              "type": "string",
+              "const": "PA"
+            },
+            {
+              "type": "string",
+              "const": "PC"
+            },
+            {
+              "type": "string",
+              "const": "PD"
+            },
+            {
+              "type": "string",
+              "const": "PE"
+            },
+            {
+              "type": "string",
+              "const": "PF"
+            },
+            {
+              "type": "string",
+              "const": "PT"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "RCP"
+            },
+            {
+              "type": "string",
+              "const": "RES"
+            },
+            {
+              "type": "string",
+              "const": "SC"
+            },
+            {
+              "type": "string",
+              "const": "TE"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            }
+          ],
+          "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "patient_request"
+            },
+            {
+              "type": "string",
+              "const": "reschedule"
+            },
+            {
+              "type": "string",
+              "const": "provider_request"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why it is being cancelled. Defaults to patient_request. Use reschedule when the caller wants a different time and you are about to book another one."
+        },
+        "serviceId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Only needed when the patient has more than one appointment at that exact date and time, which the tool will tell you."
+        },
+        "startsAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
+        },
+        "date": {
+          "type": "string",
+          "deprecated": true,
+          "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+        },
+        "time": {
+          "type": "string",
+          "deprecated": true,
+          "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+        },
+        "agentMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "voice"
+            },
+            {
+              "type": "string",
+              "const": "whatsapp"
+            },
+            {
+              "type": "string",
+              "const": "web"
+            }
+          ],
+          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentNumber",
+        "documentType"
+      ]
+    },
+    "title": "Cancel an appointment",
+    "description": "Cancel one appointment the patient already has, identified by its moment: startsAt, exactly as list_appointments answered it (or the former date and time). Confirm with the caller which appointment, in their own words, before calling. Only appointments at this clinic can be cancelled here. ok:true with cancelled:true means it is gone; anything else means it is not, so never tell the caller it was cancelled without that.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations sura get-operation": {
     "operation": "integrations.sura.getOperation",
     "bareResponse": true,
@@ -16208,6 +16724,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
+        "sura:appointments:read",
+        "sura:appointments:write",
         "sura:affiliations:read"
       ],
       "scopeMatch": "any"
@@ -16302,8 +16820,286 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "Get an operation",
-    "description": "Get the result of an earlier call that answered status \"pending\", by its operationId. SURA's portal does one thing at a time per account, so a call may wait its turn; it keeps running even if you stop waiting. Call this after retryAfterSeconds. It waits briefly and answers pending again while the operation is still running. Repeating the original call with the same arguments also returns the same operation.",
+    "description": "Get the result of an earlier call that answered status \"pending\", by its operationId. SURA's portal does one thing at a time per account, so a call may wait its turn; it keeps running even if you stop waiting. Call this after retryAfterSeconds. It waits briefly and answers pending again while the operation is still running. Repeating the original call with the same arguments also returns the same operation. An operation of the Agenda account (services, professionals, booking options, appointments) is read with connectionId \"sura-agenda\"; without it the SaludWeb account's is read.",
     "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sura list-appointments": {
+    "operation": "integrations.sura.listAppointments",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "sura:appointments:read",
+        "sura:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "listAppointments"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length.",
+        "choices": [
+          "ASI",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "DE",
+          "IFE",
+          "MS",
+          "NIT",
+          "NUIP",
+          "PA",
+          "PC",
+          "PD",
+          "PE",
+          "PF",
+          "PT",
+          "RC",
+          "RCP",
+          "RES",
+          "SC",
+          "TE",
+          "TI"
+        ]
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several."
+      },
+      {
+        "name": "channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentNumber": {
+          "type": "string",
+          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "ASI"
+            },
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "CD"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "CN"
+            },
+            {
+              "type": "string",
+              "const": "DE"
+            },
+            {
+              "type": "string",
+              "const": "IFE"
+            },
+            {
+              "type": "string",
+              "const": "MS"
+            },
+            {
+              "type": "string",
+              "const": "NIT"
+            },
+            {
+              "type": "string",
+              "const": "NUIP"
+            },
+            {
+              "type": "string",
+              "const": "PA"
+            },
+            {
+              "type": "string",
+              "const": "PC"
+            },
+            {
+              "type": "string",
+              "const": "PD"
+            },
+            {
+              "type": "string",
+              "const": "PE"
+            },
+            {
+              "type": "string",
+              "const": "PF"
+            },
+            {
+              "type": "string",
+              "const": "PT"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "RCP"
+            },
+            {
+              "type": "string",
+              "const": "RES"
+            },
+            {
+              "type": "string",
+              "const": "SC"
+            },
+            {
+              "type": "string",
+              "const": "TE"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            }
+          ],
+          "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "agentMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "voice"
+            },
+            {
+              "type": "string",
+              "const": "whatsapp"
+            },
+            {
+              "type": "string",
+              "const": "web"
+            }
+          ],
+          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentNumber",
+        "documentType"
+      ]
+    },
+    "title": "List appointments",
+    "description": "List the appointments this patient still has coming up, at every clinic, as a page in date and hour order: up to 25 by default, and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor to read the rest before telling the caller what they have. Use it before cancelling, and whenever the caller asks what they have. Read out only the date, the hour and the service; to cancel one, pass its startsAt to cancel_appointment. Entries with cancellable:false belong to a different clinic and cannot be cancelled from this line — read them out, but send the caller to that clinic to change them. An empty page means the patient has nothing pending (offer to book: ask which service and use find_availability); a document the portal does not know answers found:false instead, never an empty page.",
+    "effect": "write",
     "confirmation": null,
     "hidden": false
   },
@@ -16522,6 +17318,335 @@ export const commands = {
     "title": "List a patient's authorizations",
     "description": "List the authorizations SURA generated for the exact patient from today back one year, by the patient's document, as SaludWeb's own authorization query lists them. One item per authorization: issuerCode and authorizationNumber, when it was issued, SURA's status label and agreement type, the provider it is directed to and the services SURA authorized (CUPS code and name). Use it when the person does not have the authorization number, or a number they gave was not confirmed. Choose only an authorization directed to this institution for the requested service, and confirm it with sura_authorizations_lookup (its issuerCode and authorizationNumber) before booking: that read gives its status, expiry, charge and procedures. providerDocumentNumber limits the list to one provider, such as this institution's NIT. Pages hold up to 25 authorizations by default, newest first; while pageInfo.hasNextPage is true, call again with cursor set to pageInfo.nextCursor. Never returns the patient's name or diagnoses. An authorization missing from the list does not prove the patient has none: an older one is not listed. A page this service cannot read is refused with AUTHORIZATION_LIST_NOT_RECOGNIZED, never answered as an empty list. Does not issue, attend, modify or pay an authorization.",
     "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sura list-professionals": {
+    "operation": "integrations.sura.listProfessionals",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "sura:appointments:read",
+        "sura:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "listProfessionals"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "areaId",
+        "flag": "area-id",
+        "kind": "string",
+        "required": false,
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+      },
+      {
+        "name": "serviceId",
+        "flag": "service-id",
+        "kind": "string",
+        "required": true,
+        "description": "Exact numeric service id returned by list_services. This directory is not filtered by patient coverage or available appointments."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several."
+      },
+      {
+        "name": "channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "areaId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+        },
+        "serviceId": {
+          "type": "string",
+          "description": "Exact numeric service id returned by list_services. This directory is not filtered by patient coverage or available appointments.",
+          "pattern": "^[0-9]{1,20}$"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "agentMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "voice"
+            },
+            {
+              "type": "string",
+              "const": "whatsapp"
+            },
+            {
+              "type": "string",
+              "const": "web"
+            }
+          ],
+          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+        }
+      },
+      "required": [
+        "serviceId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "List registered professionals",
+    "description": "List SURA's registered professionals for a service at this connection's institution, including doctors without published or free appointments. First obtain serviceId and optionally areaId from list_services. No patient identity is needed. Follow pageInfo.nextCursor while hasNextPage is true before concluding a name is absent from this scoped directory. Absence does not establish that a doctor does not exist or works nowhere else. Registration does not establish coverage, authorization, or availability: use prepare_appointment with the patient's evidence and the requested professional name to find actual slots. Never substitute another doctor without the patient's agreement. An unreadable or incomplete provider directory is a technical failure, not an empty list. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with operations.get); it is never an outage.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sura list-services": {
+    "operation": "integrations.sura.listServices",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "sura:appointments:read",
+        "sura:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "listServices"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "areaId",
+        "flag": "area-id",
+        "kind": "string",
+        "required": false,
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several."
+      },
+      {
+        "name": "channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "areaId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "agentMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "voice"
+            },
+            {
+              "type": "string",
+              "const": "whatsapp"
+            },
+            {
+              "type": "string",
+              "const": "web"
+            }
+          ],
+          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List services",
+    "description": "List what this clinic can be booked for. Call it with no arguments to get every service it offers, each with the areaId it belongs to, as a page ordered by areaId and then id: up to 25 by default (limit up to 100), and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor before deciding a service is not offered. Match the caller's own words to a service here rather than inventing one, and carry both id and areaId into find_availability; never substitute an exam with a consultation. A service missing from the catalog does not mean the clinic does not provide it, or that it does not exist at other sites or channels. The catalog is not filtered by plan or coverage: the portal applies the patient's own coverage when availability is read. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with operations.get); it is never an outage.",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -16988,6 +18113,478 @@ export const commands = {
     },
     "title": "Look up eligibility",
     "description": "Look up affiliate rights by exact document. Verified results for the same document and connection are reused for seven days. Eligible coverage does not authorize a procedure or determine patient charges. A noContract outcome is distinct from inactive or unavailable.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sura prepare-appointment": {
+    "operation": "integrations.sura.prepareAppointment",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "sura:appointments:read",
+        "sura:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "prepareAppointment"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "areaId",
+        "flag": "area-id",
+        "kind": "string",
+        "required": false,
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+      },
+      {
+        "name": "coveragePlan",
+        "flag": "coverage-plan",
+        "kind": "string",
+        "required": false,
+        "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening.",
+        "choices": [
+          "POS"
+        ]
+      },
+      {
+        "name": "date",
+        "flag": "date",
+        "kind": "string",
+        "required": false,
+        "description": "A day the person asked for, as YYYY-MM-DD. Its openings come first; when it has none, the openings nearest to it on either side are offered instead and requestedDateAvailable is false. Omit it for the soonest openings. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling."
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+      },
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length.",
+        "choices": [
+          "ASI",
+          "CC",
+          "CD",
+          "CE",
+          "CN",
+          "DE",
+          "IFE",
+          "MS",
+          "NIT",
+          "NUIP",
+          "PA",
+          "PC",
+          "PD",
+          "PE",
+          "PF",
+          "PT",
+          "RC",
+          "RCP",
+          "RES",
+          "SC",
+          "TE",
+          "TI"
+        ]
+      },
+      {
+        "name": "allowOtherProfessionals",
+        "flag": "allow-other-professionals",
+        "kind": "string",
+        "required": false,
+        "description": "Whether other doctors of this service may be offered when the named doctor has no opening in the searched window. Defaults to true: the named doctor's openings come first, and only when that doctor has none are the other doctors' nearest openings returned, with requestedProfessionalAvailable false. Name the actual doctor of each option and obtain consent before booking. False keeps the named doctor as a strict filter.",
+        "choices": [
+          "true",
+          "false"
+        ]
+      },
+      {
+        "name": "fromDate",
+        "flag": "from-date",
+        "kind": "string",
+        "required": false,
+        "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date for a specific day."
+      },
+      {
+        "name": "timeFrom",
+        "flag": "time-from",
+        "kind": "string",
+        "required": false,
+        "description": "Earliest acceptable time, HH:mm, inclusive."
+      },
+      {
+        "name": "timeUntil",
+        "flag": "time-until",
+        "kind": "string",
+        "required": false,
+        "description": "Latest acceptable time, HH:mm, inclusive."
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "string",
+        "required": false,
+        "description": "Number of chronological verified slots to return, defaults to 3. Proposals never hold capacity.",
+        "choices": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      {
+        "name": "latestDate",
+        "flag": "latest-date",
+        "kind": "string",
+        "required": false,
+        "description": "Explicit authorization expiry or latest date the person accepts, YYYY-MM-DD. Returned slots cannot exceed this date."
+      },
+      {
+        "name": "mode",
+        "flag": "mode",
+        "kind": "string",
+        "required": false,
+        "description": "Defaults to schedule: stop if a matching appointment exists. Use reschedule only when the person explicitly requests another date; returns alternatives without changing the existing appointment.",
+        "choices": [
+          "schedule",
+          "reschedule"
+        ]
+      },
+      {
+        "name": "professional",
+        "flag": "professional",
+        "kind": "string",
+        "required": false,
+        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
+      },
+      {
+        "name": "serviceId",
+        "flag": "service-id",
+        "kind": "string",
+        "required": true,
+        "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call list_services first or invent IDs. Preserve consultation/control and pediatric qualifiers."
+      },
+      {
+        "name": "agentMode",
+        "flag": "agent-mode",
+        "kind": "boolean",
+        "required": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
+        "default": false
+      },
+      {
+        "name": "connectionId",
+        "flag": "connection-id",
+        "kind": "string",
+        "required": false,
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several."
+      },
+      {
+        "name": "channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "areaId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+        },
+        "coveragePlan": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "POS"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening."
+        },
+        "date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A day the person asked for, as YYYY-MM-DD. Its openings come first; when it has none, the openings nearest to it on either side are offered instead and requestedDateAvailable is false. Omit it for the soonest openings. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling."
+        },
+        "documentNumber": {
+          "type": "string",
+          "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+        },
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "ASI"
+            },
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "CD"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "CN"
+            },
+            {
+              "type": "string",
+              "const": "DE"
+            },
+            {
+              "type": "string",
+              "const": "IFE"
+            },
+            {
+              "type": "string",
+              "const": "MS"
+            },
+            {
+              "type": "string",
+              "const": "NIT"
+            },
+            {
+              "type": "string",
+              "const": "NUIP"
+            },
+            {
+              "type": "string",
+              "const": "PA"
+            },
+            {
+              "type": "string",
+              "const": "PC"
+            },
+            {
+              "type": "string",
+              "const": "PD"
+            },
+            {
+              "type": "string",
+              "const": "PE"
+            },
+            {
+              "type": "string",
+              "const": "PF"
+            },
+            {
+              "type": "string",
+              "const": "PT"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "RCP"
+            },
+            {
+              "type": "string",
+              "const": "RES"
+            },
+            {
+              "type": "string",
+              "const": "SC"
+            },
+            {
+              "type": "string",
+              "const": "TE"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            }
+          ],
+          "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
+        },
+        "allowOtherProfessionals": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "true"
+            },
+            {
+              "type": "string",
+              "const": "false"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whether other doctors of this service may be offered when the named doctor has no opening in the searched window. Defaults to true: the named doctor's openings come first, and only when that doctor has none are the other doctors' nearest openings returned, with requestedProfessionalAvailable false. Name the actual doctor of each option and obtain consent before booking. False keeps the named doctor as a strict filter."
+        },
+        "fromDate": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date for a specific day."
+        },
+        "timeFrom": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Earliest acceptable time, HH:mm, inclusive."
+        },
+        "timeUntil": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Latest acceptable time, HH:mm, inclusive."
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "1"
+            },
+            {
+              "type": "string",
+              "const": "2"
+            },
+            {
+              "type": "string",
+              "const": "3"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Number of chronological verified slots to return, defaults to 3. Proposals never hold capacity."
+        },
+        "latestDate": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Explicit authorization expiry or latest date the person accepts, YYYY-MM-DD. Returned slots cannot exceed this date."
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "schedule"
+            },
+            {
+              "type": "string",
+              "const": "reschedule"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Defaults to schedule: stop if a matching appointment exists. Use reschedule only when the person explicitly requests another date; returns alternatives without changing the existing appointment."
+        },
+        "professional": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
+        },
+        "serviceId": {
+          "type": "string",
+          "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call list_services first or invent IDs. Preserve consultation/control and pediatric qualifiers."
+        },
+        "agentMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "voice"
+            },
+            {
+              "type": "string",
+              "const": "whatsapp"
+            },
+            {
+              "type": "string",
+              "const": "web"
+            }
+          ],
+          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentNumber",
+        "documentType",
+        "serviceId"
+      ]
+    },
+    "title": "Prepare an appointment",
+    "description": "Prepare a SURA appointment in ONE read-only call. With patient identity and the ordered service, first checks existing appointments; if one matches, returns it and stops. Otherwise resolves patient, live service/area and professional names internally and reads availability, checking bounded date and professional alternatives while preserving explicit doctor/date/expiry constraints. Returns patient.primaryIps, actual service/professional, times and ready booking arguments. Use after the required document review, instead of chaining list_appointments, lookup_patient, list_services and find_availability. It NEVER books, cancels, changes an appointment or verifies the documents for you. Apply clinic eligibility to the result, offer up to three chronological verified options from options; nextDates are calendar hints that require an hour lookup, never confirmed slots. Use fromDate for later alternatives and preserve explicit date, doctor and time preferences. Propose an actual slot and obtain one confirmation before the separate book_appointment call. Existing-appointment-only questions still use list_appointments.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -37824,6 +39421,7 @@ export const schemaComponents = {
       "patient": {
         "type": "object",
         "required": [
+          "documentNumber",
           "name"
         ],
         "properties": {
@@ -37855,22 +39453,10 @@ export const schemaComponents = {
           "name": {
             "type": "string",
             "description": "Patient display name with surrounding whitespace removed."
-          },
-          "document": {
-            "anyOf": [
-              {
-                "type": "string",
-                "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "deprecated": true,
-            "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Patient identity copied into the booking; null when no patient identity was supplied."
       },
       "payer": {
         "anyOf": [
@@ -38022,27 +39608,6 @@ export const schemaComponents = {
           },
           "code": {
             "const": "AGE_NOT_ELIGIBLE"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaApplicationJsonRequiredProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/application-json-required"
-          },
-          "status": {
-            "const": 415
-          },
-          "code": {
-            "const": "APPLICATION_JSON_REQUIRED"
           }
         }
       }
@@ -38715,27 +40280,6 @@ export const schemaComponents = {
       }
     ]
   },
-  "AgendaAppointmentNotRemindableProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/appointment-not-remindable"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "APPOINTMENT_NOT_REMINDABLE"
-          }
-        }
-      }
-    ]
-  },
   "AgendaAppointmentPage": {
     "type": "object",
     "required": [
@@ -38822,174 +40366,6 @@ export const schemaComponents = {
       }
     ]
   },
-  "AgendaAppointmentWithoutPatientProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/appointment-without-patient"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "APPOINTMENT_WITHOUT_PATIENT"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaArbolCatalogTooLargeProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/arbol-catalog-too-large"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "ARBOL_CATALOG_TOO_LARGE"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaArbolConfigurationRequiredProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/arbol-configuration-required"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "ARBOL_CONFIGURATION_REQUIRED"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaArbolRefusedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/arbol-refused"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "ARBOL_REFUSED"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaArbolResponseTooLargeProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/arbol-response-too-large"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "ARBOL_RESPONSE_TOO_LARGE"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaArbolSettingsVersionMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/arbol-settings-version-mismatch"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "ARBOL_SETTINGS_VERSION_MISMATCH"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaArbolUnavailableProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/arbol-unavailable"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "ARBOL_UNAVAILABLE"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaBindingVersionMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/binding-version-mismatch"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "BINDING_VERSION_MISMATCH"
-          }
-        }
-      }
-    ]
-  },
   "AgendaBirthDateRequiredProblem": {
     "allOf": [
       {
@@ -39046,6 +40422,7 @@ export const schemaComponents = {
           {
             "type": "object",
             "required": [
+              "documentNumber",
               "name"
             ],
             "properties": {
@@ -39077,21 +40454,9 @@ export const schemaComponents = {
               "name": {
                 "type": "string",
                 "description": "Patient display name with surrounding whitespace removed."
-              },
-              "document": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "deprecated": true,
-                "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
               }
             },
+            "description": "Name and document identifying the patient requesting the appointment.",
             "additionalProperties": false
           },
           {
@@ -39840,6 +41205,7 @@ export const schemaComponents = {
           {
             "type": "object",
             "required": [
+              "documentNumber",
               "name"
             ],
             "properties": {
@@ -39871,21 +41237,9 @@ export const schemaComponents = {
               "name": {
                 "type": "string",
                 "description": "Patient display name with surrounding whitespace removed."
-              },
-              "document": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "deprecated": true,
-                "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
               }
             },
+            "description": "Name and document identifying the patient requesting the appointment.",
             "additionalProperties": false
           },
           {
@@ -40200,7 +41554,9 @@ export const schemaComponents = {
     "required": [
       "kind",
       "resourceId",
-      "timezone"
+      "timezone",
+      "from",
+      "to"
     ],
     "properties": {
       "date": {
@@ -40292,18 +41648,6 @@ export const schemaComponents = {
         "type": "string",
         "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
         "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
-      },
-      "endTime": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "deprecated": true,
-        "description": "Deprecated: use `to`. Answered until 2027-01-28."
-      },
-      "startTime": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "deprecated": true,
-        "description": "Deprecated: use `from`. Answered until 2027-01-28."
       }
     },
     "additionalProperties": false
@@ -40314,14 +41658,12 @@ export const schemaComponents = {
       "date",
       "effectiveFrom",
       "effectiveTo",
-      "endTime",
       "from",
       "id",
       "kind",
       "object",
       "resourceId",
       "schemaVersion",
-      "startTime",
       "timezone",
       "to",
       "updatedAt",
@@ -40364,12 +41706,6 @@ export const schemaComponents = {
           }
         ],
         "description": "Last local date on which this weekly band applies; null means no upper date bound."
-      },
-      "endTime": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "deprecated": true,
-        "description": "Deprecated: use `to`. Answered until 2027-01-28."
       },
       "from": {
         "type": "string",
@@ -40416,12 +41752,6 @@ export const schemaComponents = {
         "type": "number",
         "const": 1,
         "description": "Format version of this resource contract, distinct from its persisted record version."
-      },
-      "startTime": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "deprecated": true,
-        "description": "Deprecated: use `from`. Answered until 2027-01-28."
       },
       "timezone": {
         "type": "string",
@@ -40553,6 +41883,7 @@ export const schemaComponents = {
       "patient": {
         "type": "object",
         "required": [
+          "documentNumber",
           "name"
         ],
         "properties": {
@@ -40584,22 +41915,10 @@ export const schemaComponents = {
           "name": {
             "type": "string",
             "description": "Patient display name with surrounding whitespace removed."
-          },
-          "document": {
-            "anyOf": [
-              {
-                "type": "string",
-                "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "deprecated": true,
-            "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Patient identity copied into the booking; null when no patient identity was supplied."
       },
       "patientId": {
         "type": "string",
@@ -40739,27 +42058,6 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "AgendaDailyReportTooLargeProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/daily-report-too-large"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "DAILY_REPORT_TOO_LARGE"
-          }
-        }
-      }
-    ]
-  },
   "AgendaDurationChangeOffProblem": {
     "allOf": [
       {
@@ -40797,27 +42095,6 @@ export const schemaComponents = {
           },
           "code": {
             "const": "DURATION_NOT_ALLOWED"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaFileContentMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/file-content-mismatch"
-          },
-          "status": {
-            "const": 415
-          },
-          "code": {
-            "const": "FILE_CONTENT_MISMATCH"
           }
         }
       }
@@ -40871,69 +42148,6 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
-  },
-  "AgendaFollowupConsentRequiredProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/followup-consent-required"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "FOLLOWUP_CONSENT_REQUIRED"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaFollowupDisabledProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/followup-disabled"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "FOLLOWUP_DISABLED"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaFollowupSettingsVersionMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/followup-settings-version-mismatch"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "FOLLOWUP_SETTINGS_VERSION_MISMATCH"
-          }
-        }
-      }
-    ]
   },
   "AgendaForbiddenProblem": {
     "allOf": [
@@ -41742,48 +42956,6 @@ export const schemaComponents = {
       }
     ]
   },
-  "AgendaIdTokenMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/id-token-mismatch"
-          },
-          "status": {
-            "const": 403
-          },
-          "code": {
-            "const": "ID_TOKEN_MISMATCH"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaIntakeSettingsVersionMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/intake-settings-version-mismatch"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "INTAKE_SETTINGS_VERSION_MISMATCH"
-          }
-        }
-      }
-    ]
-  },
   "AgendaInternalErrorProblem": {
     "allOf": [
       {
@@ -41847,69 +43019,6 @@ export const schemaComponents = {
       }
     ]
   },
-  "AgendaInvalidBodyProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/invalid-body"
-          },
-          "status": {
-            "const": 400
-          },
-          "code": {
-            "const": "INVALID_BODY"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaInvalidFileKindProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/invalid-file-kind"
-          },
-          "status": {
-            "const": 400
-          },
-          "code": {
-            "const": "INVALID_FILE_KIND"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaInvalidFileNameProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/invalid-file-name"
-          },
-          "status": {
-            "const": 400
-          },
-          "code": {
-            "const": "INVALID_FILE_NAME"
-          }
-        }
-      }
-    ]
-  },
   "AgendaInvalidHoldPayloadProblem": {
     "allOf": [
       {
@@ -41926,27 +43035,6 @@ export const schemaComponents = {
           },
           "code": {
             "const": "INVALID_HOLD_PAYLOAD"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaInvalidIdTokenProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/invalid-id-token"
-          },
-          "status": {
-            "const": 400
-          },
-          "code": {
-            "const": "INVALID_ID_TOKEN"
           }
         }
       }
@@ -41997,48 +43085,6 @@ export const schemaComponents = {
       }
     ]
   },
-  "AgendaInvalidJsonProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/invalid-json"
-          },
-          "status": {
-            "const": 400
-          },
-          "code": {
-            "const": "INVALID_JSON"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaInvalidPatientFieldsProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/invalid-patient-fields"
-          },
-          "status": {
-            "const": 400
-          },
-          "code": {
-            "const": "INVALID_PATIENT_FIELDS"
-          }
-        }
-      }
-    ]
-  },
   "AgendaInvalidSlotTokenProblem": {
     "allOf": [
       {
@@ -42083,6 +43129,9 @@ export const schemaComponents = {
   },
   "AgendaListAgentPatientAppointmentsBody": {
     "type": "object",
+    "required": [
+      "documentNumber"
+    ],
     "properties": {
       "documentNumber": {
         "type": "string",
@@ -42115,11 +43164,6 @@ export const schemaComponents = {
         "maxLength": 128,
         "minLength": 1,
         "pattern": "^[\\w-]+$"
-      },
-      "document": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
       }
     },
     "additionalProperties": false
@@ -42248,7 +43292,6 @@ export const schemaComponents = {
           "birthDate",
           "city",
           "createdAt",
-          "document",
           "documentNumber",
           "documentType",
           "email",
@@ -42326,18 +43369,6 @@ export const schemaComponents = {
           "createdAt": {
             "type": "string",
             "description": "ISO instant when the patient record was created."
-          },
-          "document": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "deprecated": true,
-            "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
           },
           "documentNumber": {
             "anyOf": [
@@ -42505,25 +43536,12 @@ export const schemaComponents = {
         "items": {
           "type": "object",
           "required": [
-            "document",
             "documentNumber",
             "documentType",
             "id",
             "name"
           ],
           "properties": {
-            "document": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "deprecated": true,
-              "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
-            },
             "documentNumber": {
               "anyOf": [
                 {
@@ -42683,27 +43701,6 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "AgendaLocationVersionMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/location-version-mismatch"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "LOCATION_VERSION_MISMATCH"
-          }
-        }
-      }
-    ]
-  },
   "AgendaNearestSlotPage": {
     "type": "object",
     "required": [
@@ -42757,90 +43754,6 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
-  },
-  "AgendaNotFileUploaderProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/not-file-uploader"
-          },
-          "status": {
-            "const": 403
-          },
-          "code": {
-            "const": "NOT_FILE_UPLOADER"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaNotNoteAuthorProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/not-note-author"
-          },
-          "status": {
-            "const": 403
-          },
-          "code": {
-            "const": "NOT_NOTE_AUTHOR"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaNotificationSettingsVersionMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/notification-settings-version-mismatch"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "NOTIFICATION_SETTINGS_VERSION_MISMATCH"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaNotificationsNotSetUpProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/notifications-not-set-up"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "NOTIFICATIONS_NOT_SET_UP"
-          }
-        }
-      }
-    ]
   },
   "AgendaOffering": {
     "type": "object",
@@ -43094,48 +44007,6 @@ export const schemaComponents = {
       }
     ]
   },
-  "AgendaOrganizationVersionMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/organization-version-mismatch"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "ORGANIZATION_VERSION_MISMATCH"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaOriginNotAllowedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/origin-not-allowed"
-          },
-          "status": {
-            "const": 403
-          },
-          "code": {
-            "const": "ORIGIN_NOT_ALLOWED"
-          }
-        }
-      }
-    ]
-  },
   "AgendaOutcomeUnknownProblem": {
     "allOf": [
       {
@@ -43152,48 +44023,6 @@ export const schemaComponents = {
           },
           "code": {
             "const": "OUTCOME_UNKNOWN"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaOverbookOutOfRangeProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/overbook-out-of-range"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "OVERBOOK_OUT_OF_RANGE"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaOverbookUnavailableProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/overbook-unavailable"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "OVERBOOK_UNAVAILABLE"
           }
         }
       }
@@ -43241,93 +44070,14 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "AgendaPatientArchivedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/patient-archived"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "PATIENT_ARCHIVED"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaPatientDocumentTakenProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/patient-document-taken"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "PATIENT_DOCUMENT_TAKEN"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaPatientEmailRequiredProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/patient-email-required"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "PATIENT_EMAIL_REQUIRED"
-          }
-        }
-      }
-    ]
-  },
   "AgendaPatientIdentity": {
     "type": "object",
     "required": [
-      "document",
       "documentNumber",
       "documentType",
       "name"
     ],
     "properties": {
-      "document": {
-        "anyOf": [
-          {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 32,
-            "pattern": "^[A-Z0-9]+$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "deprecated": true,
-        "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
-      },
       "documentNumber": {
         "anyOf": [
           {
@@ -43365,48 +44115,6 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "AgendaPatientVersionMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/patient-version-mismatch"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "PATIENT_VERSION_MISMATCH"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaPayerNameTakenProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/payer-name-taken"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "PAYER_NAME_TAKEN"
-          }
-        }
-      }
-    ]
-  },
   "AgendaPayerStaffOnlyProblem": {
     "allOf": [
       {
@@ -43423,27 +44131,6 @@ export const schemaComponents = {
           },
           "code": {
             "const": "PAYER_STAFF_ONLY"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaPayerVersionMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/payer-version-mismatch"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "PAYER_VERSION_MISMATCH"
           }
         }
       }
@@ -43482,48 +44169,6 @@ export const schemaComponents = {
       }
     }
   },
-  "AgendaProfileVersionMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/profile-version-mismatch"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "PROFILE_VERSION_MISMATCH"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaProviderDisabledProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/provider-disabled"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "PROVIDER_DISABLED"
-          }
-        }
-      }
-    ]
-  },
   "AgendaRateLimitedProblem": {
     "allOf": [
       {
@@ -43545,111 +44190,6 @@ export const schemaComponents = {
       }
     ]
   },
-  "AgendaRecallAlreadyActiveProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/recall-already-active"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "RECALL_ALREADY_ACTIVE"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaRecallMonthPassedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/recall-month-passed"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "RECALL_MONTH_PASSED"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaRecallVersionMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/recall-version-mismatch"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "RECALL_VERSION_MISMATCH"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaRecallVisitInFutureProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/recall-visit-in-future"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "RECALL_VISIT_IN_FUTURE"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaRecallVisitRequiredProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/recall-visit-required"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "RECALL_VISIT_REQUIRED"
-          }
-        }
-      }
-    ]
-  },
   "AgendaRecordNotFoundProblem": {
     "allOf": [
       {
@@ -43666,48 +44206,6 @@ export const schemaComponents = {
           },
           "code": {
             "const": "RECORD_NOT_FOUND"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaRemovalJobConflictProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/removal-job-conflict"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "REMOVAL_JOB_CONFLICT"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaRemovalWorkflowUnavailableProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/removal-workflow-unavailable"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "REMOVAL_WORKFLOW_UNAVAILABLE"
           }
         }
       }
@@ -43750,7 +44248,9 @@ export const schemaComponents = {
         "items": {
           "type": "object",
           "required": [
-            "kind"
+            "kind",
+            "from",
+            "to"
           ],
           "properties": {
             "date": {
@@ -43833,18 +44333,6 @@ export const schemaComponents = {
               "type": "string",
               "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
               "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
-            },
-            "endTime": {
-              "type": "string",
-              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-              "deprecated": true,
-              "description": "Deprecated: use `to`. Answered until 2027-01-28."
-            },
-            "startTime": {
-              "type": "string",
-              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-              "deprecated": true,
-              "description": "Deprecated: use `from`. Answered until 2027-01-28."
             }
           },
           "additionalProperties": false
@@ -43870,14 +44358,12 @@ export const schemaComponents = {
             "date",
             "effectiveFrom",
             "effectiveTo",
-            "endTime",
             "from",
             "id",
             "kind",
             "object",
             "resourceId",
             "schemaVersion",
-            "startTime",
             "timezone",
             "to",
             "updatedAt",
@@ -43920,12 +44406,6 @@ export const schemaComponents = {
                 }
               ],
               "description": "Last local date on which this weekly band applies; null means no upper date bound."
-            },
-            "endTime": {
-              "type": "string",
-              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-              "deprecated": true,
-              "description": "Deprecated: use `to`. Answered until 2027-01-28."
             },
             "from": {
               "type": "string",
@@ -43973,12 +44453,6 @@ export const schemaComponents = {
               "const": 1,
               "description": "Format version of this resource contract, distinct from its persisted record version."
             },
-            "startTime": {
-              "type": "string",
-              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-              "deprecated": true,
-              "description": "Deprecated: use `from`. Answered until 2027-01-28."
-            },
             "timezone": {
               "type": "string",
               "minLength": 1,
@@ -44022,69 +44496,6 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
-  },
-  "AgendaReportNotificationsDisabledProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/report-notifications-disabled"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "REPORT_NOTIFICATIONS_DISABLED"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaReportRecipientsRequiredProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/report-recipients-required"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "REPORT_RECIPIENTS_REQUIRED"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaReportSettingsVersionMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/report-settings-version-mismatch"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "REPORT_SETTINGS_VERSION_MISMATCH"
-          }
-        }
-      }
-    ]
   },
   "AgendaRequestTooLargeProblem": {
     "allOf": [
@@ -44387,69 +44798,6 @@ export const schemaComponents = {
       }
     ]
   },
-  "AgendaSameOfferingProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/same-offering"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "SAME_OFFERING"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaSameResourceProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/same-resource"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "SAME_RESOURCE"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaSameServiceProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/same-service"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "SAME_SERVICE"
-          }
-        }
-      }
-    ]
-  },
   "AgendaScheduleChangedProblem": {
     "allOf": [
       {
@@ -44529,14 +44877,12 @@ export const schemaComponents = {
             "date",
             "effectiveFrom",
             "effectiveTo",
-            "endTime",
             "from",
             "id",
             "kind",
             "object",
             "resourceId",
             "schemaVersion",
-            "startTime",
             "timezone",
             "to",
             "updatedAt",
@@ -44579,12 +44925,6 @@ export const schemaComponents = {
                 }
               ],
               "description": "Last local date on which this weekly band applies; null means no upper date bound."
-            },
-            "endTime": {
-              "type": "string",
-              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-              "deprecated": true,
-              "description": "Deprecated: use `to`. Answered until 2027-01-28."
             },
             "from": {
               "type": "string",
@@ -44631,12 +44971,6 @@ export const schemaComponents = {
               "type": "number",
               "const": 1,
               "description": "Format version of this resource contract, distinct from its persisted record version."
-            },
-            "startTime": {
-              "type": "string",
-              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-              "deprecated": true,
-              "description": "Deprecated: use `from`. Answered until 2027-01-28."
             },
             "timezone": {
               "type": "string",
@@ -45018,11 +45352,6 @@ export const schemaComponents = {
       "q": {
         "type": "string",
         "description": "Patient name or document search text; provide this or a complete instant range."
-      },
-      "query": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `q`. Answered until 2027-01-28."
       }
     },
     "additionalProperties": false
@@ -45251,111 +45580,6 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
-  "AgendaSlotOfferAlreadyOpenProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/slot-offer-already-open"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "SLOT_OFFER_ALREADY_OPEN"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaSlotOfferClosedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/slot-offer-closed"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "SLOT_OFFER_CLOSED"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaSlotOfferMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/slot-offer-mismatch"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "SLOT_OFFER_MISMATCH"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaSlotOfferNotAllowedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/slot-offer-not-allowed"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "SLOT_OFFER_NOT_ALLOWED"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaSlotOfferTooSoonProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/slot-offer-too-soon"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "SLOT_OFFER_TOO_SOON"
-          }
-        }
-      }
-    ]
-  },
   "AgendaSlotPage": {
     "type": "object",
     "required": [
@@ -45425,27 +45649,6 @@ export const schemaComponents = {
       }
     ]
   },
-  "AgendaTargetInactiveProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/target-inactive"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "TARGET_INACTIVE"
-          }
-        }
-      }
-    ]
-  },
   "AgendaUnauthorizedProblem": {
     "allOf": [
       {
@@ -45462,69 +45665,6 @@ export const schemaComponents = {
           },
           "code": {
             "const": "UNAUTHORIZED"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaUnexpectedQueryParametersProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/unexpected-query-parameters"
-          },
-          "status": {
-            "const": 400
-          },
-          "code": {
-            "const": "UNEXPECTED_QUERY_PARAMETERS"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaUnsupportedContentEncodingProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/unsupported-content-encoding"
-          },
-          "status": {
-            "const": 415
-          },
-          "code": {
-            "const": "UNSUPPORTED_CONTENT_ENCODING"
-          }
-        }
-      }
-    ]
-  },
-  "AgendaUnsupportedFileTypeProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/unsupported-file-type"
-          },
-          "status": {
-            "const": 415
-          },
-          "code": {
-            "const": "UNSUPPORTED_FILE_TYPE"
           }
         }
       }
@@ -45871,7 +46011,9 @@ export const schemaComponents = {
     "type": "object",
     "required": [
       "kind",
-      "timezone"
+      "timezone",
+      "from",
+      "to"
     ],
     "properties": {
       "date": {
@@ -45968,18 +46110,6 @@ export const schemaComponents = {
         "type": "string",
         "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
         "description": "The rule's agenda. A rule cannot move to another agenda."
-      },
-      "endTime": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "deprecated": true,
-        "description": "Deprecated: use `to`. Answered until 2027-01-28."
-      },
-      "startTime": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "deprecated": true,
-        "description": "Deprecated: use `from`. Answered until 2027-01-28."
       }
     },
     "additionalProperties": false
@@ -45990,14 +46120,12 @@ export const schemaComponents = {
       "date",
       "effectiveFrom",
       "effectiveTo",
-      "endTime",
       "from",
       "id",
       "kind",
       "object",
       "resourceId",
       "schemaVersion",
-      "startTime",
       "timezone",
       "to",
       "updatedAt",
@@ -46040,12 +46168,6 @@ export const schemaComponents = {
           }
         ],
         "description": "Last local date on which this weekly band applies; null means no upper date bound."
-      },
-      "endTime": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "deprecated": true,
-        "description": "Deprecated: use `to`. Answered until 2027-01-28."
       },
       "from": {
         "type": "string",
@@ -46092,12 +46214,6 @@ export const schemaComponents = {
         "type": "number",
         "const": 1,
         "description": "Format version of this resource contract, distinct from its persisted record version."
-      },
-      "startTime": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "deprecated": true,
-        "description": "Deprecated: use `from`. Answered until 2027-01-28."
       },
       "timezone": {
         "type": "string",
@@ -46259,7 +46375,8 @@ export const schemaComponents = {
             "default": null
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Preferred dates and times for a replacement slot."
       },
       "resourceId": {
         "anyOf": [
@@ -46271,7 +46388,8 @@ export const schemaComponents = {
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "Selected resource ID or null to remove the restriction."
       },
       "resourceName": {
         "type": "string",
@@ -46325,27 +46443,6 @@ export const schemaComponents = {
     },
     "required": [
       "expectedVersion"
-    ]
-  },
-  "AgendaUpgradeRequiredProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AgendaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/upgrade-required"
-          },
-          "status": {
-            "const": 426
-          },
-          "code": {
-            "const": "UPGRADE_REQUIRED"
-          }
-        }
-      }
     ]
   },
   "AgendaUpstreamTimeoutProblem": {
@@ -46519,7 +46616,6 @@ export const schemaComponents = {
           {
             "type": "object",
             "required": [
-              "document",
               "documentNumber",
               "documentType",
               "id",
@@ -46527,18 +46623,6 @@ export const schemaComponents = {
               "phone"
             ],
             "properties": {
-              "document": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "deprecated": true,
-                "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
-              },
               "documentNumber": {
                 "anyOf": [
                   {
@@ -87076,7 +87160,7 @@ export const schemaComponents = {
           },
           "additionalProperties": false
         },
-        "minItems": 1,
+        "minItems": 0,
         "title": "Medical consultation authorizations"
       },
       "checkedAt": {
@@ -87085,8 +87169,16 @@ export const schemaComponents = {
         "format": "date-time"
       },
       "outcome": {
-        "type": "string",
-        "const": "authorizations_found"
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "authorizations_found"
+          },
+          {
+            "type": "string",
+            "const": "no_authorizations"
+          }
+        ]
       },
       "source": {
         "type": "string",
@@ -99856,6 +99948,226 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "SuraBookAppointmentBody": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "documentType",
+      "serviceId"
+    ],
+    "properties": {
+      "areaId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+      },
+      "coveragePlan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "POS"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "ASI"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "IFE"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "NIT"
+          },
+          {
+            "type": "string",
+            "const": "NUIP"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "PD"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PF"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "RCP"
+          },
+          {
+            "type": "string",
+            "const": "RES"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "TE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
+      },
+      "idempotencyKey": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Stable 32-character lowercase hexadecimal command key supplied by a trusted coordinator. Reuse it only for the same accepted offer."
+      },
+      "professional": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Doctor's name when the caller chose one. Pass the same value used in find_availability, so the hour booked is that doctor's."
+      },
+      "serviceId": {
+        "type": "string",
+        "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
+      },
+      "startsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
+      },
+      "date": {
+        "type": "string",
+        "deprecated": true,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      "time": {
+        "type": "string",
+        "deprecated": true,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraBookAppointmentResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/SuraPendingResult",
+        "description": "The connection is still running the call; it continues if the caller stops waiting."
+      },
+      {
+        "$ref": "#/components/schemas/SuraRefusal",
+        "description": "An expected refusal. Nothing was booked or cancelled unless errorCode says the outcome is unconfirmed."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPatientNotFound",
+        "description": "No patient with that exact document type and number."
+      },
+      {
+        "$ref": "#/components/schemas/SuraBookedAppointment",
+        "description": "The appointment exists in the portal."
+      }
+    ]
+  },
   "SuraBookedAppointment": {
     "type": "object",
     "required": [
@@ -99965,6 +100277,207 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "SuraCancelAppointmentBody": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "documentType"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "ASI"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "IFE"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "NIT"
+          },
+          {
+            "type": "string",
+            "const": "NUIP"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "PD"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PF"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "RCP"
+          },
+          {
+            "type": "string",
+            "const": "RES"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "TE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
+      },
+      "reason": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "patient_request"
+          },
+          {
+            "type": "string",
+            "const": "reschedule"
+          },
+          {
+            "type": "string",
+            "const": "provider_request"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Why it is being cancelled. Defaults to patient_request. Use reschedule when the caller wants a different time and you are about to book another one."
+      },
+      "serviceId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Only needed when the patient has more than one appointment at that exact date and time, which the tool will tell you."
+      },
+      "startsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
+      },
+      "date": {
+        "type": "string",
+        "deprecated": true,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      "time": {
+        "type": "string",
+        "deprecated": true,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraCancelAppointmentResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/SuraPendingResult",
+        "description": "The connection is still running the call; it continues if the caller stops waiting."
+      },
+      {
+        "$ref": "#/components/schemas/SuraRefusal",
+        "description": "An expected refusal. Nothing was booked or cancelled unless errorCode says the outcome is unconfirmed."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPatientNotFound",
+        "description": "No patient with that exact document type and number."
+      },
+      {
+        "$ref": "#/components/schemas/SuraCancelledAppointment",
+        "description": "The appointment is cancelled in the portal."
+      }
+    ]
   },
   "SuraCancelledAppointment": {
     "type": "object",
@@ -100367,6 +100880,185 @@ export const schemaComponents = {
             }
           }
         }
+      }
+    ]
+  },
+  "SuraListAppointmentsBody": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "documentType"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "ASI"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "IFE"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "NIT"
+          },
+          {
+            "type": "string",
+            "const": "NUIP"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "PD"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PF"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "RCP"
+          },
+          {
+            "type": "string",
+            "const": "RES"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "TE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraListAppointmentsResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/SuraPendingResult",
+        "description": "The connection is still running the call; it continues if the caller stops waiting."
+      },
+      {
+        "$ref": "#/components/schemas/SuraRefusal",
+        "description": "An expected refusal. Nothing was booked or cancelled unless errorCode says the outcome is unconfirmed."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPatientNotFound",
+        "description": "No patient with that exact document type and number."
+      },
+      {
+        "$ref": "#/components/schemas/SuraAppointmentPage"
       }
     ]
   },
@@ -101993,6 +102685,319 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "SuraPrepareAppointmentBody": {
+    "type": "object",
+    "required": [
+      "documentNumber",
+      "documentType",
+      "serviceId"
+    ],
+    "properties": {
+      "areaId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+      },
+      "coveragePlan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "POS"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening."
+      },
+      "date": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "A day the person asked for, as YYYY-MM-DD. Its openings come first; when it has none, the openings nearest to it on either side are offered instead and requestedDateAvailable is false. Omit it for the soonest openings. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "ASI"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "IFE"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "NIT"
+          },
+          {
+            "type": "string",
+            "const": "NUIP"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "PD"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PF"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "RCP"
+          },
+          {
+            "type": "string",
+            "const": "RES"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "TE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
+      },
+      "allowOtherProfessionals": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "true"
+          },
+          {
+            "type": "string",
+            "const": "false"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether other doctors of this service may be offered when the named doctor has no opening in the searched window. Defaults to true: the named doctor's openings come first, and only when that doctor has none are the other doctors' nearest openings returned, with requestedProfessionalAvailable false. Name the actual doctor of each option and obtain consent before booking. False keeps the named doctor as a strict filter."
+      },
+      "fromDate": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date for a specific day."
+      },
+      "timeFrom": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Earliest acceptable time, HH:mm, inclusive."
+      },
+      "timeUntil": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Latest acceptable time, HH:mm, inclusive."
+      },
+      "limit": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "1"
+          },
+          {
+            "type": "string",
+            "const": "2"
+          },
+          {
+            "type": "string",
+            "const": "3"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Number of chronological verified slots to return, defaults to 3. Proposals never hold capacity."
+      },
+      "latestDate": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Explicit authorization expiry or latest date the person accepts, YYYY-MM-DD. Returned slots cannot exceed this date."
+      },
+      "mode": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "schedule"
+          },
+          {
+            "type": "string",
+            "const": "reschedule"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Defaults to schedule: stop if a matching appointment exists. Use reschedule only when the person explicitly requests another date; returns alternatives without changing the existing appointment."
+      },
+      "professional": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
+      },
+      "serviceId": {
+        "type": "string",
+        "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call list_services first or invent IDs. Preserve consultation/control and pediatric qualifiers."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraPrepareAppointmentResult": {
+    "anyOf": [
+      {
+        "$ref": "#/components/schemas/SuraPendingResult",
+        "description": "The connection is still running the call; it continues if the caller stops waiting."
+      },
+      {
+        "$ref": "#/components/schemas/SuraRefusal",
+        "description": "An expected refusal. Nothing was booked or cancelled unless errorCode says the outcome is unconfirmed."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPreparationPatientNotFound",
+        "description": "No patient with that document; this does not prove the person has no appointment."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPatientNotFound",
+        "description": "No patient with that exact document type and number."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPreparationExistingAppointment",
+        "description": "An appointment of the requested service already exists; nothing new was searched."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPreparationAvailable",
+        "description": "Free times were found. Nothing has been booked."
+      },
+      {
+        "$ref": "#/components/schemas/SuraPreparationNoSlots",
+        "description": "No free time in what was searched; this does not prove the whole agenda is full."
+      }
+    ]
+  },
   "SuraProblem": {
     "type": "object",
     "required": [
@@ -102025,6 +103030,72 @@ export const schemaComponents = {
         "format": "uri-reference"
       }
     }
+  },
+  "SuraProfessional": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "areaId",
+      "serviceId",
+      "serviceName",
+      "registered",
+      "availabilityChecked"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Opaque directory identity. Use name, not this id, when requesting availability."
+      },
+      "name": {
+        "type": "string"
+      },
+      "areaId": {
+        "type": "string"
+      },
+      "serviceId": {
+        "type": "string"
+      },
+      "serviceName": {
+        "type": "string"
+      },
+      "registered": {
+        "type": "boolean",
+        "const": true
+      },
+      "availabilityChecked": {
+        "type": "boolean",
+        "const": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "SuraProfessionalPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SuraProfessional"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/SuraPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
   },
   "SuraProviderSessionConflictProblem": {
     "allOf": [
@@ -102558,6 +103629,66 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "SuraToolRefusedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/SuraProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/sura/tool-refused"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "TOOL_REFUSED"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "reason",
+              "detail",
+              "details"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{1,63}$",
+                "description": "Why, as a stable code: NO_SERVICES, PORTAL_BUSY, OPERATION_PENDING…"
+              },
+              "detail": {
+                "type": "string",
+                "description": "What was refused, in English, for logs and people."
+              },
+              "guidance": {
+                "type": "string",
+                "description": "What an Agent does next, in the language it speaks to the person."
+              },
+              "say": {
+                "type": "string",
+                "description": "A sentence an Agent may say to the person as it is."
+              },
+              "details": {
+                "type": "object",
+                "patternProperties": {
+                  "^.*$": {}
+                },
+                "description": "What the refusal offers to continue (the choices, the operation to poll), as the guidance names it."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Why the list was refused and what to do next. A call still running is reason OPERATION_PENDING, with the operation to read in details.operationId."
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    ]
   },
   "SuraUnauthorizedProblem": {
     "allOf": [
@@ -107713,6 +108844,68 @@ export const schemaComponents = {
       }
     ]
   },
+  "AgendaUpdateAppointmentStatusInput": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "expectedVersion": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
+      },
+      "reason": {
+        "type": "string",
+        "description": "Why: kept for a cancellation or a no-show, ignored otherwise."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "tentative"
+          },
+          {
+            "type": "string",
+            "const": "scheduled"
+          },
+          {
+            "type": "string",
+            "const": "confirmed"
+          },
+          {
+            "type": "string",
+            "const": "checked_in"
+          },
+          {
+            "type": "string",
+            "const": "completed"
+          },
+          {
+            "type": "string",
+            "const": "cancelled"
+          },
+          {
+            "type": "string",
+            "const": "no_show"
+          },
+          {
+            "type": "string",
+            "const": "unknown"
+          }
+        ],
+        "description": "Current appointment lifecycle state; cancelled and completed appointments cannot regain capacity through a status change."
+      },
+      "appointmentId": {
+        "type": "string",
+        "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "Organization-owned appointment identifier."
+      }
+    },
+    "required": [
+      "expectedVersion",
+      "status",
+      "appointmentId"
+    ]
+  },
   "AgendaGetAppointmentInput": {
     "type": "object",
     "properties": {
@@ -107726,6 +108919,48 @@ export const schemaComponents = {
       "appointmentId"
     ],
     "additionalProperties": false
+  },
+  "AgendaRescheduleAppointmentInput": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "bookingChannel": {
+        "type": "string",
+        "description": "Who moves it, as when booking: \"agent\" (the WhatsApp agent) may not move an appointment of a payer only the team books (`payer_staff_only`)."
+      },
+      "expectedVersion": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
+      },
+      "keepService": {
+        "type": "boolean",
+        "description": "When true, the new signed slot must belong to the appointment’s original service. Agent rescheduling always enables this restriction."
+      },
+      "notify": {
+        "type": "boolean",
+        "description": "false: no \"your appointment moved\" email or WhatsApp, for a correction such as fixing only the service. Reminders still follow the new time."
+      },
+      "reason": {
+        "type": "string",
+        "description": "Reason recorded for this scheduling change; null when no reason was supplied."
+      },
+      "slotToken": {
+        "type": "string",
+        "description": "Opaque signed token for one exact available slot. Use the returned token unchanged after the patient confirms that time.",
+        "minLength": 20
+      },
+      "appointmentId": {
+        "type": "string",
+        "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "Organization-owned appointment identifier."
+      }
+    },
+    "required": [
+      "expectedVersion",
+      "slotToken",
+      "appointmentId"
+    ]
   },
   "AgendaListAppointmentsInput": {
     "type": "object",
@@ -107992,6 +109227,7 @@ export const schemaComponents = {
           {
             "type": "object",
             "required": [
+              "documentNumber",
               "name"
             ],
             "properties": {
@@ -108023,21 +109259,9 @@ export const schemaComponents = {
               "name": {
                 "type": "string",
                 "description": "Patient display name with surrounding whitespace removed."
-              },
-              "document": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "deprecated": true,
-                "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
               }
             },
+            "description": "Name and document identifying the patient requesting the appointment.",
             "additionalProperties": false
           },
           {
@@ -108333,420 +109557,6 @@ export const schemaComponents = {
       "q": {
         "type": "string",
         "description": "Patient name or document search text; provide this or a complete instant range."
-      },
-      "query": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `q`. Answered until 2027-01-28."
-      }
-    },
-    "additionalProperties": false
-  },
-  "AgendaRescheduleAppointmentInput": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "bookingChannel": {
-        "type": "string",
-        "description": "Who moves it, as when booking: \"agent\" (the WhatsApp agent) may not move an appointment of a payer only the team books (`payer_staff_only`)."
-      },
-      "expectedVersion": {
-        "type": "integer",
-        "exclusiveMinimum": 0,
-        "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
-      },
-      "keepService": {
-        "type": "boolean",
-        "description": "When true, the new signed slot must belong to the appointment’s original service. Agent rescheduling always enables this restriction."
-      },
-      "notify": {
-        "type": "boolean",
-        "description": "false: no \"your appointment moved\" email or WhatsApp, for a correction such as fixing only the service. Reminders still follow the new time."
-      },
-      "reason": {
-        "type": "string",
-        "description": "Reason recorded for this scheduling change; null when no reason was supplied."
-      },
-      "slotToken": {
-        "type": "string",
-        "description": "Opaque signed token for one exact available slot. Use the returned token unchanged after the patient confirms that time.",
-        "minLength": 20
-      },
-      "appointmentId": {
-        "type": "string",
-        "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "Organization-owned appointment identifier."
-      }
-    },
-    "required": [
-      "expectedVersion",
-      "slotToken",
-      "appointmentId"
-    ]
-  },
-  "AgendaUpdateAppointmentStatusInput": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "expectedVersion": {
-        "type": "integer",
-        "exclusiveMinimum": 0,
-        "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
-      },
-      "reason": {
-        "type": "string",
-        "description": "Why: kept for a cancellation or a no-show, ignored otherwise."
-      },
-      "status": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "tentative"
-          },
-          {
-            "type": "string",
-            "const": "scheduled"
-          },
-          {
-            "type": "string",
-            "const": "confirmed"
-          },
-          {
-            "type": "string",
-            "const": "checked_in"
-          },
-          {
-            "type": "string",
-            "const": "completed"
-          },
-          {
-            "type": "string",
-            "const": "cancelled"
-          },
-          {
-            "type": "string",
-            "const": "no_show"
-          },
-          {
-            "type": "string",
-            "const": "unknown"
-          }
-        ],
-        "description": "Current appointment lifecycle state; cancelled and completed appointments cannot regain capacity through a status change."
-      },
-      "appointmentId": {
-        "type": "string",
-        "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "Organization-owned appointment identifier."
-      }
-    },
-    "required": [
-      "expectedVersion",
-      "status",
-      "appointmentId"
-    ]
-  },
-  "AgendaRescheduleAgentAppointmentInput": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "slotToken": {
-        "type": "string",
-        "description": "Exact signed slot token confirmed by the person; the slot must belong to the appointment’s existing service.",
-        "minLength": 20
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "voice"
-          },
-          {
-            "type": "string",
-            "const": "whatsapp"
-          },
-          {
-            "type": "string",
-            "const": "web"
-          }
-        ],
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
-      },
-      "connectionId": {
-        "type": "string",
-        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
-        "maxLength": 128,
-        "minLength": 1,
-        "pattern": "^[\\w-]+$"
-      },
-      "appointmentId": {
-        "type": "string",
-        "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-        "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-      }
-    },
-    "required": [
-      "slotToken",
-      "appointmentId"
-    ]
-  },
-  "AgendaCancelAgentAppointmentInput": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "reason": {
-        "type": "string",
-        "description": "Cancellation reason explicitly provided by the person; recorded in appointment history."
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "voice"
-          },
-          {
-            "type": "string",
-            "const": "whatsapp"
-          },
-          {
-            "type": "string",
-            "const": "web"
-          }
-        ],
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
-      },
-      "connectionId": {
-        "type": "string",
-        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
-        "maxLength": 128,
-        "minLength": 1,
-        "pattern": "^[\\w-]+$"
-      },
-      "appointmentId": {
-        "type": "string",
-        "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-        "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-      }
-    },
-    "required": [
-      "reason",
-      "appointmentId"
-    ]
-  },
-  "AgendaGetAgentAppointmentInput": {
-    "type": "object",
-    "properties": {
-      "appointmentId": {
-        "type": "string",
-        "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-        "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "voice"
-          },
-          {
-            "type": "string",
-            "const": "whatsapp"
-          },
-          {
-            "type": "string",
-            "const": "web"
-          }
-        ],
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
-      },
-      "connectionId": {
-        "type": "string",
-        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
-        "maxLength": 128,
-        "minLength": 1,
-        "pattern": "^[\\w-]+$"
-      }
-    },
-    "required": [
-      "appointmentId"
-    ],
-    "additionalProperties": false
-  },
-  "AgendaBookAgentAppointmentInput": {
-    "type": "object",
-    "properties": {
-      "contactId": {
-        "anyOf": [
-          {
-            "type": "string",
-            "description": "Opaque Arbol contact reference associated with this booking; Scheduling does not resolve it.",
-            "pattern": "^cnt_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "External contact reference associated with this booking; null when it has no external contact."
-      },
-      "intake": {
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Appointment-specific contact, payer, authorization and custom-field values; null when no intake was recorded."
-      },
-      "patient": {
-        "anyOf": [
-          {
-            "type": "object",
-            "required": [
-              "name"
-            ],
-            "properties": {
-              "documentNumber": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Patient document number as typed (\"12.345.678\"), stored normalized; null when the patient has none. Identity combines its type and number."
-              },
-              "documentType": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased."
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "default": null,
-                "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
-              },
-              "name": {
-                "type": "string",
-                "description": "Patient display name with surrounding whitespace removed."
-              },
-              "document": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "deprecated": true,
-                "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
-              }
-            },
-            "additionalProperties": false
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Patient identity copied into the booking; null when no patient identity was supplied."
-      },
-      "patientBirthDate": {
-        "type": "string",
-        "format": "date",
-        "description": "Patient-supplied date of birth (YYYY-MM-DD), stored on the record and checked against service age eligibility."
-      },
-      "slotToken": {
-        "type": "string",
-        "description": "Opaque signed token for one exact available slot. Use the returned token unchanged after the patient confirms that time.",
-        "minLength": 20
-      },
-      "title": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Desk-authored appointment title; null permits the service name to supply the display title."
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "voice"
-          },
-          {
-            "type": "string",
-            "const": "whatsapp"
-          },
-          {
-            "type": "string",
-            "const": "web"
-          }
-        ],
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
-      },
-      "connectionId": {
-        "type": "string",
-        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
-        "maxLength": 128,
-        "minLength": 1,
-        "pattern": "^[\\w-]+$"
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "slotToken"
-    ]
-  },
-  "AgendaListAgentPatientAppointmentsInput": {
-    "type": "object",
-    "properties": {
-      "documentNumber": {
-        "type": "string",
-        "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-      },
-      "documentType": {
-        "type": "string",
-        "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased."
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "voice"
-          },
-          {
-            "type": "string",
-            "const": "whatsapp"
-          },
-          {
-            "type": "string",
-            "const": "web"
-          }
-        ],
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
-      },
-      "connectionId": {
-        "type": "string",
-        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
-        "maxLength": 128,
-        "minLength": 1,
-        "pattern": "^[\\w-]+$"
-      },
-      "document": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
       }
     },
     "additionalProperties": false
@@ -108835,73 +109645,162 @@ export const schemaComponents = {
     ],
     "additionalProperties": false
   },
-  "AgendaGetFirstAvailableInput": {
+  "AgendaListAgentLocationsInput": {
     "type": "object",
     "properties": {
-      "serviceId": {
+      "cursor": {
         "type": "string",
-        "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "Service identifier within the authenticated organization."
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
       },
-      "days": {
-        "type": "string",
-        "pattern": "^[0-9]+$",
-        "description": "Maximum number of days to search; omission uses the service booking horizon."
-      },
-      "durationMinutes": {
-        "type": "string",
-        "pattern": "^[0-9]+$",
-        "description": "Requested visible appointment duration in minutes; admitted only when the organization permits the override."
-      },
-      "from": {
-        "type": "string",
-        "format": "date-time",
-        "description": "Earliest instant to examine; omission starts the availability search at the current time."
-      },
-      "occupationMinutes": {
-        "type": "string",
-        "pattern": "^[0-9]+$",
-        "description": "A study length in minutes among those its agendas offer; only agendas offering it are searched, at that length."
-      },
-      "group": {
+      "direction": {
         "anyOf": [
           {
             "type": "string",
-            "const": "time"
+            "const": "forward"
           },
           {
             "type": "string",
-            "const": "offering"
+            "const": "backward"
           }
         ],
-        "default": "time",
-        "description": "Group first availability globally by time or return a separate earliest-slot set for each offering."
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
       },
       "limit": {
         "type": "integer",
         "minimum": 1,
-        "maximum": 50,
-        "description": "Maximum returned slots overall or per offering according to group; defaults to 20 and cannot exceed 50."
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaSearchBookableOfferingsInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
+        "default": 10
       },
       "locationId": {
         "type": "string",
         "pattern": "^loc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "Limit appointments to agendas associated with the selected site."
+        "description": "Clinic site associated with this record; null means it is not tied to a site."
       },
-      "resourceId": {
+      "serviceId": {
         "type": "string",
-        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "Agenda identifier within the authenticated organization."
+        "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "Service whose bookable offerings or appointments are addressed."
       },
-      "timezone": {
+      "q": {
         "type": "string",
-        "description": "IANA timezone used to interpret local dates and agenda working hours."
+        "description": "Free-text filter: a service or offering name, or part of one."
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
       }
     },
-    "required": [
-      "serviceId",
-      "timezone"
-    ],
+    "additionalProperties": false
+  },
+  "AgendaGetAgentBookingRequirementsInput": {
+    "type": "object",
+    "properties": {
+      "payerQuery": {
+        "type": "string",
+        "description": "Known payer name to narrow the active payer list; an empty match never establishes coverage."
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      }
+    },
     "additionalProperties": false
   },
   "AgendaFindBookableSlotsInput": {
@@ -108998,6 +109897,398 @@ export const schemaComponents = {
       "timezone",
       "to"
     ],
+    "additionalProperties": false
+  },
+  "AgendaCancelAgentAppointmentInput": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "reason": {
+        "type": "string",
+        "description": "Cancellation reason explicitly provided by the person; recorded in appointment history."
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      },
+      "appointmentId": {
+        "type": "string",
+        "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+        "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      }
+    },
+    "required": [
+      "reason",
+      "appointmentId"
+    ]
+  },
+  "AgendaGetAgentAppointmentInput": {
+    "type": "object",
+    "properties": {
+      "appointmentId": {
+        "type": "string",
+        "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+        "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      }
+    },
+    "required": [
+      "appointmentId"
+    ],
+    "additionalProperties": false
+  },
+  "AgendaRescheduleAgentAppointmentInput": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "slotToken": {
+        "type": "string",
+        "description": "Exact signed slot token confirmed by the person; the slot must belong to the appointment’s existing service.",
+        "minLength": 20
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      },
+      "appointmentId": {
+        "type": "string",
+        "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+        "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      }
+    },
+    "required": [
+      "slotToken",
+      "appointmentId"
+    ]
+  },
+  "AgendaBookAgentAppointmentInput": {
+    "type": "object",
+    "properties": {
+      "contactId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Opaque Arbol contact reference associated with this booking; Scheduling does not resolve it.",
+            "pattern": "^cnt_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "External contact reference associated with this booking; null when it has no external contact."
+      },
+      "intake": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Appointment-specific contact, payer, authorization and custom-field values; null when no intake was recorded."
+      },
+      "patient": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "documentNumber",
+              "name"
+            ],
+            "properties": {
+              "documentNumber": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Patient document number as typed (\"12.345.678\"), stored normalized; null when the patient has none. Identity combines its type and number."
+              },
+              "documentType": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
+              },
+              "name": {
+                "type": "string",
+                "description": "Patient display name with surrounding whitespace removed."
+              }
+            },
+            "description": "Name and document identifying the patient requesting the appointment.",
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Patient identity copied into the booking; null when no patient identity was supplied."
+      },
+      "patientBirthDate": {
+        "type": "string",
+        "format": "date",
+        "description": "Patient-supplied date of birth (YYYY-MM-DD), stored on the record and checked against service age eligibility."
+      },
+      "slotToken": {
+        "type": "string",
+        "description": "Opaque signed token for one exact available slot. Use the returned token unchanged after the patient confirms that time.",
+        "minLength": 20
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Desk-authored appointment title; null permits the service name to supply the display title."
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "slotToken"
+    ]
+  },
+  "AgendaListAgentPatientAppointmentsInput": {
+    "type": "object",
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
+      },
+      "documentType": {
+        "type": "string",
+        "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased."
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentNumber"
+    ]
+  },
+  "AgendaGetFirstAvailableInput": {
+    "type": "object",
+    "properties": {
+      "serviceId": {
+        "type": "string",
+        "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "Service identifier within the authenticated organization."
+      },
+      "days": {
+        "type": "string",
+        "pattern": "^[0-9]+$",
+        "description": "Maximum number of days to search; omission uses the service booking horizon."
+      },
+      "durationMinutes": {
+        "type": "string",
+        "pattern": "^[0-9]+$",
+        "description": "Requested visible appointment duration in minutes; admitted only when the organization permits the override."
+      },
+      "from": {
+        "type": "string",
+        "format": "date-time",
+        "description": "Earliest instant to examine; omission starts the availability search at the current time."
+      },
+      "occupationMinutes": {
+        "type": "string",
+        "pattern": "^[0-9]+$",
+        "description": "A study length in minutes among those its agendas offer; only agendas offering it are searched, at that length."
+      },
+      "group": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "time"
+          },
+          {
+            "type": "string",
+            "const": "offering"
+          }
+        ],
+        "default": "time",
+        "description": "Group first availability globally by time or return a separate earliest-slot set for each offering."
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50,
+        "description": "Maximum returned slots overall or per offering according to group; defaults to 20 and cannot exceed 50."
+      },
+      "locationId": {
+        "type": "string",
+        "pattern": "^loc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "Limit appointments to agendas associated with the selected site."
+      },
+      "resourceId": {
+        "type": "string",
+        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "Agenda identifier within the authenticated organization."
+      },
+      "timezone": {
+        "type": "string",
+        "description": "IANA timezone used to interpret local dates and agenda working hours."
+      }
+    },
+    "required": [
+      "serviceId",
+      "timezone"
+    ],
+    "additionalProperties": false
+  },
+  "AgendaListLocationsInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
     "additionalProperties": false
   },
   "AgendaFindNearestBookableSlotsInput": {
@@ -109105,38 +110396,171 @@ export const schemaComponents = {
     ],
     "additionalProperties": false
   },
-  "AgendaListLocationsInput": {
+  "AgendaUpdateOfferingInput": {
     "type": "object",
+    "additionalProperties": false,
     "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      "bookingHorizonDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 730,
+        "description": "Farthest number of days ahead that this offering can be booked."
       },
-      "direction": {
+      "bufferAfterMinutes": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1440,
+        "description": "Resource occupation added after the visible appointment, in minutes."
+      },
+      "bufferBeforeMinutes": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1440,
+        "description": "Resource occupation added before the visible appointment, in minutes."
+      },
+      "capacity": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 10000,
+        "description": "Legacy concurrent-session limit above 1; details.maxConcurrent takes precedence. The historical default 1 delegates to resource capacity."
+      },
+      "details": {
+        "type": "object",
+        "patternProperties": {
+          "^.{1,200}$": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+      },
+      "durationMinutes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1440,
+        "description": "Visible appointment duration for this offering, in minutes; resource buffers apply separately."
+      },
+      "minNoticeMinutes": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 525600,
+        "description": "Minimum advance notice in minutes before this offering can be booked."
+      },
+      "name": {
+        "type": "string",
+        "description": "Display name of this catalog or configuration record."
+      },
+      "slotIntervalMinutes": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 240,
+        "description": "Minute spacing between candidate appointment start times."
+      },
+      "status": {
         "anyOf": [
           {
             "type": "string",
-            "const": "forward"
+            "const": "active"
           },
           {
             "type": "string",
-            "const": "backward"
+            "const": "inactive"
           }
         ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
       },
-      "limit": {
+      "resourceRequirements": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "alternatives": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+                "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+              },
+              "maxItems": 100,
+              "default": [],
+              "description": "Explicit resource alternatives for this requirement; an empty list allows any resource of the required kind."
+            },
+            "kind": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "practitioner"
+                },
+                {
+                  "type": "string",
+                  "const": "assistant"
+                },
+                {
+                  "type": "string",
+                  "const": "room"
+                },
+                {
+                  "type": "string",
+                  "const": "chair"
+                },
+                {
+                  "type": "string",
+                  "const": "equipment"
+                },
+                {
+                  "type": "string",
+                  "const": "location"
+                },
+                {
+                  "type": "string",
+                  "const": "team"
+                },
+                {
+                  "type": "string",
+                  "const": "generic"
+                }
+              ],
+              "description": "Declared domain kind of this record or configuration element."
+            },
+            "quantity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 1,
+              "description": "Number of resources of this kind required by one booking."
+            },
+            "required": {
+              "type": "boolean",
+              "default": true,
+              "description": "Whether this resource requirement must be satisfied for the booking to proceed."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 30,
+        "description": "Complete replacement for future bookings. Existing appointment and hold allocations stay unchanged."
+      },
+      "expectedVersion": {
         "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
+        "exclusiveMinimum": 0,
+        "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
+      },
+      "offeringId": {
+        "type": "string",
+        "description": "Stable off-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+        "pattern": "^off_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
       }
     },
-    "additionalProperties": false
+    "required": [
+      "expectedVersion",
+      "offeringId"
+    ]
   },
-  "AgendaListAgentLocationsInput": {
+  "AgendaListOfferingsInput": {
     "type": "object",
     "properties": {
       "cursor": {
@@ -109164,29 +110588,23 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
       },
-      "channel": {
+      "serviceId": {
+        "type": "string",
+        "description": "Stable svc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+        "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "status": {
         "anyOf": [
           {
             "type": "string",
-            "const": "voice"
+            "const": "active"
           },
           {
             "type": "string",
-            "const": "whatsapp"
-          },
-          {
-            "type": "string",
-            "const": "web"
+            "const": "inactive"
           }
         ],
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
-      },
-      "connectionId": {
-        "type": "string",
-        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
-        "maxLength": 128,
-        "minLength": 1,
-        "pattern": "^[\\w-]+$"
+        "description": "Filter the collection by the stored active or inactive lifecycle state; omit it to include both."
       }
     },
     "additionalProperties": false
@@ -109360,476 +110778,143 @@ export const schemaComponents = {
       "serviceId"
     ]
   },
-  "AgendaListOfferingsInput": {
+  "AgendaReplaceScheduleRulesInput": {
     "type": "object",
     "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      "serviceId": {
-        "type": "string",
-        "description": "Stable svc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-        "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-      },
-      "status": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "active"
-          },
-          {
-            "type": "string",
-            "const": "inactive"
-          }
-        ],
-        "description": "Filter the collection by the stored active or inactive lifecycle state; omit it to include both."
-      }
-    },
-    "additionalProperties": false
-  },
-  "AgendaUpdateOfferingInput": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "bookingHorizonDays": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 730,
-        "description": "Farthest number of days ahead that this offering can be booked."
-      },
-      "bufferAfterMinutes": {
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 1440,
-        "description": "Resource occupation added after the visible appointment, in minutes."
-      },
-      "bufferBeforeMinutes": {
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 1440,
-        "description": "Resource occupation added before the visible appointment, in minutes."
-      },
-      "capacity": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 10000,
-        "description": "Legacy concurrent-session limit above 1; details.maxConcurrent takes precedence. The historical default 1 delegates to resource capacity."
-      },
-      "details": {
-        "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-          }
-        },
-        "additionalProperties": false,
-        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
-      },
-      "durationMinutes": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 1440,
-        "description": "Visible appointment duration for this offering, in minutes; resource buffers apply separately."
-      },
-      "minNoticeMinutes": {
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 525600,
-        "description": "Minimum advance notice in minutes before this offering can be booked."
-      },
-      "name": {
-        "type": "string",
-        "description": "Display name of this catalog or configuration record."
-      },
-      "slotIntervalMinutes": {
-        "type": "integer",
-        "minimum": 5,
-        "maximum": 240,
-        "description": "Minute spacing between candidate appointment start times."
-      },
-      "status": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "active"
-          },
-          {
-            "type": "string",
-            "const": "inactive"
-          }
-        ],
-        "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
-      },
-      "resourceRequirements": {
+      "expectedRules": {
         "type": "array",
         "items": {
           "type": "object",
           "required": [
-            "kind"
+            "id",
+            "version"
           ],
           "properties": {
-            "alternatives": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-                "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-              },
-              "maxItems": 100,
-              "default": [],
-              "description": "Explicit resource alternatives for this requirement; an empty list allows any resource of the required kind."
+            "id": {
+              "type": "string",
+              "description": "Stable sch-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+              "pattern": "^sch_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            "version": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "Version last read by the caller. The mutation fails when another writer has changed this record."
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 400,
+        "description": "Identifiers and versions of the complete schedule loaded by the editor; concurrent changes reject the replacement."
+      },
+      "rules": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "kind",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "date": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Specific local calendar date for a dated band or closure; null for a weekly band."
+            },
+            "effectiveFrom": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "First local date on which this weekly band applies; null means no lower date bound."
+            },
+            "effectiveTo": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Last local date on which this weekly band applies; null means no upper date bound."
             },
             "kind": {
               "anyOf": [
                 {
                   "type": "string",
-                  "const": "practitioner"
+                  "const": "weekly"
                 },
                 {
                   "type": "string",
-                  "const": "assistant"
+                  "const": "date_override"
                 },
                 {
                   "type": "string",
-                  "const": "room"
+                  "const": "time_off"
                 },
                 {
                   "type": "string",
-                  "const": "chair"
-                },
-                {
-                  "type": "string",
-                  "const": "equipment"
-                },
-                {
-                  "type": "string",
-                  "const": "location"
-                },
-                {
-                  "type": "string",
-                  "const": "team"
-                },
-                {
-                  "type": "string",
-                  "const": "generic"
+                  "const": "block"
                 }
               ],
               "description": "Declared domain kind of this record or configuration element."
             },
-            "quantity": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 1,
-              "description": "Number of resources of this kind required by one booking."
+            "weekdays": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              },
+              "maxItems": 7,
+              "default": [],
+              "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6."
             },
-            "required": {
-              "type": "boolean",
-              "default": true,
-              "description": "Whether this resource requirement must be satisfied for the booking to proceed."
+            "from": {
+              "type": "string",
+              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+              "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+              "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
             }
           },
           "additionalProperties": false
         },
-        "maxItems": 30,
-        "description": "Complete replacement for future bookings. Existing appointment and hold allocations stay unchanged."
+        "maxItems": 400,
+        "description": "Schedule bands or profile policy rules owned by this configuration."
       },
-      "expectedVersion": {
-        "type": "integer",
-        "exclusiveMinimum": 0,
-        "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
-      },
-      "offeringId": {
+      "resourceId": {
         "type": "string",
-        "description": "Stable off-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-        "pattern": "^off_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-      }
-    },
-    "required": [
-      "expectedVersion",
-      "offeringId"
-    ]
-  },
-  "AgendaSearchBookableOfferingsInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 20,
-        "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
-        "default": 10
-      },
-      "locationId": {
-        "type": "string",
-        "pattern": "^loc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "Clinic site associated with this record; null means it is not tied to a site."
-      },
-      "serviceId": {
-        "type": "string",
-        "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "Service whose bookable offerings or appointments are addressed."
-      },
-      "q": {
-        "type": "string",
-        "description": "Free-text filter: a service or offering name, or part of one."
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "voice"
-          },
-          {
-            "type": "string",
-            "const": "whatsapp"
-          },
-          {
-            "type": "string",
-            "const": "web"
-          }
-        ],
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
-      },
-      "connectionId": {
-        "type": "string",
-        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
-        "maxLength": 128,
-        "minLength": 1,
-        "pattern": "^[\\w-]+$"
-      },
-      "query": {
-        "type": "string",
-        "deprecated": true,
-        "description": "Deprecated: use `q`. Answered until 2027-01-28."
-      }
-    },
-    "additionalProperties": false
-  },
-  "AgendaCreateResourceInput": {
-    "type": "object",
-    "properties": {
-      "capacity": {
-        "type": "integer",
-        "exclusiveMinimum": 0,
-        "maximum": 10000,
-        "default": 1,
-        "description": "Maximum simultaneous capacity units available on this resource; each booking consumes its declared share."
-      },
-      "details": {
-        "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-          }
-        },
-        "additionalProperties": false,
-        "default": {},
-        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
-      },
-      "kind": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "practitioner"
-          },
-          {
-            "type": "string",
-            "const": "assistant"
-          },
-          {
-            "type": "string",
-            "const": "room"
-          },
-          {
-            "type": "string",
-            "const": "chair"
-          },
-          {
-            "type": "string",
-            "const": "equipment"
-          },
-          {
-            "type": "string",
-            "const": "location"
-          },
-          {
-            "type": "string",
-            "const": "team"
-          },
-          {
-            "type": "string",
-            "const": "generic"
-          }
-        ],
-        "description": "Resource category used to match booking requirements, such as practitioner, room or equipment."
-      },
-      "locationId": {
-        "anyOf": [
-          {
-            "type": "string",
-            "description": "Stable loc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-            "pattern": "^loc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Clinic site associated with this record; null means it is not tied to a site."
-      },
-      "name": {
-        "type": "string",
-        "description": "Display name of this catalog or configuration record."
-      },
-      "status": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "active"
-          },
-          {
-            "type": "string",
-            "const": "inactive"
-          }
-        ],
-        "default": "active",
-        "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
-      },
-      "timezone": {
-        "type": "string",
-        "description": "IANA timezone used to interpret the record’s local dates and time bands."
+        "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
       }
     },
     "additionalProperties": false,
     "required": [
-      "kind",
-      "name",
-      "timezone"
+      "expectedRules",
+      "rules",
+      "resourceId"
     ]
-  },
-  "AgendaListResourcesInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      "kind": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "practitioner"
-          },
-          {
-            "type": "string",
-            "const": "assistant"
-          },
-          {
-            "type": "string",
-            "const": "room"
-          },
-          {
-            "type": "string",
-            "const": "chair"
-          },
-          {
-            "type": "string",
-            "const": "equipment"
-          },
-          {
-            "type": "string",
-            "const": "location"
-          },
-          {
-            "type": "string",
-            "const": "team"
-          },
-          {
-            "type": "string",
-            "const": "generic"
-          }
-        ],
-        "description": "Filter resources by the category used to satisfy offering requirements."
-      },
-      "status": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "active"
-          },
-          {
-            "type": "string",
-            "const": "inactive"
-          }
-        ],
-        "description": "Filter the collection by the stored active or inactive lifecycle state; omit it to include both."
-      }
-    },
-    "additionalProperties": false
   },
   "AgendaUpdateResourceInput": {
     "type": "object",
@@ -109939,53 +111024,7 @@ export const schemaComponents = {
       "resourceId"
     ]
   },
-  "AgendaCreateServiceInput": {
-    "type": "object",
-    "properties": {
-      "defaultDurationMinutes": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 1440,
-        "description": "Default appointment duration for this service, in minutes. Each offering can specify its own duration."
-      },
-      "details": {
-        "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-          }
-        },
-        "additionalProperties": false,
-        "default": {},
-        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
-      },
-      "name": {
-        "type": "string",
-        "description": "Display name of this catalog or configuration record."
-      },
-      "status": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "active"
-          },
-          {
-            "type": "string",
-            "const": "inactive"
-          }
-        ],
-        "default": "active",
-        "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "defaultDurationMinutes",
-      "name"
-    ]
-  },
-  "AgendaListServicesInput": {
+  "AgendaListResourcesInput": {
     "type": "object",
     "properties": {
       "cursor": {
@@ -110013,6 +111052,43 @@ export const schemaComponents = {
         "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
         "default": 25
       },
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "practitioner"
+          },
+          {
+            "type": "string",
+            "const": "assistant"
+          },
+          {
+            "type": "string",
+            "const": "room"
+          },
+          {
+            "type": "string",
+            "const": "chair"
+          },
+          {
+            "type": "string",
+            "const": "equipment"
+          },
+          {
+            "type": "string",
+            "const": "location"
+          },
+          {
+            "type": "string",
+            "const": "team"
+          },
+          {
+            "type": "string",
+            "const": "generic"
+          }
+        ],
+        "description": "Filter resources by the category used to satisfy offering requirements."
+      },
       "status": {
         "anyOf": [
           {
@@ -110028,6 +111104,361 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "AgendaCreateResourceInput": {
+    "type": "object",
+    "properties": {
+      "capacity": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 10000,
+        "default": 1,
+        "description": "Maximum simultaneous capacity units available on this resource; each booking consumes its declared share."
+      },
+      "details": {
+        "type": "object",
+        "patternProperties": {
+          "^.{1,200}$": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
+        },
+        "additionalProperties": false,
+        "default": {},
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "practitioner"
+          },
+          {
+            "type": "string",
+            "const": "assistant"
+          },
+          {
+            "type": "string",
+            "const": "room"
+          },
+          {
+            "type": "string",
+            "const": "chair"
+          },
+          {
+            "type": "string",
+            "const": "equipment"
+          },
+          {
+            "type": "string",
+            "const": "location"
+          },
+          {
+            "type": "string",
+            "const": "team"
+          },
+          {
+            "type": "string",
+            "const": "generic"
+          }
+        ],
+        "description": "Resource category used to match booking requirements, such as practitioner, room or equipment."
+      },
+      "locationId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Stable loc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+            "pattern": "^loc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Clinic site associated with this record; null means it is not tied to a site."
+      },
+      "name": {
+        "type": "string",
+        "description": "Display name of this catalog or configuration record."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "inactive"
+          }
+        ],
+        "default": "active",
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+      },
+      "timezone": {
+        "type": "string",
+        "description": "IANA timezone used to interpret the record’s local dates and time bands."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "kind",
+      "name",
+      "timezone"
+    ]
+  },
+  "AgendaUpdateScheduleRuleInput": {
+    "type": "object",
+    "properties": {
+      "date": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Specific local calendar date for a dated band or closure; null for a weekly band."
+      },
+      "effectiveFrom": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "First local date on which this weekly band applies; null means no lower date bound."
+      },
+      "effectiveTo": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Last local date on which this weekly band applies; null means no upper date bound."
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "weekly"
+          },
+          {
+            "type": "string",
+            "const": "date_override"
+          },
+          {
+            "type": "string",
+            "const": "time_off"
+          },
+          {
+            "type": "string",
+            "const": "block"
+          }
+        ],
+        "description": "Declared domain kind of this record or configuration element."
+      },
+      "timezone": {
+        "type": "string",
+        "description": "IANA timezone used to interpret the record’s local dates and time bands."
+      },
+      "weekdays": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "maxItems": 7,
+        "default": [],
+        "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6."
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+        "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+        "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
+      },
+      "expectedVersion": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "Version last read by the caller. The update fails if another writer has changed the rule since."
+      },
+      "resourceId": {
+        "type": "string",
+        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "The rule's agenda. A rule cannot move to another agenda."
+      },
+      "scheduleRuleId": {
+        "type": "string",
+        "pattern": "^sch_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "The rule to update."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "kind",
+      "timezone",
+      "from",
+      "to",
+      "scheduleRuleId"
+    ]
+  },
+  "AgendaListScheduleRulesInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "resourceId": {
+        "type": "string",
+        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "Scheduling resource addressed by this request or associated with this record."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaCreateScheduleRuleInput": {
+    "type": "object",
+    "properties": {
+      "date": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Specific local calendar date for a dated band or closure; null for a weekly band."
+      },
+      "effectiveFrom": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "First local date on which this weekly band applies; null means no lower date bound."
+      },
+      "effectiveTo": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Last local date on which this weekly band applies; null means no upper date bound."
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "weekly"
+          },
+          {
+            "type": "string",
+            "const": "date_override"
+          },
+          {
+            "type": "string",
+            "const": "time_off"
+          },
+          {
+            "type": "string",
+            "const": "block"
+          }
+        ],
+        "description": "Declared domain kind of this record or configuration element."
+      },
+      "resourceId": {
+        "type": "string",
+        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "Scheduling resource addressed by this request or associated with this record."
+      },
+      "timezone": {
+        "type": "string",
+        "description": "IANA timezone used to interpret the record’s local dates and time bands."
+      },
+      "weekdays": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "maxItems": 7,
+        "default": [],
+        "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6."
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+        "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+        "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "kind",
+      "resourceId",
+      "timezone",
+      "from",
+      "to"
+    ]
   },
   "AgendaUpdateServiceInput": {
     "type": "object",
@@ -110083,6 +111514,296 @@ export const schemaComponents = {
       "serviceId"
     ]
   },
+  "AgendaListServicesInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "inactive"
+          }
+        ],
+        "description": "Filter the collection by the stored active or inactive lifecycle state; omit it to include both."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaCreateServiceInput": {
+    "type": "object",
+    "properties": {
+      "defaultDurationMinutes": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1440,
+        "description": "Default appointment duration for this service, in minutes. Each offering can specify its own duration."
+      },
+      "details": {
+        "type": "object",
+        "patternProperties": {
+          "^.{1,200}$": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
+        },
+        "additionalProperties": false,
+        "default": {},
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+      },
+      "name": {
+        "type": "string",
+        "description": "Display name of this catalog or configuration record."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "active"
+          },
+          {
+            "type": "string",
+            "const": "inactive"
+          }
+        ],
+        "default": "active",
+        "description": "Lifecycle state controlling whether this record remains available to its domain consumers."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "defaultDurationMinutes",
+      "name"
+    ]
+  },
+  "AgendaUpdateWaitlistEntryInput": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "appointmentId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+            "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Appointment associated with this waiting-list entry; null clears the association."
+      },
+      "expectedVersion": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
+      },
+      "conversationUrl": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "HTTPS link to the originating Arbol conversation on an admitted product hostname; null when absent."
+      },
+      "preferences": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From this local date (YYYY-MM-DD).",
+            "default": null
+          },
+          "times": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "\"Martes y jueves en la mañana\".",
+            "default": null
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Until this local date (YYYY-MM-DD).",
+            "default": null
+          }
+        },
+        "additionalProperties": false,
+        "description": "Preferred dates and times for a replacement slot."
+      },
+      "resourceId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+            "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Selected resource ID or null to remove the restriction."
+      },
+      "resourceName": {
+        "type": "string",
+        "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If resourceId is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit resourceName/resourceId and explicitly restrict the manual request to that professional in note."
+      },
+      "note": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
+      },
+      "priority": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "normal"
+          },
+          {
+            "type": "string",
+            "const": "urgent"
+          }
+        ],
+        "description": "Whether the waiting-list entry requests normal handling or an urgent appointment."
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "waiting"
+          },
+          {
+            "type": "string",
+            "const": "offered"
+          },
+          {
+            "type": "string",
+            "const": "booked"
+          },
+          {
+            "type": "string",
+            "const": "cancelled"
+          }
+        ],
+        "description": "Current waiting-list state: waiting, contacted, booked, expired or removed."
+      },
+      "waitlistEntryId": {
+        "type": "string",
+        "pattern": "^wle_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "Organization-owned waiting-list entry identifier."
+      }
+    },
+    "required": [
+      "expectedVersion",
+      "waitlistEntryId"
+    ]
+  },
+  "AgendaListWaitlistInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "offeringId": {
+        "type": "string",
+        "pattern": "^off_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "Only entries recorded for this exact offering, which only entries from before services and agendas were chosen separately have; newer entries carry serviceId and resourceId instead."
+      },
+      "resourceId": {
+        "type": "string",
+        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "Only entries that asked for this professional or agenda; entries with no Agenda resource filter (resourceId null, including manual professional restrictions in note) are left out."
+      },
+      "serviceId": {
+        "type": "string",
+        "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "Only entries for this service, whichever agenda they asked for."
+      }
+    },
+    "additionalProperties": false
+  },
   "AgendaCreateWaitlistEntryInput": {
     "type": "object",
     "properties": {
@@ -110129,6 +111850,7 @@ export const schemaComponents = {
       "patient": {
         "type": "object",
         "required": [
+          "documentNumber",
           "name"
         ],
         "properties": {
@@ -110160,22 +111882,10 @@ export const schemaComponents = {
           "name": {
             "type": "string",
             "description": "Patient display name with surrounding whitespace removed."
-          },
-          "document": {
-            "anyOf": [
-              {
-                "type": "string",
-                "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "deprecated": true,
-            "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Patient identity copied into the booking; null when no patient identity was supplied."
       },
       "patientId": {
         "type": "string",
@@ -110319,204 +112029,6 @@ export const schemaComponents = {
       "serviceId"
     ]
   },
-  "AgendaListWaitlistInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      "offeringId": {
-        "type": "string",
-        "pattern": "^off_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "Only entries recorded for this exact offering, which only entries from before services and agendas were chosen separately have; newer entries carry serviceId and resourceId instead."
-      },
-      "resourceId": {
-        "type": "string",
-        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "Only entries that asked for this professional or agenda; entries with no Agenda resource filter (resourceId null, including manual professional restrictions in note) are left out."
-      },
-      "serviceId": {
-        "type": "string",
-        "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "Only entries for this service, whichever agenda they asked for."
-      }
-    },
-    "additionalProperties": false
-  },
-  "AgendaUpdateWaitlistEntryInput": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "appointmentId": {
-        "anyOf": [
-          {
-            "type": "string",
-            "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-            "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Appointment associated with this waiting-list entry; null clears the association."
-      },
-      "expectedVersion": {
-        "type": "integer",
-        "exclusiveMinimum": 0,
-        "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
-      },
-      "conversationUrl": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "uri",
-            "maxLength": 500
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "HTTPS link to the originating Arbol conversation on an admitted product hostname; null when absent."
-      },
-      "preferences": {
-        "type": "object",
-        "required": [],
-        "properties": {
-          "from": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "From this local date (YYYY-MM-DD).",
-            "default": null
-          },
-          "times": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "\"Martes y jueves en la mañana\".",
-            "default": null
-          },
-          "to": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Until this local date (YYYY-MM-DD).",
-            "default": null
-          }
-        },
-        "additionalProperties": false
-      },
-      "resourceId": {
-        "anyOf": [
-          {
-            "type": "string",
-            "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-            "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-          },
-          {
-            "type": "null"
-          }
-        ]
-      },
-      "resourceName": {
-        "type": "string",
-        "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If resourceId is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit resourceName/resourceId and explicitly restrict the manual request to that professional in note."
-      },
-      "note": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
-      },
-      "priority": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "normal"
-          },
-          {
-            "type": "string",
-            "const": "urgent"
-          }
-        ],
-        "description": "Whether the waiting-list entry requests normal handling or an urgent appointment."
-      },
-      "status": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "waiting"
-          },
-          {
-            "type": "string",
-            "const": "offered"
-          },
-          {
-            "type": "string",
-            "const": "booked"
-          },
-          {
-            "type": "string",
-            "const": "cancelled"
-          }
-        ],
-        "description": "Current waiting-list state: waiting, contacted, booked, expired or removed."
-      },
-      "waitlistEntryId": {
-        "type": "string",
-        "pattern": "^wle_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "Organization-owned waiting-list entry identifier."
-      }
-    },
-    "required": [
-      "expectedVersion",
-      "waitlistEntryId"
-    ]
-  },
   "AgendaAddAgentWaitlistEntryInput": {
     "type": "object",
     "properties": {
@@ -110560,6 +112072,7 @@ export const schemaComponents = {
       "patient": {
         "type": "object",
         "required": [
+          "documentNumber",
           "name"
         ],
         "properties": {
@@ -110591,22 +112104,10 @@ export const schemaComponents = {
           "name": {
             "type": "string",
             "description": "Patient display name with surrounding whitespace removed."
-          },
-          "document": {
-            "anyOf": [
-              {
-                "type": "string",
-                "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "deprecated": true,
-            "description": "Deprecated: use `documentNumber`. Answered until 2027-01-28."
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Patient identity copied into the booking; null when no patient identity was supplied."
       },
       "payer": {
         "anyOf": [
@@ -110745,460 +112246,6 @@ export const schemaComponents = {
       "patient",
       "reason",
       "serviceId"
-    ]
-  },
-  "AgendaGetAgentBookingRequirementsInput": {
-    "type": "object",
-    "properties": {
-      "payerQuery": {
-        "type": "string",
-        "description": "Known payer name to narrow the active payer list; an empty match never establishes coverage."
-      },
-      "channel": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "voice"
-          },
-          {
-            "type": "string",
-            "const": "whatsapp"
-          },
-          {
-            "type": "string",
-            "const": "web"
-          }
-        ],
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it."
-      },
-      "connectionId": {
-        "type": "string",
-        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
-        "maxLength": 128,
-        "minLength": 1,
-        "pattern": "^[\\w-]+$"
-      }
-    },
-    "additionalProperties": false
-  },
-  "AgendaReplaceScheduleRulesInput": {
-    "type": "object",
-    "properties": {
-      "expectedRules": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "required": [
-            "id",
-            "version"
-          ],
-          "properties": {
-            "id": {
-              "type": "string",
-              "description": "Stable sch-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-              "pattern": "^sch_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-            },
-            "version": {
-              "type": "integer",
-              "exclusiveMinimum": 0,
-              "description": "Version last read by the caller. The mutation fails when another writer has changed this record."
-            }
-          },
-          "additionalProperties": false
-        },
-        "maxItems": 400,
-        "description": "Identifiers and versions of the complete schedule loaded by the editor; concurrent changes reject the replacement."
-      },
-      "rules": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "date": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "description": "Specific local calendar date for a dated band or closure; null for a weekly band."
-            },
-            "effectiveFrom": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "description": "First local date on which this weekly band applies; null means no lower date bound."
-            },
-            "effectiveTo": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "description": "Last local date on which this weekly band applies; null means no upper date bound."
-            },
-            "kind": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "const": "weekly"
-                },
-                {
-                  "type": "string",
-                  "const": "date_override"
-                },
-                {
-                  "type": "string",
-                  "const": "time_off"
-                },
-                {
-                  "type": "string",
-                  "const": "block"
-                }
-              ],
-              "description": "Declared domain kind of this record or configuration element."
-            },
-            "weekdays": {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 6
-              },
-              "maxItems": 7,
-              "default": [],
-              "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6."
-            },
-            "from": {
-              "type": "string",
-              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-              "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
-            },
-            "to": {
-              "type": "string",
-              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-              "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
-            },
-            "endTime": {
-              "type": "string",
-              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-              "deprecated": true,
-              "description": "Deprecated: use `to`. Answered until 2027-01-28."
-            },
-            "startTime": {
-              "type": "string",
-              "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-              "deprecated": true,
-              "description": "Deprecated: use `from`. Answered until 2027-01-28."
-            }
-          },
-          "additionalProperties": false
-        },
-        "maxItems": 400,
-        "description": "Schedule bands or profile policy rules owned by this configuration."
-      },
-      "resourceId": {
-        "type": "string",
-        "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "expectedRules",
-      "rules",
-      "resourceId"
-    ]
-  },
-  "AgendaListScheduleRulesInput": {
-    "type": "object",
-    "properties": {
-      "cursor": {
-        "type": "string",
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      "direction": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "forward"
-          },
-          {
-            "type": "string",
-            "const": "backward"
-          }
-        ],
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "default": "forward"
-      },
-      "limit": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      "resourceId": {
-        "type": "string",
-        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "Scheduling resource addressed by this request or associated with this record."
-      }
-    },
-    "additionalProperties": false
-  },
-  "AgendaCreateScheduleRuleInput": {
-    "type": "object",
-    "properties": {
-      "date": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Specific local calendar date for a dated band or closure; null for a weekly band."
-      },
-      "effectiveFrom": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "First local date on which this weekly band applies; null means no lower date bound."
-      },
-      "effectiveTo": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Last local date on which this weekly band applies; null means no upper date bound."
-      },
-      "kind": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "weekly"
-          },
-          {
-            "type": "string",
-            "const": "date_override"
-          },
-          {
-            "type": "string",
-            "const": "time_off"
-          },
-          {
-            "type": "string",
-            "const": "block"
-          }
-        ],
-        "description": "Declared domain kind of this record or configuration element."
-      },
-      "resourceId": {
-        "type": "string",
-        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "Scheduling resource addressed by this request or associated with this record."
-      },
-      "timezone": {
-        "type": "string",
-        "description": "IANA timezone used to interpret the record’s local dates and time bands."
-      },
-      "weekdays": {
-        "type": "array",
-        "items": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 6
-        },
-        "maxItems": 7,
-        "default": [],
-        "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6."
-      },
-      "from": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
-      },
-      "to": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
-      },
-      "endTime": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "deprecated": true,
-        "description": "Deprecated: use `to`. Answered until 2027-01-28."
-      },
-      "startTime": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "deprecated": true,
-        "description": "Deprecated: use `from`. Answered until 2027-01-28."
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "kind",
-      "resourceId",
-      "timezone"
-    ]
-  },
-  "AgendaUpdateScheduleRuleInput": {
-    "type": "object",
-    "properties": {
-      "date": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Specific local calendar date for a dated band or closure; null for a weekly band."
-      },
-      "effectiveFrom": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "First local date on which this weekly band applies; null means no lower date bound."
-      },
-      "effectiveTo": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "description": "Last local date on which this weekly band applies; null means no upper date bound."
-      },
-      "kind": {
-        "anyOf": [
-          {
-            "type": "string",
-            "const": "weekly"
-          },
-          {
-            "type": "string",
-            "const": "date_override"
-          },
-          {
-            "type": "string",
-            "const": "time_off"
-          },
-          {
-            "type": "string",
-            "const": "block"
-          }
-        ],
-        "description": "Declared domain kind of this record or configuration element."
-      },
-      "timezone": {
-        "type": "string",
-        "description": "IANA timezone used to interpret the record’s local dates and time bands."
-      },
-      "weekdays": {
-        "type": "array",
-        "items": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 6
-        },
-        "maxItems": 7,
-        "default": [],
-        "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6."
-      },
-      "from": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
-      },
-      "to": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
-      },
-      "expectedVersion": {
-        "type": "integer",
-        "exclusiveMinimum": 0,
-        "description": "Version last read by the caller. The update fails if another writer has changed the rule since."
-      },
-      "resourceId": {
-        "type": "string",
-        "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "The rule's agenda. A rule cannot move to another agenda."
-      },
-      "endTime": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "deprecated": true,
-        "description": "Deprecated: use `to`. Answered until 2027-01-28."
-      },
-      "startTime": {
-        "type": "string",
-        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-        "deprecated": true,
-        "description": "Deprecated: use `from`. Answered until 2027-01-28."
-      },
-      "scheduleRuleId": {
-        "type": "string",
-        "pattern": "^sch_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-        "description": "The rule to update."
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "kind",
-      "timezone",
-      "scheduleRuleId"
     ]
   },
   "AmateGetArbiDocumentInput": {
@@ -126545,6 +127592,976 @@ export const schemaComponents = {
       "username",
       "password",
       "totpSecret"
+    ]
+  },
+  "IntegrationsSuraListServicesInput": {
+    "type": "object",
+    "properties": {
+      "areaId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+      }
+    },
+    "additionalProperties": false
+  },
+  "IntegrationsSuraListProfessionalsInput": {
+    "type": "object",
+    "properties": {
+      "areaId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+      },
+      "serviceId": {
+        "type": "string",
+        "description": "Exact numeric service id returned by list_services. This directory is not filtered by patient coverage or available appointments.",
+        "pattern": "^[0-9]{1,20}$"
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+      }
+    },
+    "required": [
+      "serviceId"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsSuraPrepareAppointmentInput": {
+    "type": "object",
+    "properties": {
+      "areaId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+      },
+      "coveragePlan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "POS"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening."
+      },
+      "date": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "A day the person asked for, as YYYY-MM-DD. Its openings come first; when it has none, the openings nearest to it on either side are offered instead and requestedDateAvailable is false. Omit it for the soonest openings. Resolve relative dates like \"mañana\" against the clinic's own timezone before calling."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "ASI"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "IFE"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "NIT"
+          },
+          {
+            "type": "string",
+            "const": "NUIP"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "PD"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PF"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "RCP"
+          },
+          {
+            "type": "string",
+            "const": "RES"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "TE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
+      },
+      "allowOtherProfessionals": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "true"
+          },
+          {
+            "type": "string",
+            "const": "false"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether other doctors of this service may be offered when the named doctor has no opening in the searched window. Defaults to true: the named doctor's openings come first, and only when that doctor has none are the other doctors' nearest openings returned, with requestedProfessionalAvailable false. Name the actual doctor of each option and obtain consent before booking. False keeps the named doctor as a strict filter."
+      },
+      "fromDate": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Search from this day onward (YYYY-MM-DD), using the live calendar. Omit for today. Use date for a specific day."
+      },
+      "timeFrom": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Earliest acceptable time, HH:mm, inclusive."
+      },
+      "timeUntil": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Latest acceptable time, HH:mm, inclusive."
+      },
+      "limit": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "1"
+          },
+          {
+            "type": "string",
+            "const": "2"
+          },
+          {
+            "type": "string",
+            "const": "3"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Number of chronological verified slots to return, defaults to 3. Proposals never hold capacity."
+      },
+      "latestDate": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Explicit authorization expiry or latest date the person accepts, YYYY-MM-DD. Returned slots cannot exceed this date."
+      },
+      "mode": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "schedule"
+          },
+          {
+            "type": "string",
+            "const": "reschedule"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Defaults to schedule: stop if a matching appointment exists. Use reschedule only when the person explicitly requests another date; returns alternatives without changing the existing appointment."
+      },
+      "professional": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
+      },
+      "serviceId": {
+        "type": "string",
+        "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call list_services first or invent IDs. Preserve consultation/control and pediatric qualifiers."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentNumber",
+      "documentType",
+      "serviceId"
+    ]
+  },
+  "IntegrationsSuraListAppointmentsInput": {
+    "type": "object",
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "ASI"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "IFE"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "NIT"
+          },
+          {
+            "type": "string",
+            "const": "NUIP"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "PD"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PF"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "RCP"
+          },
+          {
+            "type": "string",
+            "const": "RES"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "TE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentNumber",
+      "documentType"
+    ]
+  },
+  "IntegrationsSuraBookAppointmentInput": {
+    "type": "object",
+    "properties": {
+      "areaId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+      },
+      "coveragePlan": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "POS"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "ASI"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "IFE"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "NIT"
+          },
+          {
+            "type": "string",
+            "const": "NUIP"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "PD"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PF"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "RCP"
+          },
+          {
+            "type": "string",
+            "const": "RES"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "TE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
+      },
+      "idempotencyKey": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Stable 32-character lowercase hexadecimal command key supplied by a trusted coordinator. Reuse it only for the same accepted offer."
+      },
+      "professional": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Doctor's name when the caller chose one. Pass the same value used in find_availability, so the hour booked is that doctor's."
+      },
+      "serviceId": {
+        "type": "string",
+        "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
+      },
+      "startsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
+      },
+      "date": {
+        "type": "string",
+        "deprecated": true,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      "time": {
+        "type": "string",
+        "deprecated": true,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentNumber",
+      "documentType",
+      "serviceId"
+    ]
+  },
+  "IntegrationsSuraCancelAppointmentInput": {
+    "type": "object",
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "ASI"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CD"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "DE"
+          },
+          {
+            "type": "string",
+            "const": "IFE"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "NIT"
+          },
+          {
+            "type": "string",
+            "const": "NUIP"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "PD"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PF"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "RCP"
+          },
+          {
+            "type": "string",
+            "const": "RES"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "TE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
+      },
+      "reason": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "patient_request"
+          },
+          {
+            "type": "string",
+            "const": "reschedule"
+          },
+          {
+            "type": "string",
+            "const": "provider_request"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Why it is being cancelled. Defaults to patient_request. Use reschedule when the caller wants a different time and you are about to book another one."
+      },
+      "serviceId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Only needed when the patient has more than one appointment at that exact date and time, which the tool will tell you."
+      },
+      "startsAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
+      },
+      "date": {
+        "type": "string",
+        "deprecated": true,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      "time": {
+        "type": "string",
+        "deprecated": true,
+        "description": "Deprecated: use `startsAt`. Answered until 2027-01-28."
+      },
+      "agentMode": {
+        "type": "boolean",
+        "default": false,
+        "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "Which of the organization's SURA connections to run on, by its id. Optional while the organization has one; required when it has several.",
+        "maxLength": 128,
+        "minLength": 1
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "voice"
+          },
+          {
+            "type": "string",
+            "const": "whatsapp"
+          },
+          {
+            "type": "string",
+            "const": "web"
+          }
+        ],
+        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentNumber",
+      "documentType"
     ]
   },
   "IntegrationsVisoftGetAdmissionInventoryInput": {

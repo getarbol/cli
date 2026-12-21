@@ -382,11 +382,26 @@ export const resultSchemas: Record<string, object> = {
   "integrations.sisben.lookupClassification": {
     "$ref": "#/components/schemas/SisbenLookupClassificationResult"
   },
+  "integrations.sura.bookAppointment": {
+    "$ref": "#/components/schemas/SuraBookAppointmentResult"
+  },
+  "integrations.sura.cancelAppointment": {
+    "$ref": "#/components/schemas/SuraCancelAppointmentResult"
+  },
   "integrations.sura.getOperation": {
     "$ref": "#/components/schemas/SuraGetOperationResult"
   },
+  "integrations.sura.listAppointments": {
+    "$ref": "#/components/schemas/SuraListAppointmentsResult"
+  },
   "integrations.sura.listAuthorizations": {
     "$ref": "#/components/schemas/SuraListAuthorizationsResult"
+  },
+  "integrations.sura.listProfessionals": {
+    "$ref": "#/components/schemas/SuraProfessionalPage"
+  },
+  "integrations.sura.listServices": {
+    "$ref": "#/components/schemas/SuraServicePage"
   },
   "integrations.sura.lookupAuthorization": {
     "$ref": "#/components/schemas/SuraLookupAuthorizationResult"
@@ -396,6 +411,9 @@ export const resultSchemas: Record<string, object> = {
   },
   "integrations.sura.lookupEligibility": {
     "$ref": "#/components/schemas/SuraLookupEligibilityResult"
+  },
+  "integrations.sura.prepareAppointment": {
+    "$ref": "#/components/schemas/SuraPrepareAppointmentResult"
   },
   "integrations.sura.verifyLogin": {
     "$ref": "#/components/schemas/SuraSuraVerifiedLogin"
