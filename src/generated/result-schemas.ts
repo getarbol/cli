@@ -246,6 +246,9 @@ export const resultSchemas: Record<string, object> = {
   "integrations.colmedica.lookupAuthorizations": {
     "$ref": "#/components/schemas/ColmedicaLookupAuthorizationsResult"
   },
+  "integrations.colmedica.lookupPlans": {
+    "$ref": "#/components/schemas/ColmedicaLookupPlansResult"
+  },
   "integrations.coomeva.lookupAuthorizations": {
     "$ref": "#/components/schemas/CoomevaLookupAuthorizationsResult"
   },

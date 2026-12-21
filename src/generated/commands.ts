@@ -10208,6 +10208,165 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations colmedica lookup-plans": {
+    "operation": "integrations.colmedica.lookupPlans",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "colmedica:plans:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "colmedica",
+      "lookupPlans"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "AS = Adulto Sin Identificacion, CC = Cedula de Ciudadania, CE = Cedula de Extranjeria, CN = Certificado de Nacido Vivo, CO = Código, MS = Menor Sin Identificacion, IN = N.I.T. Natural, NU = Numero Unico de Identificacion, PA = Pasaporte, PD = Pasaporte Diplomatico, PC = PEP – TUTOR, PE = Permanencia Especial, PT = Permiso Protección Temporal, RU = Reg. Unico de Contribuyentes, RC = Registro Civil, RM = Registro Medico, SC = Salvoconducto De Permanencia, TE = Tarjeta de Extranjeria, TI = Tarjeta Identidad",
+        "choices": [
+          "AS",
+          "CC",
+          "CE",
+          "CN",
+          "CO",
+          "MS",
+          "IN",
+          "NU",
+          "PA",
+          "PD",
+          "PC",
+          "PE",
+          "PT",
+          "RU",
+          "RC",
+          "RM",
+          "SC",
+          "TE",
+          "TI"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "AS"
+            },
+            {
+              "type": "string",
+              "const": "CC"
+            },
+            {
+              "type": "string",
+              "const": "CE"
+            },
+            {
+              "type": "string",
+              "const": "CN"
+            },
+            {
+              "type": "string",
+              "const": "CO"
+            },
+            {
+              "type": "string",
+              "const": "MS"
+            },
+            {
+              "type": "string",
+              "const": "IN"
+            },
+            {
+              "type": "string",
+              "const": "NU"
+            },
+            {
+              "type": "string",
+              "const": "PA"
+            },
+            {
+              "type": "string",
+              "const": "PD"
+            },
+            {
+              "type": "string",
+              "const": "PC"
+            },
+            {
+              "type": "string",
+              "const": "PE"
+            },
+            {
+              "type": "string",
+              "const": "PT"
+            },
+            {
+              "type": "string",
+              "const": "RU"
+            },
+            {
+              "type": "string",
+              "const": "RC"
+            },
+            {
+              "type": "string",
+              "const": "RM"
+            },
+            {
+              "type": "string",
+              "const": "SC"
+            },
+            {
+              "type": "string",
+              "const": "TE"
+            },
+            {
+              "type": "string",
+              "const": "TI"
+            }
+          ],
+          "title": "Document type",
+          "description": "AS = Adulto Sin Identificacion, CC = Cedula de Ciudadania, CE = Cedula de Extranjeria, CN = Certificado de Nacido Vivo, CO = Código, MS = Menor Sin Identificacion, IN = N.I.T. Natural, NU = Numero Unico de Identificacion, PA = Pasaporte, PD = Pasaporte Diplomatico, PC = PEP – TUTOR, PE = Permanencia Especial, PT = Permiso Protección Temporal, RU = Reg. Unico de Contribuyentes, RC = Registro Civil, RM = Registro Medico, SC = Salvoconducto De Permanencia, TE = Tarjeta de Extranjeria, TI = Tarjeta Identidad"
+        },
+        "documentNumber": {
+          "type": "string",
+          "title": "Document number",
+          "minLength": 1,
+          "maxLength": 15,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentType",
+        "documentNumber"
+      ]
+    },
+    "title": "Look up Colmédica laboratory plans by document",
+    "description": "Read plans displayed for simple laboratory services in the provider portal. This lookup does not certify active membership, authorize an exam or initiate a charge.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations coomeva lookup-authorizations": {
     "operation": "integrations.coomeva.lookupAuthorizations",
     "bareResponse": true,
@@ -86803,6 +86962,27 @@ export const schemaComponents = {
       }
     ]
   },
+  "AxxaReconnectRequiredProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AxxaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/axxa/reconnect-required"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "RECONNECT_REQUIRED"
+          }
+        }
+      }
+    ]
+  },
   "AxxaRequestTooLargeProblem": {
     "allOf": [
       {
@@ -87933,6 +88113,178 @@ export const schemaComponents = {
           },
           "code": {
             "const": "UPSTREAM_TIMEOUT"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaLookupPlansBody": {
+    "type": "object",
+    "required": [
+      "documentType",
+      "documentNumber"
+    ],
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "CO"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "IN"
+          },
+          {
+            "type": "string",
+            "const": "NU"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "PD"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "RU"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "RM"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "TE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "title": "Document type",
+        "description": "AS = Adulto Sin Identificacion, CC = Cedula de Ciudadania, CE = Cedula de Extranjeria, CN = Certificado de Nacido Vivo, CO = Código, MS = Menor Sin Identificacion, IN = N.I.T. Natural, NU = Numero Unico de Identificacion, PA = Pasaporte, PD = Pasaporte Diplomatico, PC = PEP – TUTOR, PE = Permanencia Especial, PT = Permiso Protección Temporal, RU = Reg. Unico de Contribuyentes, RC = Registro Civil, RM = Registro Medico, SC = Salvoconducto De Permanencia, TE = Tarjeta de Extranjeria, TI = Tarjeta Identidad"
+      },
+      "documentNumber": {
+        "type": "string",
+        "title": "Document number",
+        "minLength": 1,
+        "maxLength": 15,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "ColmedicaLookupPlansResult": {
+    "type": "object",
+    "required": [
+      "plans",
+      "service",
+      "affiliationStatus",
+      "source",
+      "checkedAt"
+    ],
+    "properties": {
+      "plans": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "name"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "title": "Plan code"
+            },
+            "name": {
+              "type": "string",
+              "title": "Plan name"
+            }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "title": "Laboratory plans"
+      },
+      "service": {
+        "type": "string",
+        "const": "simple_laboratory"
+      },
+      "affiliationStatus": {
+        "type": "string",
+        "const": "unconfirmed"
+      },
+      "source": {
+        "type": "string",
+        "const": "provider"
+      },
+      "checkedAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "additionalProperties": false
+  },
+  "ColmedicaPlanUnresolvedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/colmedica/plan-unresolved"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "PLAN_UNRESOLVED"
           }
         }
       }
@@ -125047,6 +125399,105 @@ export const schemaComponents = {
     },
     "additionalProperties": false,
     "required": [
+      "documentNumber"
+    ]
+  },
+  "IntegrationsColmedicaLookupPlansInput": {
+    "type": "object",
+    "properties": {
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "AS"
+          },
+          {
+            "type": "string",
+            "const": "CC"
+          },
+          {
+            "type": "string",
+            "const": "CE"
+          },
+          {
+            "type": "string",
+            "const": "CN"
+          },
+          {
+            "type": "string",
+            "const": "CO"
+          },
+          {
+            "type": "string",
+            "const": "MS"
+          },
+          {
+            "type": "string",
+            "const": "IN"
+          },
+          {
+            "type": "string",
+            "const": "NU"
+          },
+          {
+            "type": "string",
+            "const": "PA"
+          },
+          {
+            "type": "string",
+            "const": "PD"
+          },
+          {
+            "type": "string",
+            "const": "PC"
+          },
+          {
+            "type": "string",
+            "const": "PE"
+          },
+          {
+            "type": "string",
+            "const": "PT"
+          },
+          {
+            "type": "string",
+            "const": "RU"
+          },
+          {
+            "type": "string",
+            "const": "RC"
+          },
+          {
+            "type": "string",
+            "const": "RM"
+          },
+          {
+            "type": "string",
+            "const": "SC"
+          },
+          {
+            "type": "string",
+            "const": "TE"
+          },
+          {
+            "type": "string",
+            "const": "TI"
+          }
+        ],
+        "title": "Document type",
+        "description": "AS = Adulto Sin Identificacion, CC = Cedula de Ciudadania, CE = Cedula de Extranjeria, CN = Certificado de Nacido Vivo, CO = Código, MS = Menor Sin Identificacion, IN = N.I.T. Natural, NU = Numero Unico de Identificacion, PA = Pasaporte, PD = Pasaporte Diplomatico, PC = PEP – TUTOR, PE = Permanencia Especial, PT = Permiso Protección Temporal, RU = Reg. Unico de Contribuyentes, RC = Registro Civil, RM = Registro Medico, SC = Salvoconducto De Permanencia, TE = Tarjeta de Extranjeria, TI = Tarjeta Identidad"
+      },
+      "documentNumber": {
+        "type": "string",
+        "title": "Document number",
+        "minLength": 1,
+        "maxLength": 15,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*$"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentType",
       "documentNumber"
     ]
   },
