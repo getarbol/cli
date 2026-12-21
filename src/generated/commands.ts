@@ -13113,13 +13113,27 @@ export const commands = {
         "flag": "section",
         "kind": "string",
         "required": true,
-        "description": "Check eligibility without reading records, read today’s Colombian agenda, scan directory rows, or read linked clinical records.",
+        "description": "Check eligibility without reading records, read a Colombian agenda day, scan directory rows, or read linked clinical records.",
         "choices": [
           "authorization",
           "directory",
           "charts",
           "agenda"
         ]
+      },
+      {
+        "name": "agendaDate",
+        "flag": "agenda-date",
+        "kind": "string",
+        "required": false,
+        "description": "Calendar date in Colombia for agenda only. Defaults to today."
+      },
+      {
+        "name": "chartSize",
+        "flag": "chart-size",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum subjects per chart page. Defaults to one. The cursor remains valid for smaller retries."
       },
       {
         "name": "cursor",
@@ -13171,7 +13185,18 @@ export const commands = {
               "const": "agenda"
             }
           ],
-          "description": "Check eligibility without reading records, read today’s Colombian agenda, scan directory rows, or read linked clinical records."
+          "description": "Check eligibility without reading records, read a Colombian agenda day, scan directory rows, or read linked clinical records."
+        },
+        "agendaDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Calendar date in Colombia for agenda only. Defaults to today."
+        },
+        "chartSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Maximum subjects per chart page. Defaults to one. The cursor remains valid for smaller retries."
         },
         "cursor": {
           "type": "string",
@@ -13208,7 +13233,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List clinical exports",
-    "description": "Read a consented clinical export for the connected organization. Follow pageInfo.nextCursor until null. Each page contains one batch. Repeat scans to detect corrections. Agenda returns the current Colombian day in one batch. Includes directory rows without appointments and chart originals, evolutions and linked projections. Does not certify order grids, template catalogs or file contents.",
+    "description": "Read a consented clinical export for the connected organization. Follow pageInfo.nextCursor until null. Each page contains one batch. Repeat scans to detect corrections. Agenda returns one Colombian day per batch, defaulting to today. Includes directory rows without appointments and chart originals, evolutions and linked projections. Does not certify order grids, template catalogs or file contents.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -126251,7 +126276,18 @@ export const schemaComponents = {
             "const": "agenda"
           }
         ],
-        "description": "Check eligibility without reading records, read today’s Colombian agenda, scan directory rows, or read linked clinical records."
+        "description": "Check eligibility without reading records, read a Colombian agenda day, scan directory rows, or read linked clinical records."
+      },
+      "agendaDate": {
+        "type": "string",
+        "format": "date",
+        "description": "Calendar date in Colombia for agenda only. Defaults to today."
+      },
+      "chartSize": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3,
+        "description": "Maximum subjects per chart page. Defaults to one. The cursor remains valid for smaller retries."
       },
       "cursor": {
         "type": "string",
