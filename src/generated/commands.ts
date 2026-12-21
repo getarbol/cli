@@ -7,7 +7,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:waitlist:write"
+        "caoba:waitlist:write"
       ],
       "scopeMatch": "any"
     },
@@ -337,7 +337,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:appointments:book"
+        "caoba:appointments:book"
       ],
       "scopeMatch": "any"
     },
@@ -534,7 +534,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:appointments:status"
+        "caoba:appointments:status"
       ],
       "scopeMatch": "any"
     },
@@ -627,7 +627,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:appointments:book"
+        "caoba:appointments:book"
       ],
       "scopeMatch": "any"
     },
@@ -827,7 +827,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:catalog:write"
+        "caoba:catalog:write"
       ],
       "scopeMatch": "any"
     },
@@ -1101,7 +1101,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:resources:write"
+        "caoba:resources:write"
       ],
       "scopeMatch": "any"
     },
@@ -1287,7 +1287,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:schedules:write"
+        "caoba:schedules:write"
       ],
       "scopeMatch": "any"
     },
@@ -1479,7 +1479,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:catalog:write"
+        "caoba:catalog:write"
       ],
       "scopeMatch": "any"
     },
@@ -1575,7 +1575,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:waitlist:write"
+        "caoba:waitlist:write"
       ],
       "scopeMatch": "any"
     },
@@ -1906,7 +1906,7 @@ export const commands = {
       ]
     },
     "title": "Create Waitlist Entry",
-    "description": "An authenticated staff user records a consented waitlist request without sending or queuing messages, emails, offers or patient follow-ups. A repeat for the same patient, service and reason returns the existing open entry without changing it; use update with expectedVersion to amend it. Read the returned entry before claiming any preference was saved. This operation never books an appointment. Requires a user login with agenda:waitlist:write; service tokens and native agents cannot call it.",
+    "description": "An authenticated staff user records a consented waitlist request without sending or queuing messages, emails, offers or patient follow-ups. A repeat for the same patient, service and reason returns the existing open entry without changing it; use update with expectedVersion to amend it. Read the returned entry before claiming any preference was saved. This operation never books an appointment. Requires a user login with caoba:waitlist:write; service tokens and native agents cannot call it.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -1918,7 +1918,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -2127,7 +2127,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -2356,7 +2356,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:appointments:book"
       ],
       "scopeMatch": "any"
     },
@@ -2437,7 +2437,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -2521,7 +2521,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -2558,7 +2558,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -2750,7 +2750,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -2911,7 +2911,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -3036,7 +3036,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:appointments:book"
       ],
       "scopeMatch": "any"
     },
@@ -3134,7 +3134,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -3548,7 +3548,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -3630,7 +3630,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -3748,7 +3748,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -3908,7 +3908,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -4002,7 +4002,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -4108,7 +4108,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:waitlist:write"
       ],
       "scopeMatch": "any"
     },
@@ -4226,7 +4226,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:schedules:write"
+        "caoba:schedules:write"
       ],
       "scopeMatch": "any"
     },
@@ -4387,7 +4387,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:appointments:reschedule"
+        "caoba:appointments:reschedule"
       ],
       "scopeMatch": "any"
     },
@@ -4481,7 +4481,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:appointments:reschedule"
+        "caoba:appointments:reschedule"
       ],
       "scopeMatch": "any"
     },
@@ -4589,7 +4589,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -5049,7 +5049,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:viewer:read"
+        "caoba:viewer:read"
       ],
       "scopeMatch": "any"
     },
@@ -5209,7 +5209,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:appointments:status"
+        "caoba:appointments:status"
       ],
       "scopeMatch": "any"
     },
@@ -5326,7 +5326,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:catalog:write"
+        "caoba:catalog:write"
       ],
       "scopeMatch": "any"
     },
@@ -5588,7 +5588,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:resources:write"
+        "caoba:resources:write"
       ],
       "scopeMatch": "any"
     },
@@ -5783,7 +5783,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:schedules:write"
+        "caoba:schedules:write"
       ],
       "scopeMatch": "any"
     },
@@ -5992,7 +5992,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:catalog:write"
+        "caoba:catalog:write"
       ],
       "scopeMatch": "any"
     },
@@ -6102,7 +6102,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "agenda:waitlist:write"
+        "caoba:waitlist:write"
       ],
       "scopeMatch": "any"
     },
@@ -6334,7 +6334,7 @@ export const commands = {
       ]
     },
     "title": "Update Waitlist Entry",
-    "description": "An authenticated staff user amends one existing waitlist entry with expectedVersion, preserving its ID, patient, service and queue position. Omitted preferences, professional, priority and appointment association are preserved. Send the complete consented date/time window when replacing preferences. Use resourceId:null only to clear the Agenda resource filter and retain any external or multiple-professional restriction explicitly in note. Sends and queues no messages, emails, offers or patient follow-ups and never changes a booking. Requires a user login with agenda:waitlist:write; service tokens and native agents cannot call it.",
+    "description": "An authenticated staff user amends one existing waitlist entry with expectedVersion, preserving its ID, patient, service and queue position. Omitted preferences, professional, priority and appointment association are preserved. Send the complete consented date/time window when replacing preferences. Use resourceId:null only to clear the Agenda resource filter and retain any external or multiple-professional restriction explicitly in note. Sends and queues no messages, emails, offers or patient follow-ups and never changes a booking. Requires a user login with caoba:waitlist:write; service tokens and native agents cannot call it.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -10203,7 +10203,7 @@ export const commands = {
       ]
     },
     "title": "Look up Colmédica medical consultation authorizations by citizenship ID",
-    "description": "Read medical consultation authorizations directly from the connected IPS portal. These results do not establish coverage of individual laboratory tests.",
+    "description": "Read medical consultation authorizations from the connected IPS portal, with results cached for up to one hour. checkedAt is the original provider check time. These results do not establish coverage of individual laboratory tests.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -10965,7 +10965,7 @@ export const commands = {
       ]
     },
     "title": "Look up authorizations",
-    "description": "Request an HDI/Liberty authorization lookup by Colombian citizenship ID. The service returns HTTP 503 when unavailable. This does not indicate whether any authorizations exist.",
+    "description": "Request an HDI/Liberty authorization lookup by Colombian citizenship ID. HTTP 409 indicates a missing connection. HTTP 503 indicates the lookup is unavailable. This does not indicate whether any authorizations exist.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -20002,6 +20002,13 @@ export const commands = {
         "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
       {
+        "name": "includeReport",
+        "flag": "include-report",
+        "kind": "boolean",
+        "required": false,
+        "description": "Include the source columns and every row for the requested day only."
+      },
+      {
         "name": "date",
         "flag": "date",
         "kind": "string",
@@ -20017,6 +20024,10 @@ export const commands = {
           "pattern": "^\\d{3}$",
           "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
         },
+        "includeReport": {
+          "type": "boolean",
+          "description": "Include the source columns and every row for the requested day only."
+        },
         "date": {
           "type": "string",
           "format": "date",
@@ -20029,7 +20040,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List a day's appointment references",
-    "description": "Use this to get every patient with an appointment at a cost centre on one day, from SIIPS's daily report. Send the day, and the cost centre when the clinic has more than one. The answer lists the patients' document numbers once each, the day's appointments, and those whose patient has no readable document. It only reads.",
+    "description": "Use this to get every patient with an appointment at a cost centre on one day, from SIIPS's daily report. Send the day, and the cost centre when the clinic has more than one. The answer lists the patients' document numbers once each, the day's appointments, and those whose patient has no readable document. Set includeReport for the original columns and rows on that day. It only reads.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -20836,6 +20847,13 @@ export const commands = {
         "description": "Two to four histories of the same index to open at once, instead of historyId."
       },
       {
+        "name": "allowPrintedReport",
+        "flag": "allow-printed-report",
+        "kind": "boolean",
+        "required": false,
+        "description": "For one history only, allow a verified printable copy when the editor cannot resolve the template or admission."
+      },
+      {
         "name": "includeEvolutions",
         "flag": "include-evolutions",
         "kind": "boolean",
@@ -20867,6 +20885,10 @@ export const commands = {
           "maxItems": 4,
           "uniqueItems": true,
           "description": "Two to four histories of the same index to open at once, instead of historyId."
+        },
+        "allowPrintedReport": {
+          "type": "boolean",
+          "description": "For one history only, allow a verified printable copy when the editor cannot resolve the template or admission."
         },
         "includeEvolutions": {
           "type": "boolean",
@@ -39818,7 +39840,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/age-not-eligible"
+            "const": "https://docs.getarbol.com/problems/caoba/age-not-eligible"
           },
           "status": {
             "const": 409
@@ -40117,7 +40139,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/appointment-closed"
+            "const": "https://docs.getarbol.com/problems/caoba/appointment-closed"
           },
           "status": {
             "const": 409
@@ -40485,7 +40507,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/appointment-not-movable"
+            "const": "https://docs.getarbol.com/problems/caoba/appointment-not-movable"
           },
           "status": {
             "const": 409
@@ -40571,7 +40593,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/appointment-version-mismatch"
+            "const": "https://docs.getarbol.com/problems/caoba/appointment-version-mismatch"
           },
           "status": {
             "const": 409
@@ -40592,7 +40614,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/birth-date-required"
+            "const": "https://docs.getarbol.com/problems/caoba/birth-date-required"
           },
           "status": {
             "const": 409
@@ -42284,7 +42306,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/duration-change-off"
+            "const": "https://docs.getarbol.com/problems/caoba/duration-change-off"
           },
           "status": {
             "const": 400
@@ -42305,7 +42327,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/duration-not-allowed"
+            "const": "https://docs.getarbol.com/problems/caoba/duration-not-allowed"
           },
           "status": {
             "const": 400
@@ -43161,7 +43183,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/hold-not-active"
+            "const": "https://docs.getarbol.com/problems/caoba/hold-not-active"
           },
           "status": {
             "const": 409
@@ -43203,7 +43225,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/invalid-appointment-intake"
+            "const": "https://docs.getarbol.com/problems/caoba/invalid-appointment-intake"
           },
           "status": {
             "const": 400
@@ -43224,7 +43246,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/invalid-availability-window"
+            "const": "https://docs.getarbol.com/problems/caoba/invalid-availability-window"
           },
           "status": {
             "const": 409
@@ -43245,7 +43267,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/invalid-hold-payload"
+            "const": "https://docs.getarbol.com/problems/caoba/invalid-hold-payload"
           },
           "status": {
             "const": 409
@@ -43311,7 +43333,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/invalid-slot-token"
+            "const": "https://docs.getarbol.com/problems/caoba/invalid-slot-token"
           },
           "status": {
             "const": 409
@@ -43332,7 +43354,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/invalid-window"
+            "const": "https://docs.getarbol.com/problems/caoba/invalid-window"
           },
           "status": {
             "const": 400
@@ -44212,7 +44234,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/offering-version-mismatch"
+            "const": "https://docs.getarbol.com/problems/caoba/offering-version-mismatch"
           },
           "status": {
             "const": 409
@@ -44341,7 +44363,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/payer-staff-only"
+            "const": "https://docs.getarbol.com/problems/caoba/payer-staff-only"
           },
           "status": {
             "const": 409
@@ -44416,7 +44438,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/record-not-found"
+            "const": "https://docs.getarbol.com/problems/caoba/record-not-found"
           },
           "status": {
             "const": 404
@@ -44955,7 +44977,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/resource-capacity-exceeded"
+            "const": "https://docs.getarbol.com/problems/caoba/resource-capacity-exceeded"
           },
           "status": {
             "const": 409
@@ -45003,7 +45025,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/resource-version-mismatch"
+            "const": "https://docs.getarbol.com/problems/caoba/resource-version-mismatch"
           },
           "status": {
             "const": 409
@@ -45024,7 +45046,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/schedule-changed"
+            "const": "https://docs.getarbol.com/problems/caoba/schedule-changed"
           },
           "status": {
             "const": 409
@@ -45045,7 +45067,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/schedule-rule-agenda-mismatch"
+            "const": "https://docs.getarbol.com/problems/caoba/schedule-rule-agenda-mismatch"
           },
           "status": {
             "const": 409
@@ -45066,7 +45088,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/schedule-rule-expected-version-required"
+            "const": "https://docs.getarbol.com/problems/caoba/schedule-rule-expected-version-required"
           },
           "status": {
             "const": 409
@@ -45246,7 +45268,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/schedule-rule-version-mismatch"
+            "const": "https://docs.getarbol.com/problems/caoba/schedule-rule-version-mismatch"
           },
           "status": {
             "const": 409
@@ -45267,7 +45289,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/schedule-rules-changed"
+            "const": "https://docs.getarbol.com/problems/caoba/schedule-rules-changed"
           },
           "status": {
             "const": 409
@@ -45660,7 +45682,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/service-capacity-exceeded"
+            "const": "https://docs.getarbol.com/problems/caoba/service-capacity-exceeded"
           },
           "status": {
             "const": 409
@@ -45681,7 +45703,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/service-changed"
+            "const": "https://docs.getarbol.com/problems/caoba/service-changed"
           },
           "status": {
             "const": 409
@@ -45729,7 +45751,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/service-version-mismatch"
+            "const": "https://docs.getarbol.com/problems/caoba/service-version-mismatch"
           },
           "status": {
             "const": 409
@@ -45833,7 +45855,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/slot-required"
+            "const": "https://docs.getarbol.com/problems/caoba/slot-required"
           },
           "status": {
             "const": 409
@@ -45854,7 +45876,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/study-length-not-offered"
+            "const": "https://docs.getarbol.com/problems/caoba/study-length-not-offered"
           },
           "status": {
             "const": 400
@@ -47040,7 +47062,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/waitlist-entry-version-mismatch"
+            "const": "https://docs.getarbol.com/problems/caoba/waitlist-entry-version-mismatch"
           },
           "status": {
             "const": 409
@@ -47061,7 +47083,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/waitlist-resource-ambiguous"
+            "const": "https://docs.getarbol.com/problems/caoba/waitlist-resource-ambiguous"
           },
           "status": {
             "const": 400
@@ -47082,7 +47104,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/waitlist-resource-unavailable"
+            "const": "https://docs.getarbol.com/problems/caoba/waitlist-resource-unavailable"
           },
           "status": {
             "const": 400
@@ -47103,7 +47125,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/agenda/waitlist-service-unavailable"
+            "const": "https://docs.getarbol.com/problems/caoba/waitlist-service-unavailable"
           },
           "status": {
             "const": 400
@@ -89700,6 +89722,27 @@ export const schemaComponents = {
       }
     ]
   },
+  "LibertyHdiConnectionNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/LibertyHdiProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/liberty-hdi/connection-not-found"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "CONNECTION_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
   "LibertyHdiRequestTooLargeProblem": {
     "allOf": [
       {
@@ -104504,6 +104547,34 @@ export const schemaComponents = {
         "format": "date",
         "description": "The day."
       },
+      "report": {
+        "type": "object",
+        "required": [
+          "columns",
+          "rows"
+        ],
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Column headings in source order."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Source cells in order for the requested day."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The verified daily export. Empty cells and repeated rows are significant."
+      },
       "documents": {
         "type": "array",
         "items": {
@@ -104646,6 +104717,27 @@ export const schemaComponents = {
           },
           "code": {
             "const": "APPOINTMENT_REQUEST_EXISTS"
+          }
+        }
+      }
+    ]
+  },
+  "VisoftAppointmentYearUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/VisoftProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/visoft/appointment-year-unavailable"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "APPOINTMENT_YEAR_UNAVAILABLE"
           }
         }
       }
@@ -105252,6 +105344,16 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/VisoftClinicalHistoryIndexEntry",
         "description": "One history in the affiliate's index."
       },
+      "printedScope": {
+        "type": "string",
+        "const": "base-with-evolutions",
+        "description": "Base history with evolutions and epicrisis only. Other components are not confirmed."
+      },
+      "printedReport": {
+        "type": "string",
+        "maxLength": 910000,
+        "description": "A verified SIIPS PDF in base64 with the automatic print dialog removed. Provided instead of structured fields only when requested."
+      },
       "fields": {
         "type": "array",
         "items": {
@@ -105597,6 +105699,10 @@ export const schemaComponents = {
         "maxItems": 4,
         "uniqueItems": true,
         "description": "Two to four histories of the same index to open at once, instead of historyId."
+      },
+      "allowPrintedReport": {
+        "type": "boolean",
+        "description": "For one history only, allow a verified printable copy when the editor cannot resolve the template or admission."
       },
       "includeEvolutions": {
         "type": "boolean",
@@ -129125,6 +129231,10 @@ export const schemaComponents = {
         "pattern": "^\\d{3}$",
         "description": "One of the clinic's cost centres, as getting the clinic lists them. Optional when the clinic has a default one."
       },
+      "includeReport": {
+        "type": "boolean",
+        "description": "Include the source columns and every row for the requested day only."
+      },
       "date": {
         "type": "string",
         "format": "date",
@@ -129516,6 +129626,10 @@ export const schemaComponents = {
         "maxItems": 4,
         "uniqueItems": true,
         "description": "Two to four histories of the same index to open at once, instead of historyId."
+      },
+      "allowPrintedReport": {
+        "type": "boolean",
+        "description": "For one history only, allow a verified printable copy when the editor cannot resolve the template or admission."
       },
       "includeEvolutions": {
         "type": "boolean",
