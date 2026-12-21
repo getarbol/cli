@@ -1,8 +1,8 @@
 {
   "formatVersion": 7,
-  "release": "ad398670d308",
-  "openapiSha256": "638513d86ab77e8b61ee98be0044a5e141d1521ad46de75c7090d8e502c95fbc",
-  "openapiContentSha256": "f1a87117dcf519c99a807cf1d5c2f7cd4673e7e90a61aef1276640def66d6f42",
+  "release": "fde024afac46",
+  "openapiSha256": "37214d75ffb1f0d3d35c8a5b60846d033525ae50b4da8e23d0d2c4100f9c3b03",
+  "openapiContentSha256": "3618775eef29369a38a0a432df83af3bf66fc36a274ae08b421b6810f1ffbce4",
   "forge": {
     "package": "@cloudflare/forge",
     "version": "0.5.0"
@@ -13,11 +13,11 @@
   "outputs": [
     {
       "path": "src/generated/commands.ts",
-      "sha256": "a53c72b578ab440f374179a8765c6e027ab763e4a8fe15f68c964bc7ee3396a3"
+      "sha256": "74a4b29b79d2525168403920374f07fbf12c5124bc8c4cbf8e09af0b2f3850ac"
     },
     {
       "path": "src/generated/result-schemas.ts",
-      "sha256": "4cc734027d5233686e6e0b2defcbfa3a5f9d253aa5a62cbc0d931b83ea4bf6cb"
+      "sha256": "d4e314e744f3a0b0316b7e2ba82ba58cb888f95143bf7528850f9b9cb46bacee"
     }
   ]
 }

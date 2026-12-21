@@ -12157,6 +12157,77 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations oficlinic export-rips-period": {
+    "operation": "integrations.oficlinic.exportRipsPeriod",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "oficlinic:clinical-history:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "oficlinic",
+      "exportRipsPeriod"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "from",
+        "flag": "from",
+        "kind": "string",
+        "required": true,
+        "description": "Inclusive invoice date in Colombia, YYYY-MM-DD."
+      },
+      {
+        "name": "to",
+        "flag": "to",
+        "kind": "string",
+        "required": true,
+        "description": "Inclusive invoice date in Colombia, YYYY-MM-DD."
+      },
+      {
+        "name": "after",
+        "flag": "after",
+        "kind": "string",
+        "required": false,
+        "description": "Last billing client returned for the same period. Omit on the first page."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Inclusive invoice date in Colombia, YYYY-MM-DD."
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Inclusive invoice date in Colombia, YYYY-MM-DD."
+        },
+        "after": {
+          "type": "string",
+          "pattern": "^[0-9]{1,12}$",
+          "description": "Last billing client returned for the same period. Omit on the first page."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "title": "Create a rip",
+    "description": "Export the connected provider's RIPS 3374 and 2275 archives by inclusive billing dates (up to 31 days). Requires enabled billing access and clinical export consent. Each page covers one billing client. Repeat with next as after until null. A partial page is not a complete JSON export.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations oficlinic get-appointment-report": {
     "operation": "integrations.oficlinic.getAppointmentReport",
     "bareResponse": true,
@@ -92542,6 +92613,31 @@ export const schemaComponents = {
       }
     ]
   },
+  "OficlinicExportRipsPeriodBody": {
+    "type": "object",
+    "required": [
+      "from",
+      "to"
+    ],
+    "properties": {
+      "from": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Inclusive invoice date in Colombia, YYYY-MM-DD."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Inclusive invoice date in Colombia, YYYY-MM-DD."
+      },
+      "after": {
+        "type": "string",
+        "pattern": "^[0-9]{1,12}$",
+        "description": "Last billing client returned for the same period. Omit on the first page."
+      }
+    },
+    "additionalProperties": false
+  },
   "OficlinicForbiddenProblem": {
     "allOf": [
       {
@@ -92881,6 +92977,94 @@ export const schemaComponents = {
         "$ref": "#/components/schemas/OficlinicPatientNotFound"
       }
     ]
+  },
+  "OficlinicOficlinicBillingExport": {
+    "type": "object",
+    "required": [
+      "from",
+      "to",
+      "client",
+      "next",
+      "txt",
+      "json",
+      "invoices",
+      "transactions",
+      "status"
+    ],
+    "properties": {
+      "from": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Inclusive invoice date in Colombia, YYYY-MM-DD."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Inclusive invoice date in Colombia, YYYY-MM-DD."
+      },
+      "client": {
+        "type": "string",
+        "description": "Billing client code in this connection."
+      },
+      "next": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Use as after for the next client. Null at the end."
+      },
+      "txt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Original provider ZIP encoded in base64."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "json": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Original provider ZIP encoded in base64."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "invoices": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "transactions": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "empty"
+          },
+          {
+            "type": "string",
+            "const": "available"
+          },
+          {
+            "type": "string",
+            "const": "partial"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
   },
   "OficlinicOutcomeUnknownProblem": {
     "allOf": [
@@ -126451,6 +126635,31 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "IntegrationsOficlinicExportRipsPeriodInput": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Inclusive invoice date in Colombia, YYYY-MM-DD."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "description": "Inclusive invoice date in Colombia, YYYY-MM-DD."
+      },
+      "after": {
+        "type": "string",
+        "pattern": "^[0-9]{1,12}$",
+        "description": "Last billing client returned for the same period. Omit on the first page."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "from",
+      "to"
+    ]
   },
   "IntegrationsOficlinicSearchServicesInput": {
     "type": "object",

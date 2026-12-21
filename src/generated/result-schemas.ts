@@ -282,6 +282,9 @@ export const resultSchemas: Record<string, object> = {
   "integrations.oficlinic.createPatient": {
     "$ref": "#/components/schemas/OficlinicPatientRegistration"
   },
+  "integrations.oficlinic.exportRipsPeriod": {
+    "$ref": "#/components/schemas/OficlinicOficlinicBillingExport"
+  },
   "integrations.oficlinic.getAppointmentReport": {
     "$ref": "#/components/schemas/OficlinicAppointmentReport"
   },
