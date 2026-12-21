@@ -27,12 +27,11 @@ function documents(client: object = CLIENT) {
 }
 
 describe('discovery', () => {
-  test('discovers new and existing production logins on Uva without moving saved sessions', async () => {
+  test('discovers production logins on Uva, or on ARBOL_SIGN_IN_URL', async () => {
     const { fetcher, requests } = documents();
-    const legacy = 'https://api.getarbol.com';
     expect(chosenSignIn({})).toBe(API);
     expect(chosenSignIn({ ARBOL_SIGN_IN_URL: 'https://custom.example' })).toBe('https://custom.example');
-    expect((await discover(legacy, fetcher)).api).toBe(legacy);
+    expect((await discover(API, fetcher)).api).toBe(API);
     expect(requests.map(({ url }) => url)).toEqual([API + '/.well-known/oauth-client/arbol-cli']);
   });
 
@@ -65,7 +64,7 @@ describe('discovery', () => {
     for (const issuer of [
       undefined,
       'https://mango.getarbol.com.example.org/user_management/client_01ENVIRONMENT',
-      'https://id.getarbol.com',
+      'https://auth.getarbol.com',
       'https://untrusted.invalid/user_management/client_01ENVIRONMENT',
       'http://mango.getarbol.com/user_management/client_01ENVIRONMENT',
       'https://user@mango.getarbol.com/user_management/client_01ENVIRONMENT',

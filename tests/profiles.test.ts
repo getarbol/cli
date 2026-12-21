@@ -23,7 +23,7 @@ const LOGIN: Profile = {
   auth: {
     issuer: 'https://api.workos.com/user_management/client_01ENVIRONMENT',
     clientId: 'client_01ARBOLCLI',
-    api: 'https://api.getarbol.com',
+    api: 'https://uva.getarbol.com',
   },
 };
 describe('profiles', () => {

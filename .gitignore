@@ -2,5 +2,5 @@ node_modules/
 dist/
 # The CLI plugin compiled to WebAssembly by `bun run generate`.
 .forge/
-# Downloaded at generation time from https://api.getarbol.com/openapi.json; package.json's version names it.
+# Downloaded at generation time from https://uva.getarbol.com/openapi.json (`bun run openapi`); src/generated/generation.json records its release.
 openapi.json

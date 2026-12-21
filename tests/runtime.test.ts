@@ -68,7 +68,7 @@ const UVA = 'https://uva.getarbol.com';
 const auth = {
   issuer: 'https://api.workos.com/user_management/client_env',
   clientId: 'client_cli',
-  api: 'https://api.getarbol.com',
+  api: 'https://uva.getarbol.com',
 };
 
 test('every namespace Uva publishes is reachable, by its operation ids', async () => {
