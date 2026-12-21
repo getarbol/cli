@@ -24256,6 +24256,127 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "manglar submit-rips-period": {
+    "operation": "manglar.submitRipsPeriod",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:inbox:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "submitRipsPeriod"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "source",
+        "flag": "source",
+        "kind": "string",
+        "required": true,
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      {
+        "name": "from",
+        "flag": "from",
+        "kind": "string",
+        "required": true,
+        "description": "Inclusive billing date."
+      },
+      {
+        "name": "to",
+        "flag": "to",
+        "kind": "string",
+        "required": true,
+        "description": "Inclusive billing date."
+      },
+      {
+        "name": "archive",
+        "flag": "archive",
+        "kind": "string",
+        "required": false,
+        "description": "SHA-256 of an existing source archive."
+      },
+      {
+        "name": "txt",
+        "flag": "txt",
+        "kind": "string",
+        "required": false,
+        "description": "Base64-encoded RIPS ZIP."
+      },
+      {
+        "name": "json",
+        "flag": "json",
+        "kind": "string",
+        "required": false,
+        "description": "Base64-encoded RIPS ZIP."
+      },
+      {
+        "name": "offset",
+        "flag": "offset",
+        "kind": "integer",
+        "required": false,
+        "description": ""
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,31}$",
+          "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Inclusive billing date."
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Inclusive billing date."
+        },
+        "archive": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 of an existing source archive."
+        },
+        "txt": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 6500000,
+          "description": "Base64-encoded RIPS ZIP."
+        },
+        "json": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 6500000,
+          "description": "Base64-encoded RIPS ZIP."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "from",
+        "to"
+      ]
+    },
+    "title": "Period rips",
+    "description": "Index a billing export, using the 3374 invoice for payer and contract evidence. Supply txt plus optional json, or the digest of a TXT archive already stored under this source. Repeat at nextOffset until null. Replays reuse the same receipts. Only matched, previously unseen transactions enter clinical projections.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "manglar take-cut": {
     "operation": "manglar.takeCut",
     "bareResponse": true,
@@ -56531,6 +56652,73 @@ export const schemaComponents = {
       }
     ]
   },
+  "ManglarRipsPeriodReceipt": {
+    "type": "object",
+    "required": [
+      "receipts",
+      "nextOffset",
+      "rows",
+      "invoices",
+      "payers",
+      "contracts",
+      "matched",
+      "projected",
+      "prior",
+      "unmatched"
+    ],
+    "properties": {
+      "receipts": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarBatchReceipt"
+        }
+      },
+      "nextOffset": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "rows": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "invoices": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "payers": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "contracts": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "matched": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "projected": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "prior": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "unmatched": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarRipsReceipt": {
     "type": "object",
     "required": [
@@ -57668,6 +57856,54 @@ export const schemaComponents = {
         },
         "minItems": 1,
         "maxItems": 20000
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarSubmitRipsPeriodBody": {
+    "type": "object",
+    "required": [
+      "source",
+      "from",
+      "to"
+    ],
+    "properties": {
+      "source": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$",
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "Inclusive billing date."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "Inclusive billing date."
+      },
+      "archive": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$",
+        "description": "SHA-256 of an existing source archive."
+      },
+      "txt": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 6500000,
+        "description": "Base64-encoded RIPS ZIP."
+      },
+      "json": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 6500000,
+        "description": "Base64-encoded RIPS ZIP."
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 999999
       }
     },
     "additionalProperties": false
@@ -115448,6 +115684,54 @@ export const schemaComponents = {
       "source",
       "idempotencyKey",
       "rips"
+    ]
+  },
+  "ManglarSubmitRipsPeriodInput": {
+    "type": "object",
+    "properties": {
+      "source": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$",
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      "from": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "Inclusive billing date."
+      },
+      "to": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "Inclusive billing date."
+      },
+      "archive": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$",
+        "description": "SHA-256 of an existing source archive."
+      },
+      "txt": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 6500000,
+        "description": "Base64-encoded RIPS ZIP."
+      },
+      "json": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 6500000,
+        "description": "Base64-encoded RIPS ZIP."
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 999999
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "source",
+      "from",
+      "to"
     ]
   },
   "ManglarRunSavedQueryInput": {

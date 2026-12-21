@@ -568,6 +568,9 @@ export const resultSchemas: Record<string, object> = {
   "manglar.submitRips": {
     "$ref": "#/components/schemas/ManglarRipsReceipt"
   },
+  "manglar.submitRipsPeriod": {
+    "$ref": "#/components/schemas/ManglarRipsPeriodReceipt"
+  },
   "manglar.takeCut": {
     "$ref": "#/components/schemas/ManglarCutReceipt"
   },
