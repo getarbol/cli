@@ -23,7 +23,7 @@ test('a WorkOS device sign-in keeps only the signed organization, serializes rot
   const config = {
     issuer: `${origin}/user_management/client_01ENVIRONMENT`,
     clientId: 'client_01ARBOLCLI',
-    api: 'https://api.getarbol.com',
+    api: 'https://uva.getarbol.com',
   };
   const credentials = new Credentials(config, { profile: 'default', store, root: directory });
   const pair = await crypto.subtle.generateKey(

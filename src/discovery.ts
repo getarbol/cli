@@ -1,4 +1,4 @@
-import { DEFAULT_SIGN_IN, origin, type AuthConfig } from './config';
+import { origin, type AuthConfig } from './config';
 
 /** The CLI's WorkOS application, which the API publishes as client metadata (RFC 7591) and its issuer. */
 const CLIENT_METADATA = '/.well-known/oauth-client/arbol-cli';
@@ -74,10 +74,7 @@ export function workosEndpoints(issuer: unknown) {
  */
 export async function discover(api: string, fetcher: typeof fetch = fetch): Promise<AuthConfig> {
   const base = origin(api);
-  // The origin is part of an existing profile's keychain identity. Keep it
-  // stable while reading its public metadata from the replacement host.
-  const publisher = base === 'https://api.getarbol.com' ? DEFAULT_SIGN_IN : base;
-  const url = `${publisher}${CLIENT_METADATA}`;
+  const url = `${base}${CLIENT_METADATA}`;
   const client = await document(url, fetcher);
   const { client_id: clientId, issuer, grant_types: grants } = client;
   if (typeof issuer !== 'string' || !workosEndpoints(issuer)) {
