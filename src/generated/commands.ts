@@ -10305,6 +10305,53 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations colmedica lookup-authorizations": {
+    "operation": "integrations.colmedica.lookupAuthorizations",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "colmedica:authorizations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "colmedica",
+      "lookupAuthorizations"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Colombian cédula de ciudadanía (CC), digits only."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentNumber": {
+          "type": "string",
+          "title": "Citizenship ID",
+          "description": "Colombian cédula de ciudadanía (CC), digits only.",
+          "pattern": "^[1-9][0-9]{0,9}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentNumber"
+      ]
+    },
+    "title": "Look up Colmédica medical consultation authorizations by citizenship ID",
+    "description": "Read medical consultation authorizations directly from the connected IPS portal. These results do not establish coverage of individual laboratory tests.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations coomeva lookup-authorizations": {
     "operation": "integrations.coomeva.lookupAuthorizations",
     "bareResponse": true,
@@ -13139,11 +13186,12 @@ export const commands = {
         "flag": "section",
         "kind": "string",
         "required": true,
-        "description": "Check eligibility without reading records, scan directory rows, or read linked clinical records.",
+        "description": "Check eligibility without reading records, read today’s Colombian agenda, scan directory rows, or read linked clinical records.",
         "choices": [
           "authorization",
           "directory",
-          "charts"
+          "charts",
+          "agenda"
         ]
       },
       {
@@ -13190,9 +13238,13 @@ export const commands = {
             {
               "type": "string",
               "const": "charts"
+            },
+            {
+              "type": "string",
+              "const": "agenda"
             }
           ],
-          "description": "Check eligibility without reading records, scan directory rows, or read linked clinical records."
+          "description": "Check eligibility without reading records, read today’s Colombian agenda, scan directory rows, or read linked clinical records."
         },
         "cursor": {
           "type": "string",
@@ -13229,7 +13281,7 @@ export const commands = {
       "additionalProperties": false
     },
     "title": "List clinical exports",
-    "description": "Read a consented clinical export for the connected organization. Follow pageInfo.nextCursor until null. Each page contains one batch. Repeat scans to detect corrections. Includes directory rows without appointments and chart originals, evolutions and linked projections. Does not certify order grids, template catalogs or file contents.",
+    "description": "Read a consented clinical export for the connected organization. Follow pageInfo.nextCursor until null. Each page contains one batch. Repeat scans to detect corrections. Agenda returns the current Colombian day in one batch. Includes directory rows without appointments and chart originals, evolutions and linked projections. Does not certify order grids, template catalogs or file contents.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -14806,11 +14858,11 @@ export const commands = {
         "description": "The IPS the account works in, as e-Oficlinic numbers it."
       },
       {
-        "name": "manglarClinicalSync",
-        "flag": "manglar-clinical-sync",
+        "name": "clinicalExportEnabled",
+        "flag": "clinical-export-enabled",
         "kind": "boolean",
         "required": false,
-        "description": "Whether the clinic allows this account's records to be sent to Manglar, Arbol's clinical warehouse, every night. Off unless ticked; the title is the consent the clinic reads."
+        "description": "Whether the clinic authorized its backend to export clinical records. Off by default."
       }
     ],
     "inputSchema": {
@@ -14870,10 +14922,10 @@ export const commands = {
           "title": "Código de la IPS",
           "description": "The IPS the account works in, as e-Oficlinic numbers it."
         },
-        "manglarClinicalSync": {
+        "clinicalExportEnabled": {
           "type": "boolean",
-          "title": "Autorizo enviar automáticamente a Manglar los datos de esta cuenta de e-Oficlinic: profesionales, servicios, pagadores, contratos, citas con los datos de los pacientes e historias clínicas. Puedo retirar este permiso volviendo a conectar la cuenta sin marcar esta opción, o desconectándola en Nido.",
-          "description": "Whether the clinic allows this account's records to be sent to Manglar, Arbol's clinical warehouse, every night. Off unless ticked; the title is the consent the clinic reads."
+          "title": "Autorizo al backend de mi clínica a consultar periódicamente los datos de agenda, pacientes e historias clínicas de esta conexión para sincronizar el almacén clínico de Arbol. Puedo revocar el permiso en Nido.",
+          "description": "Whether the clinic authorized its backend to export clinical records. Off by default."
         }
       },
       "additionalProperties": false,
@@ -86962,6 +87014,484 @@ export const schemaComponents = {
       }
     ]
   },
+  "ColmedicaLookupAuthorizationsBody": {
+    "type": "object",
+    "required": [
+      "documentNumber"
+    ],
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "title": "Citizenship ID",
+        "description": "Colombian cédula de ciudadanía (CC), digits only.",
+        "pattern": "^[1-9][0-9]{0,9}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "ColmedicaLookupAuthorizationsResult": {
+    "type": "object",
+    "required": [
+      "authorizations",
+      "checkedAt",
+      "outcome",
+      "source",
+      "authorizationType"
+    ],
+    "properties": {
+      "authorizations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "authorizationNumber",
+            "issuedOn",
+            "validity"
+          ],
+          "properties": {
+            "authorizationNumber": {
+              "type": "string",
+              "title": "Authorization number",
+              "pattern": "^[0-9]{8}$"
+            },
+            "issuedOn": {
+              "type": "string",
+              "title": "Issue date",
+              "format": "date"
+            },
+            "validity": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "vigente"
+                },
+                {
+                  "type": "string",
+                  "const": "sin_informar"
+                }
+              ],
+              "title": "Validity",
+              "description": "Only the green indicator within 60 days confirms validity."
+            }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "title": "Medical consultation authorizations"
+      },
+      "checkedAt": {
+        "type": "string",
+        "title": "Time checked",
+        "format": "date-time"
+      },
+      "outcome": {
+        "type": "string",
+        "const": "authorizations_found"
+      },
+      "source": {
+        "type": "string",
+        "const": "provider"
+      },
+      "authorizationType": {
+        "type": "string",
+        "const": "medical_consultation"
+      }
+    },
+    "additionalProperties": false
+  },
+  "ColmedicaInvalidInputProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "INVALID_INPUT"
+          },
+          "errors": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "pointer",
+                "detail"
+              ],
+              "properties": {
+                "pointer": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaProblem": {
+    "type": "object",
+    "required": [
+      "type",
+      "status",
+      "title",
+      "code"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "format": "uri"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "type": "integer",
+        "minimum": 400,
+        "maximum": 599
+      },
+      "code": {
+        "type": "string"
+      },
+      "detail": {
+        "type": "string"
+      },
+      "instance": {
+        "type": "string",
+        "format": "uri-reference"
+      }
+    }
+  },
+  "ColmedicaUnauthorizedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
+          },
+          "status": {
+            "const": 401
+          },
+          "code": {
+            "const": "UNAUTHORIZED"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaForbiddenProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
+          },
+          "status": {
+            "const": 403
+          },
+          "code": {
+            "const": "FORBIDDEN"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaInteractiveCheckRequiredProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/colmedica/interactive-check-required"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "INTERACTIVE_CHECK_REQUIRED"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaConnectionNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/colmedica/connection-not-found"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "CONNECTION_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaConnectionReviewRequiredProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/colmedica/connection-review-required"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "CONNECTION_REVIEW_REQUIRED"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaConnectionBusyProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/colmedica/connection-busy"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "CONNECTION_BUSY"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaRequestTooLargeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/request-too-large"
+          },
+          "status": {
+            "const": 413
+          },
+          "code": {
+            "const": "REQUEST_TOO_LARGE"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaUnsupportedMediaTypeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/unsupported-media-type"
+          },
+          "status": {
+            "const": 415
+          },
+          "code": {
+            "const": "UNSUPPORTED_MEDIA_TYPE"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaRateLimitedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
+          },
+          "status": {
+            "const": 429
+          },
+          "code": {
+            "const": "RATE_LIMITED"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaInternalErrorProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
+          },
+          "status": {
+            "const": 500
+          },
+          "code": {
+            "const": "INTERNAL_ERROR"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaOutcomeUnknownProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "OUTCOME_UNKNOWN"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaAuthorizationsUnresolvedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/colmedica/authorizations-unresolved"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "AUTHORIZATIONS_UNRESOLVED"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaAccessUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/colmedica/access-unavailable"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "ACCESS_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaUpstreamUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "UPSTREAM_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "ColmedicaUpstreamTimeoutProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
+          },
+          "status": {
+            "const": 504
+          },
+          "code": {
+            "const": "UPSTREAM_TIMEOUT"
+          }
+        }
+      }
+    ]
+  },
   "MedplusLookupAuthorizationsBody": {
     "type": "object",
     "required": [
@@ -94374,7 +94904,7 @@ export const schemaComponents = {
           "companyId",
           "siteId",
           "ipsId",
-          "manglarClinicalSync"
+          "clinicalExportEnabled"
         ],
         "properties": {
           "generalUsername": {
@@ -94420,9 +94950,9 @@ export const schemaComponents = {
             "pattern": "^[0-9]{1,9}$",
             "description": "A code of the provider's own catalogs, digits only."
           },
-          "manglarClinicalSync": {
+          "clinicalExportEnabled": {
             "type": "boolean",
-            "description": "Whether the clinic allowed this account's records to be sent to Manglar every night."
+            "description": "Whether the clinic authorized its backend to export clinical records. Off by default."
           }
         },
         "additionalProperties": false,
@@ -94497,10 +95027,10 @@ export const schemaComponents = {
         "title": "Código de la IPS",
         "description": "The IPS the account works in, as e-Oficlinic numbers it."
       },
-      "manglarClinicalSync": {
+      "clinicalExportEnabled": {
         "type": "boolean",
-        "title": "Autorizo enviar automáticamente a Manglar los datos de esta cuenta de e-Oficlinic: profesionales, servicios, pagadores, contratos, citas con los datos de los pacientes e historias clínicas. Puedo retirar este permiso volviendo a conectar la cuenta sin marcar esta opción, o desconectándola en Nido.",
-        "description": "Whether the clinic allows this account's records to be sent to Manglar, Arbol's clinical warehouse, every night. Off unless ticked; the title is the consent the clinic reads."
+        "title": "Autorizo al backend de mi clínica a consultar periódicamente los datos de agenda, pacientes e historias clínicas de esta conexión para sincronizar el almacén clínico de Arbol. Puedo revocar el permiso en Nido.",
+        "description": "Whether the clinic authorized its backend to export clinical records. Off by default."
       }
     },
     "additionalProperties": false
@@ -122859,6 +123389,21 @@ export const schemaComponents = {
       "documentNumber"
     ]
   },
+  "IntegrationsColmedicaLookupAuthorizationsInput": {
+    "type": "object",
+    "properties": {
+      "documentNumber": {
+        "type": "string",
+        "title": "Citizenship ID",
+        "description": "Colombian cédula de ciudadanía (CC), digits only.",
+        "pattern": "^[1-9][0-9]{0,9}$"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "documentNumber"
+    ]
+  },
   "IntegrationsMedplusLookupAuthorizationsInput": {
     "type": "object",
     "properties": {
@@ -124185,9 +124730,13 @@ export const schemaComponents = {
           {
             "type": "string",
             "const": "charts"
+          },
+          {
+            "type": "string",
+            "const": "agenda"
           }
         ],
-        "description": "Check eligibility without reading records, scan directory rows, or read linked clinical records."
+        "description": "Check eligibility without reading records, read today’s Colombian agenda, scan directory rows, or read linked clinical records."
       },
       "cursor": {
         "type": "string",
@@ -124439,10 +124988,10 @@ export const schemaComponents = {
         "title": "Código de la IPS",
         "description": "The IPS the account works in, as e-Oficlinic numbers it."
       },
-      "manglarClinicalSync": {
+      "clinicalExportEnabled": {
         "type": "boolean",
-        "title": "Autorizo enviar automáticamente a Manglar los datos de esta cuenta de e-Oficlinic: profesionales, servicios, pagadores, contratos, citas con los datos de los pacientes e historias clínicas. Puedo retirar este permiso volviendo a conectar la cuenta sin marcar esta opción, o desconectándola en Nido.",
-        "description": "Whether the clinic allows this account's records to be sent to Manglar, Arbol's clinical warehouse, every night. Off unless ticked; the title is the consent the clinic reads."
+        "title": "Autorizo al backend de mi clínica a consultar periódicamente los datos de agenda, pacientes e historias clínicas de esta conexión para sincronizar el almacén clínico de Arbol. Puedo revocar el permiso en Nido.",
+        "description": "Whether the clinic authorized its backend to export clinical records. Off by default."
       }
     },
     "additionalProperties": false,
