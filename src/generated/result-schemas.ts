@@ -511,6 +511,9 @@ export const resultSchemas: Record<string, object> = {
   "manglar.getPatientSummary": {
     "$ref": "#/components/schemas/ManglarPatientSummary"
   },
+  "manglar.getRipsUpload": {
+    "$ref": "#/components/schemas/ManglarRipsUploadDetail"
+  },
   "manglar.getSender": {
     "$ref": "#/components/schemas/ManglarGetSenderResult"
   },
@@ -525,6 +528,9 @@ export const resultSchemas: Record<string, object> = {
   },
   "manglar.listPatientTimeline": {
     "$ref": "#/components/schemas/ManglarTimelineEntryPage"
+  },
+  "manglar.listRipsUploads": {
+    "$ref": "#/components/schemas/ManglarRipsUploadPage"
   },
   "manglar.listSavedQueries": {
     "$ref": "#/components/schemas/ManglarSavedQueryList"
@@ -579,6 +585,9 @@ export const resultSchemas: Record<string, object> = {
   },
   "manglar.takeCut": {
     "$ref": "#/components/schemas/ManglarCutReceipt"
+  },
+  "manglar.uploadRips": {
+    "$ref": "#/components/schemas/ManglarRipsUpload"
   },
   "raiz.authorizeMcpServer": {
     "$ref": "#/components/schemas/RaizAuthorizeMcpServerResult"

@@ -22546,6 +22546,43 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "manglar get-rips-upload": {
+    "operation": "manglar.getRipsUpload",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:inbox:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "getRipsUpload"
+    ],
+    "pathField": "uploadId",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "uploadId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "description": "The upload, as a UUID the page makes once: every request of the same upload carries it."
+        }
+      },
+      "required": [
+        "uploadId"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get a rips upload",
+    "description": "Read one upload a person made in Manglar's own page: when, who, how many users and services of each kind it stored, and its invoices, up to 200, with their counts. No patient data. What could not be stored is not recorded.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "manglar get-sender": {
     "operation": "manglar.getSender",
     "bareResponse": true,
@@ -22893,6 +22930,124 @@ export const commands = {
     },
     "title": "Get patient timeline",
     "description": "List one patient's timeline, newest first: each attention, diagnosis, order, result, appointment and conversation once, however many of the organization's systems stated it, with its kind, code, time, site, payer, encounter and the objects that stated it. Rebuilt every hour. Covers the newest 500 events. Pass pageInfo.nextCursor as cursor for more.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar list-rips-uploads": {
+    "operation": "manglar.listRipsUploads",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:inbox:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "listRipsUploads"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "search",
+        "flag": "search",
+        "kind": "string",
+        "required": false,
+        "description": "Part of an invoice or note number; spaces, dots and dashes ignored."
+      },
+      {
+        "name": "mine",
+        "flag": "mine",
+        "kind": "boolean",
+        "required": false,
+        "description": "Only what the caller uploaded. Everyone when absent."
+      },
+      {
+        "name": "days",
+        "flag": "days",
+        "kind": "integer",
+        "required": false,
+        "description": "Only the last days, in Bogotá, counting today: 1 is today. Any day when absent."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "search": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Part of an invoice or note number; spaces, dots and dashes ignored."
+        },
+        "mine": {
+          "type": "boolean",
+          "description": "Only what the caller uploaded. Everyone when absent."
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 366,
+          "description": "Only the last days, in Bogotá, counting today: 1 is today. Any day when absent."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List rips uploads",
+    "description": "List what people uploaded in Manglar's own page for the organization, newest first: when, who, how many invoices each upload stored, and up to two of its invoice numbers. Nothing a system sends through the API is here. Covers the newest 500 uploads the filters keep. Pass pageInfo.nextCursor with the same filters for more.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -23926,6 +24081,29 @@ export const commands = {
           "minimum": 1,
           "maximum": 100000,
           "description": "Read at most this many rows: past it the answer holds the first ones and `truncated` is true, instead of failing as too large."
+        },
+        "reuse": {
+          "type": "object",
+          "required": [
+            "generation"
+          ],
+          "properties": {
+            "generation": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "description": "Opaque revision of the data a bounded dashboard reads."
+            },
+            "only": {
+              "type": "boolean",
+              "description": "Look up a reusable answer without executing any SQL. Returns SQL_REUSE_MISS if absent."
+            },
+            "refresh": {
+              "type": "boolean",
+              "description": "Bypass a previous answer and replace it on success."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Opt into reusing small complete answers for at most five minutes in this verified session."
         }
       },
       "additionalProperties": false,
@@ -24867,6 +25045,88 @@ export const commands = {
     },
     "title": "Create a cut",
     "description": "Take a cut of a cohort's approved version for a period: its members (up to 500,000) and each measure's figures in the period's last month, kept as they are now and never edited. kind is baseline (one month), period, report, stated (a figure somebody gave without its people, in stated), or snapshot (the cohort at the end of the day at, in timeZone, America/Bogota when absent; from and to are that month; with each member's statuses and care items and the counts it showed, optionally only the people a contract's population files cover that day, in scope). A correction names the cut it replaces, of the same version and period. Taken again on the same data by the same person it answers the same cut. Read cuts with SQL from marts.cohort_cut, marts.cohort_cut_indicator, marts.cohort_cut_member and marts.cohort_cut_difference.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar upload-rips": {
+    "operation": "manglar.uploadRips",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:inbox:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "uploadRips"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "uploadId",
+        "flag": "upload-id",
+        "kind": "string",
+        "required": true,
+        "description": "The upload, as a UUID the page makes once: every request of the same upload carries it."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "uploadId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+          "description": "The upload, as a UUID the page makes once: every request of the same upload carries it."
+        },
+        "rips": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 2,
+                "description": "The exact JSON text of one transaction."
+              },
+              {
+                "type": "object",
+                "required": [
+                  "txt3374"
+                ],
+                "properties": {
+                  "txt3374": {
+                    "type": "object",
+                    "patternProperties": {
+                      "^.*$": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "description": "One invoice of original comma-separated 3374 lines grouped by two-letter file type. Include AF and the matching services. CT describes the source batch."
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 20
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "uploadId",
+        "rips"
+      ]
+    },
+    "title": "Create a rips upload",
+    "description": "Store JSON transactions or original 3374 text rows a person uploads for their organization, one answer per invoice in the same order. Sending a file again stores nothing twice, and an invoice Manglar already has with other contents is left as it was.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -57003,6 +57263,296 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "ManglarRipsUpload": {
+    "type": "object",
+    "required": [
+      "files"
+    ],
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "stored"
+            },
+            {
+              "type": "string",
+              "const": "already"
+            },
+            {
+              "type": "string",
+              "const": "exists"
+            },
+            {
+              "type": "string",
+              "const": "invalid"
+            },
+            {
+              "type": "string",
+              "const": "too-large"
+            },
+            {
+              "type": "string",
+              "const": "unconfirmed"
+            }
+          ],
+          "description": "stored: Manglar kept it now. already: it had this same file. exists: it has another version of the invoice, and this one was not stored. invalid: not a RIPS transaction with an invoice or a note. too-large: more than one batch can hold. unconfirmed: storage did not answer; send the same file again."
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRipsUploadDetail": {
+    "type": "object",
+    "required": [
+      "uploadId",
+      "person",
+      "uploadedAt",
+      "invoices",
+      "users",
+      "files",
+      "personName",
+      "services"
+    ],
+    "properties": {
+      "uploadId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+        "description": "The upload, as a UUID the page makes once: every request of the same upload carries it."
+      },
+      "person": {
+        "type": "string",
+        "description": "The id of the person who uploaded it."
+      },
+      "uploadedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When its first invoice was stored."
+      },
+      "invoices": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The invoices and notes it stored."
+      },
+      "users": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "invoice",
+            "noteType",
+            "noteNumber",
+            "users",
+            "services"
+          ],
+          "properties": {
+            "invoice": {
+              "type": "string"
+            },
+            "noteType": {
+              "type": "string"
+            },
+            "noteNumber": {
+              "type": "string"
+            },
+            "users": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "services": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "maxItems": 200,
+        "description": "Its invoices and notes with their counts; `invoices` says how many there are in all."
+      },
+      "personName": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Their name; null when WorkOS has none."
+      },
+      "services": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "kind",
+            "count"
+          ],
+          "properties": {
+            "kind": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "const": "consultas"
+                },
+                {
+                  "type": "string",
+                  "const": "procedimientos"
+                },
+                {
+                  "type": "string",
+                  "const": "urgencias"
+                },
+                {
+                  "type": "string",
+                  "const": "hospitalizacion"
+                },
+                {
+                  "type": "string",
+                  "const": "recienNacidos"
+                },
+                {
+                  "type": "string",
+                  "const": "medicamentos"
+                },
+                {
+                  "type": "string",
+                  "const": "otrosServicios"
+                }
+              ]
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "description": "The services of each kind it reports, only the kinds it has."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRipsUploadNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/rips-upload-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "RIPS_UPLOAD_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarRipsUploadPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarRipsUploadSummary"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/ManglarPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRipsUploadSummary": {
+    "type": "object",
+    "required": [
+      "uploadId",
+      "person",
+      "uploadedAt",
+      "invoices",
+      "sample",
+      "personName"
+    ],
+    "properties": {
+      "uploadId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+        "description": "The upload, as a UUID the page makes once: every request of the same upload carries it."
+      },
+      "person": {
+        "type": "string",
+        "description": "The id of the person who uploaded it."
+      },
+      "uploadedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When its first invoice was stored."
+      },
+      "invoices": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The invoices and notes it stored."
+      },
+      "sample": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "invoice",
+            "noteType",
+            "noteNumber"
+          ],
+          "properties": {
+            "invoice": {
+              "type": "string"
+            },
+            "noteType": {
+              "type": "string"
+            },
+            "noteNumber": {
+              "type": "string"
+            }
+          }
+        },
+        "maxItems": 2,
+        "description": "Up to two of its invoices or notes, those that match the search first."
+      },
+      "personName": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Their name; null when WorkOS has none."
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarRule": {
     "type": "object",
     "required": [
@@ -57239,6 +57789,29 @@ export const schemaComponents = {
         "minimum": 1,
         "maximum": 100000,
         "description": "Read at most this many rows: past it the answer holds the first ones and `truncated` is true, instead of failing as too large."
+      },
+      "reuse": {
+        "type": "object",
+        "required": [
+          "generation"
+        ],
+        "properties": {
+          "generation": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Opaque revision of the data a bounded dashboard reads."
+          },
+          "only": {
+            "type": "boolean",
+            "description": "Look up a reusable answer without executing any SQL. Returns SQL_REUSE_MISS if absent."
+          },
+          "refresh": {
+            "type": "boolean",
+            "description": "Bypass a previous answer and replace it on success."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Opt into reusing small complete answers for at most five minutes in this verified session."
       }
     },
     "additionalProperties": false
@@ -57576,12 +58149,38 @@ export const schemaComponents = {
         "type": "integer",
         "minimum": 0
       },
+      "computedAt": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Warehouse answer time in Unix milliseconds, preserved on reuse."
+      },
       "truncated": {
         "type": "boolean",
         "description": "Present when maxRows was given: whether rows past it were left out."
       }
     },
     "additionalProperties": false
+  },
+  "ManglarSqlReuseMissProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/sql-reuse-miss"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "SQL_REUSE_MISS"
+          }
+        }
+      }
+    ]
   },
   "ManglarSqlUnavailableProblem": {
     "allOf": [
@@ -58281,6 +58880,57 @@ export const schemaComponents = {
         }
       }
     ]
+  },
+  "ManglarUploadRipsBody": {
+    "type": "object",
+    "required": [
+      "uploadId",
+      "rips"
+    ],
+    "properties": {
+      "uploadId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+        "description": "The upload, as a UUID the page makes once: every request of the same upload carries it."
+      },
+      "rips": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 2,
+              "description": "The exact JSON text of one transaction."
+            },
+            {
+              "type": "object",
+              "required": [
+                "txt3374"
+              ],
+              "properties": {
+                "txt3374": {
+                  "type": "object",
+                  "patternProperties": {
+                    "^.*$": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "description": "One invoice of original comma-separated 3374 lines grouped by two-letter file type. Include AF and the matching services. CT describes the source batch."
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "minItems": 1,
+        "maxItems": 20
+      }
+    },
+    "additionalProperties": false
   },
   "ManglarUpstreamTimeoutProblem": {
     "allOf": [
@@ -64325,7 +64975,7 @@ export const schemaComponents = {
       },
       "ignoreBackgroundVoices": {
         "type": "boolean",
-        "description": "Keep other people talking near the caller out of the conversation, so they neither answer for the caller nor interrupt the Agent. False turns it off. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published."
+        "description": "Keep other people talking near the caller out of the conversation, so they neither answer for the caller nor interrupt the Agent. On for new voice Agents. False turns it off. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published."
       },
       "keypadInput": {
         "type": "boolean",
@@ -64580,7 +65230,7 @@ export const schemaComponents = {
       },
       "uninterruptibleGreeting": {
         "type": "boolean",
-        "description": "Say the first message whole: the caller cannot cut it off. For a greeting that carries a notice the caller must hear. False lets the caller interrupt it. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published."
+        "description": "Say the first message whole: the caller cannot cut it off. On for new voice Agents. False lets the caller interrupt the greeting. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published."
       },
       "voiceVersion": {
         "anyOf": [
@@ -64593,7 +65243,7 @@ export const schemaComponents = {
             "const": "turbo"
           }
         ],
-        "description": "Which version of the voice speaks. `classic` (what every Agent has spoken with) or `turbo`: it answers sooner and with more expression, ignores `speed`, and a voice can sound somewhat different in it. Left out, the Agent keeps its current value; until it is first set, calls keep behaving as they did. Applies to future calls once the Agent is published."
+        "description": "New voice Agents default to `turbo`, which answers sooner, adds expression and ignores `speed`. Choose `classic` for adjustable speed. Omitting the version on update keeps the current version, including `classic` for Agents with no version stored."
       },
       "backupModels": {
         "anyOf": [
@@ -116273,6 +116923,117 @@ export const schemaComponents = {
       "to"
     ]
   },
+  "ManglarListRipsUploadsInput": {
+    "type": "object",
+    "properties": {
+      "search": {
+        "type": "string",
+        "maxLength": 80,
+        "description": "Part of an invoice or note number; spaces, dots and dashes ignored."
+      },
+      "mine": {
+        "type": "boolean",
+        "description": "Only what the caller uploaded. Everyone when absent."
+      },
+      "days": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 366,
+        "description": "Only the last days, in Bogotá, counting today: 1 is today. Any day when absent."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarUploadRipsInput": {
+    "type": "object",
+    "properties": {
+      "uploadId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+        "description": "The upload, as a UUID the page makes once: every request of the same upload carries it."
+      },
+      "rips": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 2,
+              "description": "The exact JSON text of one transaction."
+            },
+            {
+              "type": "object",
+              "required": [
+                "txt3374"
+              ],
+              "properties": {
+                "txt3374": {
+                  "type": "object",
+                  "patternProperties": {
+                    "^.*$": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "description": "One invoice of original comma-separated 3374 lines grouped by two-letter file type. Include AF and the matching services. CT describes the source batch."
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "minItems": 1,
+        "maxItems": 20
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "uploadId",
+      "rips"
+    ]
+  },
+  "ManglarGetRipsUploadInput": {
+    "type": "object",
+    "properties": {
+      "uploadId": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",
+        "description": "The upload, as a UUID the page makes once: every request of the same upload carries it."
+      }
+    },
+    "required": [
+      "uploadId"
+    ],
+    "additionalProperties": false
+  },
   "ManglarRunSavedQueryInput": {
     "type": "object",
     "properties": {
@@ -116517,6 +117278,29 @@ export const schemaComponents = {
         "minimum": 1,
         "maximum": 100000,
         "description": "Read at most this many rows: past it the answer holds the first ones and `truncated` is true, instead of failing as too large."
+      },
+      "reuse": {
+        "type": "object",
+        "required": [
+          "generation"
+        ],
+        "properties": {
+          "generation": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Opaque revision of the data a bounded dashboard reads."
+          },
+          "only": {
+            "type": "boolean",
+            "description": "Look up a reusable answer without executing any SQL. Returns SQL_REUSE_MISS if absent."
+          },
+          "refresh": {
+            "type": "boolean",
+            "description": "Bypass a previous answer and replace it on success."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Opt into reusing small complete answers for at most five minutes in this verified session."
       }
     },
     "additionalProperties": false,
