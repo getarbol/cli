@@ -394,6 +394,9 @@ export const resultSchemas: Record<string, object> = {
   "integrations.sura.cancelAppointment": {
     "$ref": "#/components/schemas/SuraCancelAppointmentResult"
   },
+  "integrations.sura.getAgendaInventory": {
+    "$ref": "#/components/schemas/SuraGetAgendaInventoryResult"
+  },
   "integrations.sura.getOperation": {
     "$ref": "#/components/schemas/SuraGetOperationResult"
   },

@@ -15580,7 +15580,7 @@ export const commands = {
       ]
     },
     "title": "Look up one member’s IPS affiliation",
-    "description": "Consult current affiliation for one exact CC document using an active tenant connection. Returns only the provider status for a unique match. No match and ambiguity are distinct from outages. This read does not authorize treatment.",
+    "description": "Consult affiliation for one exact CC document using an active tenant connection. Returns only the provider status for a unique match. Confirmed matches and explicit absence notices are reused for up to eight hours. No match and ambiguity are distinct from outages. This read does not authorize treatment.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -15727,7 +15727,7 @@ export const commands = {
       ]
     },
     "title": "Consult and store authorizations from the IPS report",
-    "description": "Pass from/to and a permitted site to query the IPS report without a member filter, store each authorization and return one page with its number, provider status, validity and document state. The source permits at most 30 days. Location choices are returned when needed. The legacy member/day input still returns a count. A provider status is preserved verbatim; a filing number is not approval.",
+    "description": "Pass from/to and a permitted site to query the IPS report without a member filter, store each authorization and return one page with its number, provider status, validity and document state. The source permits at most 30 days. Location choices are returned when needed. The legacy member/day input still returns a count. Completed counts and report pages can be reused for one hour. Reused pages have source stored and retain the original observedAt. A provider status is preserved verbatim; a filing number is not approval.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -16112,7 +16112,7 @@ export const commands = {
         "flag": "max-age-days",
         "kind": "integer",
         "required": false,
-        "description": "Maximum age of a cached result in days. Zero requires a live provider read.",
+        "description": "Maximum age in days, additionally capped at eight hours. Zero requires a live provider read.",
         "default": 7
       }
     ],
@@ -16171,7 +16171,7 @@ export const commands = {
           "minimum": 0,
           "maximum": 7,
           "default": 7,
-          "description": "Maximum age of a cached result in days. Zero requires a live provider read."
+          "description": "Maximum age in days, additionally capped at eight hours. Zero requires a live provider read."
         }
       },
       "additionalProperties": false,
@@ -16181,7 +16181,7 @@ export const commands = {
       ]
     },
     "title": "Look up affiliation",
-    "description": "Use a scoped organization API key, a signed-in user or M2M to read one member contract from the organization’s connected Sanitas account. Personal API keys are refused. Confirmed affiliation results are reused for seven days. When the provider lists no contract for the document in the company, outcome noContract and active null leave coverage unknown. Confirm the document and company with the person. PATIENT_UNRESOLVED means it listed several contracts and none was chosen. The session is kept alive through the day, and one renewal is admitted only on expiry. This does not authorize care.",
+    "description": "Use a scoped organization API key, a signed-in user or M2M to read one member contract from the organization’s connected Sanitas account. Personal API keys are refused. Confirmed affiliation results and explicit absence notices are reused for up to eight hours. When the provider lists no contract for the document in the company, outcome noContract and active null leave coverage unknown. Confirm the document and company with the person. PATIENT_UNRESOLVED means it listed several contracts and none was chosen. The session is kept alive through the day, and one renewal is admitted only on expiry. This does not authorize care.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -16969,6 +16969,36 @@ export const commands = {
     "title": "Cancel an appointment",
     "description": "Cancel one appointment the patient already has, identified by its moment: startsAt, exactly as list_appointments answered it (or the former date and time). Confirm with the caller which appointment, in their own words, before calling. Only appointments at this clinic can be cancelled here. ok:true with cancelled:true means it is gone; anything else means it is not, so never tell the caller it was cancelled without that.",
     "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations sura get-agenda-inventory": {
+    "operation": "integrations.sura.getAgendaInventory",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "integrations:connections:read",
+        "integrations:connections:manage"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "sura",
+      "getAgendaInventory"
+    ],
+    "pathField": null,
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "title": "Read Agenda web registration count",
+    "description": "Number of distinct logins on this installation, for an interactive member. A registration does not imply an active portal session.",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -39219,7 +39249,7 @@ export const commands = {
                         "description": "A number in E.164, with its country code.",
                         "pattern": "^\\+[1-9][0-9]{7,14}$"
                       },
-                      "description": "Who also receives the escalation notice by WhatsApp, at most 10 numbers in E.164 (default none). The message names the Agent, the organization and why the conversation was handed over, with a link to it; never the contact, the summary or the transcript. The other notices go by email only.",
+                      "description": "Who also receives the escalation notice by WhatsApp, at most 10 numbers in E.164 (default none). The organization chooses the numbers, including external contacts. The attached PDF can contain identifying details and the conversation transcript. The other notices go by email only.",
                       "maxItems": 10,
                       "uniqueItems": true
                     },
@@ -39236,7 +39266,7 @@ export const commands = {
                         "$ref": "#/components/schemas/RaizEmailAddress",
                         "description": "Email address."
                       },
-                      "description": "Only listed and approved recipients receive team notices, including case assignments and reminders. Select up to 10 addresses (default none). The attached PDF may include the transcript and identifying details. Choose recipients who may read the organization's conversations.",
+                      "description": "The organization chooses the addresses for team conversation notices, including external contacts. Select up to 10 addresses (default none). Private assignments and reminders for an assigned case go only to the listed eligible assignee. The attached PDF may include the transcript and identifying details. Choose recipients who may read the organization's conversations.",
                       "maxItems": 10,
                       "uniqueItems": true
                     },
@@ -78405,7 +78435,7 @@ export const schemaComponents = {
                   "description": "A number in E.164, with its country code.",
                   "pattern": "^\\+[1-9][0-9]{7,14}$"
                 },
-                "description": "Who also receives the escalation notice by WhatsApp, at most 10 numbers in E.164 (default none). The message names the Agent, the organization and why the conversation was handed over, with a link to it; never the contact, the summary or the transcript. The other notices go by email only.",
+                "description": "Who also receives the escalation notice by WhatsApp, at most 10 numbers in E.164 (default none). The organization chooses the numbers, including external contacts. The attached PDF can contain identifying details and the conversation transcript. The other notices go by email only.",
                 "maxItems": 10,
                 "uniqueItems": true
               },
@@ -78415,7 +78445,7 @@ export const schemaComponents = {
                   "$ref": "#/components/schemas/RaizEmailAddress",
                   "description": "Email address."
                 },
-                "description": "Only listed and approved recipients receive team notices, including case assignments and reminders. Select up to 10 addresses (default none). The attached PDF may include the transcript and identifying details. Choose recipients who may read the organization's conversations.",
+                "description": "The organization chooses the addresses for team conversation notices, including external contacts. Select up to 10 addresses (default none). Private assignments and reminders for an assigned case go only to the listed eligible assignee. The attached PDF may include the transcript and identifying details. Choose recipients who may read the organization's conversations.",
                 "maxItems": 10,
                 "uniqueItems": true
               }
@@ -84066,7 +84096,7 @@ export const schemaComponents = {
                       "description": "A number in E.164, with its country code.",
                       "pattern": "^\\+[1-9][0-9]{7,14}$"
                     },
-                    "description": "Who also receives the escalation notice by WhatsApp, at most 10 numbers in E.164 (default none). The message names the Agent, the organization and why the conversation was handed over, with a link to it; never the contact, the summary or the transcript. The other notices go by email only.",
+                    "description": "Who also receives the escalation notice by WhatsApp, at most 10 numbers in E.164 (default none). The organization chooses the numbers, including external contacts. The attached PDF can contain identifying details and the conversation transcript. The other notices go by email only.",
                     "maxItems": 10,
                     "uniqueItems": true
                   },
@@ -84083,7 +84113,7 @@ export const schemaComponents = {
                       "$ref": "#/components/schemas/RaizEmailAddress",
                       "description": "Email address."
                     },
-                    "description": "Only listed and approved recipients receive team notices, including case assignments and reminders. Select up to 10 addresses (default none). The attached PDF may include the transcript and identifying details. Choose recipients who may read the organization's conversations.",
+                    "description": "The organization chooses the addresses for team conversation notices, including external contacts. Select up to 10 addresses (default none). Private assignments and reminders for an assigned case go only to the listed eligible assignee. The attached PDF may include the transcript and identifying details. Choose recipients who may read the organization's conversations.",
                     "maxItems": 10,
                     "uniqueItems": true
                   },
@@ -99260,7 +99290,7 @@ export const schemaComponents = {
         "minimum": 0,
         "maximum": 7,
         "default": 7,
-        "description": "Maximum age of a cached result in days. Zero requires a live provider read."
+        "description": "Maximum age in days, additionally capped at eight hours. Zero requires a live provider read."
       }
     },
     "additionalProperties": false
@@ -99669,10 +99699,10 @@ export const schemaComponents = {
       "documentType",
       "documentNumber",
       "company",
-      "source",
       "checkedAt",
       "active",
-      "outcome"
+      "outcome",
+      "source"
     ],
     "properties": {
       "documentType": {
@@ -99717,11 +99747,6 @@ export const schemaComponents = {
         ],
         "description": "The exact insurer. Defaults to sanitas when omitted."
       },
-      "source": {
-        "type": "string",
-        "const": "provider",
-        "description": "A no-contract response always comes from the portal."
-      },
       "checkedAt": {
         "type": "string",
         "format": "date-time",
@@ -99735,6 +99760,19 @@ export const schemaComponents = {
         "type": "string",
         "const": "noContract",
         "description": "The provider found no matching contract for this company."
+      },
+      "source": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "provider"
+          },
+          {
+            "type": "string",
+            "const": "cache"
+          }
+        ],
+        "description": "Whether this call read the portal or reused the original observation."
       }
     },
     "additionalProperties": false
@@ -101575,6 +101613,24 @@ export const schemaComponents = {
         }
       }
     ]
+  },
+  "SuraGetAgendaInventoryResult": {
+    "type": "object",
+    "required": [
+      "resourceId",
+      "count"
+    ],
+    "properties": {
+      "resourceId": {
+        "type": "string"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      }
+    },
+    "additionalProperties": false
   },
   "SuraGetOperationResult": {
     "anyOf": [
@@ -117392,7 +117448,7 @@ export const schemaComponents = {
                       "description": "A number in E.164, with its country code.",
                       "pattern": "^\\+[1-9][0-9]{7,14}$"
                     },
-                    "description": "Who also receives the escalation notice by WhatsApp, at most 10 numbers in E.164 (default none). The message names the Agent, the organization and why the conversation was handed over, with a link to it; never the contact, the summary or the transcript. The other notices go by email only.",
+                    "description": "Who also receives the escalation notice by WhatsApp, at most 10 numbers in E.164 (default none). The organization chooses the numbers, including external contacts. The attached PDF can contain identifying details and the conversation transcript. The other notices go by email only.",
                     "maxItems": 10,
                     "uniqueItems": true
                   },
@@ -117409,7 +117465,7 @@ export const schemaComponents = {
                       "$ref": "#/components/schemas/RaizEmailAddress",
                       "description": "Email address."
                     },
-                    "description": "Only listed and approved recipients receive team notices, including case assignments and reminders. Select up to 10 addresses (default none). The attached PDF may include the transcript and identifying details. Choose recipients who may read the organization's conversations.",
+                    "description": "The organization chooses the addresses for team conversation notices, including external contacts. Select up to 10 addresses (default none). Private assignments and reminders for an assigned case go only to the listed eligible assignee. The attached PDF may include the transcript and identifying details. Choose recipients who may read the organization's conversations.",
                     "maxItems": 10,
                     "uniqueItems": true
                   },
@@ -128220,7 +128276,7 @@ export const schemaComponents = {
         "minimum": 0,
         "maximum": 7,
         "default": 7,
-        "description": "Maximum age of a cached result in days. Zero requires a live provider read."
+        "description": "Maximum age in days, additionally capped at eight hours. Zero requires a live provider read."
       }
     },
     "additionalProperties": false,
@@ -128639,6 +128695,11 @@ export const schemaComponents = {
     "required": [
       "operationId"
     ],
+    "additionalProperties": false
+  },
+  "IntegrationsSuraGetAgendaInventoryInput": {
+    "type": "object",
+    "properties": {},
     "additionalProperties": false
   },
   "IntegrationsSuraVerifyLoginInput": {
