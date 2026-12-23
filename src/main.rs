@@ -20,7 +20,7 @@ use clap::ArgMatches;
 
 use crate::{
     api::{catalog, http::Network},
-    auth::{keys, store},
+    auth::{keys, store, workos},
     cli::{flag, help, text},
     failure::{Explain, Failure, Reason, Result},
     terminal::{
@@ -66,6 +66,7 @@ fn main() -> ExitCode {
             .filter_map(|(name, value)| Some((name.into_string().ok()?, value.into_string().ok()?)))
             .collect(),
         keys: keys::system(&config),
+        browser: Rc::new(workos::open_browser),
         config,
         terminals: Terminals {
             stdin: io::stdin().is_terminal(),

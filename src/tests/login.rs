@@ -127,7 +127,8 @@ fn workos(state: &Rc<RefCell<WorkOs>>) -> impl FnMut(&Sent) -> Answer + 'static 
             })),
             "/user_management/authorize/device" => ok(json!({
                 "user_code": "FIXT-URE1", "device_code": "private-fixture", "expires_in": 30, "interval": 0.001,
-                "verification_uri": "https://fixture.authkit.app/device",
+                "verification_uri": "https://auth.example.com/device",
+                "verification_uri_complete": "https://auth.example.com/device?user_code=FIXT-URE1",
             })),
             "/sso/jwks/client_env" if it.keys_down => answer(503, &[], ""),
             "/sso/jwks/client_env" => ok(jwks()),
@@ -248,6 +249,30 @@ fn one_login_reaches_every_organization() {
     let who = machine.run("whoami --json").json();
     let organization = json!({ "id": "org_Second", "name": "Clínica Second", "timeZone": "America/Bogota" });
     assert_eq!((&who["organization"], &who["credential"]), (&organization, &json!("person")));
+}
+
+#[test]
+fn a_browser_opens_only_for_a_person_at_this_machine() {
+    let page = "https://auth.example.com/device?user_code=FIXT-URE1";
+    let opened = |place: At, command: &str, variable: Option<&str>| {
+        let (machine, _) = signing_in();
+        if let Some(name) = variable {
+            machine.set(name, "1");
+        }
+        let login = machine.at(place).run(command);
+        assert_eq!(login.code, 0, "{login:?}");
+        assert!(login.err.contains("FIXT-URE1") && !login.err.contains("Couldn't open"), "{login:?}");
+        machine.opened.take()
+    };
+    assert_eq!(opened(At::Terminal, "login", None), [page]);
+    let nobody = [(At::Terminal, "login --no-open", None), (At::Terminal, "login", Some("SSH_CONNECTION"))];
+    for (place, command, variable) in nobody.into_iter().chain([(At::Script, "login", None)]) {
+        assert!(opened(place, command, variable).is_empty(), "{command} {variable:?}");
+    }
+    let (machine, _) = signing_in();
+    machine.browser.set(false);
+    let login = machine.at(At::Terminal).run("login");
+    assert!(login.code == 0 && login.err.contains("Couldn't open a browser."), "{login:?}");
 }
 
 #[test]
