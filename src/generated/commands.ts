@@ -25138,7 +25138,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:mcp-servers:write"
       ],
       "scopeMatch": "any"
     },
@@ -25176,7 +25176,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:tasks:write"
       ],
       "scopeMatch": "any"
     },
@@ -25217,7 +25217,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:mcp-servers:write"
       ],
       "scopeMatch": "any"
     },
@@ -25298,7 +25298,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -25412,8 +25412,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:operator:write"
+        "saman:contacts:read",
+        "saman:contacts:write"
       ],
       "scopeMatch": "any"
     },
@@ -25519,8 +25519,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:read",
-        "raiz:operator:write"
+        "saman:conversations:read",
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -26091,7 +26091,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -26341,7 +26341,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -26415,7 +26415,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -26519,8 +26519,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:campaigns:write",
-        "raiz:admin:write"
+        "saman:campaigns:write"
       ],
       "scopeMatch": "any"
     },
@@ -26862,7 +26861,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:channels:write"
       ],
       "scopeMatch": "any"
     },
@@ -27071,7 +27070,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:contacts:write"
       ],
       "scopeMatch": "any"
     },
@@ -27192,7 +27191,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -27615,7 +27614,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -27780,7 +27779,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:definitions:write"
       ],
       "scopeMatch": "any"
     },
@@ -28060,7 +28059,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -28183,7 +28182,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -28412,7 +28411,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:facts:write"
       ],
       "scopeMatch": "any"
     },
@@ -28594,7 +28593,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:files:write"
       ],
       "scopeMatch": "any"
     },
@@ -28688,7 +28687,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -28760,7 +28759,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:knowledge:write"
       ],
       "scopeMatch": "any"
     },
@@ -28909,7 +28908,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:mcp-servers:write"
       ],
       "scopeMatch": "any"
     },
@@ -29050,7 +29049,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:profiles:write"
       ],
       "scopeMatch": "any"
     },
@@ -29272,7 +29271,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:suppressions:write"
       ],
       "scopeMatch": "any"
     },
@@ -29413,7 +29412,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:templates:write"
       ],
       "scopeMatch": "any"
     },
@@ -29784,7 +29783,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -29843,7 +29842,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -29883,7 +29882,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -29936,7 +29935,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -29976,8 +29975,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:campaigns:write",
-        "raiz:admin:write"
+        "saman:campaigns:write"
       ],
       "scopeMatch": "any"
     },
@@ -30017,7 +30015,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:channels:write"
       ],
       "scopeMatch": "any"
     },
@@ -30057,7 +30055,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:contacts:write"
       ],
       "scopeMatch": "any"
     },
@@ -30097,7 +30095,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -30137,7 +30135,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -30190,7 +30188,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:definitions:write"
       ],
       "scopeMatch": "any"
     },
@@ -30230,7 +30228,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:files:write"
       ],
       "scopeMatch": "any"
     },
@@ -30270,7 +30268,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -30324,7 +30322,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:knowledge:write"
       ],
       "scopeMatch": "any"
     },
@@ -30364,7 +30362,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:mcp-servers:write"
       ],
       "scopeMatch": "any"
     },
@@ -30414,7 +30412,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:profiles:write"
       ],
       "scopeMatch": "any"
     },
@@ -30454,7 +30452,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:suppressions:write"
       ],
       "scopeMatch": "any"
     },
@@ -30494,7 +30492,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:templates:write"
       ],
       "scopeMatch": "any"
     },
@@ -30551,7 +30549,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -30591,8 +30589,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:agents:read",
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -30648,8 +30646,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:agents:read",
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -30714,8 +30712,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:agents:read",
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -30771,8 +30769,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:agents:read",
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -30812,10 +30810,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:campaigns:read",
-        "raiz:campaigns:write",
-        "raiz:admin:read",
-        "raiz:admin:write"
+        "saman:campaigns:read",
+        "saman:campaigns:write"
       ],
       "scopeMatch": "any"
     },
@@ -31030,8 +31026,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:channels:read",
+        "saman:channels:write"
       ],
       "scopeMatch": "any"
     },
@@ -31087,8 +31083,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:operator:write"
+        "saman:contacts:read",
+        "saman:contacts:write"
       ],
       "scopeMatch": "any"
     },
@@ -31197,8 +31193,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:read",
-        "raiz:operator:write"
+        "saman:conversations:read",
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -31307,8 +31303,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:read",
-        "raiz:operator:write"
+        "saman:conversations:read",
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -31348,8 +31344,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:definitions:read",
+        "saman:definitions:write"
       ],
       "scopeMatch": "any"
     },
@@ -31389,8 +31385,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:agents:read",
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -31499,8 +31495,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:files:read",
+        "saman:files:write"
       ],
       "scopeMatch": "any"
     },
@@ -31540,8 +31536,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:knowledge:read",
+        "saman:knowledge:write"
       ],
       "scopeMatch": "any"
     },
@@ -31597,7 +31593,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:mcp-servers:read",
+        "saman:mcp-servers:write"
       ],
       "scopeMatch": "any"
     },
@@ -31634,8 +31631,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:organization:read",
+        "saman:organization:write"
       ],
       "scopeMatch": "any"
     },
@@ -31663,8 +31660,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:read",
-        "raiz:admin:write"
+        "saman:profiles:read",
+        "saman:profiles:write"
       ],
       "scopeMatch": "any"
     },
@@ -31704,7 +31701,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read"
+        "saman:reports:read"
       ],
       "scopeMatch": "any"
     },
@@ -31937,8 +31934,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:read",
-        "raiz:admin:write"
+        "saman:tasks:read",
+        "saman:tasks:write"
       ],
       "scopeMatch": "any"
     },
@@ -31978,7 +31975,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -32018,7 +32015,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:contacts:write"
       ],
       "scopeMatch": "any"
     },
@@ -32092,8 +32089,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:agents:read",
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -32193,8 +32190,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:agents:read",
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -32309,8 +32306,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:agents:read",
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -32453,8 +32450,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:read",
-        "raiz:operator:write"
+        "saman:conversations:read",
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -32482,8 +32479,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:agents:read",
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -32607,10 +32604,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:campaigns:read",
-        "raiz:campaigns:write",
-        "raiz:admin:read",
-        "raiz:admin:write"
+        "saman:campaigns:read",
+        "saman:campaigns:write"
       ],
       "scopeMatch": "any"
     },
@@ -32775,7 +32770,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:read"
+        "saman:changes:read"
       ],
       "scopeMatch": "any"
     },
@@ -32933,8 +32928,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:channels:read",
+        "saman:channels:write"
       ],
       "scopeMatch": "any"
     },
@@ -33089,8 +33084,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:agents:read",
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -33172,8 +33167,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:operator:write"
+        "saman:contacts:read",
+        "saman:contacts:write"
       ],
       "scopeMatch": "any"
     },
@@ -33362,8 +33357,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:read",
-        "raiz:operator:write"
+        "saman:conversations:read",
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -33445,8 +33440,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:read",
-        "raiz:operator:write"
+        "saman:conversations:read",
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -34088,8 +34083,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:definitions:read",
+        "saman:definitions:write"
       ],
       "scopeMatch": "any"
     },
@@ -34243,8 +34238,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:agents:read",
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -34414,8 +34409,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:files:read",
+        "saman:files:write"
       ],
       "scopeMatch": "any"
     },
@@ -34534,8 +34529,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:knowledge:read",
+        "saman:knowledge:write"
       ],
       "scopeMatch": "any"
     },
@@ -34717,7 +34712,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:mcp-servers:read",
+        "saman:mcp-servers:write"
       ],
       "scopeMatch": "any"
     },
@@ -34799,8 +34795,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:agents:read",
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -34882,8 +34878,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:read",
-        "raiz:admin:write"
+        "saman:profiles:read",
+        "saman:profiles:write"
       ],
       "scopeMatch": "any"
     },
@@ -35004,8 +35000,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:read",
-        "raiz:admin:write"
+        "saman:suppressions:read",
+        "saman:suppressions:write"
       ],
       "scopeMatch": "any"
     },
@@ -35127,8 +35123,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:read",
-        "raiz:admin:write"
+        "saman:tasks:read",
+        "saman:tasks:write"
       ],
       "scopeMatch": "any"
     },
@@ -35278,9 +35274,9 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:read",
-        "raiz:admin:write",
-        "raiz:campaigns:write"
+        "saman:templates:read",
+        "saman:templates:write",
+        "saman:campaigns:write"
       ],
       "scopeMatch": "any"
     },
@@ -35409,7 +35405,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read"
+        "saman:voices:read"
       ],
       "scopeMatch": "any"
     },
@@ -35516,7 +35512,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:contacts:write"
       ],
       "scopeMatch": "any"
     },
@@ -35631,7 +35627,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -35699,7 +35695,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -35782,7 +35778,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -35957,7 +35953,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:channels:write"
       ],
       "scopeMatch": "any"
     },
@@ -35998,7 +35994,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -36052,7 +36048,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -36146,7 +36142,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:tasks:write"
       ],
       "scopeMatch": "any"
     },
@@ -36187,8 +36183,8 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:viewer:read",
-        "raiz:admin:write"
+        "saman:knowledge:read",
+        "saman:knowledge:write"
       ],
       "scopeMatch": "any"
     },
@@ -36334,7 +36330,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:organization:write"
       ],
       "scopeMatch": "any"
     },
@@ -36363,7 +36359,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -36570,8 +36566,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:campaigns:start",
-        "raiz:admin:write"
+        "saman:campaigns:start"
       ],
       "scopeMatch": "any"
     },
@@ -36600,7 +36595,7 @@ export const commands = {
       ]
     },
     "title": "Start a campaign",
-    "description": "Start reaching people: from now on the campaign's due recipients are called, at most `settings.channels.maxConcurrentOutboundCalls` (five by default) at once across the organization, or sent their message, a few a second. A call campaign needs an active, published voice Agent (VOICE_AGENT_NOT_READY). A WhatsApp campaign needs an active text Agent (CAMPAIGN_AGENT_NOT_READY), a line that can send (CHANNEL_NOT_READY), an approved template whose parameters fit (a `TEMPLATE_*` code), a value for every variable (CAMPAIGN_VARIABLE_MISSING) and, when the template's header is a document, image or video, the first pending recipient's own `header` file (CAMPAIGN_HEADER_MISSING). A recipient must be pending (CAMPAIGN_NO_RECIPIENTS). What reaching each pending recipient once would cost is checked against the organization's balance: when the balance does not cover it and billing stops the organization's work for that, it does not start (CREDITS_EXHAUSTED). `get_campaign` with `expand=readiness` lists all of this beforehand, with the estimate. A campaign starts once: starting a running one changes nothing, and a paused one resumes with `update_campaign` and `paused: false`. Not an AI tool: it reaches real people, so it takes its own permission (`raiz:campaigns:start`), apart from preparing campaigns.",
+    "description": "Start reaching people: from now on the campaign's due recipients are called, at most `settings.channels.maxConcurrentOutboundCalls` (five by default) at once across the organization, or sent their message, a few a second. A call campaign needs an active, published voice Agent (VOICE_AGENT_NOT_READY). A WhatsApp campaign needs an active text Agent (CAMPAIGN_AGENT_NOT_READY), a line that can send (CHANNEL_NOT_READY), an approved template whose parameters fit (a `TEMPLATE_*` code), a value for every variable (CAMPAIGN_VARIABLE_MISSING) and, when the template's header is a document, image or video, the first pending recipient's own `header` file (CAMPAIGN_HEADER_MISSING). A recipient must be pending (CAMPAIGN_NO_RECIPIENTS). What reaching each pending recipient once would cost is checked against the organization's balance: when the balance does not cover it and billing stops the organization's work for that, it does not start (CREDITS_EXHAUSTED). `get_campaign` with `expand=readiness` lists all of this beforehand, with the estimate. A campaign starts once: starting a running one changes nothing, and a paused one resumes with `update_campaign` and `paused: false`. Not an AI tool: it reaches real people, so it takes its own permission (`saman:campaigns:start`), apart from preparing campaigns.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -36612,7 +36607,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -36922,7 +36917,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -37008,7 +37003,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -37120,8 +37115,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:campaigns:write",
-        "raiz:admin:write"
+        "saman:campaigns:write"
       ],
       "scopeMatch": "any"
     },
@@ -37430,7 +37424,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:channels:write"
       ],
       "scopeMatch": "any"
     },
@@ -37714,7 +37708,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:contacts:write"
       ],
       "scopeMatch": "any"
     },
@@ -37858,7 +37852,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -38062,7 +38056,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:conversations:write"
       ],
       "scopeMatch": "any"
     },
@@ -38245,7 +38239,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:definitions:write"
       ],
       "scopeMatch": "any"
     },
@@ -38541,7 +38535,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -38693,7 +38687,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:operator:write"
+        "saman:facts:write"
       ],
       "scopeMatch": "any"
     },
@@ -38759,7 +38753,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:files:write"
       ],
       "scopeMatch": "any"
     },
@@ -38872,7 +38866,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:knowledge:write"
       ],
       "scopeMatch": "any"
     },
@@ -39011,7 +39005,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:mcp-servers:write"
       ],
       "scopeMatch": "any"
     },
@@ -39148,7 +39142,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:organization:write"
       ],
       "scopeMatch": "any"
     },
@@ -39770,7 +39764,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:profiles:write"
       ],
       "scopeMatch": "any"
     },
@@ -39961,7 +39955,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:channels:write"
       ],
       "scopeMatch": "any"
     },
@@ -40025,7 +40019,7 @@ export const commands = {
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "raiz:admin:write"
+        "saman:agents:write"
       ],
       "scopeMatch": "any"
     },
@@ -59139,7 +59133,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/address-in-use"
+            "const": "https://docs.getarbol.com/problems/saman/address-in-use"
           },
           "status": {
             "const": 409
@@ -59990,7 +59984,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/agent-branch-behind"
+            "const": "https://docs.getarbol.com/problems/saman/agent-branch-behind"
           },
           "status": {
             "const": 409
@@ -60011,7 +60005,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/agent-branch-conflict"
+            "const": "https://docs.getarbol.com/problems/saman/agent-branch-conflict"
           },
           "status": {
             "const": 409
@@ -60032,7 +60026,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/agent-branch-ended"
+            "const": "https://docs.getarbol.com/problems/saman/agent-branch-ended"
           },
           "status": {
             "const": 409
@@ -60053,7 +60047,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/agent-branch-field"
+            "const": "https://docs.getarbol.com/problems/saman/agent-branch-field"
           },
           "status": {
             "const": 422
@@ -60173,7 +60167,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/agent-candidate-exists"
+            "const": "https://docs.getarbol.com/problems/saman/agent-candidate-exists"
           },
           "status": {
             "const": 409
@@ -60194,7 +60188,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/agent-draft-pending"
+            "const": "https://docs.getarbol.com/problems/saman/agent-draft-pending"
           },
           "status": {
             "const": 409
@@ -60215,7 +60209,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/agent-draft-stale"
+            "const": "https://docs.getarbol.com/problems/saman/agent-draft-stale"
           },
           "status": {
             "const": 409
@@ -60307,7 +60301,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/agent-in-use"
+            "const": "https://docs.getarbol.com/problems/saman/agent-in-use"
           },
           "status": {
             "const": 409
@@ -60382,7 +60376,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/agent-modality-locked"
+            "const": "https://docs.getarbol.com/problems/saman/agent-modality-locked"
           },
           "status": {
             "const": 409
@@ -60469,7 +60463,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/agent-not-text"
+            "const": "https://docs.getarbol.com/problems/saman/agent-not-text"
           },
           "status": {
             "const": 409
@@ -62664,7 +62658,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/agent-procedures-invalid"
+            "const": "https://docs.getarbol.com/problems/saman/agent-procedures-invalid"
           },
           "status": {
             "const": 422
@@ -64220,7 +64214,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/agent-settings-invalid"
+            "const": "https://docs.getarbol.com/problems/saman/agent-settings-invalid"
           },
           "status": {
             "const": 422
@@ -64241,7 +64235,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/agent-split-invalid"
+            "const": "https://docs.getarbol.com/problems/saman/agent-split-invalid"
           },
           "status": {
             "const": 409
@@ -65592,7 +65586,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/agent-workflow-invalid"
+            "const": "https://docs.getarbol.com/problems/saman/agent-workflow-invalid"
           },
           "status": {
             "const": 422
@@ -65686,7 +65680,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/assignee-unavailable"
+            "const": "https://docs.getarbol.com/problems/saman/assignee-unavailable"
           },
           "status": {
             "const": 422
@@ -65825,7 +65819,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/bulletin-limit-reached"
+            "const": "https://docs.getarbol.com/problems/saman/bulletin-limit-reached"
           },
           "status": {
             "const": 409
@@ -65873,7 +65867,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/bulletin-period-invalid"
+            "const": "https://docs.getarbol.com/problems/saman/bulletin-period-invalid"
           },
           "status": {
             "const": 422
@@ -66054,7 +66048,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/call-in-progress"
+            "const": "https://docs.getarbol.com/problems/saman/call-in-progress"
           },
           "status": {
             "const": 409
@@ -66075,7 +66069,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/call-rejected"
+            "const": "https://docs.getarbol.com/problems/saman/call-rejected"
           },
           "status": {
             "const": 422
@@ -66408,7 +66402,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/campaign-agent-not-ready"
+            "const": "https://docs.getarbol.com/problems/saman/campaign-agent-not-ready"
           },
           "status": {
             "const": 409
@@ -66521,7 +66515,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/campaign-header-missing"
+            "const": "https://docs.getarbol.com/problems/saman/campaign-header-missing"
           },
           "status": {
             "const": 422
@@ -66542,7 +66536,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/campaign-header-not-stored"
+            "const": "https://docs.getarbol.com/problems/saman/campaign-header-not-stored"
           },
           "status": {
             "const": 503
@@ -66563,7 +66557,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/campaign-no-recipients"
+            "const": "https://docs.getarbol.com/problems/saman/campaign-no-recipients"
           },
           "status": {
             "const": 409
@@ -67354,7 +67348,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/campaign-variable-missing"
+            "const": "https://docs.getarbol.com/problems/saman/campaign-variable-missing"
           },
           "status": {
             "const": 422
@@ -67889,7 +67883,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/channel-agent-mismatch"
+            "const": "https://docs.getarbol.com/problems/saman/channel-agent-mismatch"
           },
           "status": {
             "const": 422
@@ -67910,7 +67904,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/channel-agent-required"
+            "const": "https://docs.getarbol.com/problems/saman/channel-agent-required"
           },
           "status": {
             "const": 409
@@ -67931,7 +67925,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/channel-endpoint-in-use"
+            "const": "https://docs.getarbol.com/problems/saman/channel-endpoint-in-use"
           },
           "status": {
             "const": 409
@@ -67952,7 +67946,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/channel-not-ready"
+            "const": "https://docs.getarbol.com/problems/saman/channel-not-ready"
           },
           "status": {
             "const": 409
@@ -68000,7 +67994,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/channel-type-mismatch"
+            "const": "https://docs.getarbol.com/problems/saman/channel-type-mismatch"
           },
           "status": {
             "const": 409
@@ -69015,7 +69009,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/contact-suppressed"
+            "const": "https://docs.getarbol.com/problems/saman/contact-suppressed"
           },
           "status": {
             "const": 409
@@ -69157,7 +69151,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/contact-unreachable"
+            "const": "https://docs.getarbol.com/problems/saman/contact-unreachable"
           },
           "status": {
             "const": 422
@@ -70102,7 +70096,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/conversation-closed"
+            "const": "https://docs.getarbol.com/problems/saman/conversation-closed"
           },
           "status": {
             "const": 409
@@ -70535,7 +70529,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/conversation-not-handed-off"
+            "const": "https://docs.getarbol.com/problems/saman/conversation-not-handed-off"
           },
           "status": {
             "const": 409
@@ -70556,7 +70550,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/conversation-open"
+            "const": "https://docs.getarbol.com/problems/saman/conversation-open"
           },
           "status": {
             "const": 409
@@ -70912,7 +70906,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/conversation-view-author-only"
+            "const": "https://docs.getarbol.com/problems/saman/conversation-view-author-only"
           },
           "status": {
             "const": 403
@@ -71205,7 +71199,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/conversation-view-limit-reached"
+            "const": "https://docs.getarbol.com/problems/saman/conversation-view-limit-reached"
           },
           "status": {
             "const": 409
@@ -71226,7 +71220,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/conversation-view-name-taken"
+            "const": "https://docs.getarbol.com/problems/saman/conversation-view-name-taken"
           },
           "status": {
             "const": 409
@@ -74155,7 +74149,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/credits-exhausted"
+            "const": "https://docs.getarbol.com/problems/saman/credits-exhausted"
           },
           "status": {
             "const": 402
@@ -74176,7 +74170,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/daily-report-in-progress"
+            "const": "https://docs.getarbol.com/problems/saman/daily-report-in-progress"
           },
           "status": {
             "const": 409
@@ -74197,7 +74191,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/daily-report-recipients-missing"
+            "const": "https://docs.getarbol.com/problems/saman/daily-report-recipients-missing"
           },
           "status": {
             "const": 422
@@ -74435,7 +74429,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/definition-not-active"
+            "const": "https://docs.getarbol.com/problems/saman/definition-not-active"
           },
           "status": {
             "const": 409
@@ -74487,7 +74481,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/definition-options-invalid"
+            "const": "https://docs.getarbol.com/problems/saman/definition-options-invalid"
           },
           "status": {
             "const": 422
@@ -74535,7 +74529,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/definition-retired"
+            "const": "https://docs.getarbol.com/problems/saman/definition-retired"
           },
           "status": {
             "const": 409
@@ -74556,7 +74550,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/definition-type-locked"
+            "const": "https://docs.getarbol.com/problems/saman/definition-type-locked"
           },
           "status": {
             "const": 409
@@ -74891,7 +74885,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/eval-cases-unavailable"
+            "const": "https://docs.getarbol.com/problems/saman/eval-cases-unavailable"
           },
           "status": {
             "const": 409
@@ -74912,7 +74906,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/eval-gate-unmet"
+            "const": "https://docs.getarbol.com/problems/saman/eval-gate-unmet"
           },
           "status": {
             "const": 409
@@ -75411,7 +75405,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/eval-scenario-name-in-use"
+            "const": "https://docs.getarbol.com/problems/saman/eval-scenario-name-in-use"
           },
           "status": {
             "const": 409
@@ -75432,7 +75426,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/eval-scenarios-unavailable"
+            "const": "https://docs.getarbol.com/problems/saman/eval-scenarios-unavailable"
           },
           "status": {
             "const": 409
@@ -75453,7 +75447,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/eval-simulation-unsupported"
+            "const": "https://docs.getarbol.com/problems/saman/eval-simulation-unsupported"
           },
           "status": {
             "const": 422
@@ -76017,7 +76011,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/fact-subject-mismatch"
+            "const": "https://docs.getarbol.com/problems/saman/fact-subject-mismatch"
           },
           "status": {
             "const": 422
@@ -76038,7 +76032,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/fact-value-invalid"
+            "const": "https://docs.getarbol.com/problems/saman/fact-value-invalid"
           },
           "status": {
             "const": 422
@@ -76059,7 +76053,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/feedback-proposal-unavailable"
+            "const": "https://docs.getarbol.com/problems/saman/feedback-proposal-unavailable"
           },
           "status": {
             "const": 503
@@ -76122,7 +76116,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/file-invalid"
+            "const": "https://docs.getarbol.com/problems/saman/file-invalid"
           },
           "status": {
             "const": 422
@@ -76143,7 +76137,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/file-limit-reached"
+            "const": "https://docs.getarbol.com/problems/saman/file-limit-reached"
           },
           "status": {
             "const": 409
@@ -76307,7 +76301,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/handoff-already-continued"
+            "const": "https://docs.getarbol.com/problems/saman/handoff-already-continued"
           },
           "status": {
             "const": 409
@@ -76334,7 +76328,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/identifier-in-use"
+            "const": "https://docs.getarbol.com/problems/saman/identifier-in-use"
           },
           "status": {
             "const": 409
@@ -76390,7 +76384,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/import-file-invalid"
+            "const": "https://docs.getarbol.com/problems/saman/import-file-invalid"
           },
           "status": {
             "const": 422
@@ -76411,7 +76405,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/import-file-too-large"
+            "const": "https://docs.getarbol.com/problems/saman/import-file-too-large"
           },
           "status": {
             "const": 413
@@ -76459,7 +76453,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/integration-procedure-unavailable"
+            "const": "https://docs.getarbol.com/problems/saman/integration-procedure-unavailable"
           },
           "status": {
             "const": 422
@@ -76480,7 +76474,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/integration-tool-unavailable"
+            "const": "https://docs.getarbol.com/problems/saman/integration-tool-unavailable"
           },
           "status": {
             "const": 422
@@ -76501,7 +76495,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/integrations-unavailable"
+            "const": "https://docs.getarbol.com/problems/saman/integrations-unavailable"
           },
           "status": {
             "const": 503
@@ -76543,7 +76537,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/invalid-cursor"
+            "const": "https://docs.getarbol.com/problems/saman/invalid-cursor"
           },
           "status": {
             "const": 400
@@ -76609,7 +76603,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/invalid-state"
+            "const": "https://docs.getarbol.com/problems/saman/invalid-state"
           },
           "status": {
             "const": 409
@@ -76630,7 +76624,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/ip-network-invalid"
+            "const": "https://docs.getarbol.com/problems/saman/ip-network-invalid"
           },
           "status": {
             "const": 422
@@ -76681,7 +76675,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/key-in-use"
+            "const": "https://docs.getarbol.com/problems/saman/key-in-use"
           },
           "status": {
             "const": 409
@@ -76933,7 +76927,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/knowledge-document-unavailable"
+            "const": "https://docs.getarbol.com/problems/saman/knowledge-document-unavailable"
           },
           "status": {
             "const": 422
@@ -77012,7 +77006,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/knowledge-file-invalid"
+            "const": "https://docs.getarbol.com/problems/saman/knowledge-file-invalid"
           },
           "status": {
             "const": 422
@@ -77033,7 +77027,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/knowledge-kind-mismatch"
+            "const": "https://docs.getarbol.com/problems/saman/knowledge-kind-mismatch"
           },
           "status": {
             "const": 422
@@ -77113,7 +77107,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/mcp-authorization-denied"
+            "const": "https://docs.getarbol.com/problems/saman/mcp-authorization-denied"
           },
           "status": {
             "const": 409
@@ -77134,7 +77128,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/mcp-authorization-expired"
+            "const": "https://docs.getarbol.com/problems/saman/mcp-authorization-expired"
           },
           "status": {
             "const": 409
@@ -77155,7 +77149,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/mcp-authorization-required"
+            "const": "https://docs.getarbol.com/problems/saman/mcp-authorization-required"
           },
           "status": {
             "const": 409
@@ -77176,7 +77170,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/mcp-authorization-unsupported"
+            "const": "https://docs.getarbol.com/problems/saman/mcp-authorization-unsupported"
           },
           "status": {
             "const": 422
@@ -77197,7 +77191,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/mcp-credential-invalid"
+            "const": "https://docs.getarbol.com/problems/saman/mcp-credential-invalid"
           },
           "status": {
             "const": 422
@@ -77218,7 +77212,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/mcp-discovery-failed"
+            "const": "https://docs.getarbol.com/problems/saman/mcp-discovery-failed"
           },
           "status": {
             "const": 422
@@ -77239,7 +77233,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/mcp-endpoint-invalid"
+            "const": "https://docs.getarbol.com/problems/saman/mcp-endpoint-invalid"
           },
           "status": {
             "const": 422
@@ -77475,7 +77469,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/mcp-server-limit"
+            "const": "https://docs.getarbol.com/problems/saman/mcp-server-limit"
           },
           "status": {
             "const": 409
@@ -79255,7 +79249,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/outbound-channel-internal"
+            "const": "https://docs.getarbol.com/problems/saman/outbound-channel-internal"
           },
           "status": {
             "const": 500
@@ -79276,7 +79270,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/outbound-channel-refused"
+            "const": "https://docs.getarbol.com/problems/saman/outbound-channel-refused"
           },
           "status": {
             "const": 403
@@ -79318,7 +79312,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/outside-contact-hours"
+            "const": "https://docs.getarbol.com/problems/saman/outside-contact-hours"
           },
           "status": {
             "const": 409
@@ -79784,7 +79778,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/profile-variable-missing"
+            "const": "https://docs.getarbol.com/problems/saman/profile-variable-missing"
           },
           "status": {
             "const": 422
@@ -79825,7 +79819,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/provider-account-exists"
+            "const": "https://docs.getarbol.com/problems/saman/provider-account-exists"
           },
           "status": {
             "const": 409
@@ -79846,7 +79840,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/provider-account-in-use"
+            "const": "https://docs.getarbol.com/problems/saman/provider-account-in-use"
           },
           "status": {
             "const": 409
@@ -79867,7 +79861,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/provider-account-mismatch"
+            "const": "https://docs.getarbol.com/problems/saman/provider-account-mismatch"
           },
           "status": {
             "const": 409
@@ -79888,7 +79882,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/provider-account-unsupported"
+            "const": "https://docs.getarbol.com/problems/saman/provider-account-unsupported"
           },
           "status": {
             "const": 422
@@ -79909,7 +79903,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/provider-credentials-rejected"
+            "const": "https://docs.getarbol.com/problems/saman/provider-credentials-rejected"
           },
           "status": {
             "const": 422
@@ -79930,7 +79924,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/provider-rejected"
+            "const": "https://docs.getarbol.com/problems/saman/provider-rejected"
           },
           "status": {
             "const": 422
@@ -79951,7 +79945,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/provider-secret-unavailable"
+            "const": "https://docs.getarbol.com/problems/saman/provider-secret-unavailable"
           },
           "status": {
             "const": 409
@@ -80184,7 +80178,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/reply-in-progress"
+            "const": "https://docs.getarbol.com/problems/saman/reply-in-progress"
           },
           "status": {
             "const": 409
@@ -81782,7 +81776,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/report-filter-unsupported"
+            "const": "https://docs.getarbol.com/problems/saman/report-filter-unsupported"
           },
           "status": {
             "const": 400
@@ -81803,7 +81797,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/report-range-invalid"
+            "const": "https://docs.getarbol.com/problems/saman/report-range-invalid"
           },
           "status": {
             "const": 400
@@ -81845,7 +81839,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/resource-not-found"
+            "const": "https://docs.getarbol.com/problems/saman/resource-not-found"
           },
           "status": {
             "const": 404
@@ -82154,7 +82148,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/source-conversation-open"
+            "const": "https://docs.getarbol.com/problems/saman/source-conversation-open"
           },
           "status": {
             "const": 409
@@ -82351,7 +82345,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/suppression-exists"
+            "const": "https://docs.getarbol.com/problems/saman/suppression-exists"
           },
           "status": {
             "const": 409
@@ -82591,7 +82585,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/task-not-retryable"
+            "const": "https://docs.getarbol.com/problems/saman/task-not-retryable"
           },
           "status": {
             "const": 409
@@ -82639,7 +82633,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/team-unavailable"
+            "const": "https://docs.getarbol.com/problems/saman/team-unavailable"
           },
           "status": {
             "const": 503
@@ -82857,7 +82851,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/template-header-mismatch"
+            "const": "https://docs.getarbol.com/problems/saman/template-header-mismatch"
           },
           "status": {
             "const": 422
@@ -82878,7 +82872,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/template-header-required"
+            "const": "https://docs.getarbol.com/problems/saman/template-header-required"
           },
           "status": {
             "const": 422
@@ -82899,7 +82893,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/template-not-approved"
+            "const": "https://docs.getarbol.com/problems/saman/template-not-approved"
           },
           "status": {
             "const": 409
@@ -82920,7 +82914,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/template-not-found"
+            "const": "https://docs.getarbol.com/problems/saman/template-not-found"
           },
           "status": {
             "const": 404
@@ -82968,7 +82962,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/template-parameters-mismatch"
+            "const": "https://docs.getarbol.com/problems/saman/template-parameters-mismatch"
           },
           "status": {
             "const": 422
@@ -82989,7 +82983,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/template-unsupported"
+            "const": "https://docs.getarbol.com/problems/saman/template-unsupported"
           },
           "status": {
             "const": 422
@@ -83010,7 +83004,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/time-zone-unknown"
+            "const": "https://docs.getarbol.com/problems/saman/time-zone-unknown"
           },
           "status": {
             "const": 422
@@ -85169,7 +85163,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/version-conflict"
+            "const": "https://docs.getarbol.com/problems/saman/version-conflict"
           },
           "status": {
             "const": 409
@@ -85343,7 +85337,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/voice-agent-not-ready"
+            "const": "https://docs.getarbol.com/problems/saman/voice-agent-not-ready"
           },
           "status": {
             "const": 409
@@ -85364,7 +85358,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/voice-line-unavailable"
+            "const": "https://docs.getarbol.com/problems/saman/voice-line-unavailable"
           },
           "status": {
             "const": 409
@@ -85385,7 +85379,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/voice-not-available"
+            "const": "https://docs.getarbol.com/problems/saman/voice-not-available"
           },
           "status": {
             "const": 422
@@ -85406,7 +85400,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/voice-number-in-use"
+            "const": "https://docs.getarbol.com/problems/saman/voice-number-in-use"
           },
           "status": {
             "const": 409
@@ -85427,7 +85421,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/voice-number-not-owned"
+            "const": "https://docs.getarbol.com/problems/saman/voice-number-not-owned"
           },
           "status": {
             "const": 422
@@ -85475,7 +85469,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/voice-unavailable"
+            "const": "https://docs.getarbol.com/problems/saman/voice-unavailable"
           },
           "status": {
             "const": 503
@@ -85496,7 +85490,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/website-not-approved"
+            "const": "https://docs.getarbol.com/problems/saman/website-not-approved"
           },
           "status": {
             "const": 422
@@ -85601,7 +85595,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/whatsapp-account-restricted"
+            "const": "https://docs.getarbol.com/problems/saman/whatsapp-account-restricted"
           },
           "status": {
             "const": 409
@@ -85622,7 +85616,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/whatsapp-ai-paused"
+            "const": "https://docs.getarbol.com/problems/saman/whatsapp-ai-paused"
           },
           "status": {
             "const": 409
@@ -85643,7 +85637,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/whatsapp-channel-internal"
+            "const": "https://docs.getarbol.com/problems/saman/whatsapp-channel-internal"
           },
           "status": {
             "const": 500
@@ -85664,7 +85658,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/whatsapp-channel-refused"
+            "const": "https://docs.getarbol.com/problems/saman/whatsapp-channel-refused"
           },
           "status": {
             "const": 403
@@ -85685,7 +85679,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/whatsapp-delivery-failed"
+            "const": "https://docs.getarbol.com/problems/saman/whatsapp-delivery-failed"
           },
           "status": {
             "const": 502
@@ -85706,7 +85700,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/whatsapp-delivery-unconfirmed"
+            "const": "https://docs.getarbol.com/problems/saman/whatsapp-delivery-unconfirmed"
           },
           "status": {
             "const": 504
@@ -85727,7 +85721,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/whatsapp-engagement-limited"
+            "const": "https://docs.getarbol.com/problems/saman/whatsapp-engagement-limited"
           },
           "status": {
             "const": 429
@@ -85748,7 +85742,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/whatsapp-marketing-stopped"
+            "const": "https://docs.getarbol.com/problems/saman/whatsapp-marketing-stopped"
           },
           "status": {
             "const": 409
@@ -85769,7 +85763,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/whatsapp-media-rejected"
+            "const": "https://docs.getarbol.com/problems/saman/whatsapp-media-rejected"
           },
           "status": {
             "const": 422
@@ -85790,7 +85784,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/whatsapp-message-unsupported"
+            "const": "https://docs.getarbol.com/problems/saman/whatsapp-message-unsupported"
           },
           "status": {
             "const": 422
@@ -85811,7 +85805,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/whatsapp-not-sent"
+            "const": "https://docs.getarbol.com/problems/saman/whatsapp-not-sent"
           },
           "status": {
             "const": 500
@@ -85832,7 +85826,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/whatsapp-rate-limited"
+            "const": "https://docs.getarbol.com/problems/saman/whatsapp-rate-limited"
           },
           "status": {
             "const": 429
@@ -85853,7 +85847,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/whatsapp-recipient-unavailable"
+            "const": "https://docs.getarbol.com/problems/saman/whatsapp-recipient-unavailable"
           },
           "status": {
             "const": 422
@@ -85874,7 +85868,7 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/raiz/whatsapp-window-closed"
+            "const": "https://docs.getarbol.com/problems/saman/whatsapp-window-closed"
           },
           "status": {
             "const": 409
