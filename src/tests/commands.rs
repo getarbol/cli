@@ -33,7 +33,7 @@ fn every_operation_of_the_api_has_a_command_of_its_own() {
         "raiz agents publish",
         "manglar sql run",
         "manglar catalogs medicines get",
-        "integrations salud-total authorizations document download",
+        "integrations salud-total authorizations lookup",
         "whoami",
         "profiles switch",
     ] {
