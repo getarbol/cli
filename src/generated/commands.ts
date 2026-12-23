@@ -22229,9 +22229,7 @@ export const commands = {
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
-      "scopes": [
-        "manglar:queries:read"
-      ],
+      "scopes": [],
       "scopeMatch": "any"
     },
     "sdkPath": [
@@ -22609,6 +22607,98 @@ export const commands = {
     },
     "title": "Get sender",
     "description": "Read the verified organization, public key identifier, sources and permissions of this sender.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
+  "manglar list-catalogs": {
+    "operation": "manglar.listCatalogs",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "manglar",
+      "listCatalogs"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "country",
+        "flag": "country",
+        "kind": "string",
+        "required": false,
+        "description": "The country, as ISO 3166-1 writes it in two letters: co. listCatalogs says which there are."
+      },
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string",
+          "pattern": "^([a-z]{2}|[A-Z]{2})$",
+          "description": "The country, as ISO 3166-1 writes it in two letters: co. listCatalogs says which there are."
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        }
+      },
+      "additionalProperties": false
+    },
+    "title": "List catalogs",
+    "description": "List the public sources Manglar keeps, by country (in Colombia reps, sispro, invima and dane): what each one answers, what can be downloaded whole, and whether each of its registries is up to date, its rows, when it was last checked and changed, the date its publisher gives and who publishes it. Start here.",
     "effect": "read",
     "confirmation": null,
     "hidden": false
@@ -28793,7 +28883,7 @@ export const commands = {
         "flag": "source-url",
         "kind": "string",
         "required": false,
-        "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
+        "description": "Website documents only: the HTTPS page of a public site to start from. Up to 10 pages of the same site under its path are read, those its menu links first; carts, accounts, store listings and files are skipped, text the site repeats on every page is dropped, and robots.txt is respected."
       },
       {
         "name": "status",
@@ -28826,7 +28916,8 @@ export const commands = {
       "properties": {
         "crawl": {
           "$ref": "#/components/schemas/RaizCrawlSettings",
-          "description": "Website documents only. Default: 20 pages, depth 2."
+          "deprecated": true,
+          "description": "Deprecated: ignored, every website reads up to 10 pages. On an update, sending it (`{}` will do) takes a new snapshot of the site."
         },
         "description": {
           "anyOf": [
@@ -28862,7 +28953,7 @@ export const commands = {
         },
         "sourceUrl": {
           "$ref": "#/components/schemas/RaizHttpsUrl",
-          "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
+          "description": "Website documents only: the HTTPS page of a public site to start from. Up to 10 pages of the same site under its path are read, those its menu links first; carts, accounts, store listings and files are skipped, text the site repeats on every page is dropped, and robots.txt is respected."
         },
         "status": {
           "anyOf": [
@@ -28896,7 +28987,7 @@ export const commands = {
       ]
     },
     "title": "Add a Knowledge document",
-    "description": "Add a document Agents can consult. `kind: text` takes `text` (plain text or Markdown); `kind: file` takes `file` (base64, up to 8 MiB: PDF, Word, Excel, HTML, CSV, plain text or Markdown); `kind: website` takes an approved HTTPS `sourceUrl` and optional `crawl` bounds and starts a crawl task (`list_tasks` with `kind=knowledge_crawl`). Indexing follows on its own: the document is searchable once `indexStatus` is `ready` (check with `get_knowledge_document`). Then give it to Agents with `update_agent` (`knowledgeDocumentIds`). Read the `manage-knowledge` skill.",
+    "description": "Add a document Agents can consult. `kind: text` takes `text` (plain text or Markdown); `kind: file` takes `file` (base64, up to 8 MiB: PDF, Word, Excel, HTML, CSV, plain text or Markdown); `kind: website` takes the HTTPS `sourceUrl` of any public site and starts a crawl task (`list_tasks` with `kind=knowledge_crawl`) that reads up to 10 of its pages under that URL, the ones that describe the business first. Indexing follows on its own: the document is searchable once `indexStatus` is `ready` (check with `get_knowledge_document`). Then give it to Agents with `update_agent` (`knowledgeDocumentIds`). Read the `manage-knowledge` skill.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -38895,7 +38986,7 @@ export const commands = {
         "flag": "source-url",
         "kind": "string",
         "required": false,
-        "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
+        "description": "Website documents only: the HTTPS page of a public site to start from. Up to 10 pages of the same site under its path are read, those its menu links first; carts, accounts, store listings and files are skipped, text the site repeats on every page is dropped, and robots.txt is respected."
       },
       {
         "name": "status",
@@ -38928,7 +39019,8 @@ export const commands = {
       "properties": {
         "crawl": {
           "$ref": "#/components/schemas/RaizCrawlSettings",
-          "description": "Website documents only. Default: 20 pages, depth 2."
+          "deprecated": true,
+          "description": "Deprecated: ignored, every website reads up to 10 pages. On an update, sending it (`{}` will do) takes a new snapshot of the site."
         },
         "description": {
           "anyOf": [
@@ -38952,7 +39044,7 @@ export const commands = {
         },
         "sourceUrl": {
           "$ref": "#/components/schemas/RaizHttpsUrl",
-          "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
+          "description": "Website documents only: the HTTPS page of a public site to start from. Up to 10 pages of the same site under its path are read, those its menu links first; carts, accounts, store listings and files are skipped, text the site repeats on every page is dropped, and robots.txt is respected."
         },
         "status": {
           "anyOf": [
@@ -38993,7 +39085,7 @@ export const commands = {
       ]
     },
     "title": "Update a Knowledge document",
-    "description": "Change a document. Omitted fields stay and `null` clears one. New `text` (text documents) or `file` (file documents) replaces the content and indexes it again; a new `sourceUrl` or `crawl` (website documents) takes a new snapshot. `status: paused` hides it from every Agent without deleting it.",
+    "description": "Change a document. Omitted fields stay and `null` clears one. New `text` (text documents) or `file` (file documents) replaces the content and indexes it again; a new `sourceUrl` or `crawl` (website documents) takes a new snapshot of the site. `status: paused` hides it from every Agent without deleting it.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -54085,6 +54177,303 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "ManglarCapacityType": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "group",
+      "sites",
+      "quantity"
+    ],
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "group": {
+        "type": "string"
+      },
+      "sites": {
+        "type": "integer",
+        "description": "How many sites have any, there."
+      },
+      "quantity": {
+        "type": "integer",
+        "description": "How many there are, there."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCapacityTypePage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarCapacityType"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/ManglarPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCareService": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "group",
+      "sites"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The country's code of the service: 328 of Resolución 3100 in Colombia."
+      },
+      "name": {
+        "type": "string"
+      },
+      "group": {
+        "type": "string"
+      },
+      "sites": {
+        "type": "integer",
+        "description": "How many sites offer it today, there."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCareServicePage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarCareService"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/ManglarPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCatalog": {
+    "type": "object",
+    "required": [
+      "country",
+      "source",
+      "resources",
+      "files",
+      "registries"
+    ],
+    "properties": {
+      "country": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string"
+      },
+      "resources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "What it answers, each at /v1/catalogs/{country}/{source}/{resource}: medicines, codes/cups."
+      },
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "What can be downloaded whole, each at /v1/catalogs/{country}/{source}/files/{file}: medicines, cups."
+      },
+      "registries": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarCatalogRegistry"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCatalogChange": {
+    "type": "object",
+    "required": [
+      "registry",
+      "change",
+      "code",
+      "name",
+      "active",
+      "observedAt",
+      "columns"
+    ],
+    "properties": {
+      "registry": {
+        "type": "string"
+      },
+      "change": {
+        "type": "string",
+        "description": "added, changed or removed."
+      },
+      "code": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "observedAt": {
+        "type": "string",
+        "description": "When Manglar saw it, in UTC."
+      },
+      "columns": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The columns that changed, as the publisher titles them."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCatalogChangePage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarCatalogChange"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/ManglarPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCatalogCode": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "active",
+      "parentCode",
+      "kind",
+      "version"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "As the catalog writes it."
+      },
+      "name": {
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "parentCode": {
+        "type": "string",
+        "description": "The code it belongs to; '' when none."
+      },
+      "kind": {
+        "type": "string",
+        "description": "The catalog's own kind of entry; '' when it names none."
+      },
+      "version": {
+        "type": "string",
+        "description": "The release it comes from, as its publisher names it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCatalogCodePage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarCatalogCode"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/ManglarPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarCatalogEntry": {
     "type": "object",
     "required": [
@@ -54121,6 +54510,123 @@ export const schemaComponents = {
           }
         ],
         "description": "Whether the catalog has it in force; null when the catalog does not say."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCatalogPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarCatalog"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/ManglarPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarCatalogRegistry": {
+    "type": "object",
+    "required": [
+      "registry",
+      "describes",
+      "state",
+      "rows",
+      "checkedAt",
+      "changedAt",
+      "publisherCut",
+      "checkedEveryHours",
+      "publishedAt",
+      "attribution"
+    ],
+    "properties": {
+      "registry": {
+        "type": "string"
+      },
+      "describes": {
+        "type": "string",
+        "description": "What its rows are: provider, provider_site, provider_service, provider_capacity, provider_restriction, payer, medicine or place."
+      },
+      "state": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "current"
+          },
+          {
+            "type": "string",
+            "const": "late"
+          },
+          {
+            "type": "string",
+            "const": "never"
+          }
+        ],
+        "description": "current when it was checked on time; late when it has missed two checks, so its last good load answers; never before its first load."
+      },
+      "rows": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null until its first load."
+      },
+      "checkedAt": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When it was last read, in UTC."
+      },
+      "changedAt": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When that last changed a row, in UTC."
+      },
+      "publisherCut": {
+        "type": "string",
+        "description": "The date the publisher gives its data, in the country's time; '' when it gives none."
+      },
+      "checkedEveryHours": {
+        "type": "integer"
+      },
+      "publishedAt": {
+        "type": "string",
+        "description": "Where the publisher shows the same data."
+      },
+      "attribution": {
+        "type": "string",
+        "description": "Who publishes it, to name when it is used."
       }
     },
     "additionalProperties": false
@@ -54232,6 +54738,27 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "ManglarCodeNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/code-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "CODE_NOT_FOUND"
+          }
+        }
+      }
+    ]
   },
   "ManglarCodeTranslation": {
     "type": "object",
@@ -55363,6 +55890,27 @@ export const schemaComponents = {
       }
     ]
   },
+  "ManglarFileTooLargeProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/file-too-large"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "FILE_TOO_LARGE"
+          }
+        }
+      }
+    ]
+  },
   "ManglarFileTypeUnsupportedProblem": {
     "allOf": [
       {
@@ -55410,9 +55958,7 @@ export const schemaComponents = {
     "required": [
       "organizationId",
       "keyId",
-      "sources",
-      "permissions",
-      "expiresAt"
+      "permissions"
     ],
     "properties": {
       "organizationId": {
@@ -55422,7 +55968,8 @@ export const schemaComponents = {
       "keyId": {
         "type": "string",
         "minLength": 1,
-        "maxLength": 255
+        "maxLength": 255,
+        "description": "The public id of the credential: an API key, a machine-to-machine application or a person."
       },
       "sources": {
         "type": "array",
@@ -55433,7 +55980,8 @@ export const schemaComponents = {
         },
         "minItems": 1,
         "maxItems": 32,
-        "uniqueItems": true
+        "uniqueItems": true,
+        "description": "The only sources a pinned key may name. Absent when the permission alone decides."
       },
       "permissions": {
         "type": "array",
@@ -55459,7 +56007,8 @@ export const schemaComponents = {
       },
       "expiresAt": {
         "type": "string",
-        "format": "date-time"
+        "format": "date-time",
+        "description": "When the pin of a pinned key ends."
       }
     },
     "additionalProperties": false
@@ -55713,6 +56262,421 @@ export const schemaComponents = {
         "minItems": 1,
         "maxItems": 500,
         "description": "The source's codes, 500 at most, compared trimmed and uppercased as Manglar stores them."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarMedicine": {
+    "type": "object",
+    "required": [
+      "codeSystem",
+      "code",
+      "name",
+      "active",
+      "atcCode",
+      "atc",
+      "ingredients",
+      "ingredientsCut",
+      "form",
+      "routes",
+      "presentation",
+      "packageAmount",
+      "packageUnit",
+      "sample",
+      "holder",
+      "makers",
+      "registration",
+      "registrationStatus",
+      "registeredOn",
+      "registrationExpiresOn",
+      "otherCodes"
+    ],
+    "properties": {
+      "codeSystem": {
+        "type": "string",
+        "description": "What the code belongs to: CUM or IUM in Colombia."
+      },
+      "code": {
+        "type": "string",
+        "description": "In Colombia, a CUM as expediente-consecutivo, or an IUM."
+      },
+      "name": {
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "atcCode": {
+        "type": "string"
+      },
+      "atc": {
+        "type": "string"
+      },
+      "ingredients": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarMedicineIngredient"
+        }
+      },
+      "ingredientsCut": {
+        "type": "boolean",
+        "description": "The registry cut the list: some ingredient or amount is missing."
+      },
+      "form": {
+        "type": "string"
+      },
+      "routes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "presentation": {
+        "type": "string"
+      },
+      "packageAmount": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "packageUnit": {
+        "type": "string",
+        "description": "unit for what is counted, such as tablets."
+      },
+      "sample": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether it is a medical sample, which is never billed."
+      },
+      "holder": {
+        "type": "string",
+        "description": "Who holds the registration."
+      },
+      "makers": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarMedicineMaker"
+        }
+      },
+      "registration": {
+        "type": "string"
+      },
+      "registrationStatus": {
+        "type": "string",
+        "description": "As published."
+      },
+      "registeredOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      },
+      "registrationExpiresOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      },
+      "otherCodes": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {
+            "type": "string"
+          }
+        },
+        "description": "The same medicine in other code systems."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarMedicineDetail": {
+    "type": "object",
+    "required": [
+      "codeSystem",
+      "code",
+      "name",
+      "active",
+      "atcCode",
+      "atc",
+      "ingredients",
+      "ingredientsCut",
+      "form",
+      "routes",
+      "presentation",
+      "packageAmount",
+      "packageUnit",
+      "sample",
+      "holder",
+      "makers",
+      "registration",
+      "registrationStatus",
+      "registeredOn",
+      "registrationExpiresOn",
+      "otherCodes",
+      "published"
+    ],
+    "properties": {
+      "codeSystem": {
+        "type": "string",
+        "description": "What the code belongs to: CUM or IUM in Colombia."
+      },
+      "code": {
+        "type": "string",
+        "description": "In Colombia, a CUM as expediente-consecutivo, or an IUM."
+      },
+      "name": {
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "atcCode": {
+        "type": "string"
+      },
+      "atc": {
+        "type": "string"
+      },
+      "ingredients": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarMedicineIngredient"
+        }
+      },
+      "ingredientsCut": {
+        "type": "boolean",
+        "description": "The registry cut the list: some ingredient or amount is missing."
+      },
+      "form": {
+        "type": "string"
+      },
+      "routes": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "presentation": {
+        "type": "string"
+      },
+      "packageAmount": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "packageUnit": {
+        "type": "string",
+        "description": "unit for what is counted, such as tablets."
+      },
+      "sample": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether it is a medical sample, which is never billed."
+      },
+      "holder": {
+        "type": "string",
+        "description": "Who holds the registration."
+      },
+      "makers": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarMedicineMaker"
+        }
+      },
+      "registration": {
+        "type": "string"
+      },
+      "registrationStatus": {
+        "type": "string",
+        "description": "As published."
+      },
+      "registeredOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      },
+      "registrationExpiresOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      },
+      "otherCodes": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {
+            "type": "string"
+          }
+        },
+        "description": "The same medicine in other code systems."
+      },
+      "published": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {
+            "type": "string"
+          }
+        },
+        "description": "Every column the publisher gives, under its own title and as it writes it. Empty for a professional, whose columns are personal, and when the source has nothing more."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarMedicineIngredient": {
+    "type": "object",
+    "required": [
+      "name",
+      "amount",
+      "unit",
+      "perAmount",
+      "perUnit",
+      "amountText",
+      "perText"
+    ],
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "amount": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "unit": {
+        "type": "string",
+        "description": "UCUM when it is recognized (mg, ug, [iU], mL), as published when not."
+      },
+      "perAmount": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "perUnit": {
+        "type": "string",
+        "description": "What the amount is in: 5 mL, or 1 tableta."
+      },
+      "amountText": {
+        "type": "string",
+        "description": "The amount and unit as published."
+      },
+      "perText": {
+        "type": "string",
+        "description": "What it is in, as published."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarMedicineMaker": {
+    "type": "object",
+    "required": [
+      "name",
+      "role",
+      "activity"
+    ],
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "role": {
+        "type": "string"
+      },
+      "activity": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarMedicinePage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarMedicine"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/ManglarPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     },
     "additionalProperties": false
@@ -55985,6 +56949,71 @@ export const schemaComponents = {
       "deleted": {
         "type": "boolean",
         "description": "true only when the source deleted the object. A cancelled or revoked object is a status, not a deletion."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarOfferedService": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "group",
+      "offered",
+      "complexity",
+      "modalities"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The country's code of the service: 328 of Resolución 3100 in Colombia."
+      },
+      "name": {
+        "type": "string"
+      },
+      "group": {
+        "type": "string"
+      },
+      "offered": {
+        "type": "boolean",
+        "description": "Whether the site offers it today."
+      },
+      "complexity": {
+        "type": "string",
+        "description": "'' when it is not offered."
+      },
+      "modalities": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarOfferedServicePage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarOfferedService"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/ManglarPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     },
     "additionalProperties": false
@@ -56688,6 +57717,207 @@ export const schemaComponents = {
       }
     ]
   },
+  "ManglarPlace": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "active",
+      "kind",
+      "type",
+      "parentCode",
+      "regionCode",
+      "region",
+      "municipalityCode",
+      "municipality",
+      "latitude",
+      "longitude"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The country's own code: DIVIPOLA in Colombia."
+      },
+      "name": {
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "kind": {
+        "type": "string",
+        "description": "region, municipality or locality."
+      },
+      "type": {
+        "type": "string",
+        "description": "What the country calls it, such as Departamento."
+      },
+      "parentCode": {
+        "type": "string",
+        "description": "The division it is in; '' for a region."
+      },
+      "regionCode": {
+        "type": "string"
+      },
+      "region": {
+        "type": "string"
+      },
+      "municipalityCode": {
+        "type": "string"
+      },
+      "municipality": {
+        "type": "string"
+      },
+      "latitude": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "longitude": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarPlaceDetail": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "active",
+      "kind",
+      "type",
+      "parentCode",
+      "regionCode",
+      "region",
+      "municipalityCode",
+      "municipality",
+      "latitude",
+      "longitude",
+      "published"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The country's own code: DIVIPOLA in Colombia."
+      },
+      "name": {
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "kind": {
+        "type": "string",
+        "description": "region, municipality or locality."
+      },
+      "type": {
+        "type": "string",
+        "description": "What the country calls it, such as Departamento."
+      },
+      "parentCode": {
+        "type": "string",
+        "description": "The division it is in; '' for a region."
+      },
+      "regionCode": {
+        "type": "string"
+      },
+      "region": {
+        "type": "string"
+      },
+      "municipalityCode": {
+        "type": "string"
+      },
+      "municipality": {
+        "type": "string"
+      },
+      "latitude": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "longitude": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "published": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {
+            "type": "string"
+          }
+        },
+        "description": "Every column the publisher gives, under its own title and as it writes it. Empty for a professional, whose columns are personal, and when the source has nothing more."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarPlacePage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarPlace"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/ManglarPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarProblem": {
     "type": "object",
     "required": [
@@ -56720,6 +57950,767 @@ export const schemaComponents = {
         "format": "uri-reference"
       }
     }
+  },
+  "ManglarProvider": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "active",
+      "legalName",
+      "isPerson",
+      "taxId",
+      "classCode",
+      "class",
+      "ownership",
+      "level",
+      "regionCode",
+      "region",
+      "municipalityCode",
+      "municipality",
+      "address",
+      "phone",
+      "email",
+      "registeredOn",
+      "registrationExpiresOn",
+      "closedOn"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "In Colombia, the ten digits of its REPS code."
+      },
+      "name": {
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "legalName": {
+        "type": "string",
+        "description": "The registered one, when it differs from its name."
+      },
+      "isPerson": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether it is a professional and not a company. null when the source does not say."
+      },
+      "taxId": {
+        "type": "string",
+        "description": "A company's tax id; '' for a professional, whose tax id is a personal document."
+      },
+      "classCode": {
+        "type": "string"
+      },
+      "class": {
+        "type": "string",
+        "description": "The class of provider, as published."
+      },
+      "ownership": {
+        "type": "string",
+        "description": "Public, private or mixed, as published."
+      },
+      "level": {
+        "type": "string",
+        "description": "The level of care, as published."
+      },
+      "regionCode": {
+        "type": "string"
+      },
+      "region": {
+        "type": "string"
+      },
+      "municipalityCode": {
+        "type": "string",
+        "description": "The country's own code: DIVIPOLA in Colombia."
+      },
+      "municipality": {
+        "type": "string"
+      },
+      "address": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string",
+        "description": "'' for a professional, whose phone is personal."
+      },
+      "email": {
+        "type": "string",
+        "description": "'' for a professional, whose email is personal."
+      },
+      "registeredOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      },
+      "registrationExpiresOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      },
+      "closedOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarProviderDetail": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "active",
+      "legalName",
+      "isPerson",
+      "taxId",
+      "classCode",
+      "class",
+      "ownership",
+      "level",
+      "regionCode",
+      "region",
+      "municipalityCode",
+      "municipality",
+      "address",
+      "phone",
+      "email",
+      "registeredOn",
+      "registrationExpiresOn",
+      "closedOn",
+      "published"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "In Colombia, the ten digits of its REPS code."
+      },
+      "name": {
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "legalName": {
+        "type": "string",
+        "description": "The registered one, when it differs from its name."
+      },
+      "isPerson": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether it is a professional and not a company. null when the source does not say."
+      },
+      "taxId": {
+        "type": "string",
+        "description": "A company's tax id; '' for a professional, whose tax id is a personal document."
+      },
+      "classCode": {
+        "type": "string"
+      },
+      "class": {
+        "type": "string",
+        "description": "The class of provider, as published."
+      },
+      "ownership": {
+        "type": "string",
+        "description": "Public, private or mixed, as published."
+      },
+      "level": {
+        "type": "string",
+        "description": "The level of care, as published."
+      },
+      "regionCode": {
+        "type": "string"
+      },
+      "region": {
+        "type": "string"
+      },
+      "municipalityCode": {
+        "type": "string",
+        "description": "The country's own code: DIVIPOLA in Colombia."
+      },
+      "municipality": {
+        "type": "string"
+      },
+      "address": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string",
+        "description": "'' for a professional, whose phone is personal."
+      },
+      "email": {
+        "type": "string",
+        "description": "'' for a professional, whose email is personal."
+      },
+      "registeredOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      },
+      "registrationExpiresOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      },
+      "closedOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      },
+      "published": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {
+            "type": "string"
+          }
+        },
+        "description": "Every column the publisher gives, under its own title and as it writes it. Empty for a professional, whose columns are personal, and when the source has nothing more."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarProviderPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarProvider"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/ManglarPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarProviderSite": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "active",
+      "main",
+      "providerCode",
+      "providerName",
+      "isPerson",
+      "taxId",
+      "classCode",
+      "class",
+      "ownership",
+      "level",
+      "regionCode",
+      "region",
+      "municipalityCode",
+      "municipality",
+      "zone",
+      "address",
+      "phone",
+      "email",
+      "latitude",
+      "longitude",
+      "hours",
+      "openedOn",
+      "closedOn"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The site's code. In Colombia, the ten digits of the provider's REPS code and the site's two."
+      },
+      "name": {
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "main": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether it is its provider's main site."
+      },
+      "providerCode": {
+        "type": "string"
+      },
+      "providerName": {
+        "type": "string",
+        "description": "'' when the source only gives the provider's code."
+      },
+      "isPerson": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether it is a professional and not a company. null when the source does not say."
+      },
+      "taxId": {
+        "type": "string",
+        "description": "A company's tax id; '' for a professional, whose tax id is a personal document."
+      },
+      "classCode": {
+        "type": "string"
+      },
+      "class": {
+        "type": "string",
+        "description": "The class of provider, as published."
+      },
+      "ownership": {
+        "type": "string",
+        "description": "Public, private or mixed, as published."
+      },
+      "level": {
+        "type": "string",
+        "description": "The level of care, as published."
+      },
+      "regionCode": {
+        "type": "string"
+      },
+      "region": {
+        "type": "string"
+      },
+      "municipalityCode": {
+        "type": "string",
+        "description": "The country's own code: DIVIPOLA in Colombia."
+      },
+      "municipality": {
+        "type": "string"
+      },
+      "zone": {
+        "type": "string",
+        "description": "Urban or rural, as published."
+      },
+      "address": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string",
+        "description": "'' for a professional, whose phone is personal."
+      },
+      "email": {
+        "type": "string",
+        "description": "'' for a professional, whose email is personal."
+      },
+      "latitude": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "longitude": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "hours": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {
+            "type": "string"
+          }
+        },
+        "description": "The hours of each day, mon to sun, as published."
+      },
+      "openedOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      },
+      "closedOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarProviderSiteDetail": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "active",
+      "main",
+      "providerCode",
+      "providerName",
+      "isPerson",
+      "taxId",
+      "classCode",
+      "class",
+      "ownership",
+      "level",
+      "regionCode",
+      "region",
+      "municipalityCode",
+      "municipality",
+      "zone",
+      "address",
+      "phone",
+      "email",
+      "latitude",
+      "longitude",
+      "hours",
+      "openedOn",
+      "closedOn",
+      "provider",
+      "services",
+      "capacity",
+      "restrictions",
+      "published"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The site's code. In Colombia, the ten digits of the provider's REPS code and the site's two."
+      },
+      "name": {
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "main": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether it is its provider's main site."
+      },
+      "providerCode": {
+        "type": "string"
+      },
+      "providerName": {
+        "type": "string",
+        "description": "'' when the source only gives the provider's code."
+      },
+      "isPerson": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether it is a professional and not a company. null when the source does not say."
+      },
+      "taxId": {
+        "type": "string",
+        "description": "A company's tax id; '' for a professional, whose tax id is a personal document."
+      },
+      "classCode": {
+        "type": "string"
+      },
+      "class": {
+        "type": "string",
+        "description": "The class of provider, as published."
+      },
+      "ownership": {
+        "type": "string",
+        "description": "Public, private or mixed, as published."
+      },
+      "level": {
+        "type": "string",
+        "description": "The level of care, as published."
+      },
+      "regionCode": {
+        "type": "string"
+      },
+      "region": {
+        "type": "string"
+      },
+      "municipalityCode": {
+        "type": "string",
+        "description": "The country's own code: DIVIPOLA in Colombia."
+      },
+      "municipality": {
+        "type": "string"
+      },
+      "zone": {
+        "type": "string",
+        "description": "Urban or rural, as published."
+      },
+      "address": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string",
+        "description": "'' for a professional, whose phone is personal."
+      },
+      "email": {
+        "type": "string",
+        "description": "'' for a professional, whose email is personal."
+      },
+      "latitude": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "longitude": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "hours": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {
+            "type": "string"
+          }
+        },
+        "description": "The hours of each day, mon to sun, as published."
+      },
+      "openedOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      },
+      "closedOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      },
+      "provider": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ManglarProvider"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whose site it is, with when its registration began and ends. null when this source does not publish it."
+      },
+      "services": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManglarSiteService"
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What it offers. listSiteServices also says what it does not. null when this source does not publish it."
+      },
+      "capacity": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManglarSiteCapacity"
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Its beds, rooms, chairs and ambulances. null when this source does not publish it."
+      },
+      "restrictions": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManglarSiteRestriction"
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The safety measures and sanctions on its services. null when this source does not publish it."
+      },
+      "published": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {
+            "type": "string"
+          }
+        },
+        "description": "Every column the publisher gives, under its own title and as it writes it. Empty for a professional, whose columns are personal, and when the source has nothing more."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarProviderSitePage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarProviderSite"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/ManglarPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
   },
   "ManglarQueryTimeoutProblem": {
     "allOf": [
@@ -56940,6 +58931,139 @@ export const schemaComponents = {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/ManglarRecordEntry"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/ManglarPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRegisteredPayer": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "active",
+      "taxId",
+      "checkDigit",
+      "regime",
+      "kind"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The payer's code in its registry, such as EPS017 in Colombia."
+      },
+      "name": {
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "taxId": {
+        "type": "string",
+        "description": "Without its check digit; '' when the registry has none."
+      },
+      "checkDigit": {
+        "type": "string"
+      },
+      "regime": {
+        "type": "string",
+        "description": "As published."
+      },
+      "kind": {
+        "type": "string",
+        "description": "As published."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRegisteredPayerDetail": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "active",
+      "taxId",
+      "checkDigit",
+      "regime",
+      "kind",
+      "published"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The payer's code in its registry, such as EPS017 in Colombia."
+      },
+      "name": {
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "taxId": {
+        "type": "string",
+        "description": "Without its check digit; '' when the registry has none."
+      },
+      "checkDigit": {
+        "type": "string"
+      },
+      "regime": {
+        "type": "string",
+        "description": "As published."
+      },
+      "kind": {
+        "type": "string",
+        "description": "As published."
+      },
+      "published": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {
+            "type": "string"
+          }
+        },
+        "description": "Every column the publisher gives, under its own title and as it writes it. Empty for a professional, whose columns are personal, and when the source has nothing more."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRegisteredPayerPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarRegisteredPayer"
         },
         "description": "Items admitted by this resource contract within the verified organization."
       },
@@ -57983,6 +60107,447 @@ export const schemaComponents = {
       }
     ]
   },
+  "ManglarSearchProviderSitesBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "taxId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z.-]{1,24}$",
+        "description": "The tax id without its check digit: the NIT, or a cédula, in Colombia."
+      },
+      "search": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "A code or its start, or words that must all appear, in any order, case and accents ignored. With it the closest comes first; without it the list goes by code."
+      },
+      "active": {
+        "type": "boolean",
+        "description": "Only what is in force (true) or no longer is (false). Both unless said."
+      },
+      "providerCode": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z.-]{1,24}$",
+        "description": "Only the sites of this provider."
+      },
+      "regionCode": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z.-]{1,24}$",
+        "description": "The region's code: the department in DIVIPOLA, 05, in Colombia."
+      },
+      "municipalityCode": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z.-]{1,24}$",
+        "description": "The municipality's code: DIVIPOLA, 05001, in Colombia."
+      },
+      "classCode": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z.-]{1,24}$",
+        "description": "The class of provider: 1 is an IPS and 2 a professional in Colombia."
+      },
+      "ownership": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 40,
+        "description": "As published, case and accents ignored: publica, privada or mixta in Colombia."
+      },
+      "level": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The level of care: 1, 2 or 3."
+      },
+      "zone": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 40,
+        "description": "urbana or rural in Colombia."
+      },
+      "main": {
+        "type": "boolean",
+        "description": "Only main sites (true) or only the others (false)."
+      },
+      "serviceCode": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z.-]{1,24}$",
+        "description": "Only the sites that offer this service. listServices has the codes."
+      },
+      "complexity": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 40,
+        "description": "With that complexity in the service asked, or in any: alta, mediana or baja in Colombia."
+      },
+      "modality": {
+        "type": "string",
+        "pattern": "^[a-z-]{2,20}$",
+        "description": "Given that way in the service asked, or in any: on-site, telemedicine, home, mobile-unit, outreach or transport."
+      },
+      "withoutServiceCode": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z.-]{1,24}$",
+        "description": "Only the sites that do not offer this service."
+      },
+      "capacityCode": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z.-]{1,24}$",
+        "description": "Only the sites with this kind of bed, room, chair or ambulance. listCapacityTypes has the codes."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarSearchProvidersBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "taxId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z.-]{1,24}$",
+        "description": "The tax id without its check digit: the NIT, or a cédula, in Colombia."
+      },
+      "search": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "A code or its start, or words that must all appear, in any order, case and accents ignored. With it the closest comes first; without it the list goes by code."
+      },
+      "active": {
+        "type": "boolean",
+        "description": "Only what is in force (true) or no longer is (false). Both unless said."
+      },
+      "regionCode": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z.-]{1,24}$",
+        "description": "The region's code: the department in DIVIPOLA, 05, in Colombia."
+      },
+      "municipalityCode": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z.-]{1,24}$",
+        "description": "The municipality's code: DIVIPOLA, 05001, in Colombia."
+      },
+      "classCode": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z.-]{1,24}$",
+        "description": "The class of provider: 1 is an IPS and 2 a professional in Colombia."
+      },
+      "ownership": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 40,
+        "description": "As published, case and accents ignored: publica, privada or mixta in Colombia."
+      },
+      "isPerson": {
+        "type": "boolean",
+        "description": "Only professionals (true) or only companies (false)."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarSiteCapacity": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "active",
+      "siteCode",
+      "providerCode",
+      "group",
+      "quantity",
+      "regionCode",
+      "municipalityCode"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The code of what it is. listCapacityTypes has them all."
+      },
+      "name": {
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "siteCode": {
+        "type": "string"
+      },
+      "providerCode": {
+        "type": "string"
+      },
+      "group": {
+        "type": "string",
+        "description": "Beds, rooms, chairs, ambulances, as published."
+      },
+      "quantity": {
+        "type": "integer"
+      },
+      "regionCode": {
+        "type": "string"
+      },
+      "municipalityCode": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarSiteRestriction": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "active",
+      "kind",
+      "siteCode",
+      "providerCode",
+      "serviceCode",
+      "regionCode",
+      "municipalityCode"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The site's code and the service's."
+      },
+      "name": {
+        "type": "string",
+        "description": "The service it falls on."
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "kind": {
+        "type": "string",
+        "description": "safety-measure or sanction."
+      },
+      "siteCode": {
+        "type": "string"
+      },
+      "providerCode": {
+        "type": "string"
+      },
+      "serviceCode": {
+        "type": "string"
+      },
+      "regionCode": {
+        "type": "string"
+      },
+      "municipalityCode": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarSiteRestrictionPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarSiteRestriction"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/ManglarPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarSiteService": {
+    "type": "object",
+    "required": [
+      "code",
+      "name",
+      "active",
+      "siteCode",
+      "siteName",
+      "providerCode",
+      "serviceCode",
+      "group",
+      "complexity",
+      "modalities",
+      "settings",
+      "authorizationCode",
+      "regionCode",
+      "municipalityCode",
+      "hours",
+      "openedOn",
+      "closedOn"
+    ],
+    "properties": {
+      "code": {
+        "type": "string",
+        "description": "The site's code and the service's."
+      },
+      "name": {
+        "type": "string"
+      },
+      "active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "null when the source does not say."
+      },
+      "siteCode": {
+        "type": "string"
+      },
+      "siteName": {
+        "type": "string"
+      },
+      "providerCode": {
+        "type": "string"
+      },
+      "serviceCode": {
+        "type": "string",
+        "description": "The country's code of the service: 328 of Resolución 3100 in Colombia."
+      },
+      "group": {
+        "type": "string"
+      },
+      "complexity": {
+        "type": "string",
+        "description": "As published."
+      },
+      "modalities": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "on-site, telemedicine, home, mobile-unit, outreach or transport."
+      },
+      "settings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "outpatient or inpatient."
+      },
+      "authorizationCode": {
+        "type": "string",
+        "description": "What proves it is authorized: the distintivo in Colombia."
+      },
+      "regionCode": {
+        "type": "string"
+      },
+      "municipalityCode": {
+        "type": "string"
+      },
+      "hours": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {
+            "type": "string"
+          }
+        },
+        "description": "The hours of each day, mon to sun, as published."
+      },
+      "openedOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      },
+      "closedOn": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "YYYY-MM-DD, null when the source gives none."
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarSnapshotSummary": {
     "type": "object",
     "required": [
@@ -58057,6 +60622,27 @@ export const schemaComponents = {
           },
           "code": {
             "const": "SOURCE_CHANGED"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarSourceNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/source-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "SOURCE_NOT_FOUND"
           }
         }
       }
@@ -71452,20 +74038,14 @@ export const schemaComponents = {
   },
   "RaizCrawlSettings": {
     "type": "object",
-    "required": [
-      "maxDepth",
-      "maxPages"
-    ],
     "properties": {
       "maxDepth": {
         "type": "integer",
-        "description": "Path depth below the source URL to follow; 0 imports only that page.",
         "maximum": 5,
         "minimum": 0
       },
       "maxPages": {
         "type": "integer",
-        "description": "Pages to import at most.",
         "maximum": 50,
         "minimum": 1
       }
@@ -73343,7 +75923,8 @@ export const schemaComponents = {
     "properties": {
       "crawl": {
         "$ref": "#/components/schemas/RaizCrawlSettings",
-        "description": "Website documents only. Default: 20 pages, depth 2."
+        "deprecated": true,
+        "description": "Deprecated: ignored, every website reads up to 10 pages. On an update, sending it (`{}` will do) takes a new snapshot of the site."
       },
       "description": {
         "anyOf": [
@@ -73379,7 +75960,7 @@ export const schemaComponents = {
       },
       "sourceUrl": {
         "$ref": "#/components/schemas/RaizHttpsUrl",
-        "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
+        "description": "Website documents only: the HTTPS page of a public site to start from. Up to 10 pages of the same site under its path are read, those its menu links first; carts, accounts, store listings and files are skipped, text the site repeats on every page is dropped, and robots.txt is respected."
       },
       "status": {
         "anyOf": [
@@ -84272,7 +86853,8 @@ export const schemaComponents = {
     "properties": {
       "crawl": {
         "$ref": "#/components/schemas/RaizCrawlSettings",
-        "description": "Website documents only. Default: 20 pages, depth 2."
+        "deprecated": true,
+        "description": "Deprecated: ignored, every website reads up to 10 pages. On an update, sending it (`{}` will do) takes a new snapshot of the site."
       },
       "description": {
         "anyOf": [
@@ -84296,7 +86878,7 @@ export const schemaComponents = {
       },
       "sourceUrl": {
         "$ref": "#/components/schemas/RaizHttpsUrl",
-        "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
+        "description": "Website documents only: the HTTPS page of a public site to start from. Up to 10 pages of the same site under its path are read, those its menu links first; carts, accounts, store listings and files are skipped, text the site repeats on every page is dropped, and robots.txt is respected."
       },
       "status": {
         "anyOf": [
@@ -85481,7 +88063,7 @@ export const schemaComponents = {
       }
     ]
   },
-  "RaizWebsiteNotApprovedProblem": {
+  "RaizWebsiteUrlInvalidProblem": {
     "allOf": [
       {
         "$ref": "#/components/schemas/RaizProblem"
@@ -85490,13 +88072,13 @@ export const schemaComponents = {
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/saman/website-not-approved"
+            "const": "https://docs.getarbol.com/problems/saman/website-url-invalid"
           },
           "status": {
             "const": 422
           },
           "code": {
-            "const": "WEBSITE_NOT_APPROVED"
+            "const": "WEBSITE_URL_INVALID"
           }
         }
       }
@@ -115351,6 +117933,42 @@ export const schemaComponents = {
     "properties": {},
     "additionalProperties": false
   },
+  "ManglarListCatalogsInput": {
+    "type": "object",
+    "properties": {
+      "country": {
+        "type": "string",
+        "pattern": "^([a-z]{2}|[A-Z]{2})$",
+        "description": "The country, as ISO 3166-1 writes it in two letters: co. listCatalogs says which there are."
+      },
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarFindCodeInput": {
     "type": "object",
     "properties": {
@@ -125463,7 +128081,8 @@ export const schemaComponents = {
     "properties": {
       "crawl": {
         "$ref": "#/components/schemas/RaizCrawlSettings",
-        "description": "Website documents only. Default: 20 pages, depth 2."
+        "deprecated": true,
+        "description": "Deprecated: ignored, every website reads up to 10 pages. On an update, sending it (`{}` will do) takes a new snapshot of the site."
       },
       "description": {
         "anyOf": [
@@ -125499,7 +128118,7 @@ export const schemaComponents = {
       },
       "sourceUrl": {
         "$ref": "#/components/schemas/RaizHttpsUrl",
-        "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
+        "description": "Website documents only: the HTTPS page of a public site to start from. Up to 10 pages of the same site under its path are read, those its menu links first; carts, accounts, store listings and files are skipped, text the site repeats on every page is dropped, and robots.txt is respected."
       },
       "status": {
         "anyOf": [
@@ -125562,7 +128181,8 @@ export const schemaComponents = {
     "properties": {
       "crawl": {
         "$ref": "#/components/schemas/RaizCrawlSettings",
-        "description": "Website documents only. Default: 20 pages, depth 2."
+        "deprecated": true,
+        "description": "Deprecated: ignored, every website reads up to 10 pages. On an update, sending it (`{}` will do) takes a new snapshot of the site."
       },
       "description": {
         "anyOf": [
@@ -125586,7 +128206,7 @@ export const schemaComponents = {
       },
       "sourceUrl": {
         "$ref": "#/components/schemas/RaizHttpsUrl",
-        "description": "Website documents only: the HTTPS page to start from. Its origin must be approved for this deployment; only same-origin pages under its path are followed, and robots.txt is respected."
+        "description": "Website documents only: the HTTPS page of a public site to start from. Up to 10 pages of the same site under its path are read, those its menu links first; carts, accounts, store listings and files are skipped, text the site repeats on every page is dropped, and robots.txt is respected."
       },
       "status": {
         "anyOf": [

@@ -517,6 +517,9 @@ export const resultSchemas: Record<string, object> = {
   "manglar.getSender": {
     "$ref": "#/components/schemas/ManglarGetSenderResult"
   },
+  "manglar.listCatalogs": {
+    "$ref": "#/components/schemas/ManglarCatalogPage"
+  },
   "manglar.listDefinitions": {
     "$ref": "#/components/schemas/ManglarDefinitionList"
   },
