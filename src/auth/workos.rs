@@ -297,7 +297,8 @@ fn verified(cx: &Context, client: &Client, body: &Value) -> std::result::Result<
     Ok(Tokens { access, refresh_token, session_id, user, organization })
 }
 
-fn open_browser(cx: &Context, url: &str) {
+/// Open an address in the person's browser. False when it could not start.
+pub fn open_browser(url: &str) -> bool {
     let system = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
     let rundll = format!(r"{system}\System32\rundll32.exe");
     let (program, args) = match std::env::consts::OS {
@@ -308,9 +309,7 @@ fn open_browser(cx: &Context, url: &str) {
     };
     let quiet = std::process::Stdio::null;
     let mut command = std::process::Command::new(program);
-    if command.args(args).stdin(quiet()).stdout(quiet()).stderr(quiet()).spawn().is_err() {
-        cx.tell("  Couldn't open a browser. Open the address above.");
-    }
+    command.args(args).stdin(quiet()).stdout(quiet()).stderr(quiet()).spawn().is_ok()
 }
 
 /// Ask for the session until the person approves the device, denies it or its code expires.
@@ -474,8 +473,9 @@ pub fn sign_in(cx: &Context, client: &Client, wanted: &Wanted) -> Result<SignedI
     cx.tell("Approve this sign-in in a browser:");
     cx.row("Address", page.as_str());
     cx.row("Code", code);
-    if !wanted.no_open && cx.interactive() && cx.variable("SSH_CONNECTION").is_none() {
-        open_browser(cx, complete.as_str());
+    let opens = !wanted.no_open && cx.interactive() && cx.variable("SSH_CONNECTION").is_none();
+    if opens && !(cx.browser)(complete.as_str()) {
+        cx.tell("  Couldn't open a browser. Open the address above.");
     }
     let interval = device["interval"].as_f64().filter(|seconds| *seconds > 0.0).unwrap_or(5.0);
     let answer =

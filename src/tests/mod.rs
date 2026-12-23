@@ -147,6 +147,9 @@ pub struct Machine {
     pub at: Cell<At>,
     pub typed: RefCell<String>,
     pub width: Cell<usize>,
+    /// What the browser was asked to open, and whether there is one.
+    pub opened: Rc<RefCell<Vec<String>>>,
+    pub browser: Cell<bool>,
 }
 
 #[derive(Debug)]
@@ -187,6 +190,8 @@ impl Machine {
             at: Cell::new(At::Script),
             typed: RefCell::default(),
             width: Cell::new(100),
+            opened: Rc::default(),
+            browser: Cell::new(true),
         }
     }
 
@@ -222,6 +227,7 @@ impl Machine {
     fn context(&self, arguments: &[&str]) -> (Context, Shared, Shared) {
         let (out, err) = (Shared::default(), Shared::default());
         let at = self.at.get();
+        let (opened, browser) = (self.opened.clone(), self.browser.get());
         let cx = Context {
             arguments: arguments.iter().map(|word| word.to_string()).collect(),
             variables: self.variables.borrow().clone(),
@@ -234,6 +240,10 @@ impl Machine {
             width: self.width.get(),
             http: self.server.clone(),
             keys: self.keys.clone(),
+            browser: Rc::new(move |url| {
+                opened.borrow_mut().push(url.into());
+                browser
+            }),
             version: "dev".into(),
             stdin: RefCell::new(Box::new(Cursor::new(self.typed.take().into_bytes()))),
             stdout: RefCell::new(Box::new(out.clone())),

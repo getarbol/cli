@@ -79,6 +79,8 @@ pub struct Context {
     pub http: Rc<dyn Http>,
     /// The system's credential store.
     pub keys: Rc<dyn KeyStore>,
+    /// Opens an address in the person's browser, or answers false. The tests only write it down.
+    pub browser: Rc<dyn Fn(&str) -> bool>,
     pub version: String,
     pub stdin: RefCell<Box<dyn BufRead>>,
     pub stdout: RefCell<Box<dyn Write>>,
