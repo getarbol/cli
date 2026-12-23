@@ -1,12 +1,13 @@
 name: Publish
 
-# Publishes @arbol-ai/cli publicly on npm from this private repository. Its version is semver, set before the
-# build from the highest version on npm (scripts/release.ts): `bump` raises its patch, minor or major,
-# and the first 2.x release is 2.1.0. The published package.json also records the OpenAPI the commands
-# were generated from, as `"arbol": { "openapi": { "release", "sha256" } }` (src/generated/generation.json's
-# release and content hash), and `arbol --version` prints both versions: "arbol 2.1.0 (Arbol API <release>)".
-# It authenticates with the organization's NPM_TOKEN secret. Generate calls it with `bump: minor` after it
-# pushes a release commit, with that commit as `ref`.
+# Publishes @arbol-ai/cli on npm, with one package per platform
+# (@arbol-ai/cli-linux-x64, …) that holds its program. All of them are built here, on one Linux runner
+# (scripts/build-all.ts), and share one semver, set from the highest version on npm (scripts/release.ts):
+# `bump` raises its patch, minor or major, and the first is 6.0.0. The published
+# package.json also records the OpenAPI the commands were generated from, as
+# `"arbol": { "openapi": { "release", "sha256" } }`, and `arbol --version --json` prints both versions.
+# It authenticates with the organization's NPM_TOKEN secret, which must be able to create packages of
+# @arbol-ai. Generate calls it with `bump: minor` after it pushes a release commit, with that commit as `ref`.
 # For CLI-only changes, manually publish main's head with `bump` (patch by default).
 on:
   workflow_dispatch:
@@ -40,24 +41,20 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     # Two runs at once would compute the same version.
     concurrency:
       group: publish
       cancel-in-progress: false
     permissions:
       contents: read
+      # Signs where the packages were built, once the repository is public.
+      id-token: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
-      - name: Require a registry SDK before publishing
-        run: |
-          if ! jq -e '.dependencies["@arbol-ai/sdk"] | test("^[0-9]+[.][0-9]+[.][0-9]+$")' package.json >/dev/null; then
-            echo "::error::Pin the published SDK for this API release before publishing the CLI"
-            exit 1
-          fi
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.5
@@ -71,20 +68,44 @@ jobs:
           BUMP: ${{ inputs.bump || 'patch' }}
         run: |
           version="$(bun scripts/release.ts next "$BUMP")"
-          npm pkg set version="$version" \
-            arbol.openapi.release="$(jq -r .release src/generated/generation.json)" \
-            arbol.openapi.sha256="$(jq -r .openapiContentSha256 src/generated/generation.json)"
-          jq '{ version, arbol }' package.json
-          echo "Publishing @arbol-ai/cli@$version ($BUMP)"
-      - run: bun run verify
-      - name: Publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          version="$(jq -r .version package.json)"
-          echo "Publishing as npm user $(npm whoami)"
           if npm view "@arbol-ai/cli@$version" version > /dev/null 2>&1; then
             echo "::error::@arbol-ai/cli@$version is already published"
             exit 1
           fi
-          npm publish --ignore-scripts
+          echo "ARBOL_CLI_VERSION=$version" >> "$GITHUB_ENV"
+          echo "Publishing @arbol-ai/cli@$version ($BUMP)"
+      - name: Zig, which links every platform's program
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zig"
+          "$RUNNER_TEMP/zig/bin/pip" install --quiet ziglang==0.17.1 cargo-zigbuild==0.25.1
+          echo "$RUNNER_TEMP/zig/bin" >> "$GITHUB_PATH"
+      - run: bun run typecheck && bun run lint
+      - run: bun run build:all
+      - run: bun run package "$ARBOL_CLI_VERSION"
+      - name: Try the packed CLI
+        run: |
+          mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
+          npm init --yes > /dev/null
+          npm install --ignore-scripts --omit=optional "$(npm pack --silent --pack-destination . "$GITHUB_WORKSPACE/dist/npm/cli")"
+          npm install --ignore-scripts --no-save "$(npm pack --silent --pack-destination . "$GITHUB_WORKSPACE/dist/npm/cli-linux-x64")"
+          test "$(npx --no-install arbol --version)" = "$ARBOL_CLI_VERSION"
+          npx --no-install arbol agenda appointments list --dry-run --json | jq -e '.outcome == "planned"'
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          echo "Publishing as npm user $(npm whoami)"
+          # npm shows which commit and run built a package, and takes that proof only from a public repository.
+          if curl -fsS -o /dev/null "https://api.github.com/repos/$GITHUB_REPOSITORY"; then
+            export NPM_CONFIG_PROVENANCE=true
+          fi
+          # The programs go first: @arbol-ai/cli asks for exactly their version.
+          for folder in dist/npm/cli-* dist/npm/cli; do
+            name="$(jq -r .name "$folder/package.json")"
+            # A run that failed halfway goes on where it stopped.
+            if npm view "$name@$ARBOL_CLI_VERSION" version > /dev/null 2>&1; then
+              echo "$name@$ARBOL_CLI_VERSION is already published"
+              continue
+            fi
+            npm publish --ignore-scripts "./$folder"
+          done

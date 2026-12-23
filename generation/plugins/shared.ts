@@ -9,19 +9,11 @@
  * A plugin reads nothing but the document, so the data of the whole document (the component
  * schemas the CLI validates against) rides on one hidden method, `x-arbol-surface: document`.
  */
-import type { Forge, Group, Json, Method, Model } from '@cloudflare/forge/plugin';
+import type { Forge, Group, Json, Method } from '@cloudflare/forge/plugin';
 
-export const banner = '// Generated from the pinned Arbol release by Cloudflare Forge. Do not edit.\n';
+import type { InputField, Need } from '../fields';
 
 export type QueryKind = 'string' | 'integer' | 'number' | 'boolean' | 'list';
-
-export interface InputField {
-  name: string;
-  flag: string;
-  kind: QueryKind;
-  required: boolean;
-  description: string;
-}
 
 /** A published operation, as `generation/public-openapi.ts` prepares it from standard OpenAPI. */
 export interface Operation {
@@ -31,12 +23,16 @@ export interface Operation {
   allowApiKey: boolean;
   bareResponse: boolean;
   verb: string;
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: string;
-  pathField: string | null;
-  query: Record<string, QueryKind> | null;
+  pathFields: { name: string; label: string; description: string; from?: string[] }[];
+  query: Record<string, QueryKind>;
+  headers: Record<string, string>;
+  body: 'json' | 'optional-json' | 'file' | null;
+  download: boolean;
   command: string[];
   fields: InputField[];
+  needs: Need[][];
   inputSchema: Record<string, unknown>;
   inputType: string;
   inputOptional: boolean;
@@ -44,6 +40,10 @@ export interface Operation {
   title: string;
   description: string;
   effect: 'read' | 'write' | 'delete';
+  question: boolean;
+  outcome: string | null;
+  inspect: { command: string[]; pathFields: string[]; resource: string } | null;
+  listing: { items: string | null; after: string | null };
   scopes: string[];
   scopeMatch: 'any' | 'all';
 }
@@ -126,24 +126,4 @@ export function json(value: Json | unknown): string {
 /** A file whose content is text. */
 export function file(path: string, content: string) {
   return { path, content };
-}
-
-/** Every model of the document, each once, in schema-name order. */
-export function allModels(forge: Forge): Model[] {
-  const models = new Set<Model>();
-  // forge.groups lists every group, depth first, starting with the root, which holds the shared models.
-  for (const group of forge.groups) {
-    for (const model of group.models) {
-      models.add(model);
-    }
-  }
-  return [...models].toSorted((a, b) => codepoints(a.schemaName, b.schemaName));
-}
-
-/** Code-point order, the same on every machine (unlike a locale's). */
-function codepoints(a: string, b: string): number {
-  if (a === b) {
-    return 0;
-  }
-  return a < b ? -1 : 1;
 }

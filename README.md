@@ -1,0 +1,182 @@
+# Arbol CLI
+
+The whole Arbol API in your terminal: for people, scripts and AI agents.
+
+```bash
+npm install --global @arbol-ai/cli
+```
+
+```bash
+arbol login
+```
+
+```bash
+arbol agenda appointments list --limit 10
+```
+
+It runs on macOS, Linux and Windows. npm needs Node.js 18 or later to install it; the program itself is one
+native binary.
+
+## Find a command
+
+Commands read `arbol <service> <resource> <action>`. They are generated from the API's
+[OpenAPI](https://uva.getarbol.com/openapi.json), so every operation has one:
+
+```bash
+arbol help search "list appointments"
+```
+
+```bash
+arbol agenda
+```
+
+```bash
+arbol agenda appointments list --help
+```
+
+Search understands English and Spanish, and the name of an operation in the API leads to its command too:
+`arbol help search agenda.listAppointments`. For what you want to send exactly as it is, `arbol api` takes any
+path:
+
+```bash
+arbol api /v1/agenda/appointments --method GET --field limit=2
+```
+
+Your shell completes commands, options, their values, paths, and your own organizations. Add the line of yours to its
+startup file:
+
+| Shell      | Line                                                                 |
+| ---------- | -------------------------------------------------------------------- |
+| zsh, bash  | `source <(arbol completion zsh)`, or `bash`                          |
+| fish       | `arbol completion fish \| source`                                    |
+| PowerShell | `arbol completion powershell \| Out-String \| Invoke-Expression`     |
+
+## Log in once
+
+`arbol login` opens your browser. You approve it once, and it reaches every organization you belong to. Each one is
+a **profile**, and the login renews itself while you use any of them.
+
+```bash
+arbol whoami
+```
+
+```bash
+arbol switch
+```
+
+```bash
+arbol profiles
+```
+
+`arbol switch "Clínica Sur"` goes straight to one, and `--organization "Clínica Sur"` uses it for a single command.
+Every answer says which organization it is of when you did not.
+
+### Without a person
+
+A server, a CI job or an agent with a machine of its own logs in as an application (machine to machine, by OAuth 2.0
+client credentials) or with an API key. Nobody is asked, and its token renews itself too.
+
+|             | Kept encrypted, in a profile                                     | From a variable, and kept nowhere         |
+| ----------- | ---------------------------------------------------------------- | ----------------------------------------- |
+| Application | `arbol login --client-id client_01EXAMPLE --client-secret-stdin` | `ARBOL_CLIENT_ID`, `ARBOL_CLIENT_SECRET`  |
+| API key     | `arbol login --api-key-stdin`                                    | `ARBOL_API_KEY`                           |
+
+Both belong to one organization. A secret comes from a pipe or a variable, and is never an argument.
+
+### Environments
+
+An **environment** is where commands act. `production` is built in, and any other is added by its API's address. A
+login is only ever sent to the environment it was opened in.
+
+```bash
+arbol environments add staging https://api.staging.example.com
+```
+
+```bash
+arbol login --environment staging
+```
+
+## Read and change
+
+```bash
+arbol agenda appointments list --since today --until +7d --all
+```
+
+- A terminal shows tables that fit it. A pipe gets the same columns every time, separated by tabs, with every
+  value whole. `--json` prints the API's own answer as one document, anywhere.
+- `--fields id,patient.name` chooses the columns and their order.
+- `--limit 200` brings that many items, whatever pages it takes, and `--all` brings every one, or fails with none.
+- Times are `today`, `7d` (the day 7 days ago), `+7d`, `24h` (24 hours ago), `2026-12-23`, `2026-12-23T08:00` or
+  whole. Days and hours are your organization's, wherever you are, and `--until` takes all of its day.
+- Every field of the API has an option, also what an object holds: `--patient-name Ana --patient-document-number 123`.
+  A map takes `--parameters city=Cali`, once for each entry. What is deeper takes JSON, and its help shows what it
+  looks like: `--records '[{…}]'`, or `--records @records.json`.
+- `--data '{"name": "Ana"}'` or `--input input.json` give a whole input at once, and `-` reads a pipe.
+- `--dry-run` shows a request without sending it. Deleting shows what would go and asks first; `--yes` answers
+  for you.
+- stdout holds the answer and nothing else. Notes, receipts and next steps go to stderr.
+
+### Files
+
+```bash
+arbol raiz files create --title "Fasting guide" --file guide.pdf
+```
+
+```bash
+arbol raiz conversations send <CONVERSATION> --text "Here is your guide" --file guide.pdf
+```
+
+A file is its path. The CLI reads its type and its name, encodes it when the API asks for it, and checks that the API
+takes it before it sends anything. In a JSON input, `"@guide.pdf"` is that file wherever its bytes go. `--output`
+saves what a command downloads: as a file, or in a folder under its own name.
+
+### Insurers and other systems
+
+```bash
+arbol integrations sura affiliations lookup --document-type CC --document-number 1234567
+```
+
+An insurer, a registry or another system of the clinic answers once your organization connects it. When it has several
+accounts of one, such as one for each site, `--connection` names the one to use. Without it a terminal asks you which,
+and a script or an agent gets the accounts and the command to go on with.
+
+### When something fails
+
+A read that fails on the network is tried again. A change never is: when its answer is lost it fails with
+`unknown_outcome` and the command to go on with, which checks it or repeats it without doing it twice.
+
+## Scripts
+
+With `--json`, a failure is one JSON line on stderr. Its `reason` is stable, `next` holds the commands that go on
+from there, `data` what they need, and `userActionRequired` says that the step is a person's.
+
+| Exit code | Meaning                                                             |
+| --------- | ------------------------------------------------------------------- |
+| `0`       | Done. An empty list is done too                                     |
+| `1`       | It failed, or needs a login                                         |
+| `2`       | The command must change first, or needs a choice or an approval     |
+| `130`     | It was stopped                                                      |
+
+`arbol help --all --json` is the complete catalog: every command with its schemas, every reason and every
+environment variable. `arbol --help` lists the variables for people.
+
+## Agents
+
+Teach the coding agents of a project how to use the CLI:
+
+```bash
+arbol setup skills
+```
+
+Agents are recognized by what they set (`CLAUDECODE`, `CURSOR_AGENT`, `GEMINI_CLI` and others); any other sets
+`AI_AGENT=1`. An agent is never asked anything: what is missing fails, naming it. And it never guesses whose data
+it touches: when you belong to several organizations it must name one, and it cannot change the current one, which is
+yours.
+
+## Privacy
+
+- Logins are encrypted files, under a key that the macOS Keychain, Secret Service or Windows keeps.
+- The CLI collects nothing. It talks to the environment you use, to WorkOS to sign in, and to npm when you upgrade.
+- `--debug` shows methods, paths, times and request ids: never a value, a body or a credential.
+
+Report a vulnerability [in private](SECURITY.md). To change the CLI, read [CONTRIBUTING.md](CONTRIBUTING.md).

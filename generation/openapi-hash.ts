@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 
 /**
- * Canonical JSON as project-arbol-sdk-js spells it: object keys sorted by UTF-16 code unit (`sort()`),
- * recursively; arrays in order; no whitespace. Kept apart from json.ts's `canonical`, which sorts with
- * `localeCompare`, so both repositories hash the same document to the same value.
+ * Canonical JSON: object keys sorted by UTF-16 code unit (`sort()`), recursively; arrays in order; no
+ * whitespace. Kept apart from json.ts's `canonical`, which sorts with `localeCompare`: the Arbol SDK hashes
+ * the same document this way, and both must say the same.
  */
 function canonical(value: unknown): string {
   if (Array.isArray(value)) {

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import { openapiContentSha256 } from '../generation/openapi-hash';
 
-// The definition project-arbol-sdk-js uses, verbatim: both repositories must agree on every document.
+// The definition the Arbol SDK uses, verbatim: both must agree on every document.
 const reference = (input: unknown): string => {
   const canonical = (value: unknown): string =>
     Array.isArray(value)
@@ -26,7 +26,7 @@ const document = {
 };
 
 describe('openapiContentSha256', () => {
-  test('matches the definition sdk-js uses', () => {
+  test('matches the definition the SDK uses', () => {
     expect(openapiContentSha256(document)).toBe(reference(document));
   });
 

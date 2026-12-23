@@ -1,0 +1,109 @@
+---
+name: arbol-cli
+description: Use the Arbol API from a terminal with the arbol command - find the right command among hundreds, act in the right organization, read lists, queries and resources, send and save files, make changes safely, and recover from every failure. Use it whenever a task reads or changes data in Arbol (Raíz conversations, agents, contacts and campaigns; Agenda appointments and patients; Amate consultations; Manglar clinical data, catalogs and SQL; insurers and clinical systems under integrations) and a shell is available.
+---
+
+# The arbol command
+
+`arbol` is the whole Arbol API in a terminal. It works on real clinics and real patients.
+
+Commands read `arbol <service> <resource> <action> [arguments] [options]`:
+
+```bash
+arbol agenda appointments list --since today --until +7d --all
+arbol raiz agents get agt_01m45h8q2rf3t9w6y7z0b1c2d3 --json
+arbol manglar sql run --sql "SELECT count(*) FROM core.patients"
+```
+
+## Install and log in
+
+```bash
+npm install --global @arbol-ai/cli
+arbol whoami
+```
+
+- `arbol whoami` says who commands act as. When nobody is logged in, ask the person to run `arbol login`: they approve
+  it once in their browser, and it reaches every organization they belong to.
+- A server or a CI job logs nobody in. It reads an application's `ARBOL_CLIENT_ID` and `ARBOL_CLIENT_SECRET`, or an
+  `ARBOL_API_KEY`, from its secret store for that step alone, and nothing is saved. Each belongs to one organization.
+- The guide for people is https://docs.getarbol.com/en/developers/cli/ (in Spanish, without `/en`).
+
+## Work in this order
+
+1. **Know where you are.** `arbol profiles` lists the organizations you can act in. With several, pass
+   `--organization "<name>"` on **every** command, for the one the person asked for. If it is not clear which one they
+   mean, ask them. Never guess: another organization is another clinic.
+2. **Find the command.** `arbol help search "<what it does>"` answers in English and in Spanish. `arbol <service>`
+   lists what a service has. Names from the API work too: `arbol help search agenda.listAppointments`.
+3. **Read what it takes.** `arbol <command> --help` says it, with the command that lists each id it asks for.
+   With `--json` it adds the schemas of the input and the answer.
+4. **Look before you change.** `--dry-run` shows the request without sending it. Show it to the person when it
+   changes patients, appointments, agents or messages.
+5. **Run it**, and decide by the exit code.
+
+## Read
+
+- Without `--json`, a list is a heading and one line per item, with tabs between a few columns and the
+  organization's hours. `--fields id,status,patient.name` chooses the columns and their order.
+- `--json` is the API's own answer, whole. Its times are as the API writes them, usually in UTC: turn them to the
+  organization's time zone, which `arbol whoami --organization "<name>"` says, before you tell anybody an hour.
+- `--limit 200` brings that many items, whatever pages it takes, and `--all` every one. When there are more, the
+  answer says so and `next` has the command for the next page. Never count a list that has more.
+- Times are `today`, `tomorrow`, `7d` (the day 7 days ago), `+7d`, `24h` (24 hours ago), `2026-12-23`,
+  `2026-12-23T08:00` or whole, with their offset. Days and hours are the organization's, and `--until` takes all of
+  its day.
+
+## Change
+
+- Every field has an option, also what an object holds: `--patient-name`, `--template-language`. A map takes
+  `--metadata key=value`, repeated. A deeper one takes JSON, or `@file.json`, and its help shows what it looks like:
+  `--recipients '[{"address": "+573001112233"}]'`.
+- `--data '{"…": …}'` or `--input input.json` give a whole input at once (`-` reads a pipe); options replace its fields.
+- When a command takes one of several shapes, the examples of its help show what each one needs.
+- A change answers with `outcome` (`created`, `updated`…) and, in `next`, the command that shows the result. Run
+  it to check.
+- A deletion fails with `confirmation_required` and shows what would go. Tell the person, and add `--yes` only
+  after they approve that one, even when they asked for it at first.
+- Never repeat a change that failed with `unknown_outcome`: it may have been made. Run what `next` says: it
+  checks it, or repeats it with the same key, which does it once.
+
+## Files
+
+- Give the path: `arbol raiz files create --title "Guide" --file guide.pdf`. Never encode a file yourself. Its type and
+  name are read from it, and what the API does not take is refused before anything is sent.
+- A message takes both: `arbol raiz conversations send <id> --text "Your guide" --file guide.pdf`.
+- Deep in a JSON input, `"@guide.pdf"` where its bytes go is that file.
+- `--output <file>` saves what a command downloads, and `--output <folder>` under its own name.
+
+## When it fails
+
+With `--json`, a failure is one JSON line on stderr, and stdout is empty. Read `reason`; `message` is for people.
+`next` has commands that go on from there, `data` what they need, and `userActionRequired: true` means that only
+the person can decide or do it.
+
+| Reason                                      | What to do                                                             |
+| ------------------------------------------- | ---------------------------------------------------------------------- |
+| `invalid_arguments`                         | Fix what `data.issues` names, and run it again                         |
+| `unknown_command`, `unknown_option`         | Use `data.suggestion`, or search                                       |
+| `missing_organization`, `ambiguous_profile` | Name the organization, or the profile, the person asked for            |
+| `missing_connection`                        | Name the account in `data.connections` they asked for: `--connection`  |
+| `organization_not_found`                    | Use `data.suggestion` only if it is the one the person asked for       |
+| `login_required`                            | Ask the person to run the command in `next`                            |
+| `invalid_credential`                        | The API key or the application is wrong or revoked: tell the person    |
+| `permission_denied`                         | Tell the person which of `data.permissions` they lack; do not retry    |
+| `confirmation_required`                     | Get the person's approval for `data.effects`                           |
+| `not_found`                                 | Check the id and the organization                                      |
+| `integration_not_connected`                 | Tell the person: an administrator connects it at `data.url`            |
+| `rate_limited`, `timeout`, `network_error`  | Wait `retryAfter` seconds and repeat it only if `retryable` is true    |
+| `unknown_outcome`                           | Do what `next` says; never repeat it blindly                           |
+
+Exit codes: `0` done, `1` it failed, `2` the command must change first, `130` a person stopped it.
+
+## Keep it safe
+
+- Never print, ask for or type a secret. One is read from its variable (`ARBOL_API_KEY`, `ARBOL_CLIENT_SECRET`) or from
+  a pipe (`--api-key-stdin`, `--client-secret-stdin`).
+- Ask for the fewest fields you need, and never put a patient's data in a file, a log or a message the task does
+  not need.
+- You cannot change the current organization: that is the person's. Name one on each command.
+- For something with no command, `arbol api <path>` sends any request and prints the exact answer.
