@@ -163,6 +163,20 @@ describe('commands Forge generated', () => {
     }
   });
 
+  test('a lookup is a read, and nothing named after a change is', () => {
+    const effects = new Map<string, string>(entries.map(([, command]) => [command.operation, command.effect]));
+    for (const operation of [
+      'agenda.searchAppointments', 'agenda.listAgentPatientAppointments', 'integrations.famisanar.lookupAffiliation',
+      'integrations.sura.prepareAppointment', 'manglar.findPatientByDocument', 'manglar.runSql',
+    ]) {
+      expect(effects.get(operation), operation).toBe('read');
+    }
+    const changes = /\.(?:add|book|cancel|correct|create|delete|import|merge|publish|record|reschedule|save|send|start|submit|update|upload|verify)[A-Z]/;
+    for (const [operation, effect] of effects) {
+      if (changes.test(operation)) expect(effect, operation).not.toBe('read');
+    }
+  });
+
   test('--dry-run prints the request and reads no credential', async () => {
     const [name, command] =
       entries.find(([, candidate]) => candidate.effect === 'read' && !candidate.pathField
@@ -271,6 +285,45 @@ describe('profiles', () => {
       httpStatus: 401, type: 'https://docs.getarbol.com/problems/maximus/unauthorized', requestId: 'req_fixture',
     });
     expect(JSON.stringify(describeMachineFailure(failure))).not.toContain('private detail');
+  });
+
+  test('a lookup that fails says why and that it can be repeated; a change says to check first', async () => {
+    const on = await machine();
+    process.env.ARBOL_WORKOS_API_KEY = 'workos_synthetic_key';
+    const answer = (status: number, code: string) => {
+      globalThis.fetch = Object.assign(async () => new Response(JSON.stringify({
+        type: 'https://docs.getarbol.com/problems/famisanar/fixture', status, title: 'The provider did not answer.', code,
+      }), { status, headers: { 'content-type': 'application/problem+json', 'x-request-id': 'req_fixture', 'retry-after': '30' } }),
+      { preconnect: originalFetch.preconnect });
+    };
+    const { describeFailure, describeMachineFailure } = await import('../src/index');
+    const failureOf = (...argv: string[]) => run([...argv, '--json'], on).catch((error: unknown) => error);
+    const lookup = ['integrations', 'famisanar', 'lookup-affiliation', '--document-number', '1'];
+    const changes = [['raiz', 'cancel-task', 'job_01m45h8q2rf3t9w6y7z0b1c2d3'], ['raiz', 'delete-agent', 'agt_01m45h8q2rf3t9w6y7z0b1c2d3', '--yes']];
+
+    answer(503, 'PROVIDER_UNAVAILABLE');
+    const failed = await failureOf(...lookup);
+    expect(describeFailure(failed)).toBe(
+      'PROVIDER_UNAVAILABLE: The provider did not answer. Try again in 30 s. [request req_fixture]'
+    );
+    expect(describeMachineFailure(failed)).toEqual({
+      status: 'error', reason: 'provider_unavailable', code: 'PROVIDER_UNAVAILABLE', message: 'The provider did not answer.',
+      httpStatus: 503, type: 'https://docs.getarbol.com/problems/famisanar/fixture', requestId: 'req_fixture',
+      retryable: true, retryAfterSeconds: 30,
+    });
+    for (const change of changes) {
+      expect(describeMachineFailure(await failureOf(...change)), change[1]).toMatchObject({
+        reason: 'unknown_outcome', requestId: 'req_fixture', retryable: false,
+      });
+    }
+
+    // Refused before it ran: the wait is all there is to say.
+    answer(429, 'RATE_LIMITED');
+    for (const argv of [lookup, ...changes]) {
+      const refused = describeMachineFailure(await failureOf(...argv));
+      expect(refused, argv[1]).toMatchObject({ code: 'RATE_LIMITED', retryAfterSeconds: 30 });
+      expect(refused, argv[1]).not.toHaveProperty('retryable');
+    }
   });
 
   test('suggests a unique profile name from the WorkOS organization', () => {

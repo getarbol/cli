@@ -3123,7 +3123,7 @@ export const commands = {
     },
     "title": "Look up a patient's appointments",
     "description": "Find a patient by their exact documentNumber (and documentType, such as CC or TI, when known) and list their appointments, newest first, each with id, start, status and agendas; upcoming ones also carry guidance (patientInstructions, arrivalOrder, who attends and the site's address). Use it before cancelling or rescheduling; found=false means no patient has that document. When several patients share the number under different types, patients lists them and appointments is empty: ask which one and call again with documentType.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -5038,7 +5038,7 @@ export const commands = {
     },
     "title": "Search Appointments",
     "description": "Search appointments by patient name or document (q), or within the requested window and filters, using stable keyset pagination.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -9823,7 +9823,7 @@ export const commands = {
     },
     "title": "Look up EPS affiliation",
     "description": "Get one authorized person's identification, location and EPS affiliations. Use the supplied document type and number. The response includes observation time, source and verification.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -9869,7 +9869,7 @@ export const commands = {
     },
     "title": "List a patient's AXA authorizations",
     "description": "Use this to see which medical authorizations AXA has issued for a patient, for example before a procedure that needs one. Send the patient's document number. The answer lists each authorization with its number, dates, services and diagnosis. An empty list means AXA has none; an error means the check could not be made, not that there are none.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -10026,7 +10026,7 @@ export const commands = {
     },
     "title": "Check whether AXA covers a service",
     "description": "Use this before scheduling a service for an AXA patient. Send the patient's document, the type of care and the service's CUPS code. The answer says whether the patient's plan covers it, whether the clinic has an agreement with AXA for it, whether it needs an authorization, and the voucher (copay) AXA quotes. If AXA does not list the code in that type of care, try another type. This only reads: it never requests an authorization or books anything.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -10157,7 +10157,7 @@ export const commands = {
     },
     "title": "Find a patient's AXA plans",
     "description": "Use this first to see whether a patient is affiliated with AXA Colpatria and which plans they have for a type of care. Send the patient's document and the type of care. The answer lists the plans, or AXA's messages when the affiliation needs checking. Having a plan does not mean a specific service is covered: ask that with the coverage lookup.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -10204,7 +10204,7 @@ export const commands = {
     },
     "title": "Look up Colmédica medical consultation authorizations by citizenship ID",
     "description": "Read medical consultation authorizations from the connected IPS portal, with results cached for up to one hour. checkedAt is the original provider check time. These results do not establish coverage of individual laboratory tests.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -10363,7 +10363,7 @@ export const commands = {
     },
     "title": "Look up Colmédica laboratory plans by document",
     "description": "Read plans displayed for simple laboratory services in the provider portal. This lookup does not certify active membership, authorize an exam or initiate a charge.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -10490,7 +10490,7 @@ export const commands = {
     },
     "title": "Look up authorizations",
     "description": "Check whether Coomeva lists authorizations for one document. Use only for an authorized lookup. A listed authorization may be inactive. Never infer eligibility or a denial from this result. Stop on errors.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -10670,7 +10670,7 @@ export const commands = {
     },
     "title": "Look up affiliation",
     "description": "Check one authorized document using the organization’s connected IPS. CC is the default. A result can be up to seven days old. Use maxAgeDays zero only for a fresh check. A combined missing or invalid result cannot establish absence. Do not retry rejected access.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -11125,7 +11125,7 @@ export const commands = {
     },
     "title": "Look up authorizations",
     "description": "Request an HDI/Liberty authorization lookup by Colombian citizenship ID. HTTP 409 indicates a missing connection. HTTP 503 indicates the lookup is unavailable. This does not indicate whether any authorizations exist.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -11227,7 +11227,7 @@ export const commands = {
     },
     "title": "List MedPlus authorization requests by patient",
     "description": "Enter the patient’s ID to list your provider’s requests for the last 60 days, including today in Colombia. Both dates are optional and inclusive. Use the reported status for each request. A listing alone does not establish approval or coverage.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -12383,7 +12383,7 @@ export const commands = {
     },
     "title": "Create a rip",
     "description": "Export the connected provider's RIPS 3374 and 2275 archives by inclusive billing dates (up to 31 days). Requires enabled billing access and clinical export consent. Each page covers one billing client. Repeat with next as after until null. A partial page is not a complete JSON export.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -12541,7 +12541,7 @@ export const commands = {
     },
     "title": "Get clinical histories",
     "description": "Read one history using the patientId from patients.list on the same connection. Refresh the directory on a mismatch. Service dates are inclusive. An unlinked result means the directory lacks a usable identity document.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -13965,7 +13965,7 @@ export const commands = {
     },
     "title": "Lookup clinical histories",
     "description": "Read one patient's history by exact document type and number. Send the directory patientId to cross-check it. An unmatched or ambiguous identity fails before the chart is opened. The optional inclusive service dates filter evolutions. An empty array means no matching evolutions for the verified patient and care context.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -14070,7 +14070,7 @@ export const commands = {
     },
     "title": "Look up a patient and their appointments",
     "description": "Look up one patient by document type and number, with their appointments in the same answer. The document goes in the body, never in a URL. found answers the saved record and, for each status in appointments, its history: assigned (the default), cancelled, absence (no-show) or legalized, a provider category that does not prove attendance. In an appointment, serviceNumber is the CAS that rescheduling and cancelling take. A history with available false could not be read: say so, never that the patient has no appointments. not_found answers only the provider's explicit negative for that type and number; the same person may be registered under another type, such as a child's RC or TI. DOCUMENT_TYPE_NOT_LISTED means the clinic's catalog does not list the type, so nothing was read. Any other failure is not evidence that the patient is absent. This verifies neither payer rights nor the identity of who presents the document.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -15203,7 +15203,7 @@ export const commands = {
     },
     "title": "Look up affiliation",
     "description": "Read the affiliation status for one document through the organization’s active Pijaos Salud connection. An unconfirmed identity leaves affiliation unknown.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -15368,7 +15368,7 @@ export const commands = {
     },
     "title": "Look up a Colombian judicial statement",
     "description": "Read one authorized document. Identity fields and the verbatim judicial statement are null when no verified observation is available. A statement about pending matters is not a conviction history.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -15581,7 +15581,7 @@ export const commands = {
     },
     "title": "Look up one member’s IPS affiliation",
     "description": "Consult affiliation for one exact CC document using an active tenant connection. Returns only the provider status for a unique match. Confirmed matches and explicit absence notices are reused for up to eight hours. No match and ambiguity are distinct from outages. This read does not authorize treatment.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -15728,7 +15728,7 @@ export const commands = {
     },
     "title": "Consult and store authorizations from the IPS report",
     "description": "Pass from/to and a permitted site to query the IPS report without a member filter, store each authorization and return one page with its number, provider status, validity and document state. The source permits at most 30 days. Location choices are returned when needed. The legacy member/day input still returns a count. Completed counts and report pages can be reused for one hour. Reused pages have source stored and retain the original observedAt. A provider status is preserved verbatim; a filing number is not approval.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -15855,7 +15855,7 @@ export const commands = {
     },
     "title": "Look up filing records for one member and day",
     "description": "Availability of requests for the matched member and IPS on one calendar day. The provider filing search is institution-wide after site admission. Returns a count or location_required with permitted choices. Start without branchId or siteId. For location_required, repeat with the chosen ID in field, or pass nextChoiceCursor as choiceCursor for more choices.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -15926,7 +15926,7 @@ export const commands = {
     },
     "title": "Look up an exact IPS invoice reference",
     "description": "Look up one exact invoice prefix and number in the active billing connection’s institution. Returns the number of matching rows. Outside the provider’s live reporting hours, REPORTING_WINDOW_CLOSED means to resume during the institution’s reporting window in Bogotá. Payment or rejection requires separate evidence.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -16182,7 +16182,7 @@ export const commands = {
     },
     "title": "Look up affiliation",
     "description": "Use a scoped organization API key, a signed-in user or M2M to read one member contract from the organization’s connected Sanitas account. Personal API keys are refused. Confirmed affiliation results and explicit absence notices are reused for up to eight hours. When the provider lists no contract for the document in the company, outcome noContract and active null leave coverage unknown. Confirm the document and company with the person. PATIENT_UNRESOLVED means it listed several contracts and none was chosen. The session is kept alive through the day, and one renewal is admitted only on expiry. This does not authorize care.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -16308,7 +16308,7 @@ export const commands = {
     },
     "title": "Read an official Sisbén classification",
     "description": "Read registration, group, subgroup and the observation time for an authorized identity. A null registered value means no verified observation is available. An outage or unsupported document cannot establish non-registration.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -17384,7 +17384,7 @@ export const commands = {
     },
     "title": "List appointments",
     "description": "List the appointments this patient still has coming up, at every clinic, as a page in date and hour order: up to 25 by default, and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor to read the rest before telling the caller what they have. Use it before cancelling, and whenever the caller asks what they have. Read out only the date, the hour and the service; to cancel one, pass its startsAt to cancel_appointment. Entries with cancellable:false belong to a different clinic and cannot be cancelled from this line — read them out, but send the caller to that clinic to change them. An empty page means the patient has nothing pending (offer to book: ask which service and use find_availability); a document the portal does not know answers found:false instead, never an empty page.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -17602,7 +17602,7 @@ export const commands = {
     },
     "title": "List a patient's authorizations",
     "description": "List the authorizations SURA generated for the exact patient from today back one year, by the patient's document, as SaludWeb's own authorization query lists them. One item per authorization: issuerCode and authorizationNumber, when it was issued, SURA's status label and agreement type, the provider it is directed to and the services SURA authorized (CUPS code and name). Use it when the person does not have the authorization number, or a number they gave was not confirmed. Choose only an authorization directed to this institution for the requested service, and confirm it with sura_authorizations_lookup (its issuerCode and authorizationNumber) before booking: that read gives its status, expiry, charge and procedures. providerDocumentNumber limits the list to one provider, such as this institution's NIT. Pages hold up to 25 authorizations by default, newest first; while pageInfo.hasNextPage is true, call again with cursor set to pageInfo.nextCursor. Never returns the patient's name or diagnoses. An authorization missing from the list does not prove the patient has none: an older one is not listed. A page this service cannot read is refused with AUTHORIZATION_LIST_NOT_RECOGNIZED, never answered as an empty list. Does not issue, attend, modify or pay an authorization.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -18103,7 +18103,7 @@ export const commands = {
     },
     "title": "Look up an authorization",
     "description": "Read an existing SaludWeb authorization for the exact patient, issuer and authorization number. Reports its status, dates, the authorized procedures, the provider it is directed to, explicit charge type, fixed fee or copay percentage and provider-reported payments. Procedures that could not be read, unknown balance and copay cap remain null. Does not issue, attend, modify or pay an authorization. It cannot search or list a patient’s authorizations: to check one, ask the person for its issuer code and number, and never say SURA is checking whether they have one. A pending or missing answer never means the patient has no authorization.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -18250,7 +18250,7 @@ export const commands = {
     },
     "title": "List copay history",
     "description": "Read the exact CC patient's annual copay utilization history. Accumulated copays are historical amounts, not an outstanding balance or a current voucher quote. No history does not imply exemption. Incomplete or unknown provider responses fail closed. Never updates accumulated copays.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -18398,7 +18398,7 @@ export const commands = {
     },
     "title": "Look up eligibility",
     "description": "Look up affiliate rights by exact document. Verified results for the same document and connection are reused for seven days. Eligible coverage does not authorize a procedure or determine patient charges. A noContract outcome is distinct from inactive or unavailable.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -18870,7 +18870,7 @@ export const commands = {
     },
     "title": "Prepare an appointment",
     "description": "Prepare a SURA appointment in ONE read-only call. With patient identity and the ordered service, first checks existing appointments; if one matches, returns it and stops. Otherwise resolves patient, live service/area and professional names internally and reads availability, checking bounded date and professional alternatives while preserving explicit doctor/date/expiry constraints. Returns patient.primaryIps, actual service/professional, times and ready booking arguments. Use after the required document review, instead of chaining list_appointments, lookup_patient, list_services and find_availability. It NEVER books, cancels, changes an appointment or verifies the documents for you. Apply clinic eligibility to the result, offer up to three chronological verified options from options; nextDates are calendar hints that require an hour lookup, never confirmed slots. Use fromDate for later alternatives and preserve explicit date, doctor and time preferences. Propose an actual slot and obtain one confirmation before the separate book_appointment call. Existing-appointment-only questions still use list_appointments.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -20906,7 +20906,7 @@ export const commands = {
     },
     "title": "Get an appointment's receipt",
     "description": "Use this to get the receipt (ticket) SIIPS prints for an assigned appointment. Send the appointment's reference as the day's appointments list gave it. The answer is SIIPS's own PDF, unchanged, in base64, given only when its text names the appointment's day, hour and patient; otherwise APPOINTMENT_RECEIPT_UNAVAILABLE. It is never cached, changes no appointment and sends nothing to the patient.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -21141,7 +21141,7 @@ export const commands = {
     },
     "title": "Read a patient's clinical histories",
     "description": "Use this to read a patient's clinical histories in SIIPS. Send only the document number to get the index of their histories; then send one history's id from that index to open it, or two to four ids to open them together, and ask for the evolution notes when needed. Each opened history reports its own result. It only reads.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -21333,7 +21333,7 @@ export const commands = {
     },
     "title": "Look up orders",
     "description": "Use this to see a clinic's orders of one type and how far each one is: with type optical, those of glasses and contact lenses. Send the patient's document number, an order number, or a range of order days; a cost centre or a state narrows any of them. The answer lists the matching orders of every cost centre, newest first, each with its state as SIIPS stores it and the reference that getting the order takes, to know since when it is in that state, what was ordered and what is left to pay. An empty list means SIIPS has no such order: an answer, not an error. When the list cannot be read whole the call fails instead of answering part of it. It changes no order.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -21420,7 +21420,7 @@ export const commands = {
     },
     "title": "Look up a patient",
     "description": "Use this first for anything about a patient. Send the document number, and ask for history to also get their agenda (each appointment with the reference cancelling takes) and admissions. found:false means SIIPS has no such patient: an answer, not an error. The record may be up to five minutes old (send refresh to read SIIPS again); the agenda is always read fresh.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -21732,7 +21732,7 @@ export const commands = {
     },
     "title": "Complete queries",
     "description": "Ask which attentions lack what their type requires: properties the attention must carry, types of fact that must be recorded in it (a diagnosis, an order) and, optionally, within how many hours. Give the kind of attention and the Bogotá days to check, at most 366. Answers only the attentions that lack something, with what they lack and who attended, oldest first, covering the first 5000. Pass pageInfo.nextCursor as cursor for more.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -21926,7 +21926,7 @@ export const commands = {
     },
     "title": "Due queries",
     "description": "Ask who in a population has no fact of a value set since a number of days: a control every semester, a yearly exam. Give the value set that counts (a system and its codes), the interval and optionally the lead, the population (another value set, such as a diagnosis) and the day to answer for. Answers each person with no counting fact (no_record) first, then by the day the next fact is expected, overdue or upcoming. Covers the first 5000. Pass pageInfo.nextCursor as cursor for more.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -22083,7 +22083,7 @@ export const commands = {
     },
     "title": "Member queries",
     "description": "Preview a cohort's rule before its version is approved: who has admitting facts (a system and its codes, of the given types) on at least `times` distinct days within `withinDays`, with an optional sex and age at entry. Answers how many in all and the latest 200 entries. It reads entry alone, for a condition and for an episode alike: closing facts, lapses and the periods of an episode show only once the version is approved, read with SQL from marts.cohort_member.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -22330,7 +22330,7 @@ export const commands = {
     },
     "title": "Open queries",
     "description": "Ask which facts have nothing following them after a number of days: orders with no appointment, orders with no result. Give the facts (a type, and optionally a system, codes and statuses), what should follow them, how the two match (a link the follower states to the fact, or the same patient at or after it) and the days that must pass. Oldest first, covering the first 5000. Pass pageInfo.nextCursor as cursor for more.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -22671,7 +22671,7 @@ export const commands = {
     },
     "title": "Lookup patients",
     "description": "Find the organization's patient for an identity document. Answers the patient's opaque id, or null when no source of the organization has sent that document. The id is what every other patient question takes.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -23741,7 +23741,7 @@ export const commands = {
     },
     "title": "Create a codes translation",
     "description": "Read how the organization's people translated codes of one system, such as a source's own exam catalog, into CUPS or LOINC: each decision with its state. Only a confirmed translation counts; a code with none has never been mapped, and nothing is derived.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -24293,7 +24293,7 @@ export const commands = {
     },
     "title": "Run a saved query",
     "description": "Run one of the organization's saved queries by name, at its latest version or the one given, with a value for each parameter it declares and no other.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },
@@ -24445,7 +24445,7 @@ export const commands = {
     },
     "title": "Create a sql",
     "description": "Ask the organization's warehouse anything in SQL: one SELECT over raw.original (every record a source sent, whole), raw.extraction, core (objects, patients, decisions, definitions), marts (charts, events, coverage periods, completeness, freshness, text) and ref (FHIR's and Arbol's definitions). Values go in parameters as {name:Type}, never in the text; {organization_id:String} is bound by Manglar to the organization's own id, so a query can filter by it before it joins, and is never sent. Only the organization's rows exist for the query. Up to 30 seconds and 100,000 rows: past a limit the query fails instead of answering part of its rows, unless maxRows asks for the first rows and a truncated flag.",
-    "effect": "write",
+    "effect": "read",
     "confirmation": null,
     "hidden": false
   },

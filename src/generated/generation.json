@@ -13,7 +13,7 @@
   "outputs": [
     {
       "path": "src/generated/commands.ts",
-      "sha256": "ac3ead7f91d44db4a7ad0a755928546805f94ef0141716bbc1789336839c16b1"
+      "sha256": "1266290b305727333bf7fae339905e017ae0b3157a95f3b26e51682fccd722fd"
     },
     {
       "path": "src/generated/result-schemas.ts",

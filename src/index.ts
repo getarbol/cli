@@ -92,7 +92,8 @@ OAuth commands use --profile, then ARBOL_PROFILE, then the default profile.
 Commands go to ARBOL_API_URL (default https://uva.getarbol.com). Each name is the operation's id in
 its OpenAPI (https://uva.getarbol.com/openapi.json): integrations.adres.lookupAffiliation is
 arbol integrations adres lookup-affiliation. Successful calls print the service's answer; failures
-print the problem's code and title.
+print the problem's code and title. With --json, a failure also says when it can be repeated safely
+(retryable) and how long to wait first (retryAfterSeconds).
 The CLI discovers its WorkOS application at ARBOL_SIGN_IN_URL (default https://uva.getarbol.com).
 A person approves each new session in a browser. Sessions are sealed on this machine.
 More at https://github.com/getarbol/project-arbol-cli
@@ -1160,19 +1161,22 @@ function apiFailure(error: ApiError) {
   const code = body.error?.code ?? body.code;
   const message = body.error?.message ?? body.title;
   const requestId = body.metadata?.requestId ?? error.response.headers.get('x-request-id');
+  const wait = error.retryAfterMs;
   return {
     code: typeof code === 'string' && /^[A-Z][A-Z0-9_]*$/.test(code) ? code : `HTTP_${error.status}`,
     message: typeof message === 'string' && message.length <= 500 ? message : 'The Arbol API rejected the request.',
     status: error.status,
     type: typeof body.type === 'string' && /^https:\/\/[^\s]{1,500}$/.test(body.type) ? body.type : undefined,
     requestId: typeof requestId === 'string' ? requestId : undefined,
+    retryAfterSeconds: wait === undefined ? undefined : Math.ceil(wait / 1000),
   };
 }
 
 export function describeFailure(error: unknown): string {
   if (error instanceof ApiError) {
-    const { code, message, requestId } = apiFailure(error);
-    return `${code}: ${message}${requestId ? ` [request ${requestId}]` : ''}`;
+    const { code, message, requestId, retryAfterSeconds } = apiFailure(error);
+    const wait = retryAfterSeconds ? ` Try again in ${retryAfterSeconds} s.` : '';
+    return `${code}: ${message}${wait}${requestId ? ` [request ${requestId}]` : ''}`;
   }
   if (error instanceof CliError && error.details.requestId) {
     return `${error.message} [request ${error.details.requestId}]`;
@@ -1191,10 +1195,13 @@ export function describeMachineFailure(error: unknown) {
     return { status, reason: error.reason, message, ...details };
   }
   if (error instanceof ApiError) {
-    const { code, message, status, type, requestId } = apiFailure(error);
+    const { code, message, status, type, requestId, retryAfterSeconds } = apiFailure(error);
     return {
       status: 'error', reason: errorReason(code), code, message, httpStatus: status,
       ...(type ? { type } : {}), ...(requestId ? { requestId } : {}),
+      // Only a read gets here with a 5xx, and it changed nothing: a change that failed so is an `unknown_outcome`.
+      ...(status >= 500 ? { retryable: true } : {}),
+      ...(retryAfterSeconds === undefined ? {} : { retryAfterSeconds }),
     };
   }
   return { status: 'error', reason: 'command_failed', message: error instanceof Error ? error.message : 'Arbol command failed' };

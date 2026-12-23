@@ -111,6 +111,30 @@ test("permissions come from security, each scheme known by its type", () => {
   get.security = [];
   expect(() => preparePublicOpenApi(document)).toThrow("OAuth 2 or API-key");
 });
+test("a POST that only asks is a read, and any other is a change", () => {
+  const effect = (operationId: string, security: Record<string, string[]>[], method = "post") => {
+    const document: any = release("agenda");
+    const { get } = document.paths["/v1/agenda/things"];
+    document.paths = { "/v1/agenda/things/lookup": { [method]: { ...get, operationId, security } } };
+    return preparePublicOpenApi(document).operations[0].effect;
+  };
+  const read = { oauth2: ["agenda:things:read"] };
+  const write = { oauth2: ["agenda:things:write"] };
+  expect(effect("agenda.lookupThing", [read])).toBe("read");
+  expect(effect("agenda.listThings", [read, write])).toBe("read");
+  // The name asks, but a permission to read is not enough, or none is named.
+  expect(effect("agenda.getOrCreateThing", [write])).toBe("write");
+  expect(effect("agenda.findThing", [{ oauth2: ["agenda:things:read", "agenda:things:write"] }])).toBe("write");
+  expect(effect("agenda.searchThings", [{ oauth2: [] }])).toBe("write");
+  // A permission to read is enough, but the name does not ask.
+  expect(effect("agenda.createThing", [read])).toBe("write");
+  expect(effect("agenda.getaway", [read])).toBe("write");
+  // Only a POST needs its name read.
+  expect(effect("agenda.listThings", [read], "patch")).toBe("write");
+  expect(effect("agenda.listThings", [read], "delete")).toBe("delete");
+  // One checked by hand: whoever books may look up what is booked.
+  expect(effect("agenda.listAgentPatientAppointments", [{ oauth2: ["caoba:appointments:book"] }])).toBe("read");
+});
 test("the input joins path and query parameters, the JSON body and the idempotency key", () => {
   const document: any = release("agenda");
   document.components = {

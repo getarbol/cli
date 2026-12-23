@@ -58,6 +58,21 @@ export interface Operation {
 }
 const METHODS = ['get', 'post', 'patch', 'delete'] as const;
 
+/**
+ * How a POST that only asks is named: a lookup or a search whose question travels in the body, such as a patient's
+ * document, which must not be in a URL. The agents' connector reads the same names (project-arbol-mcp, src/catalog.ts).
+ */
+const ASKS = /^(?:ask|find|get|list|lookup|search)(?=[A-Z])/;
+/** POSTs that only ask although their name or their permission does not say it. Each was checked in its service. */
+const ALSO_ASK: ReadonlySet<string> = new Set([
+  'agenda.listAgentPatientAppointments',
+  'integrations.oficlinic.exportRipsPeriod',
+  'integrations.sura.prepareAppointment',
+  'manglar.mapCodes',
+  'manglar.runSavedQuery',
+  'manglar.runSql',
+]);
+
 /** An operation the CLI has no command shape for yet: skipped, never published broken. */
 class Unsupported extends Error {}
 const SEGMENT = /^[a-z][a-zA-Z0-9]*$/;
@@ -209,6 +224,28 @@ function permissions(id: string, security: unknown, kinds: Map<string, 'session'
     allowApiKey: key.length > 0,
     ...(human ?? machine ?? { scopes: [], scopeMatch: 'any' as const }),
   };
+}
+
+/**
+ * What an operation does to the data. OpenAPI has no word for it, so the method says it, except for a POST that only
+ * asks. New operations arrive with no review: a name that asks is not enough, a permission to read must be too. Any
+ * other POST is taken for a change.
+ */
+function effectOf(
+  id: string,
+  verb: string,
+  method: string,
+  { scopes, scopeMatch }: Pick<Operation, 'scopes' | 'scopeMatch'>
+): Operation['effect'] {
+  if (method === 'get') {
+    return 'read';
+  }
+  if (method === 'delete') {
+    return 'delete';
+  }
+  const reads = (scope: string) => scope.endsWith(':read');
+  const readingIsEnough = scopeMatch === 'all' ? scopes.every(reads) : scopes.some(reads);
+  return method === 'post' && (ALSO_ASK.has(id) || (ASKS.test(verb) && readingIsEnough)) ? 'read' : 'write';
 }
 
 interface Parameter {
@@ -424,8 +461,7 @@ export function preparePublicOpenApi(source: unknown): {
       ids.add(id);
       try {
         const { allowUserSession, allowApiKey, scopes, scopeMatch } = permissions(id, raw.security, securityKinds);
-        // OpenAPI marks no effect: the HTTP method says it.
-        const effect = method === 'get' ? 'read' : method === 'delete' ? 'delete' : 'write';
+        const effect = effectOf(id, verb, method, { scopes, scopeMatch });
         if (!object(raw.responses) || !Object.keys(raw.responses).some((s) => /^2\d\d$/.test(s))) {
           throw new Error(`${id}: missing response contract`);
         }
