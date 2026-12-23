@@ -448,6 +448,9 @@ export const resultSchemas: Record<string, object> = {
   "integrations.visoft.getClinic": {
     "$ref": "#/components/schemas/VisoftClinic"
   },
+  "integrations.visoft.getOrder": {
+    "$ref": "#/components/schemas/VisoftOrderDetail"
+  },
   "integrations.visoft.getServiceCatalog": {
     "$ref": "#/components/schemas/VisoftServiceCatalog"
   },
@@ -471,6 +474,9 @@ export const resultSchemas: Record<string, object> = {
   },
   "integrations.visoft.lookupClinicalHistory": {
     "$ref": "#/components/schemas/VisoftClinicalHistoryLookup"
+  },
+  "integrations.visoft.lookupOrders": {
+    "$ref": "#/components/schemas/VisoftOrderPage"
   },
   "integrations.visoft.lookupPatient": {
     "$ref": "#/components/schemas/VisoftPatientLookup"

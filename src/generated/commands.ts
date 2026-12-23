@@ -20263,6 +20263,45 @@ export const commands = {
     "confirmation": null,
     "hidden": false
   },
+  "integrations visoft get-order": {
+    "operation": "integrations.visoft.getOrder",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "visoft:patients:read",
+        "visoft:patients:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "getOrder"
+    ],
+    "pathField": "reference",
+    "fields": [],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "reference": {
+          "type": "string",
+          "pattern": "^(?:optical)-\\d{3}-\\d{1,10}$",
+          "description": "The order's opaque reference, exactly as looking orders up answered it."
+        }
+      },
+      "required": [
+        "reference"
+      ],
+      "additionalProperties": false
+    },
+    "title": "Get an order",
+    "description": "Use this to answer about one order after looking orders up: since when it is in its state, what was ordered, what it costs, what is paid and what is left, the contract and the professional, and every state it has been in. Send the order's reference, as looking orders up answered it. Times carry the clinic's offset and amounts are Colombian pesos. It changes no order.",
+    "effect": "read",
+    "confirmation": null,
+    "hidden": false
+  },
   "integrations visoft get-service-catalog": {
     "operation": "integrations.visoft.getServiceCatalog",
     "bareResponse": true,
@@ -21043,6 +21082,13 @@ export const commands = {
         "description": "For one history only, allow a verified printable copy when the editor cannot resolve the template or admission."
       },
       {
+        "name": "allowUnconfirmedPrintedDate",
+        "flag": "allow-unconfirmed-printed-date",
+        "kind": "boolean",
+        "required": false,
+        "description": "With allowPrintedReport, also accept a copy that names this patient on every page and this history's id but does not show the day of the index. The answer marks it with printedDate."
+      },
+      {
         "name": "includeEvolutions",
         "flag": "include-evolutions",
         "kind": "boolean",
@@ -21079,6 +21125,10 @@ export const commands = {
           "type": "boolean",
           "description": "For one history only, allow a verified printable copy when the editor cannot resolve the template or admission."
         },
+        "allowUnconfirmedPrintedDate": {
+          "type": "boolean",
+          "description": "With allowPrintedReport, also accept a copy that names this patient on every page and this history's id but does not show the day of the index. The answer marks it with printedDate."
+        },
         "includeEvolutions": {
           "type": "boolean",
           "description": "Also read each opened history's separate evolution notes."
@@ -21091,6 +21141,198 @@ export const commands = {
     },
     "title": "Read a patient's clinical histories",
     "description": "Use this to read a patient's clinical histories in SIIPS. Send only the document number to get the index of their histories; then send one history's id from that index to open it, or two to four ids to open them together, and ask for the evolution notes when needed. Each opened history reports its own result. It only reads.",
+    "effect": "write",
+    "confirmation": null,
+    "hidden": false
+  },
+  "integrations visoft lookup-orders": {
+    "operation": "integrations.visoft.lookupOrders",
+    "bareResponse": true,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "visoft:patients:read",
+        "visoft:patients:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "sdkPath": [
+      "integrations",
+      "visoft",
+      "lookupOrders"
+    ],
+    "pathField": null,
+    "fields": [
+      {
+        "name": "cursor",
+        "flag": "cursor",
+        "kind": "string",
+        "required": false,
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      {
+        "name": "direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
+      },
+      {
+        "name": "limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      {
+        "name": "type",
+        "flag": "type",
+        "kind": "string",
+        "required": true,
+        "description": "The type of order: optical for glasses, contact lenses and what an optical shop sells with them.",
+        "choices": [
+          "optical"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": false,
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      {
+        "name": "orderNumber",
+        "flag": "order-number",
+        "kind": "string",
+        "required": false,
+        "description": "The order's number, with or without the zeros SIIPS pads it with. Each cost centre numbers its own orders, so one number can name an order at each of them."
+      },
+      {
+        "name": "from",
+        "flag": "from",
+        "kind": "string",
+        "required": false,
+        "description": "The first order day. Send it with through."
+      },
+      {
+        "name": "through",
+        "flag": "through",
+        "kind": "string",
+        "required": false,
+        "description": "The last order day, included. Send it with from."
+      },
+      {
+        "name": "agencyCode",
+        "flag": "agency-code",
+        "kind": "string",
+        "required": false,
+        "description": "Only this cost centre's orders, as getting the clinic lists it; omit it for every cost centre of the clinic."
+      },
+      {
+        "name": "status",
+        "flag": "status",
+        "kind": "string",
+        "required": false,
+        "description": "Only orders in this state, written as SIIPS writes it (for example ACEPTADA). A state the clinic's SIIPS does not have is refused, and the refusal lists the ones it has."
+      },
+      {
+        "name": "laboratoryStatus",
+        "flag": "laboratory-status",
+        "kind": "string",
+        "required": false,
+        "description": "Only orders whose laboratory is in this state, written as SIIPS writes it."
+      }
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "forward"
+            },
+            {
+              "type": "string",
+              "const": "backward"
+            }
+          ],
+          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+          "default": "forward"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "default": 25
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "optical"
+            }
+          ],
+          "description": "The type of order: optical for glasses, contact lenses and what an optical shop sells with them."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,20}$",
+          "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+        },
+        "orderNumber": {
+          "type": "string",
+          "pattern": "^\\d{1,10}$",
+          "description": "The order's number, with or without the zeros SIIPS pads it with. Each cost centre numbers its own orders, so one number can name an order at each of them."
+        },
+        "from": {
+          "type": "string",
+          "format": "date",
+          "description": "The first order day. Send it with through."
+        },
+        "through": {
+          "type": "string",
+          "format": "date",
+          "description": "The last order day, included. Send it with from."
+        },
+        "agencyCode": {
+          "type": "string",
+          "pattern": "^\\d{3}$",
+          "description": "Only this cost centre's orders, as getting the clinic lists it; omit it for every cost centre of the clinic."
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Only orders in this state, written as SIIPS writes it (for example ACEPTADA). A state the clinic's SIIPS does not have is refused, and the refusal lists the ones it has."
+        },
+        "laboratoryStatus": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Only orders whose laboratory is in this state, written as SIIPS writes it."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ]
+    },
+    "title": "Look up orders",
+    "description": "Use this to see a clinic's orders of one type and how far each one is: with type optical, those of glasses and contact lenses. Send the patient's document number, an order number, or a range of order days; a cost centre or a state narrows any of them. The answer lists the matching orders of every cost centre, newest first, each with its state as SIIPS stores it and the reference that getting the order takes, to know since when it is in that state, what was ordered and what is left to pay. An empty list means SIIPS has no such order: an answer, not an error. When the list cannot be read whole the call fails instead of answering part of it. It changes no order.",
     "effect": "write",
     "confirmation": null,
     "hidden": false
@@ -107285,15 +107527,11 @@ export const schemaComponents = {
   "SuraRefusal": {
     "type": "object",
     "required": [
-      "ai_hint",
+      "error",
       "errorCode",
       "ok"
     ],
     "properties": {
-      "ai_hint": {
-        "type": "string",
-        "description": "Spanish guidance for the model: what to do next."
-      },
       "appointments": {
         "type": "array",
         "items": {
@@ -107308,7 +107546,8 @@ export const schemaComponents = {
       },
       "error": {
         "type": "string",
-        "description": "One English sentence for a developer."
+        "minLength": 1,
+        "description": "Why the request was refused and how to proceed. Use errorCode for programmatic decisions."
       },
       "errorCode": {
         "type": "string",
@@ -108983,6 +109222,11 @@ export const schemaComponents = {
         "const": "base-with-evolutions",
         "description": "Base history with evolutions and epicrisis only. Other components are not confirmed."
       },
+      "printedDate": {
+        "type": "string",
+        "const": "unconfirmed",
+        "description": "The printed copy names this patient and this history, but does not show the day the index gives it."
+      },
       "printedReport": {
         "type": "string",
         "maxLength": 910000,
@@ -109337,6 +109581,10 @@ export const schemaComponents = {
       "allowPrintedReport": {
         "type": "boolean",
         "description": "For one history only, allow a verified printable copy when the editor cannot resolve the template or admission."
+      },
+      "allowUnconfirmedPrintedDate": {
+        "type": "boolean",
+        "description": "With allowPrintedReport, also accept a copy that names this patient on every page and this history's id but does not show the day of the index. The answer marks it with printedDate."
       },
       "includeEvolutions": {
         "type": "boolean",
@@ -110418,6 +110666,86 @@ export const schemaComponents = {
     },
     "additionalProperties": false
   },
+  "VisoftLookupOrdersBody": {
+    "type": "object",
+    "required": [
+      "type"
+    ],
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "type": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "optical"
+          }
+        ],
+        "description": "The type of order: optical for glasses, contact lenses and what an optical shop sells with them."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "orderNumber": {
+        "type": "string",
+        "pattern": "^\\d{1,10}$",
+        "description": "The order's number, with or without the zeros SIIPS pads it with. Each cost centre numbers its own orders, so one number can name an order at each of them."
+      },
+      "from": {
+        "type": "string",
+        "format": "date",
+        "description": "The first order day. Send it with through."
+      },
+      "through": {
+        "type": "string",
+        "format": "date",
+        "description": "The last order day, included. Send it with from."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "Only this cost centre's orders, as getting the clinic lists it; omit it for every cost centre of the clinic."
+      },
+      "status": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "Only orders in this state, written as SIIPS writes it (for example ACEPTADA). A state the clinic's SIIPS does not have is refused, and the refusal lists the ones it has."
+      },
+      "laboratoryStatus": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "Only orders whose laboratory is in this state, written as SIIPS writes it."
+      }
+    },
+    "additionalProperties": false
+  },
   "VisoftLookupPatientBody": {
     "type": "object",
     "required": [
@@ -110452,6 +110780,438 @@ export const schemaComponents = {
       }
     },
     "additionalProperties": false
+  },
+  "VisoftOrder": {
+    "type": "object",
+    "required": [
+      "reference",
+      "type",
+      "orderNumber",
+      "date",
+      "agencyCode",
+      "agencyName",
+      "documentNumber",
+      "patientName",
+      "contractCode",
+      "professionalId",
+      "admissionNumber",
+      "status",
+      "laboratoryStatus",
+      "invoiced"
+    ],
+    "properties": {
+      "reference": {
+        "type": "string",
+        "description": "The order's opaque reference: pass it unchanged to get the order. It names no patient."
+      },
+      "type": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "optical"
+          }
+        ],
+        "description": "The type of order: optical for glasses, contact lenses and what an optical shop sells with them."
+      },
+      "orderNumber": {
+        "type": "string",
+        "description": "The order's number at its cost centre, without padding zeros."
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "description": "The day the order was taken."
+      },
+      "agencyCode": {
+        "type": "string",
+        "description": "The cost centre that took the order. SIIPS records its delivery there too, and holds no other place to pick it up."
+      },
+      "agencyName": {
+        "type": "string",
+        "description": "That cost centre's name, as getting the clinic lists it."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "The patient's document number."
+      },
+      "patientName": {
+        "type": "string",
+        "description": "The patient's name, surnames first, as SIIPS lists it."
+      },
+      "contractCode": {
+        "type": "string",
+        "description": "The contract that pays it, by the code the contracts list answers; empty without one."
+      },
+      "professionalId": {
+        "type": "string",
+        "description": "The professional's SIIPS id; empty when the order names none."
+      },
+      "admissionNumber": {
+        "type": "string",
+        "description": "The admission's number; empty for an order made without one."
+      },
+      "status": {
+        "type": "string",
+        "description": "The order's state (SIIPS's Estado), as stored. An optical order is SOLICITADA once it is requested from the laboratory, ACEPTADA once the shop registers the finished work and ENTREGADA once the patient has it. The shop writes it by hand, so work can have arrived before it says so."
+      },
+      "laboratoryStatus": {
+        "type": "string",
+        "description": "The laboratory's state of the order (SIIPS's Laboratorio), as stored; may be empty."
+      },
+      "invoiced": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether SIIPS has invoiced the order (its Financiero mark); null when it doesn't say."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftOrderDetail": {
+    "type": "object",
+    "required": [
+      "reference",
+      "type",
+      "orderNumber",
+      "date",
+      "agencyCode",
+      "agencyName",
+      "documentNumber",
+      "patientName",
+      "contractCode",
+      "professionalId",
+      "admissionNumber",
+      "status",
+      "laboratoryStatus",
+      "invoiced",
+      "contractName",
+      "professionalName",
+      "statusSince",
+      "items",
+      "total",
+      "paid",
+      "balance",
+      "statusHistory",
+      "laboratoryHistory"
+    ],
+    "properties": {
+      "reference": {
+        "type": "string",
+        "description": "The order's opaque reference: pass it unchanged to get the order. It names no patient."
+      },
+      "type": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "optical"
+          }
+        ],
+        "description": "The type of order: optical for glasses, contact lenses and what an optical shop sells with them."
+      },
+      "orderNumber": {
+        "type": "string",
+        "description": "The order's number at its cost centre, without padding zeros."
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "description": "The day the order was taken."
+      },
+      "agencyCode": {
+        "type": "string",
+        "description": "The cost centre that took the order. SIIPS records its delivery there too, and holds no other place to pick it up."
+      },
+      "agencyName": {
+        "type": "string",
+        "description": "That cost centre's name, as getting the clinic lists it."
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "The patient's document number."
+      },
+      "patientName": {
+        "type": "string",
+        "description": "The patient's name, surnames first, as SIIPS lists it."
+      },
+      "contractCode": {
+        "type": "string",
+        "description": "The contract that pays it, by the code the contracts list answers; empty without one."
+      },
+      "professionalId": {
+        "type": "string",
+        "description": "The professional's SIIPS id; empty when the order names none."
+      },
+      "admissionNumber": {
+        "type": "string",
+        "description": "The admission's number; empty for an order made without one."
+      },
+      "status": {
+        "type": "string",
+        "description": "The order's state (SIIPS's Estado), as stored. An optical order is SOLICITADA once it is requested from the laboratory, ACEPTADA once the shop registers the finished work and ENTREGADA once the patient has it. The shop writes it by hand, so work can have arrived before it says so."
+      },
+      "laboratoryStatus": {
+        "type": "string",
+        "description": "The laboratory's state of the order (SIIPS's Laboratorio), as stored; may be empty."
+      },
+      "invoiced": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Whether SIIPS has invoiced the order (its Financiero mark); null when it doesn't say."
+      },
+      "contractName": {
+        "type": "string",
+        "description": "The contract's name; empty without one."
+      },
+      "professionalName": {
+        "type": "string",
+        "description": "The professional, as SIIPS names them; empty when the order names none."
+      },
+      "statusSince": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time",
+            "description": "The moment, as an RFC 3339 instant written in the clinic's own offset (for example \"2026-11-04T08:50:00-05:00\"), so its first ten characters are the clinic's day and the next eight its hour."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When the order took its current state, an instant in the clinic's own offset; null when its history does not show that state."
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftOrderItem"
+        },
+        "description": "What it asks for: lenses, frame, products, services."
+      },
+      "total": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What the order costs, in Colombian pesos; null when SIIPS shows none."
+      },
+      "paid": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What the patient has paid towards it (SIIPS's Abonos), in Colombian pesos."
+      },
+      "balance": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What is left to pay (SIIPS's Saldo), in Colombian pesos: 0 for an annulled order, whatever its total."
+      },
+      "statusHistory": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftOrderStatusChange"
+        },
+        "description": "Every state the order took, newest first, without the staff's names or notes."
+      },
+      "laboratoryHistory": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftOrderStatusChange"
+        },
+        "description": "Every state the laboratory gave it, newest first."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftOrderItem": {
+    "type": "object",
+    "required": [
+      "kind",
+      "code",
+      "name",
+      "category",
+      "quantity"
+    ],
+    "properties": {
+      "kind": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "lens"
+          },
+          {
+            "type": "string",
+            "const": "frame"
+          },
+          {
+            "type": "string",
+            "const": "product"
+          },
+          {
+            "type": "string",
+            "const": "service"
+          }
+        ],
+        "description": "What it is: a lens, a frame, another product (a cleaner, eye drops) or a service on them (a coating)."
+      },
+      "code": {
+        "type": "string",
+        "description": "Its SIIPS code."
+      },
+      "name": {
+        "type": "string",
+        "description": "Its name, as SIIPS spells it."
+      },
+      "category": {
+        "type": "string",
+        "description": "SIIPS's class of a lens, as stored: Contacto for contact lenses, General or Especial for glasses; empty for the rest."
+      },
+      "quantity": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "How many: a pair of lenses is 2; null when SIIPS shows none."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftOrderNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/VisoftProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/visoft/order-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "ORDER_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "VisoftOrderPage": {
+    "type": "object",
+    "required": [
+      "data",
+      "object",
+      "pageInfo"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/VisoftOrder"
+        },
+        "description": "Items admitted by this resource contract within the verified organization."
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a resource list response."
+      },
+      "pageInfo": {
+        "$ref": "#/components/schemas/VisoftPageInfo",
+        "description": "Opaque navigation cursors for this page’s stable keyset order."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftOrderStatusChange": {
+    "type": "object",
+    "required": [
+      "status",
+      "changedAt"
+    ],
+    "properties": {
+      "status": {
+        "type": "string",
+        "description": "The state it took, as SIIPS stores it."
+      },
+      "changedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The moment, as an RFC 3339 instant written in the clinic's own offset (for example \"2026-11-04T08:50:00-05:00\"), so its first ten characters are the clinic's day and the next eight its hour."
+      }
+    },
+    "additionalProperties": false
+  },
+  "VisoftOrdersNotAvailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/VisoftProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/visoft/orders-not-available"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "ORDERS_NOT_AVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "VisoftOrdersTooManyProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/VisoftProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/visoft/orders-too-many"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "ORDERS_TOO_MANY"
+          }
+        }
+      }
+    ]
   },
   "VisoftOutcomeUnknownProblem": {
     "allOf": [
@@ -133541,6 +134301,10 @@ export const schemaComponents = {
         "type": "boolean",
         "description": "For one history only, allow a verified printable copy when the editor cannot resolve the template or admission."
       },
+      "allowUnconfirmedPrintedDate": {
+        "type": "boolean",
+        "description": "With allowPrintedReport, also accept a copy that names this patient on every page and this history's id but does not show the day of the index. The answer marks it with printedDate."
+      },
       "includeEvolutions": {
         "type": "boolean",
         "description": "Also read each opened history's separate evolution notes."
@@ -133647,6 +134411,100 @@ export const schemaComponents = {
       "password",
       "name",
       "agencies"
+    ]
+  },
+  "IntegrationsVisoftGetOrderInput": {
+    "type": "object",
+    "properties": {
+      "reference": {
+        "type": "string",
+        "pattern": "^(?:optical)-\\d{3}-\\d{1,10}$",
+        "description": "The order's opaque reference, exactly as looking orders up answered it."
+      }
+    },
+    "required": [
+      "reference"
+    ],
+    "additionalProperties": false
+  },
+  "IntegrationsVisoftLookupOrdersInput": {
+    "type": "object",
+    "properties": {
+      "cursor": {
+        "type": "string",
+        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+      },
+      "direction": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "forward"
+          },
+          {
+            "type": "string",
+            "const": "backward"
+          }
+        ],
+        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
+        "default": "forward"
+      },
+      "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 500,
+        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+        "default": 25
+      },
+      "type": {
+        "anyOf": [
+          {
+            "type": "string",
+            "const": "optical"
+          }
+        ],
+        "description": "The type of order: optical for glasses, contact lenses and what an optical shop sells with them."
+      },
+      "documentNumber": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,20}$",
+        "description": "The patient's document number: letters and digits only, without dots, spaces or hyphens."
+      },
+      "orderNumber": {
+        "type": "string",
+        "pattern": "^\\d{1,10}$",
+        "description": "The order's number, with or without the zeros SIIPS pads it with. Each cost centre numbers its own orders, so one number can name an order at each of them."
+      },
+      "from": {
+        "type": "string",
+        "format": "date",
+        "description": "The first order day. Send it with through."
+      },
+      "through": {
+        "type": "string",
+        "format": "date",
+        "description": "The last order day, included. Send it with from."
+      },
+      "agencyCode": {
+        "type": "string",
+        "pattern": "^\\d{3}$",
+        "description": "Only this cost centre's orders, as getting the clinic lists it; omit it for every cost centre of the clinic."
+      },
+      "status": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "Only orders in this state, written as SIIPS writes it (for example ACEPTADA). A state the clinic's SIIPS does not have is refused, and the refusal lists the ones it has."
+      },
+      "laboratoryStatus": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "Only orders whose laboratory is in this state, written as SIIPS writes it."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "type"
     ]
   },
   "IntegrationsVisoftCreatePatientInput": {
