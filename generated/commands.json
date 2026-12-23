@@ -16109,62 +16109,6 @@
       "$ref": "#/components/schemas/CoomevaLookupAuthorizationsResult"
     }
   },
-  "integrations famisanar connections get": {
-    "operation": "integrations.famisanar.getConnection",
-    "title": "Get a Famisanar connection",
-    "description": "Say whether the portal session of the organization’s Famisanar account works now, without signing in.\n\nWith an `active` session, a lookup that asks the portal usually takes about two seconds. With `expired` or `not_started` the account is still connected, and the next lookup signs in by itself first.",
-    "method": "GET",
-    "path": "/v1/integrations/famisanar/connections/{connectionId}",
-    "pathFields": [
-      {
-        "name": "connectionId",
-        "label": "connection",
-        "description": "WorkOS ID of the organization’s Famisanar integration."
-      }
-    ],
-    "query": {},
-    "headers": {},
-    "body": null,
-    "download": false,
-    "effect": "read",
-    "question": true,
-    "outcome": null,
-    "inspect": null,
-    "items": null,
-    "after": null,
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "integrations:connections:read"
-      ],
-      "scopeMatch": "any"
-    },
-    "fields": [],
-    "needs": [
-      []
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z_]{1,64}$",
-          "description": "WorkOS ID of the organization’s Famisanar integration."
-        }
-      },
-      "required": [
-        "connectionId"
-      ],
-      "additionalProperties": false
-    },
-    "resultSchema": {
-      "$ref": "#/components/schemas/FamisanarGetConnectionResult"
-    }
-  },
   "integrations famisanar affiliations lookup": {
     "operation": "integrations.famisanar.lookupAffiliation",
     "title": "Look up a Famisanar affiliation",
