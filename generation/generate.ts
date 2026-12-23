@@ -12,10 +12,10 @@ import type { Operation } from './public-openapi';
 /**
  * The CLI's commands come from Cloudflare Forge: one document, the generation document, and the
  * WebAssembly plugin generation/plugins/cli.ts. Forge models the document's groups, methods and types;
- * the plugin writes src/generated/commands.ts from that model and refuses a method its operation does
+ * the plugin writes generated/commands.json from that model and refuses a method its operation does
  * not match.
  */
-const TARGETS = [{ plugin: 'cli', out: 'src/generated', files: /^[a-z-]+\.ts$/ }] as const;
+const TARGETS = [{ plugin: 'cli', out: 'generated', files: /^[a-z-]+\.json$/ }] as const;
 
 /** A reference to one of the document's component schemas. */
 function schemaReference(name: string) {
@@ -37,7 +37,7 @@ function mergeSchemas(parts: readonly JsonObject[]): JsonObject {
 }
 
 /**
- * A schema as Forge types it. Forge 0.1 reads no `patternProperties`, so an object keyed by pattern
+ * A schema as Forge types it. Forge reads no `patternProperties`, so an object keyed by pattern
  * (`{ "^[a-z]+$": … }`) would type as an empty object. With `additionalProperties: false` its values
  * become `additionalProperties`, which is what TypeScript and Rust can say; without it, other keys may
  * hold anything, so the object stays open. A type is never stricter than its owner's schema (an MCP
@@ -187,10 +187,10 @@ export async function generate(openapiPath: string, repository: string): Promise
     }
     // Provenance: which release, which Forge and which plugins wrote which bytes.
     await writeFile(
-      resolve(repository, 'src/generated/generation.json'),
+      resolve(repository, 'generated/generation.json'),
       `${JSON.stringify(
         {
-          formatVersion: 7,
+          formatVersion: 8,
           release: version,
           openapiSha256: sha256(bytes),
           // What decides a release: the document's content without info.version (Generate compares it).

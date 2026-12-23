@@ -1,0 +1,190 @@
+# What people call things = what the catalog calls them, the likeliest first.
+#
+# The catalog is in English, and many of the people and agents who use it work in Spanish. Words are lowercase and
+# without accents. A noun is its singular. One that ends in a dash is the start of its family: `conect-` is conectar,
+# conectada and conectados. Several words are one thing: `linea de tiempo`. Keep it to what things are called, and
+# never to one command: a new command is found by the words it is made of.
+
+# To look
+ver, verl-, mostrar, muestr-, ensen-, consultar, revis-, mirar, mira, leer, traer, trae, traig-, pasame, abrirme, show, view, see, read, fetch, pull, check, look, open up = get list lookup
+buscar, busca, encontr-, averigu-, look for, look up, find out, locate = search find lookup
+list-, all, every, cuales hay, que hay, todos los, todas las = list
+contar, cuantos, cuantas, cuanto, cuanta, cifra, estadistic-, how many, number of, total, figure, statistic = count report list
+descarg-, bajar, bajarme, bajarlo, save a copy = download
+export-, sacar un archivo, pasar a excel = export
+resum-, overview, at a glance, summar- = summary
+historial, changelog = history changes versions
+quien cambio, quien borro, quien modifico, quien hizo, quien le cambio, quien movio, who changed, who deleted, who did, who edited, audit, auditoria, bitacora = changes
+pendient-, sin resolver, sin resultado, unresolved, outstanding = pending open due
+falt-, incomplet-, sin diagnostico, missing, lack, incomplete = complete missing
+venc-, atrasad-, les falta, les toca, overdue = due expired
+
+# To change
+crear, crea, crearle, creo, crearon, nuevo, nueva, new, agreg-, anad-, registrar, registro, registra, registrad-, inscrib-, matricul-, ingresar, poner, ponerle, ponle, meter, incluir, montar, armar, habilit-, abrir, abrirle, add, make, set up, register, enter, enroll, put in = create add
+anotar, anotarlo, anotarle, anota, apunt-, dejar constancia, constancia, asentad-, record, note down, write down, jot, log = create record add
+actualiz-, archiv-, extend-, modific-, edit-, corregir, corrig-, correg-, corrij-, arregl-, ajust-, mal escrito, mal puest-, change, edit, fix, adjust, modify, set, rename, renombr- = update correct
+cambi- = update change switch replace
+borr-, elimin-, quitar, quita, quitarle, sacar de, tumbar, desconect-, remove, erase, get rid of, throw out, throw away, disconnect, drop = delete
+cancel-, anul-, tumbar la cita, ya no va, ya no viene, call off = cancel
+empez-, empiez-, inici-, arranc-, comenz-, lanz-, launch, begin, kick off = start create
+termin-, finaliz-, cerr-, acab-, end, stop, close, wrap up = finish close stop
+parar, pausar, pausa, detener, deten, frenar, pause = stop cancel
+enviar, enviarle, envia, envio, mandar, mandarle, mand-, escribirle, escribir, respond-, contest-, reply, answer, write to, text = send
+publicar, publica, publicalo, publicado, sacarlo, poner en vivo, deploy, go live = publish
+volver a, volver a como, regres-, deshacer, restaur-, recuper-, quedo peor, undo, revert, roll back, go back, previous version = restore versions
+repetir, reintent-, volver a intentar, try again, rerun = retry run
+renov-, se vencio, expired link = renew
+probar, ensay-, prueba, try out, try, trial = test trial verify
+verific-, valid-, comprob-, funcionando, working = verify validate
+confirm- = confirmed status verify validate
+firmar, firma, sign, approve note = validate
+aprob-, aceptar, approve, accept = approve review promote
+reemplaz- = replace
+unir, unific-, juntar, fusion-, duplicad-, repetid-, mismo paciente, misma persona, same person, duplicate, combine = merge links
+separ- = book links
+asign-, pasarle, encarg-, assign, hand over, take over, relink, belongs to = assignees update assigned
+importar, importa, importacion, cargar, carga, bulk load = import upload
+subir, sube, subirle, subi, subio, upload = upload add create update submit
+adjunt-, attach = file upload documents
+desbloque-, unblock, allow again = lift block suppressions delete
+bloque-, vetar, lista negra, blacklist, no contactar, no molestar, no le escriban, opt out, do not contact, stop contacting, never message = block suppressions
+guard-, save = save create
+congel-, freeze, snapshot, corte = cut take
+desactiv-, inactiv-, apag-, deactivate, disable, turn off, retire = update delete retire
+
+# Appointments
+cita, turno, visita, control, visit, booking = appointment booking
+agendar, agendarle, agendarme, agendo, agendad-, agendamiento, reserv-, programar, sacar, sacarle, sacame, regalame, regaleme, separeme, separame, aparta-, pedir, pido, separar, book, schedule = book create booking schedule
+reprogram-, reagend-, aplaz-, adelant-, correr la cita, mover la cita, pasar la cita, cambiar la cita, cambiarle el dia, otro dia, move, postpone, push back, bring forward, another day = reschedule
+cupo, disponib-, libre, espacio, hay campo, campo para, hueco, slot, free, opening, open slot, available = availability slot
+horario, hora, jornada, turnos del medico, que dias atiende, atiende, atienden, working hours, office hours, works = schedule rule availability
+primera cita, primer cupo, mas pronto, lo mas pronto, mas cercan-, cuanto antes, pronto, soonest, earliest, next available, nearest, asap = nearest first available
+lista de espera, espera, en cola, por si alguien cancela, waiting list, wait list, standby = waitlist
+no asist-, inasist-, no llego, no vino, no fue, no show, missed appointment, did not come, never came = status no_show
+asist-, llego, ya esta aqui, arrived, checked in = status checked_in
+estado, en que va, como va, status, progress = status get
+urgen-, priorid-, urgent = priority urgent
+sede, sucursal, donde atend-, site, branch office, location, address, direccion, ubicacion = location site
+consultorio, sala, equipo de rayos, maquina, room, machine, equipment = resource room
+medico, doctor, doctora, dr, dra, especialista, profesional, enfermer-, terapeuta, physician, provider, clinician, staff = professional resource
+oferta, que ofrec-, se ofrece, offering = offering service
+servicio, examen, procedimiento, especialidad, exam, procedure, specialty = service offering
+requisito, preparacion, indicacion, requirement, what do i need, before booking = requirements intake service
+agenda de hoy, agenda del dia, agenda de manana, quien viene, who is coming = appointments
+planilla, roster, day sheet = roster appointments
+tiquete, comprobante, recibo, ticket, receipt = receipt
+
+# Patients and what is known of them
+paciente, patient = patient
+persona, senor, senora, person, member = patient member contact
+historia clinica, historia, chart, medical record, clinical record, health record = clinical histories record
+linea de tiempo, cronologi-, timeline = timeline
+de otros sistemas, todos los sistemas, todo lo que tenemos, everything we have, other systems = record patient
+alergi-, alergic-, allerg- = allergies
+medicament-, droga, remedio, formula, medicine, drug, prescription, toma, takes = medication medicine
+enfermedad, diagnostic-, antecedente de, problema de salud, lista de problemas, padece, disease, illness, diagnosis, problem list = condition code
+nota, evolucion, borrador, note = note consultation draft
+consulta, atencion, encounter = consultation
+a limpio, redact-, reescrib-, rewrite, rephrase, clean up = rewrite
+grab-, audio, recording, record audio = recording
+transcri-, dictar, dictado, dictaf- = dictation process recording
+leer en voz alta, en voz alta, out loud, aloud = speech
+plantilla, formato, template = template
+llenar, llena, rellen-, completar, completa, fill in = fill complete
+escanear, escane-, foto, imagen, scan, picture, photo, image = scan file document
+orden medica, orden, ordenad-, order = order authorization
+laboratorio, lab = laboratory result
+cedula, documento de identidad, tarjeta de identidad, identificacion, id number, document number = document
+
+# Insurers and registries
+eps, aseguradora, prepagada, medicina prepagada, insurer, insurance, payer, pagador, quien paga, ha pagado, health plan = payer affiliation eligibility insurer
+afili-, derecho, vigente, activo en, lo tiene activo, cobertura activa, eligib-, member of, enrolled = affiliation eligibility
+autoriza-, bono, authori-, voucher = authorization
+copago, cuota moderadora, copay = copay
+cubre, cubr-, cobertura, cover-, covered = coverage
+plan, poliza, policy = plan eligibility
+glosa, devolucion, objection, claim denial, rejected claim = notices objection devolution
+radicado, radic-, filing = filing
+factura, invoice, bill = invoice
+convenio, contrato, contract = contract
+sisben, puntaje, encuesta social, social score = sisben classification
+antecedentes judiciales, pasado judicial, judicial, criminal, background check, police record = judicial
+base nacional, national database, adres, fosyga, bdua = adres affiliation
+rips = rips
+ingreso, admision, admission = admission
+centro de costo, cost centre, cost center = admission clinic
+axa, colpatria, axa colpatria = axxa
+siips = visoft
+colsanitas = sanitas
+saludweb = sura
+liberty, hdi = liberty hdi
+policia, police = policia
+operacion pendiente, came back pending, still running, operation = operation
+
+# Data
+sql, bodega, tabla, columna, select, warehouse, query the data, database, base de datos = sql
+consulta guardada, consultas guardadas, informe guardado, que guardamos, saved query, saved report = saved queries run
+cuantos pacientes, how many patients, dato de cuantos = sql count
+codigo, code, cups, cie10, cie 10, icd, icd10, icd 10, loinc, snomed = code
+catalogo, catalog = catalog
+terminologia, sistema de codigos, terminology, coding system = terminology
+prestador, ips, reps, nit, hospital, clinica publica, provider registry, licensed = provider site
+cama, camas, uci, capacidad, bed, beds, icu, capacity = capacity
+invima, cum = medicine
+municipio, ciudad, departamento, city, town, state = place
+sancion, sancionad-, sanction, restriction = restriction
+cohorte, grupo de pacientes, cohort = cohort
+homolog-, equivalen-, mapear, map, crosswalk = map translation
+definicion, que significa, metrica, metric, meaning = definition
+indicador, desenlace, outcome = outcome report
+regla, rule = rule
+conjunto de valores, conjunto de codigos, conjuntos de codigos, grupo de codigos, value set, code list = value set
+documento, archivo, pdf, document, file, excel, csv, spreadsheet = file document
+lote, batch = inbox submit
+quien envio, remitente, sender = sender
+que tan actualizado, how fresh, how up to date = catalog changes
+
+# Conversations and agents
+mensaje, message = message send
+chat, conversa-, inbox, bandeja, buzon, thread, chats = conversation inbox
+llam-, llamale, marcarle, marcar al, telefonear, recordarle, phone call, call, dial, ring = call conversation voice
+whatsapp, wasap, whatsap = whatsapp channel conversation
+numero, celular, telefono, linea telefonica, canal, phone, phone number, line = channel phone contact
+contacto, contact, lead = contact
+campana, difusion, envio masivo, broadcast, blast, mass message = campaign
+agente, bot, asistente, assistant, robot = agent
+devolver a la ia, devolverle el chat, que siga la ia, let the ai continue, give back = continue
+saludo, greeting, greet, instruccion, instructions, prompt, how the bot answers = update agent
+voz, voces, voice = voice
+modelo, llm, model = model
+conocimiento, base de conocimiento, sabe, sepa, saber, protocolo, faq, knowledge base = knowledge
+aviso, novedad, anuncio, noticia, comunicado, notice, announcement, tell every agent, tell the agents = bulletin
+vista, filtro, filtered, filter = view
+dato, dato que captura, datos que recoge, captur-, recog-, pregunt-, data point, collects, asks for = definition fact
+valor extraido, extracted, extrajo, prefiere, preference, prefers, fact = fact
+enlace de configuracion, enlace para configurar, setup link = renew setup
+evaluacion, calific-, retroaliment-, feedback, evaluation, bad answer, wrong answer, respondio mal = eval feedback
+experimento, variante, candidato, rama, experiment, candidate, variant, a b test = branch candidate
+version principal, main version, main = main promote
+herramienta, tool, tool server, servidor mcp = mcp server tool
+tarea, trabajo, segundo plano, background job, job, task, ya termino = task
+reporte, informe, report = report
+reporte diario, resumen diario, resumen de hoy, al correo, daily report, email me = daily report
+integracion, integration = integration connection
+conexion, conect-, connection, connected, connect = connection integration connected
+permiso, rol, role, permission = role
+equipo, colega, usuario, companer-, team, teammate, user, quien puede = member assignee
+organizacion, clinica, empresa, compania, organization, organisation, clinic, company, zona horaria, time zone = organization
+account, cuenta = organization account integration
+
+# This tool
+iniciar sesion, inicio sesion, inicio de sesion, entrar, acceder, log in, sign in, autentic-, credential, llave, api key, token, contrasena = login
+cerrar sesion, salir, salirme, desloguear-, log out, log me out, sign out = logout
+en que organizacion, en que clinica, con que cuenta, donde estoy, quien soy, logueado, logged in as, which organization, which account, where am i, who am i, current organization, current clinic, current account = whoami
+cambiar de clinica, cambiar de organizacion, cambiar de cuenta, otra clinica, otra organizacion, change organization, switch clinic, switch organization, switch account = switch
+mis organizaciones, mis clinicas, que organizaciones, perfiles, perfil, what organizations, organizations do i have, my organizations = profiles
+ambiente, entorno, staging, pruebas, produccion, environment, sandbox, production = environments
+actualizar el programa, ultima version, latest version, newest version = upgrade
+autocomplet-, tab completion, shell = completion
+peticion, endpoint, raw request, http request, curl, any request = api
+ensenar al agente de codigo, claude code, codex, cursor, coding agent, skill = skills setup

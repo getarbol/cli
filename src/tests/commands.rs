@@ -1,0 +1,270 @@
+//! The command line itself: names, help, search, completion and what is refused.
+
+use super::*;
+use crate::{api::catalog, cli::search, failure::Reason};
+
+#[test]
+fn every_operation_of_the_api_has_a_command_of_its_own() {
+    let services: std::collections::BTreeSet<&str> =
+        catalog::index().iter().filter_map(|entry| entry.name.split(' ').next()).collect();
+    assert_eq!(
+        services.into_iter().collect::<Vec<_>>(),
+        ["agenda", "amate", "integrations", "manglar", "raiz"]
+    );
+    let catalog = Machine::new().run("help --all --json").json();
+    let commands = catalog["commands"].as_array().unwrap();
+    let path = |command: &Value| {
+        command["path"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|word| word.as_str().unwrap())
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let operations: std::collections::BTreeSet<&str> =
+        commands.iter().filter_map(|command| command["operation"].as_str()).collect();
+    assert_eq!(operations.len(), catalog::index().len());
+    let find = |name: &str| {
+        commands.iter().find(|command| path(command) == name).unwrap_or_else(|| panic!("{name}"))
+    };
+    for name in [
+        "agenda appointments list",
+        "raiz agents publish",
+        "manglar sql run",
+        "manglar catalogs medicines get",
+        "integrations salud-total authorizations document download",
+        "whoami",
+        "profiles switch",
+    ] {
+        find(name);
+    }
+    for command in commands {
+        // An action is a word of its own, never fused to its resource.
+        let name = path(command);
+        assert!(!name.contains("list-") && !name.contains("get-") && !name.contains("create-"), "{name}");
+        assert!(command["effect"] != "delete" || command["confirmation"].is_string(), "{name}");
+        // What an example types is there to be typed.
+        let options = command["options"].as_array().unwrap();
+        for example in command["examples"].as_array().into_iter().flatten() {
+            let example = example.as_str().unwrap();
+            assert!(example.starts_with(&format!("arbol {name}")), "{example}");
+            for word in example.split(' ').filter(|word| word.starts_with("--")) {
+                assert!(options.iter().any(|option| option["name"] == word), "{example}");
+            }
+        }
+        for option in options {
+            let option = option["name"].as_str().unwrap();
+            let foreign = ["--cursor", "--search", "--q"].contains(&option)
+                || option == "--from" && command["effect"] == "read";
+            assert!(name == "api" || !foreign, "{name} {option}");
+        }
+    }
+    let reasons = catalog["reasons"].as_array().unwrap();
+    assert_eq!(reasons.len(), Reason::ALL.len());
+    assert!(reasons.contains(&json!({
+        "reason": "missing_organization", "exitCode": 2,
+        "meaning": "There are several organizations and none was named",
+    })));
+}
+
+#[test]
+fn a_mistake_gets_one_suggestion_and_does_nothing() {
+    let machine = Machine::new();
+    for (line, suggestion) in [
+        ("agenda appointments lst", "arbol agenda appointments list"),
+        // The names of the API and of the SDKs lead to the command.
+        ("agenda list-appointments", "arbol agenda appointments list"),
+        ("agenda.listAppointments", "arbol agenda appointments list"),
+        ("raiz publishAgent", "arbol raiz agents publish"),
+        ("profles", "arbol profiles"),
+        // The service left out, or one of a thing for many.
+        ("agents list", "arbol raiz agents list"),
+        ("appointment list", "arbol agenda appointments list"),
+        ("bulletins", "arbol raiz bulletins"),
+    ] {
+        let ran = machine.run(&format!("{line} --json"));
+        let failure = ran.failure();
+        assert_eq!((ran.code, &failure["reason"]), (2, &json!("unknown_command")), "{line}");
+        assert_eq!(failure["data"]["suggestion"], suggestion, "{line}");
+    }
+    let failure = machine.run("agenda appointments list --limt 3 --json").failure();
+    assert_eq!(
+        (&failure["reason"], &failure["data"]["suggestion"]),
+        (&json!("unknown_option"), &json!("--limit"))
+    );
+    let failure = machine.run("agenda appointments get --json").failure();
+    assert_eq!(
+        (&failure["reason"], &failure["data"]["missing"]),
+        (&json!("missing_input"), &json!(["<appointment>"]))
+    );
+    for line in ["help nothing", "agenda nothing --help", "raiz agents nothing"] {
+        assert_eq!(machine.run(&format!("{line} --json")).reason(), "unknown_command", "{line}");
+    }
+    let mistyped = machine.run("agenda appointments list --status booked").err;
+    assert!(mistyped.contains("--status must be one of tentative, scheduled"), "{mistyped}");
+}
+
+#[test]
+fn help_needs_nothing_and_wins_over_everything_else() {
+    let machine = Machine::new();
+    machine.logged_in("clinic", "A");
+    assert_eq!(machine.run("logout --help --profile clinic --unused").code, 0);
+    assert_eq!(machine.config().profiles.len(), 1);
+    for line in [
+        "",
+        "help",
+        "agenda",
+        "agenda appointments",
+        "setup",
+        "integrations sura",
+        "whoami --help",
+        "help switch",
+    ] {
+        let ran = machine.run(line);
+        assert!(ran.code == 0 && ran.out.contains("Usage: arbol") && ran.err.is_empty(), "{line}: {ran:?}");
+        assert!(!ran.out.contains('\u{1b}'), "{line}");
+    }
+    // Every way to ask says the same, whatever alias was typed.
+    let help = machine.run("agenda appointments list --help").out;
+    for line in
+        ["help agenda appointments list", "agenda appointment ls -h", "agenda appointments list --limit 3 -h"]
+    {
+        assert_eq!(machine.run(line).out, help, "{line}");
+    }
+    // An example is copied as it is: on one line, asking for nothing the CLI already knows.
+    let help = machine.run("amate arbi documents create --help").out;
+    assert!(help.contains("\n  arbol amate arbi documents create --file <FILE>\n"), "{help}");
+    for (width, line) in
+        [(40, "agenda appointments list --help"), (80, "raiz agents create --help"), (120, "raiz")]
+    {
+        machine.width.set(width);
+        let help = machine.at(At::Terminal).set("NO_COLOR", "1").run(line).out;
+        let example = help.find("Examples:").unwrap_or(help.len());
+        // An option's own name is never broken.
+        let text = help[..example].lines().skip(1).filter(|text| !text.trim_start().starts_with('-'));
+        let widest = text.max_by_key(|text| text.chars().count()).unwrap();
+        assert!(widest.chars().count() <= width, "{line} at {width}: {widest}");
+    }
+}
+
+#[test]
+fn a_program_reads_help_as_json() {
+    let machine = Machine::new();
+    let help = machine.run("raiz agents list --help --json").json();
+    assert_eq!((&help["path"], &help["effect"]), (&json!(["raiz", "agents", "list"]), &json!("read")));
+    assert!(help["inputSchema"].is_object() && help["components"]["schemas"].is_object());
+    let options = help["options"].as_array().unwrap();
+    let limit = options.iter().find(|option| option["name"] == "--limit").unwrap();
+    assert_eq!(
+        (&limit["short"], &limit["type"], &limit["field"]),
+        (&json!("-n"), &json!("integer"), &json!("limit"))
+    );
+    assert_eq!(machine.run("agenda appointments list --version --json").json()["version"], "dev");
+    assert_eq!(machine.run("-v").out, "dev\n");
+}
+
+#[test]
+fn search_finds_a_command_by_what_it_does_or_by_its_name_in_the_api() {
+    let machine = Machine::new();
+    let first = |query: &str| {
+        let found = machine.args(&["help", "search", query, "--json"]).json();
+        assert!(found["commands"].as_array().unwrap().len() <= 10);
+        let path = found["commands"][0]["path"].as_array().unwrap().iter();
+        path.map(|word| word.as_str().unwrap()).collect::<Vec<_>>().join(" ")
+    };
+    assert_eq!(first("raiz.publishAgent"), "raiz agents publish");
+    assert_eq!(first("switch profile"), "profiles switch");
+    // People ask in the language they work in, and make mistakes.
+    assert_eq!(first("list appointments"), "agenda appointments list");
+    assert_eq!(first("listar citas"), "agenda appointments list");
+    assert_eq!(first("reprogamar una cita"), "agenda appointments reschedule");
+    // The clinic's own agenda before an insurer's, unless the insurer is named.
+    assert_eq!(first("cancelar cita"), "agenda bookings cancel");
+    assert_eq!(first("cancelar cita sura"), "integrations sura appointments cancel");
+    // Looking comes first, unless the question asks for a change.
+    assert_eq!(first("whatsapp templates"), "raiz templates list");
+    assert_eq!(first("bloquear un número"), "raiz suppressions create");
+    let nothing = machine.run("help search zzzz");
+    assert!(
+        nothing.code == 0 && nothing.out.is_empty() && nothing.err.contains("No commands match \"zzzz\"")
+    );
+}
+
+#[test]
+fn search_answers_what_people_and_agents_type() {
+    let commands = search::every();
+    let questions = include_str!("questions.txt").lines().filter(|line| !line.starts_with('#'));
+    let places: Vec<(&str, Option<usize>)> = questions
+        .filter_map(|line| line.split_once(" = "))
+        .map(|(question, answers)| {
+            let answers: Vec<&str> = answers.split(", ").collect();
+            let known = |answer: &&str| commands.iter().any(|said| said.path == **answer);
+            assert!(answers.iter().any(known), "{question}: no command of {answers:?} is left");
+            let found = search::ranked(question, &commands).unwrap_or_default();
+            (question, found.iter().position(|said| answers.contains(&said.path.as_str())))
+        })
+        .collect();
+    let within = |places_: usize| {
+        let found = places.iter().filter(|(_, at)| at.is_some_and(|at| at < places_)).count();
+        found * 100 / places.len()
+    };
+    let missed: Vec<&str> =
+        places.iter().filter(|(_, at)| at.is_none()).map(|(question, _)| *question).collect();
+    assert!(within(1) >= 80 && within(5) >= 90, "{}% first, {}% in five", within(1), within(5));
+    assert!(within(10) >= 94, "{}% found; not {missed:#?}", within(10));
+}
+
+#[test]
+fn each_shell_gets_a_completion_script() {
+    for shell in ["bash", "elvish", "fish", "powershell", "zsh"] {
+        let ran = Machine::new().run(&format!("completion {shell}"));
+        assert!(ran.code == 0 && ran.out.contains("ARBOL_COMPLETE"), "{ran:?}");
+        // A zsh nobody configured loads what it completes with.
+        assert_eq!(ran.out.starts_with("#compdef arbol\n(( $+functions[compdef] ))"), shell == "zsh");
+    }
+}
+
+#[test]
+fn the_skill_agents_read_only_names_commands_that_exist() {
+    let skill = include_str!("../../skills/arbol-cli/SKILL.md");
+    let codes: Vec<&str> = Reason::ALL.iter().map(|reason| reason.code()).collect();
+    let table = skill.lines().filter(|line| line.starts_with("| `"));
+    for word in table.flat_map(|line| line.split('|').nth(1).unwrap().split('`').skip(1).step_by(2)) {
+        assert!(codes.contains(&word), "{word}");
+    }
+    let readme = include_str!("../../README.md");
+    let machine = Machine::new();
+    let lines = skill.lines().chain(readme.lines()).map(str::trim).filter(|line| line.starts_with("arbol "));
+    for line in lines {
+        let words: Vec<String> = line.split(' ').skip(1).map(String::from).collect();
+        let typed: Vec<String> =
+            words.iter().take_while(|word| !word.starts_with(['-', '<', '/', '"'])).cloned().collect();
+        let (path, _) = crate::cli::known_path(&typed);
+        assert!(!path.is_empty(), "{line}");
+        let options =
+            words.iter().filter(|word| word.starts_with("--")).map(|word| word.split('=').next().unwrap());
+        let help = machine.run(&format!("{path} --help --json")).json();
+        for option in options.filter(|option| *option != "--help") {
+            assert!(contains(&help["options"], &format!("\"{option}\"")), "{line}: {option}");
+        }
+    }
+}
+
+#[test]
+fn setup_teaches_agents_and_leaves_other_skills_alone() {
+    let machine = Machine::new();
+    let folder = machine.home.path().join("project");
+    fs::create_dir(&folder).unwrap();
+    // Changing directory is the process's: the only test that does it runs the command in its own place.
+    let here = std::env::current_dir().unwrap();
+    let line = format!("setup skills --cwd {} --json", folder.display());
+    let first = machine.run(&line).json();
+    let again = machine.run(&line).json();
+    std::env::set_current_dir(here).unwrap();
+    assert_eq!((&first["outcome"], &again["outcome"]), (&json!("added"), &json!("unchanged")));
+    for place in [".agents", ".claude"] {
+        let skill = fs::read_to_string(folder.join(place).join("skills/arbol-cli/SKILL.md")).unwrap();
+        assert!(skill.starts_with("---\nname: arbol-cli\n"));
+    }
+}

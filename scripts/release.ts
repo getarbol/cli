@@ -1,9 +1,8 @@
-import { BUMPS, forOpenapi, next, type Bump, type Packument } from '../generation/release';
+import { BUMPS, next, type Bump, type Packument } from '../generation/release';
 
 /**
- * Versions for the release workflows, from the npm registry (see generation/release.ts):
- *   next <patch|minor|major>  the version Publish gives @arbol-ai/cli
- *   sdk <sha256>              the highest @arbol-ai/sdk generated from that OpenAPI content; nothing if none
+ * The version Publish gives @arbol-ai/cli, from the npm registry (see generation/release.ts):
+ *   next <patch|minor|major>
  */
 async function packument(name: string): Promise<Packument> {
   const response = await fetch(`https://registry.npmjs.org/${name.replace('/', '%2f')}`, {
@@ -22,8 +21,6 @@ async function packument(name: string): Promise<Packument> {
 const [command, argument, extra] = process.argv.slice(2);
 if (command === 'next' && BUMPS.includes(argument as Bump) && !extra) {
   console.log(next(Object.keys((await packument('@arbol-ai/cli')).versions ?? {}), argument as Bump));
-} else if (command === 'sdk' && /^[0-9a-f]{64}$/.test(argument ?? '') && !extra) {
-  console.log(forOpenapi(await packument('@arbol-ai/sdk'), argument!) ?? '');
 } else {
-  throw new Error('Usage: bun scripts/release.ts next <patch|minor|major> | sdk <sha256>');
+  throw new Error('Usage: bun scripts/release.ts next <patch|minor|major>');
 }

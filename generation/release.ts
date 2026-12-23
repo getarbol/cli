@@ -3,8 +3,10 @@ export type Bump = 'patch' | 'minor' | 'major';
 
 export const BUMPS: readonly Bump[] = ['patch', 'minor', 'major'];
 
-/** The first release of the 2.x line, whatever the bump: before it the versions were 1.YYYYMMDD.HHMMSS. */
-export const FIRST = '2.1.0';
+/**
+ * The first version of this program. npm holds lower ones under the same name, so it starts a major of its own.
+ */
+export const FIRST = '6.0.0';
 
 type Triple = [number, number, number];
 
@@ -30,11 +32,11 @@ export function highest(versions: Iterable<string>): string | undefined {
   return best?.join('.');
 }
 
-/** The version after the highest published one: 2.1.0 while nothing of 2.x or later is published. */
+/** The version after the highest published one: 6.0.0 while nothing of 6.x or later is published. */
 export function next(published: Iterable<string>, bump: Bump): string {
   const top = highest(published);
   const triple = top ? parse(top)! : undefined;
-  if (!triple || triple[0] < 2) {
+  if (!triple || triple[0] < 6) {
     return FIRST;
   }
   const [major, minor, patch] = triple;
@@ -48,13 +50,7 @@ export function next(published: Iterable<string>, bump: Bump): string {
   }
 }
 
-/** A package's registry document (https://registry.npmjs.org/<name>): each version's package.json. */
+/** A package's registry document (https://registry.npmjs.org/<name>), as far as a release reads it. */
 export interface Packument {
-  versions?: Record<string, { arbol?: { openapi?: { release?: unknown; sha256?: unknown } } }>;
-}
-
-/** The highest version of a package whose package.json says it was generated from this OpenAPI content. */
-export function forOpenapi(packument: Packument, sha256: string): string | undefined {
-  const versions = packument.versions ?? {};
-  return highest(Object.keys(versions).filter((version) => versions[version]?.arbol?.openapi?.sha256 === sha256));
+  versions?: Record<string, unknown>;
 }

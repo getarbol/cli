@@ -1,19 +1,13 @@
 name: Generate
 
 # Releases @arbol-ai/cli when the content of https://uva.getarbol.com/openapi.json changed: its SHA-256
-# without info.version (generation/openapi-hash.ts, as project-arbol-sdk-js computes it), compared with
-# openapiContentSha256 in main's src/generated/generation.json. It also releases when the @arbol-ai/sdk
-# to pin is not the one main pins (an SDK release for the same content, such as the first of 2.x).
-# Otherwise the run stops: no commit, no publish, whatever started it. A release regenerates
-# src/generated/, pins the SDK and, when verify passes, commits to main and publishes the CLI with its
-# minor raised (Publish, `bump: minor`: 2.1.0, then 2.2.0).
+# without info.version (generation/openapi-hash.ts), compared with openapiContentSha256 in main's
+# generated/generation.json. Otherwise the run stops: no commit, no publish, whatever started it. A release
+# regenerates generated/ and, when verify passes, commits to main and publishes the CLI with its minor
+# raised (Publish, `bump: minor`).
 #
-# - repository_dispatch `sdk-release` ({ "version": "<SDK semver>", "openapi": { "release", "sha256" } };
-#   only "version" is required), sent by project-arbol-sdk-js once that @arbol-ai/sdk is on npm: pins
-#   exactly that version.
-# - Every 6 hours and by hand: pins the highest @arbol-ai/sdk whose published package.json has
-#   arbol.openapi.sha256 equal to the OpenAPI's hash (scripts/release.ts). With none yet, it stops with
-#   a notice: the SDK release comes first, and its sdk-release starts the CLI's.
+# It runs every 6 hours, by hand, and on the repository_dispatch `sdk-release` that the SDK sends
+# when the API changed.
 #
 # The commit is pushed with an installation token of the organization's GitHub App (Arbol Bot), so the
 # push runs the repository's other workflows, as GITHUB_TOKEN's would not.
@@ -45,50 +39,18 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.5
-      - name: Compare the OpenAPI and the SDK
+      - name: Compare the OpenAPI
         id: openapi
-        env:
-          # Only from a repository_dispatch; empty otherwise.
-          SDK_RELEASE: ${{ github.event.client_payload.version }}
-          ANNOUNCED_SHA256: ${{ github.event.client_payload.openapi.sha256 || github.event.client_payload.sha256 }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = repository_dispatch ] && ! printf '%s' "$SDK_RELEASE" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "::error::sdk-release needs client_payload.version, an @arbol-ai/sdk version such as 2.1.0"
-            exit 1
-          fi
           bun run openapi
           served="$(jq -r .info.version openapi.json)"
           current="$(bun scripts/openapi-hash.ts openapi.json)"
-          recorded="$(jq -r '.openapiContentSha256 // ""' src/generated/generation.json)"
-          pinned="$(jq -r '.dependencies["@arbol-ai/sdk"]' package.json)"
-          # The public contract may still belong to the previous release.
-          # Resume generation when the CLI pins its published SDK.
-          if [[ "$pinned" == file:* ]]; then
-            echo "::notice::Holding generation while main uses the staged SDK"
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ "$GITHUB_EVENT_NAME" = repository_dispatch ]; then
-            sdk="$SDK_RELEASE"
-            if printf '%s' "$ANNOUNCED_SHA256" | grep -Eq '^[0-9a-f]{64}$' && [ "$ANNOUNCED_SHA256" != "$current" ]; then
-              echo "::notice::@arbol-ai/sdk $sdk was generated from OpenAPI content $ANNOUNCED_SHA256; the API now serves $current"
-            fi
-          else
-            sdk="$(bun scripts/release.ts sdk "$current")"
-          fi
-          echo "sdk=$sdk" >> "$GITHUB_OUTPUT"
-          if [ "$current" = "$recorded" ] && { [ -z "$sdk" ] || [ "$sdk" = "$pinned" ]; }; then
-            echo "::notice::The OpenAPI's content is unchanged (sha256 $current, served as $served; main was generated from $(jq -r .release src/generated/generation.json)) and main pins @arbol-ai/sdk $pinned: nothing to release."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          elif [ -z "$sdk" ]; then
-            echo "::notice::The OpenAPI's content changed (${recorded:-none recorded} -> $current, $served), but no @arbol-ai/sdk on npm was generated from it yet: nothing to release. project-arbol-sdk-js releases first, and its sdk-release starts this one."
+          recorded="$(jq -r '.openapiContentSha256 // ""' generated/generation.json)"
+          if [ "$current" = "$recorded" ]; then
+            echo "::notice::The OpenAPI's content is unchanged (sha256 $current, served as $served; main was generated from $(jq -r .release generated/generation.json)): nothing to release."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            if [ "$current" = "$recorded" ]; then
-              echo "Releasing: OpenAPI content unchanged ($current, $served), @arbol-ai/sdk $pinned -> $sdk"
-            else
-              echo "Releasing: OpenAPI content ${recorded:-none recorded} -> $current ($served), @arbol-ai/sdk $pinned -> $sdk"
-            fi
+            echo "Releasing: OpenAPI content ${recorded:-none recorded} -> $current ($served)"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.openapi.outputs.changed == 'true'
@@ -96,22 +58,8 @@ jobs:
       - name: Generate
         id: generate
         if: steps.openapi.outputs.changed == 'true'
-        env:
-          SDK: ${{ steps.openapi.outputs.sdk }}
         run: |
           bun run generate
-          # Accepted npm uploads may remain in processing before the exact dependency is readable.
-          for attempt in $(seq 1 40); do
-            npm view "@arbol-ai/sdk@$SDK" version --prefer-online > /dev/null 2>&1 && break
-            if [ "$attempt" = 40 ]; then
-              echo "::error::@arbol-ai/sdk@$SDK is not readable on npm yet; retry Generate after registry processing."
-              exit 1
-            fi
-            sleep 30
-          done
-          if [ "$(jq -r '.dependencies["@arbol-ai/sdk"]' package.json)" != "$SDK" ]; then
-            bun add --exact "@arbol-ai/sdk@$SDK"
-          fi
           git status --short
           echo "changed=$(test -n "$(git status --porcelain)" && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - name: Verify
@@ -142,10 +90,9 @@ jobs:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           REPOSITORY: ${{ github.repository }}
         run: |
-          release="$(jq -r .release src/generated/generation.json)"
-          sdk="$(jq -r '.dependencies["@arbol-ai/sdk"]' package.json)"
-          git add -A package.json bun.lock src
-          git -c core.hooksPath=/dev/null -c user.name="Arbol" -c user.email="support@getarbol.com" commit -q -m "Release Arbol API $release with @arbol-ai/sdk $sdk"
+          release="$(jq -r .release generated/generation.json)"
+          git add -A generated
+          git -c core.hooksPath=/dev/null -c user.name="Arbol" -c user.email="support@getarbol.com" commit -q -m "Release Arbol API $release"
           git -c core.hooksPath=/dev/null -c credential.helper= \
             -c "credential.helper=!f() { echo username=x-access-token; echo \"password=\$GITHUB_TOKEN\"; }; f" \
             push "https://github.com/${REPOSITORY}.git" HEAD:main
@@ -156,6 +103,7 @@ jobs:
     if: needs.generate.outputs.commit != ''
     permissions:
       contents: read
+      id-token: write
     uses: ./.github/workflows/publish.yml
     with:
       ref: ${{ needs.generate.outputs.commit }}
