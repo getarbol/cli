@@ -50984,6 +50984,20 @@
   },
   "ColmedicaInvalidInputProblem": {
     "description": "The request does not match the published schema.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/maximus/invalid-input",
+        "status": 400,
+        "title": "The request does not match the published schema.",
+        "code": "INVALID_INPUT",
+        "errors": [
+          {
+            "pointer": "/field",
+            "detail": "must be present"
+          }
+        ]
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51063,6 +51077,14 @@
   },
   "ColmedicaUnauthorizedProblem": {
     "description": "A valid access token is required.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/maximus/unauthorized",
+        "status": 401,
+        "title": "A valid access token is required.",
+        "code": "UNAUTHORIZED"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51085,6 +51107,14 @@
   },
   "ColmedicaForbiddenProblem": {
     "description": "The token does not authorize this operation.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/maximus/forbidden",
+        "status": 403,
+        "title": "The token does not authorize this operation.",
+        "code": "FORBIDDEN"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51107,6 +51137,14 @@
   },
   "ColmedicaConnectionNotFoundProblem": {
     "description": "The organization has not connected this Colmédica account. An administrator connects it in Nido.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/colmedica/connection-not-found",
+        "status": 404,
+        "title": "The organization has not connected this Colmédica account. An administrator connects it in Nido.",
+        "code": "CONNECTION_NOT_FOUND"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51129,6 +51167,14 @@
   },
   "ColmedicaInteractiveCheckRequiredProblem": {
     "description": "Colmédica requires interactive verification.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/colmedica/interactive-check-required",
+        "status": 409,
+        "title": "Colmédica requires interactive verification.",
+        "code": "INTERACTIVE_CHECK_REQUIRED"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51151,6 +51197,14 @@
   },
   "ColmedicaConnectionRequiredProblem": {
     "description": "The organization has several Colmédica accounts. Choose one with connectionId: GET /v1/integrations lists them.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/colmedica/connection-required",
+        "status": 409,
+        "title": "The organization has several Colmédica accounts. Choose one with connectionId: GET /v1/integrations lists them.",
+        "code": "CONNECTION_REQUIRED"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51173,6 +51227,14 @@
   },
   "ColmedicaConnectionReviewRequiredProblem": {
     "description": "Check the Colmédica connection in Nido before trying again.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/colmedica/connection-review-required",
+        "status": 409,
+        "title": "Check the Colmédica connection in Nido before trying again.",
+        "code": "CONNECTION_REVIEW_REQUIRED"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51195,6 +51257,14 @@
   },
   "ColmedicaConnectionBusyProblem": {
     "description": "Review the current connection.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/colmedica/connection-busy",
+        "status": 409,
+        "title": "Review the current connection.",
+        "code": "CONNECTION_BUSY"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51217,6 +51287,14 @@
   },
   "ColmedicaRequestTooLargeProblem": {
     "description": "The request exceeds the allowed size.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/maximus/request-too-large",
+        "status": 413,
+        "title": "The request exceeds the allowed size.",
+        "code": "REQUEST_TOO_LARGE"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51239,6 +51317,14 @@
   },
   "ColmedicaUnsupportedMediaTypeProblem": {
     "description": "The request content type is not supported.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/maximus/unsupported-media-type",
+        "status": 415,
+        "title": "The request content type is not supported.",
+        "code": "UNSUPPORTED_MEDIA_TYPE"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51261,6 +51347,14 @@
   },
   "ColmedicaRateLimitedProblem": {
     "description": "The request rate limit was exceeded. Try again later.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/maximus/rate-limited",
+        "status": 429,
+        "title": "The request rate limit was exceeded. Try again later.",
+        "code": "RATE_LIMITED"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51283,6 +51377,14 @@
   },
   "ColmedicaInternalErrorProblem": {
     "description": "The service could not complete the operation.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/maximus/internal-error",
+        "status": 500,
+        "title": "The service could not complete the operation.",
+        "code": "INTERNAL_ERROR"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51305,6 +51407,14 @@
   },
   "ColmedicaOutcomeUnknownProblem": {
     "description": "The operation may have been applied; check its result before repeating it.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/maximus/outcome-unknown",
+        "status": 502,
+        "title": "The operation may have been applied; check its result before repeating it.",
+        "code": "OUTCOME_UNKNOWN"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51327,6 +51437,14 @@
   },
   "ColmedicaAuthorizationsUnresolvedProblem": {
     "description": "Could not confirm Colmédica authorizations.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/colmedica/authorizations-unresolved",
+        "status": 502,
+        "title": "Could not confirm Colmédica authorizations.",
+        "code": "AUTHORIZATIONS_UNRESOLVED"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51349,6 +51467,14 @@
   },
   "ColmedicaAccessUnavailableProblem": {
     "description": "Colmédica access could not be confirmed. Check the connection in Nido before trying again.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/colmedica/access-unavailable",
+        "status": 502,
+        "title": "Colmédica access could not be confirmed. Check the connection in Nido before trying again.",
+        "code": "ACCESS_UNAVAILABLE"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51371,6 +51497,14 @@
   },
   "ColmedicaUpstreamUnavailableProblem": {
     "description": "The upstream service could not complete the request.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/maximus/upstream-unavailable",
+        "status": 503,
+        "title": "The upstream service could not complete the request.",
+        "code": "UPSTREAM_UNAVAILABLE"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51393,6 +51527,14 @@
   },
   "ColmedicaUpstreamTimeoutProblem": {
     "description": "The upstream service did not respond before its deadline.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/maximus/upstream-timeout",
+        "status": 504,
+        "title": "The upstream service did not respond before its deadline.",
+        "code": "UPSTREAM_TIMEOUT"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51630,6 +51772,14 @@
   },
   "ColmedicaProviderAssistanceRequiredProblem": {
     "description": "Colmédica could not display the authorization. Contact provider support.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/colmedica/provider-assistance-required",
+        "status": 409,
+        "title": "Colmédica could not display the authorization. Contact provider support.",
+        "code": "PROVIDER_ASSISTANCE_REQUIRED"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -51985,6 +52135,14 @@
   },
   "ColmedicaPlanUnresolvedProblem": {
     "description": "The laboratory plan could not be verified.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/colmedica/plan-unresolved",
+        "status": 502,
+        "title": "The laboratory plan could not be verified.",
+        "code": "PLAN_UNRESOLVED"
+      }
+    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -68872,11 +69030,11 @@
       },
       {
         "$ref": "#/components/schemas/SanitasSanitasSeveralContracts",
-        "description": "Sanitas listed several contracts for the document in the company. None was opened, so the status is unknown and is never permission for care: contracts says which ones they are."
+        "description": "Sanitas listed several contracts for the document in the company, and not exactly one of them is of the EPS. The status is unknown and is never permission for care: contracts says which ones they are."
       },
       {
         "$ref": "#/components/schemas/SanitasSanitasContractWithoutSheet",
-        "description": "Sanitas listed one contract for the document in the company and did not show the person’s sheet when it was opened. What is known comes from the portal’s list of contracts and is never permission for care: notices says why there is no sheet, such as the clinic not being in the network of the contract."
+        "description": "Sanitas did not show the person’s sheet when it opened the contract that it lists for the document in the company. What is known comes from the portal’s list of contracts and is never permission for care: notices says why there is no sheet, such as the clinic not being in the network of the contract."
       }
     ]
   },
@@ -69138,7 +69296,7 @@
           "$ref": "#/components/schemas/SanitasSanitasContract"
         },
         "maxItems": 100,
-        "description": "The contract that the portal listed for the document in this company, the one this answer is about. Empty when its text could not be read."
+        "description": "Every contract that the portal listed for the document in this company. When there are several, this answer is about the one of the EPS, the one with the number in contractNumber. Empty when the text could not be read."
       },
       "reportedFields": {
         "type": "array",
@@ -69407,7 +69565,7 @@
       },
       "active": {
         "type": "null",
-        "description": "Unknown: the portal listed several contracts and none was opened."
+        "description": "Unknown: the portal listed several contracts and nothing tells which one is asked about."
       },
       "status": {
         "type": "null",
@@ -69581,8 +69739,8 @@
           "$ref": "#/components/schemas/SanitasSanitasContract"
         },
         "minItems": 1,
-        "maxItems": 1,
-        "description": "The contract that the portal listed for the document in this company."
+        "maxItems": 100,
+        "description": "Every contract that the portal listed for the document in this company. When there are several, this answer is about the one of the EPS, the one with the number in contractNumber."
       },
       "reportedFields": {
         "type": "array",
