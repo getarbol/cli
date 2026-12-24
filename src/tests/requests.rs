@@ -9,6 +9,8 @@ fn plan(machine: &Machine, line: &str) -> Value {
     machine.run(&format!("{line} --dry-run --json")).json()
 }
 
+const SLOT: &str = "a-signed-slot-token-of-the-api";
+
 #[test]
 fn an_api_key_has_its_organization_and_is_never_shown() {
     let key = "sk_synthetic_key";
@@ -81,8 +83,8 @@ fn an_input_is_checked_whole_and_its_values_are_never_repeated() {
     assert_eq!(failure["reason"], "invalid_arguments");
     assert_eq!(failure["data"]["issues"].as_array().unwrap().len(), 2, "{failure}");
     assert!(!contains(&failure, "privado"));
-    let missing =
-        machine.args(&["agenda", "appointments", "create", "--data", "{\"patientId\": \"private-value\"}"]);
+    let data = json!({ "patientId": "private-value", "slotToken": SLOT }).to_string();
+    let missing = machine.args(&["agenda", "appointments", "create", "--data", &data]);
     assert!(
         missing.err.contains("--patient-id must be a complete id, which starts with pat_."),
         "{missing:?}"
@@ -607,7 +609,7 @@ fn a_refused_input_says_which_options_to_correct() {
         ],
     });
     machine.answers(move |_| answer(400, &[], problem.to_string()));
-    let create = "agenda appointments create --title Control";
+    let create = &format!("agenda appointments create --title Control --slot-token {SLOT}");
     let failure = machine.run(&format!("{create} --json")).failure();
     assert_eq!(failure["reason"], "invalid_request");
     assert_eq!(
