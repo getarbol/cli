@@ -8,9 +8,11 @@ name: Publish
 # `"arbol": { "openapi": { "release", "sha256" } }`, and `arbol --version --json` prints both versions.
 # It authenticates with the organization's NPM_TOKEN secret, which must be able to create packages of
 # @arbol-ai. Generate calls it with `bump: minor` after it pushes a release commit, with that commit as `ref`.
-# Only the last job receives that token, and it runs nothing that was built or installed here. If a job fails,
+# Only the job `publish` receives that token, and it runs nothing that was built or installed here. If a job fails,
 # "Re-run failed jobs" goes on from there, with the same version and the same programs.
 # For CLI-only changes, manually publish main's head with `bump` (patch by default).
+# After npm has the version, its commit gets the tag v<version> and a GitHub release, whose notes list the commands
+# and options that changed since the previous tag (scripts/release-notes.ts) and the pull requests merged.
 on:
   workflow_dispatch:
     inputs:
@@ -226,3 +228,36 @@ jobs:
           publish packages/arbol-ai-cli-*-"$ARBOL_CLI_VERSION".tgz
           # Generate compares with what npm shows, so this ends when npm shows this release.
           publish "packages/arbol-ai-cli-$ARBOL_CLI_VERSION.tgz"
+
+  notes:
+    needs: [version, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # Creates the tag and the release.
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          # The previous tag, and the commands it had.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+      - name: Release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.version.outputs.version }}
+        run: |
+          # The nearest one behind this commit: a job run again late must not compare with a newer release.
+          previous="$(git describe --tags --abbrev=0 --match 'v*' 2> /dev/null || true)"
+          if [ -z "$previous" ]; then
+            echo "::error::No tag to compare $TAG with. Tag the commit of the version before it, and run this job again."
+            exit 1
+          fi
+          git show "$previous:generated/commands.json" > "$RUNNER_TEMP/previous.json"
+          bun scripts/release-notes.ts "$RUNNER_TEMP/previous.json" generated/commands.json > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" --generate-notes --notes-start-tag "$previous"

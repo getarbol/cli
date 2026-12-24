@@ -15,7 +15,8 @@ arbol agenda appointments list --limit 10
 ```
 
 It runs on macOS, Linux and Windows. npm needs Node.js 18 or later to install it; the program itself is one
-native binary.
+native binary. The [notes of each release](https://github.com/getarbol/project-arbol-cli/releases) list the
+commands and options it added and removed.
 
 ## Find a command
 

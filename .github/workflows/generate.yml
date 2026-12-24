@@ -108,7 +108,8 @@ jobs:
     needs: generate
     if: needs.generate.outputs.commit != ''
     permissions:
-      contents: read
+      # Publish creates the version's tag and GitHub release.
+      contents: write
       id-token: write
     uses: ./.github/workflows/publish.yml
     with:
