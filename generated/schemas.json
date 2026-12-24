@@ -6892,7 +6892,7 @@
       },
       "terminology": {
         "$ref": "#/components/schemas/AmateTerminologyId",
-        "description": "The terminology: `icd-10-co` (CIE-10, Colombian edition), `cups` (CUPS) or `cum` (CUM)."
+        "description": "The terminology: `icd-10-co` (CIE-10, Colombian edition), `cups` (CUPS), `cum` (CUM) or `atc` (ATC active ingredients)."
       },
       "properties": {
         "type": "array",
@@ -8188,7 +8188,7 @@
         "type": "string",
         "maxLength": 200,
         "pattern": "^[a-z][a-z0-9+.-]*:\\S+$",
-        "description": "`coding`: the code system, by its FHIR URI: `http://hl7.org/fhir/sid/icd-10` for ICD-10, `https://fhir.minsalud.gov.co/rda/CodeSystem/CUPS` for CUPS. `GET /v1/terminologies` lists the ones Amate holds."
+        "description": "`coding`: the code system, by its FHIR URI: `http://hl7.org/fhir/sid/icd-10` for ICD-10, `https://fhir.minsalud.gov.co/rda/CodeSystem/CUPS` for CUPS. `listTerminologies` answers the ones Amate holds."
       },
       "version": {
         "type": "string",
@@ -8912,7 +8912,7 @@
           "TOO_MANY_CHARACTERS",
           "TEMPLATE_SECTION_CHANGED"
         ],
-        "description": "The rule it breaks: one of a template’s (docs/templates.md), or `TEMPLATE_SECTION_CHANGED`, a section of the template left out, changed or moved."
+        "description": "The rule it breaks: one of a template’s, or `TEMPLATE_SECTION_CHANGED`, a section of the template left out, changed or moved."
       }
     },
     "additionalProperties": false
@@ -10957,7 +10957,7 @@
     "properties": {
       "path": {
         "type": "string",
-        "description": "The path and query of the stream’s WebSocket, at the API’s own origin: `wss://<origin><path>`. It carries a ticket that opens one connection."
+        "description": "The path and query of the stream’s WebSocket, at Amate’s own origin: `wss://amate.getarbol.com<path>`. It carries a ticket that opens one connection."
       },
       "expiresAt": {
         "type": "string",
@@ -11552,7 +11552,7 @@
           "TOO_MANY_OPTIONS",
           "TOO_MANY_CHARACTERS"
         ],
-        "description": "The rule it breaks. docs/templates.md lists them."
+        "description": "The rule of a template it breaks."
       }
     },
     "additionalProperties": false
@@ -11971,7 +11971,7 @@
     "properties": {
       "id": {
         "$ref": "#/components/schemas/AmateTerminologyId",
-        "description": "The terminology: `icd-10-co` (CIE-10, Colombian edition), `cups` (CUPS) or `cum` (CUM)."
+        "description": "The terminology: `icd-10-co` (CIE-10, Colombian edition), `cups` (CUPS), `cum` (CUM) or `atc` (ATC active ingredients)."
       },
       "system": {
         "type": "string",
@@ -56814,14 +56814,14 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200,
-            "description": "Sent as pMotivo: exactly a reason listCatalog (kind cancellationReason) answers, or BOOKING_OPTION_NOT_FOUND."
+            "description": "Why the appointment is cancelled: exactly a reason listCatalog (kind cancellationReason) answers, or BOOKING_OPTION_NOT_FOUND."
           },
           "observations": {
             "type": "string",
             "minLength": 1,
             "maxLength": 250,
             "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
-            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters."
+            "description": "Observations of the cancellation, up to 250 characters, sent in capitals and without accents. The provider's screen requires them."
           }
         },
         "additionalProperties": false,
@@ -57275,12 +57275,12 @@
           "affiliateType": {
             "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one listCatalog (kind affiliateType) answers for the regime."
+            "description": "The patient's affiliate type («tipo de afiliado»), as a code. Required: one listCatalog (kind affiliateType) answers for the regime."
           },
           "regime": {
             "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one listCatalog (kind regime) answers."
+            "description": "The patient's regime («régimen»), as a code. Required: one listCatalog (kind regime) answers."
           },
           "relationship": {
             "anyOf": [
@@ -57292,7 +57292,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pParentesco (strParentesco); empty when null. One listCatalog (kind relationship) answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "description": "The patient's relationship to the policy holder («parentesco»), as a code; null for none. One listCatalog (kind relationship) answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "default": null
           },
           "salaryRange": {
@@ -57305,7 +57305,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pRangoSalarial (strRango); empty when null. One listCatalog (kind salaryRange) answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
+            "description": "The patient's salary range («rango salarial»), as a code; null for none. One listCatalog (kind salaryRange) answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
             "default": null
           },
           "listStatus": {
@@ -57318,13 +57318,13 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in listPayers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "description": "The patient's status in the payer's attention list («estado del listado»), as a code; null for none. listCatalog does not list these codes and the service does not check them. The screen requires one only when the payer uses an attention list (usesAttentionList in listPayers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "default": null
           },
           "programId": {
             "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program."
+            "description": "The program's id, from listCatalog (kind program). Left out: the program the availability flow was opened for. When given it must be that program."
           },
           "attentionTypeId": {
             "type": "string",
@@ -57334,7 +57334,7 @@
           "purposeId": {
             "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+            "description": "The purpose of the visit («finalidad»), as a code. Left out: 10, the booking screen's default. The service does not check it and never takes it from the program.",
             "default": "10"
           }
         },
@@ -57359,7 +57359,7 @@
           "tariff": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given."
+            "description": "The unit value of the clinic's tariff for the service. Required when billing is given."
           },
           "billPrivately": {
             "anyOf": [
@@ -57371,7 +57371,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pFacturarParticular."
+            "description": "The screen's flag for private billing («facturar particular»), as a code; null leaves it empty."
           },
           "billCopayments": {
             "anyOf": [
@@ -57383,7 +57383,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pFacturarCopagos."
+            "description": "The screen's flag for billing copayments («facturar copagos»), as a code; null leaves it empty."
           },
           "enteredCopayment": {
             "anyOf": [
@@ -57395,7 +57395,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pCopagoDigitado."
+            "description": "The screen's entered copayment («copago digitado»); null leaves it empty."
           },
           "copaymentPercentage": {
             "anyOf": [
@@ -57407,7 +57407,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision."
+            "description": "The copayment rate («porcentaje de copago») as a fraction, such as 0.115 for 11.5%, with up to six decimals; null leaves it empty."
           },
           "maxCopayment": {
             "anyOf": [
@@ -57419,7 +57419,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pMaxCopago."
+            "description": "The copayment cap («máximo de copago»); null leaves it empty."
           },
           "indicatedModeratorFee": {
             "anyOf": [
@@ -57431,7 +57431,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pvlrCuotaModeradoraIndicada."
+            "description": "The moderator fee («cuota moderadora»); null leaves it empty."
           },
           "exempt": {
             "anyOf": [
@@ -57443,7 +57443,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pExento."
+            "description": "The screen's exemption code («exento»): 0 is not exempt; null leaves it empty. The screen's exemption checkbox is another field, markExempt."
           },
           "courtOrder": {
             "anyOf": [
@@ -57455,11 +57455,11 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pTutela."
+            "description": "The screen's court order code («tutela»): 0 is no court order; null leaves it empty."
           },
           "markExempt": {
             "type": "boolean",
-            "description": "Sent as pMarcaExento, true or false as the screen's checkbox."
+            "description": "Whether the screen's exemption checkbox («marca exento») is checked. It is sent apart from the code in exempt."
           }
         },
         "additionalProperties": false,
@@ -57479,7 +57479,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pProfeSol; empty when null.",
+            "description": "The professional or institution that requested the service («profesional / IPS solicitante»), as a code; null for none.",
             "default": null
           },
           "authorizationNumber": {
@@ -57492,12 +57492,12 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in listPayers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
+            "description": "The payer's authorization number («autorización»); null for none. A payer that requires authorization (requiresAuthorization in listPayers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
             "default": null
           },
           "requestedByUser": {
             "type": "boolean",
-            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
+            "description": "Whether the booking screen's user-request checkbox («solicitud del usuario») is checked. Left out: false.",
             "default": false
           }
         },
@@ -57516,7 +57516,7 @@
             "type": "null"
           }
         ],
-        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+        "description": "Observations of the appointment, sent in capitals and without accents; null (the default) for none.",
         "default": null
       },
       "cancellation": {
@@ -57530,14 +57530,14 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200,
-            "description": "Sent as pMotivo: exactly a reason listCatalog (kind cancellationReason) answers, or BOOKING_OPTION_NOT_FOUND."
+            "description": "Why the appointment is cancelled: exactly a reason listCatalog (kind cancellationReason) answers, or BOOKING_OPTION_NOT_FOUND."
           },
           "observations": {
             "type": "string",
             "minLength": 1,
             "maxLength": 250,
             "pattern": "^[0-9A-Za-zÁÉÍÓÚÜÑáéíóúüñ ,.;:()/#-]*$",
-            "description": "Sent as pObservaciones; the provider's screen requires them, up to 250 characters."
+            "description": "Observations of the cancellation, up to 250 characters, sent in capitals and without accents. The provider's screen requires them."
           }
         },
         "additionalProperties": false,
@@ -58111,12 +58111,12 @@
           "affiliateType": {
             "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pTipoAfiliacion (the screen's affiliate type, strTafiliado). Required: one listCatalog (kind affiliateType) answers for the regime."
+            "description": "The patient's affiliate type («tipo de afiliado»), as a code. Required: one listCatalog (kind affiliateType) answers for the regime."
           },
           "regime": {
             "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pTipoAfiliado (the screen's regime, strRegimen). Required: one listCatalog (kind regime) answers."
+            "description": "The patient's regime («régimen»), as a code. Required: one listCatalog (kind regime) answers."
           },
           "relationship": {
             "anyOf": [
@@ -58128,7 +58128,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pParentesco (strParentesco); empty when null. One listCatalog (kind relationship) answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "description": "The patient's relationship to the policy holder («parentesco»), as a code; null for none. One listCatalog (kind relationship) answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "default": null
           },
           "salaryRange": {
@@ -58141,7 +58141,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pRangoSalarial (strRango); empty when null. One listCatalog (kind salaryRange) answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
+            "description": "The patient's salary range («rango salarial»), as a code; null for none. One listCatalog (kind salaryRange) answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values.",
             "default": null
           },
           "listStatus": {
@@ -58154,13 +58154,13 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pEstadoListado (strEstado); empty when null. No catalog of it is mapped, so it is not checked. The screen requires one only when the payer uses an attention list (usesAttentionList in listPayers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
+            "description": "The patient's status in the payer's attention list («estado del listado»), as a code; null for none. listCatalog does not list these codes and the service does not check them. The screen requires one only when the payer uses an attention list (usesAttentionList in listPayers): leaving it out then answers BOOKING_VALUE_UNRESOLVED.",
             "default": null
           },
           "programId": {
             "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pPrograma (sysPrograma). Left out: the program the availability flow was opened for. When given it must be that program."
+            "description": "The program's id, from listCatalog (kind program). Left out: the program the availability flow was opened for. When given it must be that program."
           },
           "attentionTypeId": {
             "type": "string",
@@ -58170,7 +58170,7 @@
           "purposeId": {
             "type": "string",
             "pattern": "^[0-9A-Za-z._-]{1,32}$",
-            "description": "Sent as pFinalidad (sysFinalidad). Left out: 10, the default of the screen's hidden control. No catalog proves it here, and a program's sourcePurpose is never applied in its place.",
+            "description": "The purpose of the visit («finalidad»), as a code. Left out: 10, the booking screen's default. The service does not check it and never takes it from the program.",
             "default": "10"
           }
         },
@@ -58195,7 +58195,7 @@
           "tariff": {
             "type": "string",
             "pattern": "^(0|[1-9][0-9]{0,9})(\\.[0-9]{1,2})?$",
-            "description": "Sent as pTarifaProced: the unit value of the clinic's tariff for the service. Required when billing is given."
+            "description": "The unit value of the clinic's tariff for the service. Required when billing is given."
           },
           "billPrivately": {
             "anyOf": [
@@ -58207,7 +58207,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pFacturarParticular."
+            "description": "The screen's flag for private billing («facturar particular»), as a code; null leaves it empty."
           },
           "billCopayments": {
             "anyOf": [
@@ -58219,7 +58219,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pFacturarCopagos."
+            "description": "The screen's flag for billing copayments («facturar copagos»), as a code; null leaves it empty."
           },
           "enteredCopayment": {
             "anyOf": [
@@ -58231,7 +58231,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pCopagoDigitado."
+            "description": "The screen's entered copayment («copago digitado»); null leaves it empty."
           },
           "copaymentPercentage": {
             "anyOf": [
@@ -58243,7 +58243,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent unchanged as pPorCopagos, preserving the source rate's precision."
+            "description": "The copayment rate («porcentaje de copago») as a fraction, such as 0.115 for 11.5%, with up to six decimals; null leaves it empty."
           },
           "maxCopayment": {
             "anyOf": [
@@ -58255,7 +58255,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pMaxCopago."
+            "description": "The copayment cap («máximo de copago»); null leaves it empty."
           },
           "indicatedModeratorFee": {
             "anyOf": [
@@ -58267,7 +58267,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pvlrCuotaModeradoraIndicada."
+            "description": "The moderator fee («cuota moderadora»); null leaves it empty."
           },
           "exempt": {
             "anyOf": [
@@ -58279,7 +58279,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pExento."
+            "description": "The screen's exemption code («exento»): 0 is not exempt; null leaves it empty. The screen's exemption checkbox is another field, markExempt."
           },
           "courtOrder": {
             "anyOf": [
@@ -58291,11 +58291,11 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pTutela."
+            "description": "The screen's court order code («tutela»): 0 is no court order; null leaves it empty."
           },
           "markExempt": {
             "type": "boolean",
-            "description": "Sent as pMarcaExento, true or false as the screen's checkbox."
+            "description": "Whether the screen's exemption checkbox («marca exento») is checked. It is sent apart from the code in exempt."
           }
         },
         "additionalProperties": false,
@@ -58315,7 +58315,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pProfeSol; empty when null.",
+            "description": "The professional or institution that requested the service («profesional / IPS solicitante»), as a code; null for none.",
             "default": null
           },
           "authorizationNumber": {
@@ -58328,12 +58328,12 @@
                 "type": "null"
               }
             ],
-            "description": "Sent as pAutorizacion: the payer's authorization number; empty when null. A payer that requires authorization (requiresAuthorization in listPayers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
+            "description": "The payer's authorization number («autorización»); null for none. A payer that requires authorization (requiresAuthorization in listPayers) is still booked without one, as the clinic's staff do; they complete it before the visit.",
             "default": null
           },
           "requestedByUser": {
             "type": "boolean",
-            "description": "Sent as pSolicitudUsuario, 1 or 0: the booking screen's user-request checkbox, unchecked by default.",
+            "description": "Whether the booking screen's user-request checkbox («solicitud del usuario») is checked. Left out: false.",
             "default": false
           }
         },
@@ -58352,7 +58352,7 @@
             "type": "null"
           }
         ],
-        "description": "Observations sent as pObservaciones, accents removed and uppercased; null (the default) sends none.",
+        "description": "Observations of the appointment, sent in capitals and without accents; null (the default) for none.",
         "default": null
       },
       "connectionId": {
