@@ -102,7 +102,7 @@ function assertLocalReferences(value: unknown): void {
   }
 }
 
-/** A body field the CLI can take as a flag: a scalar or a list of strings, else none (Maximus' rule). */
+/** A body field the CLI can take as a flag: a scalar or a list of strings, else none. */
 function scalarKind(
   schema: unknown,
   components: JsonObject,
