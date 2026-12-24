@@ -16,7 +16,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use crate::failure::{Failure, Next, Reason, Result};
+use crate::failure::{Explain, Failure, Next, Reason, Result};
 
 /// The key logins are sealed under, as 64 hex characters, kept for this person.
 pub trait KeyStore {
@@ -170,18 +170,21 @@ impl Dpapi {
 impl KeyStore for Dpapi {
     fn read(&self) -> Result<Option<String>> {
         use base64::{Engine, engine::general_purpose::STANDARD as BASE64};
-        let Ok(sealed) = std::fs::read_to_string(&self.0) else { return Ok(None) };
-        let opened = BASE64.decode(self.run("Unprotect", sealed.trim())?).ok();
-        Ok(opened.and_then(|bytes| String::from_utf8(bytes).ok()))
+        let sealed = match std::fs::read_to_string(&self.0) {
+            Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
+            sealed => sealed.explain(
+                Reason::CredentialStoreUnavailable,
+                &format!("Couldn't read {}", self.0.display()),
+            )?,
+        };
+        let opened = BASE64.decode(self.run("Unprotect", sealed.trim())?).unwrap_or_default();
+        Ok(Some(String::from_utf8_lossy(&opened).into()))
     }
 
     fn create(&self, key: &str) -> Result<()> {
         use base64::{Engine, engine::general_purpose::STANDARD as BASE64};
         let sealed = self.run("Protect", &BASE64.encode(key))?;
-        match std::fs::OpenOptions::new().write(true).create_new(true).open(&self.0) {
-            Err(error) if error.kind() == ErrorKind::AlreadyExists => Ok(()),
-            file => Ok(writeln!(file?, "{sealed}")?),
-        }
+        super::store::write_private(&self.0, &sealed)
     }
 }
 
@@ -236,6 +239,14 @@ mod tests {
         assert!(saved.starts_with("the-key") && saved.matches("the-key").count() == 1, "{saved}");
         let missing = SecretService(folder.path().join("nothing")).read().unwrap_err();
         assert_eq!(missing.next[0].command(), "arbol login --insecure-storage");
+    }
+
+    #[test]
+    fn a_dpapi_key_that_cannot_be_read_is_not_one_never_created() {
+        let folder = tempfile::tempdir().unwrap();
+        assert_eq!(Dpapi(folder.path().join("nothing")).read().unwrap(), None);
+        let unread = Dpapi(folder.path().into()).read().unwrap_err();
+        assert_eq!(unread.reason, Reason::CredentialStoreUnavailable);
     }
 
     /// The real Keychain, in one of its own that this test deletes. It asks for ARBOL_TEST_MACOS_KEYCHAIN=1,
