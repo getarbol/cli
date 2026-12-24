@@ -11,7 +11,7 @@
     "lint": "cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings",
     "test": "bun test tests && cargo test --locked",
     "build": "cargo build --release --locked",
-    "build:all": "bun scripts/build-all.ts",
+    "build:platforms": "bun scripts/build-platforms.ts",
     "package": "bun scripts/package.ts",
     "verify": "bun run typecheck && bun run lint && bun run build",
     "verify:with-tests": "bun run typecheck && bun run lint && bun run test && bun run build"

@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 
 /**
  * The npm packages of a release, in dist/npm: one per platform with its program, which
- * `bun run build:all` left in target/, and @arbol-ai/cli, whose launcher (npm/arbol.cjs) runs the one npm
+ * `bun run build:platforms` left in target/, and @arbol-ai/cli, whose launcher (npm/arbol.cjs) runs the one npm
  * installed. Each asks for exactly its own version, so a program never runs under another release's launcher.
  */
 export const PLATFORMS = [
