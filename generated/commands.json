@@ -16295,15 +16295,19 @@
   "integrations liberty-hdi authorizations lookup": {
     "operation": "integrations.liberty-hdi.lookupAuthorizations",
     "title": "Look up authorizations",
-    "description": "Request an HDI/Liberty authorization lookup by Colombian citizenship ID. HTTP 409 indicates a missing connection. HTTP 503 indicates the lookup is unavailable. This does not indicate whether any authorizations exist.",
-    "method": "POST",
+    "description": "Request an HDI/Liberty authorization lookup by Colombian citizenship ID. HTTP 404 indicates a missing connection. HTTP 503 indicates the lookup is unavailable. This does not indicate whether any authorizations exist.",
+    "method": "GET",
     "path": "/v1/integrations/liberty-hdi/authorizations/lookup",
     "pathFields": [],
-    "query": {},
+    "query": {
+      "documentType": "string",
+      "documentNumber": "string",
+      "connectionId": "string"
+    },
     "headers": {},
-    "body": "json",
+    "body": null,
     "download": false,
-    "effect": "write",
+    "effect": "read",
     "question": true,
     "outcome": null,
     "inspect": null,
@@ -16339,6 +16343,18 @@
         "kind": "string",
         "required": true,
         "description": "Citizenship ID as digits. Preserve leading zeros."
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
+        "from": [
+          "integrations",
+          "list"
+        ]
       }
     ],
     "needs": [
@@ -16360,12 +16376,18 @@
           "type": "string",
           "pattern": "^[0-9]{1,12}$",
           "description": "Citizenship ID as digits. Preserve leading zeros."
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z_]{1,64}$",
+          "title": "Account",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
         }
       },
-      "additionalProperties": false,
       "required": [
         "documentNumber"
-      ]
+      ],
+      "additionalProperties": false
     },
     "resultSchema": {
       "$ref": "#/components/schemas/LibertyHdiLookupAuthorizationsResult"

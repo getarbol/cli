@@ -51817,25 +51817,6 @@
       }
     ]
   },
-  "LibertyHdiLookupAuthorizationsBody": {
-    "type": "object",
-    "required": [
-      "documentNumber"
-    ],
-    "properties": {
-      "documentType": {
-        "type": "string",
-        "const": "CC",
-        "description": "Colombian citizenship ID (CC)."
-      },
-      "documentNumber": {
-        "type": "string",
-        "pattern": "^[0-9]{1,12}$",
-        "description": "Citizenship ID as digits. Preserve leading zeros."
-      }
-    },
-    "additionalProperties": false
-  },
   "LibertyHdiLookupAuthorizationsResult": {
     "type": "object",
     "required": [
@@ -51875,7 +51856,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
+            "const": "urn:nube:problem:nube:invalid-input"
           },
           "status": {
             "const": 400
@@ -51913,19 +51894,24 @@
   },
   "LibertyHdiProblem": {
     "type": "object",
+    "description": "RFC 9457 problem details. Branch on `code`; show `title` to people; `detail` tells a developer what to do next.",
     "required": [
       "type",
       "status",
       "title",
-      "code"
+      "code",
+      "retryable",
+      "requestId"
     ],
     "properties": {
       "type": {
         "type": "string",
-        "format": "uri"
+        "format": "uri",
+        "description": "Names the failure, whatever language `title` is in."
       },
       "title": {
-        "type": "string"
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
       },
       "status": {
         "type": "integer",
@@ -51933,14 +51919,21 @@
         "maximum": 599
       },
       "code": {
-        "type": "string"
+        "type": "string",
+        "description": "The failure code, stable across releases."
       },
       "detail": {
-        "type": "string"
-      },
-      "instance": {
         "type": "string",
-        "format": "uri-reference"
+        "description": "What a developer does next about this occurrence."
+      },
+      "retryable": {
+        "type": "boolean",
+        "description": "Whether repeating the same request may succeed."
+      },
+      "requestId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The id `X-Request-Id` repeats, which the service logs carry."
       }
     }
   },
@@ -51954,7 +51947,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
+            "const": "urn:nube:problem:nube:unauthorized"
           },
           "status": {
             "const": 401
@@ -51976,7 +51969,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
+            "const": "urn:nube:problem:nube:forbidden"
           },
           "status": {
             "const": 403
@@ -51989,7 +51982,7 @@
     ]
   },
   "LibertyHdiConnectionNotFoundProblem": {
-    "description": "HDI/Liberty is not connected for this organization. Check the connection in Nido.",
+    "description": "The organization has not connected this HDI/Liberty account. An administrator connects it in Nido.",
     "allOf": [
       {
         "$ref": "#/components/schemas/LibertyHdiProblem"
@@ -51998,10 +51991,10 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/liberty-hdi/connection-not-found"
+            "const": "urn:nube:problem:liberty-hdi:connection-not-found"
           },
           "status": {
-            "const": 409
+            "const": 404
           },
           "code": {
             "const": "CONNECTION_NOT_FOUND"
@@ -52010,8 +52003,8 @@
       }
     ]
   },
-  "LibertyHdiRequestTooLargeProblem": {
-    "description": "The request exceeds the allowed size.",
+  "LibertyHdiConnectionRequiredProblem": {
+    "description": "The organization has several HDI/Liberty accounts. Choose one with connectionId: GET /v1/integrations lists them.",
     "allOf": [
       {
         "$ref": "#/components/schemas/LibertyHdiProblem"
@@ -52020,35 +52013,13 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/request-too-large"
+            "const": "urn:nube:problem:liberty-hdi:connection-required"
           },
           "status": {
-            "const": 413
+            "const": 409
           },
           "code": {
-            "const": "REQUEST_TOO_LARGE"
-          }
-        }
-      }
-    ]
-  },
-  "LibertyHdiUnsupportedMediaTypeProblem": {
-    "description": "The request content type is not supported.",
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/LibertyHdiProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/unsupported-media-type"
-          },
-          "status": {
-            "const": 415
-          },
-          "code": {
-            "const": "UNSUPPORTED_MEDIA_TYPE"
+            "const": "CONNECTION_REQUIRED"
           }
         }
       }
@@ -52064,7 +52035,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
+            "const": "urn:nube:problem:nube:rate-limited"
           },
           "status": {
             "const": 429
@@ -52086,7 +52057,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
+            "const": "urn:nube:problem:nube:internal-error"
           },
           "status": {
             "const": 500
@@ -52108,7 +52079,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
+            "const": "urn:nube:problem:nube:outcome-unknown"
           },
           "status": {
             "const": 502
@@ -52130,7 +52101,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
+            "const": "urn:nube:problem:nube:upstream-unavailable"
           },
           "status": {
             "const": 503
@@ -52152,7 +52123,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/liberty-hdi/authorizations-unavailable"
+            "const": "urn:nube:problem:liberty-hdi:authorizations-unavailable"
           },
           "status": {
             "const": 503
@@ -52174,7 +52145,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
+            "const": "urn:nube:problem:nube:upstream-timeout"
           },
           "status": {
             "const": 504
