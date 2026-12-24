@@ -402,6 +402,27 @@ fn contains(list: &Value, name: &str) -> bool {
     list.as_array().is_some_and(|list| list.iter().any(|item| item == name))
 }
 
+/// The option that gives what is at a place of the input, a JSON Pointer, and where in it.
+pub fn option(command: &Command, at: &str) -> Option<(String, String)> {
+    let argument = command.path_fields.iter().find(|argument| format!("/{}", argument.name) == at);
+    let argument = argument.map(|argument| (format!("<{}>", argument.label), String::new()));
+    let within = |field: &Field| Some(at.strip_prefix(&field.at)?.to_string());
+    let own = |rest: &String| rest.is_empty() || rest.starts_with('/');
+    let mut fields = command.fields.iter().filter_map(|field| Some((field, within(field).filter(own)?)));
+    argument.or_else(|| fields.next().map(|(field, rest)| (format!("--{}", field.flag), rest)))
+}
+
+/// That place as a person reads it: the option they type. A program gets the field too.
+pub fn label(command: &Command, at: &str) -> String {
+    let dotted = |path: &str| path.trim_start_matches('/').replace('/', ".");
+    match option(command, at) {
+        Some((option, rest)) if rest.is_empty() => option,
+        Some((option, rest)) => format!("{option} ({})", dotted(&rest)),
+        None if at.is_empty() => "The input".into(),
+        None => dotted(at),
+    }
+}
+
 /// Check the whole input before anything is sent, and say everything that is wrong at once.
 pub fn check(name: &str, command: &Command, input: &Input) -> Result<()> {
     let schemas = catalog::reached(&command.input_schema);
@@ -419,31 +440,14 @@ pub fn check(name: &str, command: &Command, input: &Input) -> Result<()> {
         Some(missing) => format!("{}/{missing}", issue.path),
         None => issue.path.clone(),
     };
-    // The option that gives what is wrong, and where in it.
-    let option = |issue: &Issue| {
-        let at = place(issue);
-        let argument = command.path_fields.iter().find(|argument| format!("/{}", argument.name) == at);
-        let argument = argument.map(|argument| (format!("<{}>", argument.label), String::new()));
-        let within = |field: &Field| Some(at.strip_prefix(&field.at)?.to_string());
-        let own = |rest: &String| rest.is_empty() || rest.starts_with('/');
-        let mut fields = command.fields.iter().filter_map(|field| Some((field, within(field).filter(own)?)));
-        argument.or_else(|| fields.next().map(|(field, rest)| (format!("--{}", field.flag), rest)))
-    };
-    let dotted = |path: &str| path.trim_start_matches('/').replace('/', ".");
-    // A person reads the option they type; a program, the field too.
-    let label = |issue: &Issue| match option(issue) {
-        Some((option, rest)) if rest.is_empty() => option,
-        Some((option, rest)) => format!("{option} ({})", dotted(&rest)),
-        None if place(issue).is_empty() => "The input".into(),
-        None => dotted(&place(issue)),
-    };
+    let label = |issue: &Issue| label(command, &place(issue));
     let message = match found.len() {
         1 => format!("{} {}.", label(first), first.message),
         count => format!("Can't run arbol {name}. {count} inputs are invalid."),
     };
     let listed = found.iter().map(|issue| {
         let mut said = json!({ "field": place(issue), "reason": issue.rule, "message": issue.message });
-        if let Some((option, _)) = option(issue) {
+        if let Some((option, _)) = option(command, &place(issue)) {
             said["option"] = json!(option);
         }
         said
