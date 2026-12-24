@@ -10,7 +10,7 @@ use jsonwebtoken::{
 use serde_json::{Value, json};
 use url::Url;
 
-use super::store::{Access, Config, Identity, Organization, Profile, Secret, User, Vault};
+use super::store::{Access, Config, Identity, Organization, PRODUCTION, Profile, Secret, User, Vault};
 use crate::{
     api::http::{Lost, Request, Response},
     failure::{Failure, Next, Reason, Result},
@@ -22,8 +22,10 @@ const DEVICE_GRANT: &str = "urn:ietf:params:oauth:grant-type:device_code";
 const CLIENT_METADATA: &str = "/.well-known/oauth-client/arbol-cli";
 /// The authorization servers of an environment's API (RFC 9728).
 const RESOURCE_METADATA: &str = "/.well-known/oauth-protected-resource";
+/// Who signs people in to production. The API of no other environment may receive its tokens.
+const PRODUCTION_ISSUER: &str = "https://mango.getarbol.com";
 /// Who may receive a sign-in's codes and tokens, whatever an environment publishes.
-const ISSUERS: [&str; 2] = ["https://mango.getarbol.com", "https://api.workos.com"];
+const ISSUERS: [&str; 2] = [PRODUCTION_ISSUER, "https://api.workos.com"];
 /// Who may receive an application's secret: Arbol's authorization server, or one that WorkOS hosts.
 const AUTHORITY: &str = "https://auth.getarbol.com";
 const PATIENCE: Duration = Duration::from_secs(15);
@@ -212,6 +214,9 @@ pub fn discover(cx: &Context, api: &str) -> Result<Client> {
         .as_str()
         .filter(|issuer| endpoints_of(issuer).is_some())
         .ok_or_else(|| refuse("does not offer the CLI a WorkOS sign-in."))?;
+    if issuer.starts_with(PRODUCTION_ISSUER) && api != PRODUCTION.1 {
+        return Err(refuse(&format!("offers production's sign-in, which is only for {}.", PRODUCTION.1)));
+    }
     let id = client["client_id"].as_str().filter(|id| identifier(id, "client_"));
     let id = id.ok_or_else(|| refuse("names no WorkOS client."))?;
     if client["token_endpoint_auth_method"] != "none" || client.get("client_secret").is_some() {

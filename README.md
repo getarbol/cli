@@ -93,7 +93,8 @@ Both belong to one organization. A secret comes from a pipe or a variable, and i
 ### Environments
 
 An **environment** is where commands act. `production` is built in, and any other is added by its API's address. A
-login is only ever sent to the environment it was opened in.
+login is only ever sent to the environment it was opened in, and another environment that offers production's sign-in
+is refused.
 
 ```bash
 arbol environments add staging https://api.staging.example.com

@@ -10,7 +10,7 @@ use aws_lc_rs::{
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 
 use super::*;
-use crate::auth::workos::endpoints_of;
+use crate::auth::workos::{discover, endpoints_of};
 
 /// The key the tests sign tokens with, made anew in every run.
 static KEY: LazyLock<KeyPair> = LazyLock::new(|| KeyPair::generate(KeySize::Rsa2048).unwrap());
@@ -690,6 +690,31 @@ fn a_token_that_is_still_good_needs_nothing_written() {
     machine.vault().write("production-login", &session()).unwrap();
     let failure = machine.run("agenda appointments list --profile clinic --json").failure();
     assert!(failure["message"].as_str().unwrap().contains("production-login.lock"), "{failure}");
+}
+
+#[test]
+fn the_sign_in_of_production_is_only_for_its_api() {
+    let offers = |issuer: &'static str| {
+        move |_: &Sent| {
+            ok(json!({
+                "client_id": CLIENT, "issuer": issuer, "application_type": "native", "token_endpoint_auth_method": "none",
+                "grant_types": ["urn:ietf:params:oauth:grant-type:device_code", "refresh_token"],
+            }))
+        }
+    };
+    let production = "https://mango.getarbol.com/user_management/client_01ENVIRONMENT";
+    let machine = Machine::with(offers(production));
+    let add = "environments add staging https://elsewhere.example.com --json";
+    assert_eq!(machine.run(add).reason(), "login_failed");
+    assert!(machine.config().environments.is_empty());
+    // Nor may one that was added with a sign-in of its own offer it later: no code is asked for.
+    assert_eq!(machine.answers(offers(ISSUER)).run(add).code, 0);
+    machine.answers(offers(production));
+    let before = machine.sent().len();
+    assert!(machine.run("login --environment staging").err.contains("production's sign-in"));
+    assert_eq!(machine.sent().len(), before + 1);
+    // Production itself does.
+    assert!(discover(&machine.context(&[]).0, API).is_ok());
 }
 
 #[test]
