@@ -1,6 +1,8 @@
 # Contributing
 
-You need [Rust](https://rustup.rs), whose version `rust-toolchain.toml` sets, and [Bun](https://bun.sh).
+You need [Rust](https://rustup.rs), whose version `rust-toolchain.toml` sets, and [Bun](https://bun.sh). You need no
+Arbol account. Report a vulnerability in private, as [SECURITY.md](SECURITY.md) says, and never in an issue or a pull
+request.
 
 ```bash
 bun install --frozen-lockfile
@@ -18,7 +20,7 @@ bun run verify:with-tests
 | `bun run verify`    | Check types, format and lint, and build. CI runs this one                     |
 | `bun run test`      | Run every test                                                                |
 | `bun run build:platforms` | Build every platform, or the ones named. Needs Zig, `cargo-zigbuild` and `ARBOL_CLI_VERSION` |
-| `bun run package`   | Write the npm packages in `dist/npm`                                          |
+| `bun run package <version>` | Write its npm packages in `dist/npm`, once every platform is built |
 
 ## How it is made
 
@@ -40,6 +42,17 @@ to `src/tests/questions.txt`, and what they call the thing, in either language, 
 | `src/tests/`    | The CLI as a person, a script and an agent run it                                            |
 | `skills/`       | The Agent Skill that `arbol setup skills` installs                                           |
 
+## Changes to the generator
+
+`bun run openapi` downloads the API of today, which may be newer than the one `generated/` was written from. A workflow
+looks for a new one every six hours, and commits it to `main` as `Release Arbol API …`.
+
+1. Run `bun run openapi`, and then `bun scripts/openapi-hash.ts openapi.json`. It must print the `openapiContentSha256`
+   of `generated/generation.json`. If it does not, start from the next of those commits, so that your pull request holds
+   only your change.
+2. Change the rule, and run `bun run generate`.
+3. Read `git diff generated/`, and commit it with the rule.
+
 ## Rules it keeps
 
 It follows Vercel's [CLI Design Guidelines](https://vercel.com/design/cli), with these exceptions:
@@ -58,3 +71,16 @@ And it keeps these rules:
 - A secret comes from a pipe or a variable, and never from an argument.
 - Each reason in `src/failure.rs` is a contract. Add one; do not rename one.
 - Tests type a command and read its two streams and its exit code. They use invented data.
+
+## Pull requests
+
+- Make one change in each, and say what whoever uses the CLI notices.
+- Run `bun run verify:with-tests` first. CI runs no test, so a green check does not say that they pass.
+- Add a test that fails without your change.
+- When a command, an option, a reason or an exit code changes, correct what `README.md` and
+  `skills/arbol-cli/SKILL.md` say of it.
+
+## Releases
+
+A pull request changes no version. When the API changes, a workflow generates its commands and publishes the next minor
+version, with every change of the CLI merged until then. To send one out before, a maintainer runs the Publish workflow.
