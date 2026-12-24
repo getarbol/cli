@@ -83,13 +83,56 @@ fn an_input_is_checked_whole_and_its_values_are_never_repeated() {
     assert!(!contains(&failure, "privado"));
     let missing =
         machine.args(&["agenda", "appointments", "create", "--data", "{\"patientId\": \"private-value\"}"]);
-    assert!(missing.err.contains("--patient-id must match"), "{missing:?}");
+    assert!(
+        missing.err.contains("--patient-id must be a complete id, which starts with pat_."),
+        "{missing:?}"
+    );
     assert!(!missing.err.contains("private"), "{missing:?}");
     let broken = machine.save("broken.json", b"{\"name\": private");
     let failure = machine.run(&format!("agenda appointments create --input {broken} --json")).failure();
     assert_eq!(failure["message"], "--input must hold JSON. It stops being JSON at line 1, column 10.");
     let unknown = machine.run("agenda appointments list --fields id,nope --json").failure();
     assert!(contains(&unknown["data"]["fields"], "startsAt"));
+}
+
+#[test]
+fn a_name_typed_for_an_id_leads_to_the_list_it_is_in() {
+    let machine = Machine::new();
+    let list = "arbol raiz agents list";
+    for (line, wrong, find) in [
+        ("raiz agents get Reception", "<agent> must be a complete id, which starts with agt_.", list),
+        (
+            "raiz conversations list --agent Reception",
+            "--agent must be a complete id, which starts with agt_.",
+            list,
+        ),
+        (
+            "raiz conversations list --channel Reception --organization org_Other",
+            "--channel must be a complete id, which starts with chn_.",
+            "arbol raiz channels list --organization org_Other",
+        ),
+        (
+            "agenda appointments list --resources Reception",
+            "--resources (0) must be a complete id, which starts with srs_.",
+            "arbol agenda resources list",
+        ),
+        ("amate consultations create", "--template is required.", "arbol amate templates list"),
+    ] {
+        let failure = machine.run(&format!("{line} --json")).failure();
+        assert_eq!(failure["message"], wrong);
+        assert_eq!(failure["next"][0]["command"], find, "{failure}");
+        assert!(contains(&failure["next"][1]["command"], "--help"), "{failure}");
+        assert!(!contains(&failure, "Reception"), "{failure}");
+    }
+    // A phone number is said as one. Any other pattern stays as it is.
+    let phone = machine.run("raiz suppressions list --phone 3001112233 --json").failure();
+    assert_eq!(
+        phone["message"],
+        "--phone must be a phone number with its country code, such as +573001112233."
+    );
+    let prefix =
+        machine.run("raiz suppressions create --phone-prefix 57 --kind phone_prefix --json").failure();
+    assert!(contains(&prefix, "must match ^\\\\+"), "{prefix}");
 }
 
 #[test]

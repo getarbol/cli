@@ -336,6 +336,18 @@ fn meant(branches: &[Branch], path: &str) -> Vec<Issue> {
     closest.into_iter().flat_map(|(branch, _)| branch.iter()).flat_map(issues).collect()
 }
 
+/// What a pattern asks for. An id's (`^agt_(?:…)$`) and a phone's are said in words.
+fn pattern_words(pattern: &str) -> String {
+    let prefix = pattern.trim_start_matches(['^', '(', '?', ':']).split_once('_').map(|(prefix, _)| prefix);
+    match prefix.filter(|prefix| !prefix.is_empty() && prefix.chars().all(|c| c.is_ascii_lowercase())) {
+        Some(prefix) => format!("must be a complete id, which starts with {prefix}_"),
+        None if [r"^\+[1-9][0-9]{1,14}$", r"^\+[1-9][0-9]{7,14}$"].contains(&pattern) => {
+            "must be a phone number with its country code, such as +573001112233".into()
+        }
+        None => format!("must match {pattern}"),
+    }
+}
+
 fn issues(error: &jsonschema::ValidationError) -> Vec<Issue> {
     let path = error.instance_path().to_string();
     let issue = |message: String| Issue {
@@ -363,7 +375,7 @@ fn issues(error: &jsonschema::ValidationError) -> Vec<Issue> {
         ValidationErrorKind::MinLength { limit } => one(format!("must have at least {limit} characters")),
         ValidationErrorKind::MaxItems { limit } => one(format!("must have at most {limit} items")),
         ValidationErrorKind::MinItems { limit } => one(format!("must have at least {limit} items")),
-        ValidationErrorKind::Pattern { pattern } => one(format!("must match {pattern}")),
+        ValidationErrorKind::Pattern { pattern } => one(pattern_words(pattern)),
         ValidationErrorKind::Format { format } => one(match format.as_str() {
             "date-time" => "must be a time, such as 2026-12-23T08:00:00-05:00, today or +7d".into(),
             "date" => "must be a day, such as 2026-12-23, today or +7d".into(),
@@ -424,7 +436,7 @@ pub fn label(command: &Command, at: &str) -> String {
 }
 
 /// Check the whole input before anything is sent, and say everything that is wrong at once.
-pub fn check(name: &str, command: &Command, input: &Input) -> Result<()> {
+pub fn check(cx: &Context, name: &str, command: &Command, input: &Input) -> Result<()> {
     let schemas = catalog::reached(&command.input_schema);
     let mut schema = command.input_schema.clone();
     schema["components"] = json!({ "schemas": schemas });
@@ -458,6 +470,17 @@ pub fn check(name: &str, command: &Command, input: &Input) -> Result<()> {
     let failure = match found.len() {
         count @ 6.. => failure.row("", format!("and {} more", count - 5)),
         _ => failure,
+    };
+    // Whoever typed a name for an id finds the id in its list.
+    let list = |issue: &Issue| {
+        let (wrong, _) = option(command, &place(issue))?;
+        let arguments = command.path_fields.iter().map(|it| (format!("<{}>", it.label), &it.from));
+        let fields = command.fields.iter().map(|it| (format!("--{}", it.flag), &it.from));
+        arguments.chain(fields).find(|(name, _)| *name == wrong)?.1.as_ref()
+    };
+    let failure = match found.iter().find_map(list) {
+        Some(list) => failure.next(Next::new("Find it", list).with(cx.place())),
+        None => failure,
     };
     Err(failure.next(Next::new("See what it takes", name.split(' ').chain(["--help"]))))
 }

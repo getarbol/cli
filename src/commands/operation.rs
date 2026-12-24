@@ -99,7 +99,7 @@ pub fn run(cx: &Context, name: &str, command: &Command, matches: &ArgMatches) ->
     let pages = Pages::new(cx, command, matches, &mut input)?;
     input::identify(command, &mut input);
     let mut sent = files::embed(cx, command, &mut input)?;
-    input::check(name, command, &sent)?;
+    input::check(cx, name, command, &sent)?;
     input::check_range(command, &sent)?;
     cx.times.replace(input::times(command, matches, &sent));
     let fields = many(matches, "fields");
