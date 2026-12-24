@@ -65,11 +65,13 @@ pub enum Installer {
 }
 
 /// Read from where the launcher lives (`…/node_modules/@arbol-ai/cli/…`): the same package manager replaces
-/// it in the same place, so the `arbol` on the PATH is the one updated.
+/// it in the same place, so the `arbol` on the PATH is the one updated. `global` says where npm or pnpm keeps
+/// the copy it installed for the whole machine. npm asks the registry again (`--prefer-online`), because the
+/// list of releases it remembers may be older than this one.
 pub fn installer(
     launcher: Option<&Path>,
     version: &str,
-    npm_root: impl FnOnce() -> Option<PathBuf>,
+    global: impl Fn(&str) -> Option<PathBuf>,
 ) -> Installer {
     let spec = format!("{PACKAGE}@{version}");
     let run = |program, args: &[&str], folder| Installer::Run {
@@ -77,39 +79,57 @@ pub fn installer(
         args: args.iter().map(|arg| arg.to_string()).chain([spec.clone()]).collect(),
         folder,
     };
+    let by_hand = || Installer::Manual(format!("Install {spec} the way you installed this one."));
     let path = launcher.and_then(|path| fs::canonicalize(path).ok()).unwrap_or_default();
     let parts: Vec<&str> = path.iter().filter_map(|part| part.to_str()).collect();
     let holds = |wanted: &[&str]| parts.windows(wanted.len()).any(|window| window == wanted);
     let Some(at) = parts.windows(3).rposition(|window| window == ["node_modules", "@arbol-ai", "cli"]) else {
-        return Installer::Manual("This arbol was not installed from npm.".into());
+        return by_hand();
     };
-    let modules: PathBuf = path.iter().take(at + 1).collect();
-    let owner = modules.parent().unwrap_or(&modules).to_path_buf();
+    let package: PathBuf = path.iter().take(at + 3).collect();
+    // In a project, pnpm links the package from `node_modules/.pnpm`.
+    let linked = parts.windows(2).position(|window| window == ["node_modules", ".pnpm"]);
+    let owner: PathBuf = path.iter().take(linked.unwrap_or(at)).collect();
     if holds(&["_npx"]) {
         return Installer::Manual(format!("npx runs a cached copy. Run npx {spec} instead."));
     }
     if holds(&[".bun", "install", "global"]) {
         return run("bun", &["add", "--global", "--ignore-scripts"], None);
     }
-    if holds(&["pnpm", "global"]) {
-        return run("pnpm", &["add", "--global", "--ignore-scripts"], None);
-    }
     let manifest: Option<Value> =
         fs::read(owner.join("package.json")).ok().and_then(|text| serde_json::from_slice(&text).ok());
-    if manifest.is_some_and(|manifest| manifest["dependencies"].get(PACKAGE).is_some()) {
-        return match owner.join("bun.lock").exists() || owner.join("bun.lockb").exists() {
-            true => run("bun", &["add", "--exact", "--ignore-scripts"], Some(owner)),
-            false => run("npm", &["install", "--save-exact", "--ignore-scripts"], Some(owner)),
+    let asks = |kind| manifest.as_ref().is_some_and(|manifest| manifest[kind].get(PACKAGE).is_some());
+    if asks("dependencies") || asks("devDependencies") {
+        let has = |lock: &str| owner.join(lock).exists();
+        // The root of a workspace is a project like any other here.
+        let (program, args): (_, &[&str]) = if has("bun.lock") || has("bun.lockb") {
+            ("bun", &["add", "--exact", "--ignore-scripts"])
+        } else if has("pnpm-lock.yaml") {
+            ("pnpm", &["add", "--save-exact", "--ignore-scripts", "--ignore-workspace-root-check"])
+        } else if let Ok(lock) = fs::read_to_string(owner.join("yarn.lock")) {
+            match lock.contains("# yarn lockfile v1") {
+                true => ("yarn", &["add", "--exact", "--ignore-scripts", "--ignore-workspace-root-check"]),
+                false => ("yarn", &["add", "--exact", "--mode=skip-build"]),
+            }
+        } else {
+            ("npm", &["install", "--save-exact", "--ignore-scripts", "--prefer-online"])
         };
+        return run(program, args, Some(owner));
     }
-    match npm_root().and_then(|root| fs::canonicalize(root).ok()) {
-        Some(root) if root == modules => run("npm", &["install", "--global", "--ignore-scripts"], None),
-        _ => Installer::Manual("Install it the way you did before.".into()),
+    let is_global =
+        |program| global(program).and_then(|copy| fs::canonicalize(copy).ok()).as_ref() == Some(&package);
+    if is_global("npm") {
+        return run("npm", &["install", "--global", "--ignore-scripts", "--prefer-online"], None);
     }
+    if is_global("pnpm") {
+        return run("pnpm", &["add", "--global", "--ignore-scripts"], None);
+    }
+    by_hand()
 }
 
-/// npm, bun or pnpm. On Windows a shell looks for a bare name in the current directory first, which may be a
-/// project somebody else wrote: they start by their path, and their own `.cmd` finds node without looking there.
+/// npm, bun, pnpm or Yarn. On Windows a shell looks for a bare name in the current directory first, which may
+/// be a project somebody else wrote: they start by their path, and their own `.cmd` finds node without looking
+/// there.
 fn program(name: &str) -> Command {
     if !cfg!(windows) {
         return Command::new(name);
@@ -128,10 +148,18 @@ fn on_path(name: &str, path: &OsStr) -> Option<PathBuf> {
         .find(|file| file.is_file())
 }
 
-fn npm_root() -> Option<PathBuf> {
-    let output = program("npm").args(["root", "--global"]).stderr(Stdio::null()).output().ok()?;
-    let path = String::from_utf8(output.stdout).ok()?;
-    output.status.success().then(|| path.trim().into())
+/// Where npm or pnpm keeps the CLI it installed for the whole machine.
+fn global(name: &str) -> Option<PathBuf> {
+    let ask = |args: &[&str]| {
+        let output = program(name).args(args).stderr(Stdio::null()).output().ok()?;
+        output.status.success().then_some(output.stdout)
+    };
+    if name == "pnpm" {
+        let list: Value = serde_json::from_slice(&ask(&["list", "--global", "--json", PACKAGE])?).ok()?;
+        return list[0]["dependencies"][PACKAGE]["path"].as_str().map(PathBuf::from);
+    }
+    let root = String::from_utf8(ask(&["root", "--global"])?).ok()?;
+    Some(Path::new(root.trim()).join(PACKAGE))
 }
 
 pub fn upgrade(cx: &Context, check: bool) -> Result<()> {
@@ -162,19 +190,25 @@ pub fn upgrade(cx: &Context, check: bool) -> Result<()> {
         return Ok(());
     }
     let launcher = cx.variable("ARBOL_LAUNCHER").map(Path::new);
-    let (name, args, folder) = match installer(launcher, &latest, npm_root) {
+    let (name, args, folder) = match installer(launcher, &latest, global) {
         Installer::Run { program, args, folder } => (program, args, folder),
         Installer::Manual(reason) => {
             let message = format!("Arbol CLI {latest} is available. {reason}");
-            return Err(Failure::new(Reason::UpgradeFailed, message)
-                .row("Install", format!("npm install --global {PACKAGE}")));
+            return Err(Failure::new(Reason::UpgradeFailed, message));
         }
     };
+    let typed = format!("{name} {}", args.join(" "));
     let failed = |cause: String| {
         Failure::new(Reason::UpgradeFailed, format!("Couldn't upgrade with {name}. {cause}."))
+            .row("Command", &typed)
+            .data("command", json!(typed))
     };
     let mut command = program(name);
-    command.args(&args).stdin(Stdio::null()).stderr(if cx.json() { Stdio::null() } else { Stdio::inherit() });
+    command.args(&args).stdin(Stdio::null()).stderr(if cx.json() {
+        Stdio::piped()
+    } else {
+        Stdio::inherit()
+    });
     if let Some(folder) = folder {
         command.current_dir(folder);
     }
@@ -182,7 +216,14 @@ pub fn upgrade(cx: &Context, check: bool) -> Result<()> {
     let output = interrupt::during(Some(Doing::Upgrade), || command.output());
     let output = output.map_err(|error| failed(error.to_string()))?;
     if !output.status.success() {
-        return Err(failed(output.status.to_string()));
+        // npm explains on stderr, which a terminal has seen already; pnpm and Yarn 4 on stdout.
+        let said =
+            [output.stderr, output.stdout].map(|text| String::from_utf8_lossy(&text).trim().to_string());
+        let said = said.join("\n").trim().to_string();
+        if !said.is_empty() {
+            cx.tell(&said);
+        }
+        return Err(failed(format!("It ended with {}", output.status)).data("output", json!(said)));
     }
     if cx.json() {
         return cx.print_json(&answer("upgraded"));
@@ -225,7 +266,11 @@ mod tests {
             fs::write(bin.join("arbol.cjs"), "").unwrap();
             bin.join("arbol.cjs")
         };
-        let of = |launcher: &Path, npm_root: Option<PathBuf>| installer(Some(launcher), "6.1.0", || npm_root);
+        let of = |launcher: &Path, copy: Option<(&str, PathBuf)>| {
+            installer(Some(launcher), "6.1.0", |name| {
+                copy.clone().filter(|(owner, _)| *owner == name).map(|(_, copy)| copy)
+            })
+        };
         let runs = |installer: Installer| match installer {
             Installer::Run { program, args, folder } => {
                 (format!("{program} {}", args.join(" ")), folder.is_some())
@@ -234,27 +279,57 @@ mod tests {
         };
         let spec = "@arbol-ai/cli@6.1.0";
         let global = install("lib");
-        let root = Some(home.path().join("lib/node_modules"));
-        assert_eq!(runs(of(&global, root)), (format!("npm install --global --ignore-scripts {spec}"), false));
-        assert!(matches!(of(&global, None), Installer::Manual(_)));
+        let copy = home.path().join("lib/node_modules/@arbol-ai/cli");
+        assert_eq!(
+            runs(of(&global, Some(("npm", copy)))),
+            (format!("npm install --global --ignore-scripts --prefer-online {spec}"), false)
+        );
+        let by_hand = Installer::Manual(format!("Install {spec} the way you installed this one."));
+        assert_eq!(of(&global, None), by_hand);
+        assert_eq!(installer(None, "6.1.0", |_| None), by_hand);
         assert_eq!(
             runs(of(&install(".bun/install/global"), None)).0,
             format!("bun add --global --ignore-scripts {spec}")
         );
+        let stored = install("pnpm/store/v11/links/@arbol-ai/cli/6.0.0/0a1b");
+        let copy = stored.ancestors().nth(2).unwrap().to_path_buf();
         assert_eq!(
-            runs(of(&install("pnpm/global/5"), None)).0,
+            runs(of(&stored, Some(("pnpm", copy)))).0,
             format!("pnpm add --global --ignore-scripts {spec}")
         );
         assert!(runs(of(&install("_npx/abc"), None)).0.contains(&format!("npx {spec}")));
+
         let project = install("project");
-        let manifest = r#"{ "dependencies": { "@arbol-ai/cli": "6.0.0" } }"#;
-        fs::write(home.path().join("project/package.json"), manifest).unwrap();
-        assert_eq!(
-            runs(of(&project, None)),
-            (format!("npm install --save-exact --ignore-scripts {spec}"), true)
-        );
-        fs::write(home.path().join("project/bun.lock"), "").unwrap();
-        assert_eq!(runs(of(&project, None)), (format!("bun add --exact --ignore-scripts {spec}"), true));
-        assert!(matches!(installer(None, "6.1.0", || None), Installer::Manual(_)));
+        let linked = install("project/node_modules/.pnpm/@arbol-ai+cli@6.0.0");
+        let write = |name: &str, text: &str| fs::write(home.path().join("project").join(name), text).unwrap();
+        for kind in ["dependencies", "devDependencies"] {
+            write("package.json", &json!({ kind: { PACKAGE: "6.0.0" } }).to_string());
+            for (lock, text, launcher, command) in [
+                (
+                    "package-lock.json",
+                    "",
+                    &project,
+                    "npm install --save-exact --ignore-scripts --prefer-online",
+                ),
+                ("bun.lock", "", &project, "bun add --exact --ignore-scripts"),
+                (
+                    "pnpm-lock.yaml",
+                    "",
+                    &linked,
+                    "pnpm add --save-exact --ignore-scripts --ignore-workspace-root-check",
+                ),
+                (
+                    "yarn.lock",
+                    "# yarn lockfile v1",
+                    &project,
+                    "yarn add --exact --ignore-scripts --ignore-workspace-root-check",
+                ),
+                ("yarn.lock", "__metadata:", &project, "yarn add --exact --mode=skip-build"),
+            ] {
+                write(lock, text);
+                assert_eq!(runs(of(launcher, None)), (format!("{command} {spec}"), true), "{kind}, {lock}");
+                fs::remove_file(home.path().join("project").join(lock)).unwrap();
+            }
+        }
     }
 }
