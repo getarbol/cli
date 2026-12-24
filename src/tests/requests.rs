@@ -714,9 +714,49 @@ fn an_api_key_asks_its_organization_for_its_hours_only_when_it_needs_them() {
     let refused = machine.run("agenda appointments list --since today --json").failure();
     assert_eq!(refused["reason"], "missing_input");
     assert!(contains(&refused["message"], "--since needs the organization's time zone"), "{refused}");
+    // A key that is refused, or an API that does not answer, is what went wrong, and not the day.
+    let today = "agenda appointments list --since today --json";
+    machine.answers(|_| answer(401, &[], ""));
+    assert_eq!(machine.run(today).reason(), "invalid_credential");
+    machine.answers(|_| Err(Lost::Unsent("The connection was refused".into())));
+    let unsent = machine.run(today).failure();
+    assert_eq!((&unsent["reason"], &unsent["retryable"]), (&json!("network_error"), &json!(true)));
+    machine.answers(|_| answer(503, &[], ""));
+    let failed = machine.run(today).failure();
+    assert_eq!((&failed["reason"], &failed["retryable"]), (&json!("api_error"), &json!(true)));
     // Nobody signed in is what keeps a day from being known.
     machine.unset("ARBOL_API_KEY");
     assert_eq!(machine.run("agenda appointments list --since today --json").reason(), "login_required");
+}
+
+#[test]
+fn a_profile_asks_again_for_the_hours_nobody_could_tell_it() {
+    let machine = Machine::with(whose);
+    machine.logged_in("clinic", "A");
+    let new = |config: &mut Config| {
+        let profile = config.profiles.get_mut("clinic").unwrap();
+        (profile.organization.time_zone, profile.known) = (None, false);
+        Ok(())
+    };
+    Config::change(&machine.context(&[]).0, new).unwrap();
+    let today = "agenda appointments list --since today --json";
+    for (status, reason) in [(401, "login_required"), (429, "rate_limited"), (503, "api_error")] {
+        machine.answers(move |_| answer(status, &[], ""));
+        assert_eq!(machine.run(today).reason(), reason, "{status}");
+    }
+    // What needs no day is not kept from being asked, and neither is the profile from being chosen.
+    machine.answers(|sent| match sent.path().as_str() {
+        "/v1/raiz/organization" => answer(503, &[], ""),
+        _ => whose(sent),
+    });
+    assert_eq!(machine.run("agenda appointments list --json").code, 0);
+    assert_eq!(machine.run("switch clinic --json").code, 0);
+    machine.answers(|sent| match sent.path().as_str() {
+        "/v1/raiz/organization" => ok(json!({ "id": "org_A", "timeZone": "America/Bogota" })),
+        _ => whose(sent),
+    });
+    assert_eq!(machine.run(today).code, 0);
+    assert!(machine.config().profiles["clinic"].known);
 }
 
 #[test]

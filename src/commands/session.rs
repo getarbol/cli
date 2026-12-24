@@ -180,14 +180,14 @@ pub fn whoami(cx: &Context, key_from_pipe: bool, check: bool) -> Result<()> {
         Credential::ApiKey(key) => {
             let session = session(key)?;
             let organization = Organization::unnamed(session["organizationId"].as_str().unwrap_or("unknown"));
-            (login::described(cx, &caller.api, key, organization).0, Some(session))
+            (login::described(cx, &caller.api, key, &organization).unwrap_or(organization), Some(session))
         }
         Credential::Machine { id, secret } => {
             let endpoint = workos::token_endpoint(cx, &caller.api)?;
             let (access, organization) = workos::machine_token(cx, &endpoint, id, secret)?;
             let session = if check { Some(session(&access.token)?) } else { None };
             let organization = Organization::unnamed(&organization);
-            (login::described(cx, &caller.api, &access.token, organization).0, session)
+            (login::described(cx, &caller.api, &access.token, &organization).unwrap_or(organization), session)
         }
     };
     let permissions = session.map(|mut session| session["permissions"].take());

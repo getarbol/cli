@@ -162,7 +162,9 @@ fn enter(cx: &Context, name: &str, profile: &Profile, insecure: bool) -> Result<
     let vault = Vault::new(cx, insecure);
     match login::token(cx, &vault, name, profile, false) {
         Ok(token) if !profile.known => {
-            Ok(Profile { organization: login::learn(cx, name, profile, &token)?, ..profile.clone() })
+            let organization = login::learn(cx, name, profile, &token);
+            let organization = organization.unwrap_or_else(|_| profile.organization.clone());
+            Ok(Profile { organization, ..profile.clone() })
         }
         Err(failure) if failure.reason == Reason::LoginRequired => {
             let person = matches!(profile.identity, Identity::Person { .. });

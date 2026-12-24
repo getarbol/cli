@@ -390,7 +390,7 @@ pub fn connected(cx: &Context, failure: Box<Failure>) -> Box<Failure> {
     }
 }
 
-fn unauthorized(caller: &Caller) -> Box<Failure> {
+pub fn unauthorized(caller: &Caller) -> Box<Failure> {
     let failure = match caller.is_person() {
         true => Failure::new(Reason::LoginRequired, "The API refused the session."),
         false => Failure::new(Reason::InvalidCredential, "The API refused the credential.")

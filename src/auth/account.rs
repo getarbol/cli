@@ -13,7 +13,7 @@ use super::{
     workos::{self, Wanted},
 };
 use crate::{
-    api::{call::peek, files},
+    api::{call::unauthorized, files},
     failure::{Failure, Next, Reason, Result},
     terminal::{
         context::Context,
@@ -127,18 +127,19 @@ impl Caller {
         }
     }
 
-    /// Its organization's time zone, asked of the API when nobody has.
-    pub fn ask_zone(&self, cx: &Context, config: &Config) -> Option<TimeZone> {
+    /// Its organization's time zone, asked of the API when nobody has. None is one that it may not read or has not set.
+    pub fn ask_zone(&self, cx: &Context, config: &Config) -> Result<Option<TimeZone>> {
         if self.account().is_some() && !self.is_new() {
-            return self.zone();
+            return Ok(self.zone());
         }
-        let token = self.token(cx, config, false).ok()?;
-        match self.account() {
-            Some(account) => zone(&login::learn(cx, &account.name, &account.profile, &token).ok()?),
-            None => {
-                let (_, organization) = peek(cx, &self.api, "raiz organization get", &token).ok()?;
-                TimeZone::get(organization["timeZone"].as_str()?).ok()
-            }
+        let token = self.token(cx, config, false)?;
+        let organization = match self.account() {
+            Some(account) => login::learn(cx, &account.name, &account.profile, &token),
+            None => login::described(cx, &self.api, &token, &Organization::unnamed("")),
+        };
+        match organization {
+            Err(failure) if failure.reason == Reason::InvalidCredential => Err(unauthorized(self)),
+            organization => Ok(zone(&organization?)),
         }
     }
 
