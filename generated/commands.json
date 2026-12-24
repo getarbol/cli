@@ -15300,6 +15300,207 @@
       "$ref": "#/components/schemas/ColmedicaLookupAuthorizationsResult"
     }
   },
+  "integrations colmedica authorizations exams lookup": {
+    "operation": "integrations.colmedica.lookupExaminationAuthorizations",
+    "title": "Look up Colmédica examination authorizations",
+    "description": "Use exactly one search mode. For user supply --document-type and --document-number, for contract supply --contract-number, and for authorization supply office and --authorization-number. A support referral is inconclusive.",
+    "method": "POST",
+    "path": "/v1/integrations/colmedica/authorizations/exams/lookup",
+    "pathFields": [],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": "authorizations",
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "colmedica:authorizations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "mode",
+        "at": "/mode",
+        "flag": "mode",
+        "kind": "string",
+        "required": true,
+        "description": "",
+        "choices": [
+          "user",
+          "contract",
+          "authorization"
+        ]
+      },
+      {
+        "name": "documentType",
+        "at": "/documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": false,
+        "description": "AS = Adulto Sin Identificacion, CC = Cedula de Ciudadania, CE = Cedula de Extranjeria, CN = Certificado de Nacido Vivo, CO = Código, MS = Menor Sin Identificacion, IN = N.I.T. Natural, NU = Numero Unico de Identificacion, PA = Pasaporte, PD = Pasaporte Diplomatico, PC = PEP – TUTOR, PE = Permanencia Especial, PT = Permiso Protección Temporal, RU = Reg. Unico de Contribuyentes, RC = Registro Civil, RM = Registro Medico, SC = Salvoconducto De Permanencia, TE = Tarjeta de Extranjeria, TI = Tarjeta Identidad",
+        "choices": [
+          "AS",
+          "CC",
+          "CE",
+          "CN",
+          "CO",
+          "MS",
+          "IN",
+          "NU",
+          "PA",
+          "PD",
+          "PC",
+          "PE",
+          "PT",
+          "RU",
+          "RC",
+          "RM",
+          "SC",
+          "TE",
+          "TI"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "at": "/documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "contractNumber",
+        "at": "/contractNumber",
+        "flag": "contract-number",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "office",
+        "at": "/office",
+        "flag": "office",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "authorizationNumber",
+        "at": "/authorizationNumber",
+        "flag": "authorization-number",
+        "kind": "string",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
+        "from": [
+          "integrations",
+          "list"
+        ]
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "mode"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "title": "Search by",
+          "type": "string",
+          "enum": [
+            "user",
+            "contract",
+            "authorization"
+          ]
+        },
+        "documentType": {
+          "title": "Document type",
+          "description": "AS = Adulto Sin Identificacion, CC = Cedula de Ciudadania, CE = Cedula de Extranjeria, CN = Certificado de Nacido Vivo, CO = Código, MS = Menor Sin Identificacion, IN = N.I.T. Natural, NU = Numero Unico de Identificacion, PA = Pasaporte, PD = Pasaporte Diplomatico, PC = PEP – TUTOR, PE = Permanencia Especial, PT = Permiso Protección Temporal, RU = Reg. Unico de Contribuyentes, RC = Registro Civil, RM = Registro Medico, SC = Salvoconducto De Permanencia, TE = Tarjeta de Extranjeria, TI = Tarjeta Identidad",
+          "type": "string",
+          "enum": [
+            "AS",
+            "CC",
+            "CE",
+            "CN",
+            "CO",
+            "MS",
+            "IN",
+            "NU",
+            "PA",
+            "PD",
+            "PC",
+            "PE",
+            "PT",
+            "RU",
+            "RC",
+            "RM",
+            "SC",
+            "TE",
+            "TI"
+          ]
+        },
+        "documentNumber": {
+          "type": "string",
+          "title": "Document number",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*$"
+        },
+        "contractNumber": {
+          "type": "string",
+          "title": "Contract number",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*$"
+        },
+        "office": {
+          "type": "string",
+          "title": "Issuing office",
+          "pattern": "^[0-9]{1,3}$"
+        },
+        "authorizationNumber": {
+          "type": "string",
+          "title": "Authorization number",
+          "pattern": "^[0-9]{1,10}$"
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z_]{1,64}$",
+          "title": "Account",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ]
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/ColmedicaLookupExaminationAuthorizationsResult"
+    }
+  },
   "integrations colmedica plans lookup": {
     "operation": "integrations.colmedica.lookupPlans",
     "title": "Look up Colmédica laboratory plans by document",

@@ -49212,6 +49212,243 @@
       }
     ]
   },
+  "ColmedicaLookupExaminationAuthorizationsBody": {
+    "type": "object",
+    "required": [
+      "mode"
+    ],
+    "properties": {
+      "mode": {
+        "title": "Search by",
+        "type": "string",
+        "enum": [
+          "user",
+          "contract",
+          "authorization"
+        ]
+      },
+      "documentType": {
+        "title": "Document type",
+        "description": "AS = Adulto Sin Identificacion, CC = Cedula de Ciudadania, CE = Cedula de Extranjeria, CN = Certificado de Nacido Vivo, CO = Código, MS = Menor Sin Identificacion, IN = N.I.T. Natural, NU = Numero Unico de Identificacion, PA = Pasaporte, PD = Pasaporte Diplomatico, PC = PEP – TUTOR, PE = Permanencia Especial, PT = Permiso Protección Temporal, RU = Reg. Unico de Contribuyentes, RC = Registro Civil, RM = Registro Medico, SC = Salvoconducto De Permanencia, TE = Tarjeta de Extranjeria, TI = Tarjeta Identidad",
+        "type": "string",
+        "enum": [
+          "AS",
+          "CC",
+          "CE",
+          "CN",
+          "CO",
+          "MS",
+          "IN",
+          "NU",
+          "PA",
+          "PD",
+          "PC",
+          "PE",
+          "PT",
+          "RU",
+          "RC",
+          "RM",
+          "SC",
+          "TE",
+          "TI"
+        ]
+      },
+      "documentNumber": {
+        "type": "string",
+        "title": "Document number",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*$"
+      },
+      "contractNumber": {
+        "type": "string",
+        "title": "Contract number",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*$"
+      },
+      "office": {
+        "type": "string",
+        "title": "Issuing office",
+        "pattern": "^[0-9]{1,3}$"
+      },
+      "authorizationNumber": {
+        "type": "string",
+        "title": "Authorization number",
+        "pattern": "^[0-9]{1,10}$"
+      },
+      "connectionId": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z_]{1,64}$",
+        "title": "Account",
+        "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ColmedicaLookupExaminationAuthorizationsResult": {
+    "type": "object",
+    "required": [
+      "authorizations",
+      "source",
+      "checkedAt",
+      "authorizationType"
+    ],
+    "properties": {
+      "authorizations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "office",
+            "authorizationNumber",
+            "documentType",
+            "documentNumber",
+            "contractNumber",
+            "patientName",
+            "reportedFields"
+          ],
+          "properties": {
+            "office": {
+              "type": "string",
+              "title": "Issuing office"
+            },
+            "authorizationNumber": {
+              "type": "string",
+              "title": "Examination authorization number"
+            },
+            "documentType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Document type",
+              "description": "The document type of the patient, as the portal writes it. Null when the portal leaves it blank or gives its column a title this service does not recognize; reportedFields has the column either way."
+            },
+            "documentNumber": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Document number",
+              "description": "The document of the patient, as the portal writes it. Null when the portal leaves it blank or gives its column a title this service does not recognize; reportedFields has the column either way."
+            },
+            "contractNumber": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Contract number",
+              "description": "The contract of the patient, as the portal writes it. Null when the portal leaves it blank or gives its column a title this service does not recognize; reportedFields has the column either way."
+            },
+            "patientName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient name",
+              "description": "The name the portal shows for the patient. Null when the portal leaves it blank or gives its column a title this service does not recognize; reportedFields has the column either way."
+            },
+            "reportedFields": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "value"
+                ],
+                "properties": {
+                  "label": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Column title",
+                    "description": "The portal's title of the column. Null when it has none."
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Text shown",
+                    "description": "The text of the cell. Null when the portal leaves it blank."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "title": "Every column of the line",
+              "description": "All the columns the portal shows for this line, in its order and under its own titles, including the ones that also have a field of their own here.",
+              "minItems": 2
+            }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "title": "Matching examination authorizations",
+        "description": "One entry for each line of the portal. An authorization shows once for each line that differs in any column."
+      },
+      "source": {
+        "type": "string",
+        "const": "provider"
+      },
+      "checkedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "authorizationType": {
+        "type": "string",
+        "const": "examination"
+      }
+    },
+    "additionalProperties": false
+  },
+  "ColmedicaProviderAssistanceRequiredProblem": {
+    "description": "Colmédica could not display the authorization. Contact provider support.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/colmedica/provider-assistance-required"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "PROVIDER_ASSISTANCE_REQUIRED"
+          }
+        }
+      }
+    ]
+  },
   "ColmedicaLookupPlansBody": {
     "type": "object",
     "required": [
