@@ -2,7 +2,7 @@
   "agenda waitlist join": {
     "operation": "agenda.addAgentWaitlistEntry",
     "title": "Add a patient to the waiting list",
-    "description": "Put a patient on the clinic's waiting list for the team to act on, only with the person's consent. Use reason 'payer_review' instead of booking when the patient's payer (EPS) has bookingPolicy 'staff_only' in get_intake_settings (`arbol agenda appointments create` refuses them): the team coordinates with the doctor and books it. Use reason 'priority' right after `arbol agenda appointments create` when the patient asked for a priority (urgent) appointment: pass that appointment's id as --appointment so the team can bring it forward. For agent calls, the platform supplies --conversation-url from the invoking conversation; omit that field. Direct callers may supply the referring conversation link so the team can reopen it. Pass the patient's name, --patient-document-number and --patient-document-type, phone, --service and the payer as the patient said it. Use --resource-name for the requested professional when the Agenda id is unknown. It resolves a unique active agenda for --service. If using --resource, copy agendas[].id from bookingOfferings.list verbatim; its top-level id identifies an offering. Never rewrite a prefix. Search the catalog with a short clinical term, such as neurología, then select the exact --service. A WAITLIST_SERVICE_UNAVAILABLE, WAITLIST_RESOURCE_UNAVAILABLE or WAITLIST_RESOURCE_AMBIGUOUS refusal changes no waiting-list entry: correct the reference and retry using the existing consent. For a professional documented in the provider system but absent from Agenda, retain the restriction explicitly in note, omit --resource-name and use resourceId:null on the same manual request. This is a manual preference for the team, never permission to offer any other doctor. If the person accepts several named professionals, preserve their names and the complete time window in note rather than inventing one resource ID. Calling again for the same patient, service and reason returns the same open entry. Only a request from the same verified Raíz conversation may reconcile manual and priority as one entry; payer_review stays separate. A consented reason priority request from the same verified Raíz conversation promotes a manual entry created in that same native conversation in place to priority urgent, preserving its ID, open status and queue date. For an Agenda booking include its verified --appointment; for an external booking omit that ID and retain the verified booking in note. Historical entries, another conversation and explicit desk priority decisions are preserved; inspect the returned priority and never claim an upgrade unless it is urgent. A later manual join never lowers or duplicates that priority request. Supplied consented preferences, note, payer, conversation and appointment association can be reconciled; omit unchanged fields to retain them. A supplied confirmed phone replaces the patient contact phone; omitted or null phone preserves it. Omitted fields preserve their values; resourceId:null clears the Agenda resource filter, but never clears a named-professional restriction recorded in note. When supplying preferences, send the complete consented date/time window; null fields clear those limits. Identical repeats do not change the version. Staff status, explicit desk priority and original queue position are preserved. A closed entry is not reopened. This registers a waiting-list request, never an appointment. Then tell the patient the clinic's team will contact them.",
+    "description": "Put a patient on the clinic's waiting list for the team to act on, only with the person's consent. Use reason 'payer_review' instead of booking when the patient's payer (EPS) has bookingPolicy 'staff_only' in `arbol agenda booking-requirements get` (`arbol agenda bookings book` refuses them): the team coordinates with the doctor and books it. Use reason 'priority' right after `arbol agenda bookings book` when the patient asked for a priority (urgent) appointment: pass that appointment's id as --appointment so the team can bring it forward. For agent calls, the platform supplies --conversation-url from the invoking conversation; omit that field. Direct callers may supply the referring conversation link so the team can reopen it. Pass the patient's name, --patient-document-number and --patient-document-type, phone, --service and the payer as the patient said it. Use --resource-name for the requested professional when the Agenda id is unknown. It resolves a unique active agenda for --service. If using --resource, copy agendas[].id from `arbol agenda booking-offerings search` verbatim; its top-level id identifies an offering. Never rewrite a prefix. Search the catalog with a short clinical term, such as neurología, then select the exact --service. A WAITLIST_SERVICE_UNAVAILABLE, WAITLIST_RESOURCE_UNAVAILABLE or WAITLIST_RESOURCE_AMBIGUOUS refusal changes no waiting-list entry: correct the reference and retry using the existing consent. For a professional documented in the provider system but absent from Agenda, retain the restriction explicitly in note, omit --resource-name and use resourceId:null on the same manual request. This is a manual preference for the team, never permission to offer any other doctor. If the person accepts several named professionals, preserve their names and the complete time window in note rather than inventing one resource ID. Calling again for the same patient, service and reason returns the same open entry. Only a request from the same verified Raíz conversation may reconcile manual and priority as one entry; payer_review stays separate. A consented reason priority request from the same verified Raíz conversation promotes a manual entry created in that same native conversation in place to priority urgent, preserving its ID, open status and queue date. For an Agenda booking include its verified --appointment; for an external booking omit that ID and retain the verified booking in note. Historical entries, another conversation and explicit desk priority decisions are preserved; inspect the returned priority and never claim an upgrade unless it is urgent. A later manual join never lowers or duplicates that priority request. Supplied consented preferences, note, payer, conversation and appointment association can be reconciled; omit unchanged fields to retain them. A supplied confirmed phone replaces the patient contact phone; omitted or null phone preserves it. Omitted fields preserve their values; resourceId:null clears the Agenda resource filter, but never clears a named-professional restriction recorded in note. When supplying preferences, send the complete consented date/time window; null fields clear those limits. Identical repeats do not change the version. Staff status, explicit desk priority and original queue position are preserved. A closed entry is not reopened. This registers a waiting-list request, never an appointment. Then tell the patient the clinic's team will contact them.",
     "method": "POST",
     "path": "/v1/agenda/waitlist/join",
     "pathFields": [],
@@ -170,7 +170,7 @@
         "flag": "resource",
         "kind": "string",
         "required": false,
-        "description": "One professional or agenda: copy agendas[].id from bookingOfferings.list, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
+        "description": "One professional or agenda: copy agendas[].id from `arbol agenda booking-offerings search`, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
         "nullable": true,
         "from": [
           "agenda",
@@ -401,7 +401,7 @@
               "type": "null"
             }
           ],
-          "description": "One professional or agenda: copy agendas[].id from bookingOfferings.list, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note."
+          "description": "One professional or agenda: copy agendas[].id from searchBookableOfferings, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note."
         },
         "serviceId": {
           "type": "string",
@@ -439,7 +439,7 @@
   "agenda bookings book": {
     "operation": "agenda.bookAgentAppointment",
     "title": "Book appointment",
-    "description": "Book one slot only after the person explicitly confirms it. Pass the exact --slot-token returned by find_availability, the patient's name, --patient-document-number and --patient-document-type (one of the organization's documentTypes codes; the first one when omitted), and the intake the organization requires (call get_intake_settings first). When the service has an age rule (eligibility in `arbol agenda offerings list`), ask the patient's date of birth and pass --patient-birth-date; never infer age from a name or document type. The booking also creates or updates the patient's record. It answers with guidance to tell the patient and slip: a link, valid for an hour, to the appointment's printable slip PDF (with the service's indications) to send them as a file.",
+    "description": "Book one slot only after the person explicitly confirms it. Pass the exact --slot-token returned by `arbol agenda booking-slots find`, the patient's name, --patient-document-number and --patient-document-type (one of the organization's documentTypes codes; the first one when omitted), and the intake the organization requires (call `arbol agenda booking-requirements get` first). When the service has an age rule (eligibility in `arbol agenda booking-offerings search`), ask the patient's date of birth and pass --patient-birth-date; never infer age from a name or document type. The booking also creates or updates the patient's record. It answers with guidance to tell the patient and slip: a link, valid for an hour, to the appointment's printable slip PDF (with the service's indications) to send them as a file.",
     "method": "POST",
     "path": "/v1/agenda/bookings",
     "pathFields": [],
@@ -890,7 +890,7 @@
   "agenda appointments create": {
     "operation": "agenda.createAppointment",
     "title": "Create appointment",
-    "description": "Book an admitted slot or convert an active hold, preserving request-key idempotency and serialized capacity checks.",
+    "description": "Book an appointment at the desk, for a person who is signed in. An agent or an application books with `arbol agenda bookings book`, which also checks the service's ages and whether only the clinic's team books that payer. Pass the --slot-token of a free time or the --hold of an active hold. A time that is no longer free is refused, and an --idempotency-key already used returns the appointment it created.",
     "method": "POST",
     "path": "/v1/agenda/appointments",
     "pathFields": [],
@@ -1100,127 +1100,264 @@
       [
         {
           "flag": "idempotency-key"
+        },
+        {
+          "flag": "slot-token"
+        }
+      ],
+      [
+        {
+          "flag": "hold"
+        },
+        {
+          "flag": "idempotency-key"
         }
       ]
     ],
     "inputSchema": {
-      "type": "object",
-      "properties": {
-        "bookingChannel": {
-          "type": "string",
-          "description": "Booking source recorded on the appointment; null when no channel was recorded."
-        },
-        "contactId": {
-          "anyOf": [
-            {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "bookingChannel": {
               "type": "string",
-              "description": "Opaque Arbol contact reference associated with this booking; Scheduling does not resolve it.",
-              "pattern": "^cnt_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+              "description": "Booking source recorded on the appointment; null when no channel was recorded."
             },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "External contact reference associated with this booking; null when it has no external contact."
-        },
-        "holdId": {
-          "type": "string",
-          "pattern": "^hld_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-          "description": "Existing unexpired capacity hold to convert; provide holdId or a freshly returned signed slot token."
-        },
-        "idempotencyKey": {
-          "type": "string",
-          "description": "Stable key for this booking attempt, unique within the verified organization. Reusing it returns the original appointment."
-        },
-        "intake": {
-          "anyOf": [
-            {
-              "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Appointment-specific contact, payer, authorization and custom-field values; null when no intake was recorded."
-        },
-        "patient": {
-          "anyOf": [
-            {
-              "type": "object",
-              "required": [
-                "documentNumber",
-                "name"
-              ],
-              "properties": {
-                "documentNumber": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "description": "Patient document number as typed (\"12.345.678\"), stored normalized; null when the patient has none. Identity combines its type and number."
-                },
-                "documentType": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased."
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "default": null,
-                  "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
-                },
-                "name": {
+            "contactId": {
+              "anyOf": [
+                {
                   "type": "string",
-                  "description": "Patient display name with surrounding whitespace removed."
+                  "description": "Opaque Arbol contact reference associated with this booking; Scheduling does not resolve it.",
+                  "pattern": "^cnt_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "type": "null"
                 }
-              },
-              "description": "Name and document identifying the patient requesting the appointment.",
-              "additionalProperties": false
+              ],
+              "description": "External contact reference associated with this booking; null when it has no external contact."
             },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Patient identity copied into the booking; null when no patient identity was supplied."
-        },
-        "patientBirthDate": {
-          "type": "string",
-          "format": "date",
-          "description": "Patient-supplied date of birth (YYYY-MM-DD), stored on the record and checked against service age eligibility."
-        },
-        "patientId": {
-          "type": "string",
-          "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-          "description": "The registered patient the desk picked. The typed document still decides who it is; this record only gains that document when it had none."
-        },
-        "slotToken": {
-          "type": "string",
-          "description": "Opaque signed token for one exact available slot. Use the returned token unchanged after the patient confirms that time.",
-          "minLength": 20
-        },
-        "title": {
-          "anyOf": [
-            {
-              "type": "string"
+            "holdId": {
+              "type": "string",
+              "pattern": "^hld_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": "Existing unexpired capacity hold to convert; provide holdId or a freshly returned signed slot token."
             },
-            {
-              "type": "null"
+            "idempotencyKey": {
+              "type": "string",
+              "description": "Stable key for this booking attempt, unique within the verified organization. Reusing it returns the original appointment."
+            },
+            "intake": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Appointment-specific contact, payer, authorization and custom-field values; null when no intake was recorded."
+            },
+            "patient": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "documentNumber",
+                    "name"
+                  ],
+                  "properties": {
+                    "documentNumber": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Patient document number as typed (\"12.345.678\"), stored normalized; null when the patient has none. Identity combines its type and number."
+                    },
+                    "documentType": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Patient display name with surrounding whitespace removed."
+                    }
+                  },
+                  "description": "Name and document identifying the patient requesting the appointment.",
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Patient identity copied into the booking; null when no patient identity was supplied."
+            },
+            "patientBirthDate": {
+              "type": "string",
+              "format": "date",
+              "description": "Patient-supplied date of birth (YYYY-MM-DD), stored on the record and checked against service age eligibility."
+            },
+            "patientId": {
+              "type": "string",
+              "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": "The registered patient the desk picked. The typed document still decides who it is; this record only gains that document when it had none."
+            },
+            "slotToken": {
+              "type": "string",
+              "description": "Opaque signed token for one exact available slot. Use the returned token unchanged after the patient confirms that time.",
+              "minLength": 20
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Desk-authored appointment title; null permits the service name to supply the display title."
             }
-          ],
-          "description": "Desk-authored appointment title; null permits the service name to supply the display title."
+          },
+          "additionalProperties": false,
+          "required": [
+            "idempotencyKey",
+            "slotToken"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "bookingChannel": {
+              "type": "string",
+              "description": "Booking source recorded on the appointment; null when no channel was recorded."
+            },
+            "contactId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Opaque Arbol contact reference associated with this booking; Scheduling does not resolve it.",
+                  "pattern": "^cnt_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "External contact reference associated with this booking; null when it has no external contact."
+            },
+            "holdId": {
+              "type": "string",
+              "pattern": "^hld_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": "Existing unexpired capacity hold to convert; provide holdId or a freshly returned signed slot token."
+            },
+            "idempotencyKey": {
+              "type": "string",
+              "description": "Stable key for this booking attempt, unique within the verified organization. Reusing it returns the original appointment."
+            },
+            "intake": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Appointment-specific contact, payer, authorization and custom-field values; null when no intake was recorded."
+            },
+            "patient": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "documentNumber",
+                    "name"
+                  ],
+                  "properties": {
+                    "documentNumber": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Patient document number as typed (\"12.345.678\"), stored normalized; null when the patient has none. Identity combines its type and number."
+                    },
+                    "documentType": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Patient display name with surrounding whitespace removed."
+                    }
+                  },
+                  "description": "Name and document identifying the patient requesting the appointment.",
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Patient identity copied into the booking; null when no patient identity was supplied."
+            },
+            "patientBirthDate": {
+              "type": "string",
+              "format": "date",
+              "description": "Patient-supplied date of birth (YYYY-MM-DD), stored on the record and checked against service age eligibility."
+            },
+            "patientId": {
+              "type": "string",
+              "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+              "description": "The registered patient the desk picked. The typed document still decides who it is; this record only gains that document when it had none."
+            },
+            "slotToken": {
+              "type": "string",
+              "description": "Opaque signed token for one exact available slot. Use the returned token unchanged after the patient confirms that time.",
+              "minLength": 20
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Desk-authored appointment title; null permits the service name to supply the display title."
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "idempotencyKey",
+            "holdId"
+          ]
         }
-      },
-      "additionalProperties": false,
-      "required": [
-        "idempotencyKey"
       ]
     },
     "resultSchema": {
@@ -1863,8 +2000,8 @@
         "at": "/timezone",
         "flag": "timezone",
         "kind": "string",
-        "required": true,
-        "description": "IANA timezone used to interpret the record’s local dates and time bands."
+        "required": false,
+        "description": "Not needed: a rule’s dates and hours are read in its agenda’s timezone. Another one sent here is ignored, and the rule returned says the agenda’s."
       },
       {
         "name": "weekdays",
@@ -1899,9 +2036,6 @@
         },
         {
           "flag": "resource"
-        },
-        {
-          "flag": "timezone"
         },
         {
           "flag": "from"
@@ -1970,7 +2104,7 @@
         },
         "timezone": {
           "type": "string",
-          "description": "IANA timezone used to interpret the record’s local dates and time bands."
+          "description": "Not needed: a rule’s dates and hours are read in its agenda’s timezone. Another one sent here is ignored, and the rule returned says the agenda’s."
         },
         "weekdays": {
           "type": "array",
@@ -1998,7 +2132,6 @@
       "required": [
         "kind",
         "resourceId",
-        "timezone",
         "from",
         "to"
       ]
@@ -2329,7 +2462,7 @@
         "flag": "resource",
         "kind": "string",
         "required": false,
-        "description": "One professional or agenda: copy agendas[].id from bookingOfferings.list, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
+        "description": "One professional or agenda: copy agendas[].id from `arbol agenda booking-offerings search`, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
         "nullable": true,
         "from": [
           "agenda",
@@ -2565,7 +2698,7 @@
               "type": "null"
             }
           ],
-          "description": "One professional or agenda: copy agendas[].id from bookingOfferings.list, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
+          "description": "One professional or agenda: copy agendas[].id from searchBookableOfferings, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
           "default": null
         },
         "resourceName": {
@@ -2843,7 +2976,7 @@
   "agenda nearest-booking-slots find": {
     "operation": "agenda.findNearestBookableSlots",
     "title": "Find the first available times for a service",
-    "description": "Find the truly nearest bookable times for one service, in ONE call, across every professional, room or equipment that offers it (up to 50 agendas). Leave days out: the search then reaches as far as the service can be booked (its booking horizon, up to a year) and stops at the first `limit` slots, so an opening months away is found at once. Do not page week by week. An empty data list means there is no opening within that reach (searchedUntil says how far it looked); offer the waitlist instead. Pass days only to look at a shorter stretch. group 'time' (default) returns the earliest slots overall, a page at a time: pageInfo.nextCursor reads the slots after these, and pageInfo.previousCursor with direction backward the ones before; group 'offering' returns each agenda's first slots as one page. Use limit 1–3 to quote the nearest time. Each slotToken books with `arbol agenda appointments create`.",
+    "description": "Find the truly nearest bookable times for one service, in ONE call, across every professional, room or equipment that offers it (up to 50 agendas). Leave days out: the search then reaches as far as the service can be booked (its booking horizon, up to a year) and stops at the first `limit` slots, so an opening months away is found at once. Do not page week by week. An empty data list means there is no opening within that reach (searchedUntil says how far it looked); offer the waitlist instead. Pass days only to look at a shorter stretch. group 'time' (default) returns the earliest slots overall, a page at a time: pageInfo.nextCursor reads the slots after these, and pageInfo.previousCursor with direction backward the ones before; group 'offering' returns each agenda's first slots as one page. Use limit 1–3 to quote the nearest time. Each slotToken books with `arbol agenda bookings book`.",
     "method": "GET",
     "path": "/v1/agenda/nearest-booking-slots",
     "pathFields": [],
@@ -3217,7 +3350,7 @@
   "agenda booking-requirements get": {
     "operation": "agenda.getAgentBookingRequirements",
     "title": "Get booking intake settings",
-    "description": "Get required/optional booking fields, document-type codes and active payers. Pass --payer-query when a document already identifies the payer (e.g. the health plan on an insurance card), to omit unrelated payers. Reuse clear patient data from the conversation or documents instead of asking it again; request only missing required or ambiguous values. Each payer includes attended sites and sitesNote: a nonempty sites list restricts which IPS/sede is served; an empty list means all its sites. Each payer also has bookingPolicy: 'staff_only' means only the clinic's team books its patients, so never book them; use add_to_waitlist with reason payer_review instead. An empty payer match does not establish coverage.",
+    "description": "Get required/optional booking fields, document-type codes and active payers. Pass --payer-query when a document already identifies the payer (e.g. the health plan on an insurance card), to omit unrelated payers. Reuse clear patient data from the conversation or documents instead of asking it again; request only missing required or ambiguous values. Each payer includes attended sites and sitesNote: a nonempty sites list restricts which IPS/sede is served; an empty list means all its sites. Each payer also has bookingPolicy: 'staff_only' means only the clinic's team books its patients, so never book them; use `arbol agenda waitlist join` with reason payer_review instead. An empty payer match does not establish coverage.",
     "method": "GET",
     "path": "/v1/agenda/booking-requirements",
     "pathFields": [],
@@ -3831,7 +3964,7 @@
   "agenda booking-locations list": {
     "operation": "agenda.listAgentLocations",
     "title": "List sites",
-    "description": "List the organization's sites (sedes), a page at a time: follow pageInfo.nextCursor for more. Pass a site's id as locationId to find_first_available to search only its agendas.",
+    "description": "List the organization's sites (sedes), a page at a time: follow pageInfo.nextCursor for more. Pass a site's id as locationId to `arbol agenda nearest-booking-slots find` to search only its agendas.",
     "method": "GET",
     "path": "/v1/agenda/booking-locations",
     "pathFields": [],
@@ -5479,7 +5612,7 @@
   "agenda bookings reschedule": {
     "operation": "agenda.rescheduleAgentAppointment",
     "title": "Reschedule an appointment",
-    "description": "Move one appointment to a new time after the person confirms it. First find the new time with find_availability or find_first_available for the same service (another professional or room of that service is fine), then pass that --slot-token and the appointment as <appointment>. A slot of another service is refused: the appointment keeps its service.",
+    "description": "Move one appointment to a new time after the person confirms it. First find the new time with `arbol agenda booking-slots find` or `arbol agenda nearest-booking-slots find` for the same service (another professional or room of that service is fine), then pass that --slot-token and the appointment as <appointment>. A slot of another service is refused: the appointment keeps its service.",
     "method": "POST",
     "path": "/v1/agenda/bookings/{appointmentId}/reschedule",
     "pathFields": [
@@ -5608,7 +5741,7 @@
   "agenda appointments reschedule": {
     "operation": "agenda.rescheduleAppointment",
     "title": "Reschedule appointment",
-    "description": "Move an appointment to an admitted slot with version and capacity checks, then reconcile its notifications and provider events.",
+    "description": "Move an appointment at the desk, for a person who is signed in. An agent or an application moves it with `arbol agenda bookings reschedule`, which also keeps its service and checks whether only the clinic's team books that payer. Pass the --slot-token of the new time, and as --expected-version the version you last read: if the appointment changed since then, or the time is no longer free, nothing moves. Its reminders follow the new time.",
     "method": "POST",
     "path": "/v1/agenda/appointments/{appointmentId}/reschedule",
     "pathFields": [
@@ -6415,7 +6548,7 @@
   "agenda appointments change-status": {
     "operation": "agenda.updateAppointmentStatus",
     "title": "Change appointment status",
-    "description": "Apply an allowed appointment status transition using the expected version and record its attributed history.",
+    "description": "Change an appointment's status at the desk, for a person who is signed in. An agent or an application cancels with `arbol agenda bookings cancel`. Pass as --expected-version the version you last read: if the appointment changed since then, nothing changes. The appointment's history keeps who made the change.",
     "method": "POST",
     "path": "/v1/agenda/appointments/{appointmentId}/change-status",
     "pathFields": [
@@ -7094,7 +7227,7 @@
   "agenda schedule-rules update": {
     "operation": "agenda.updateScheduleRule",
     "title": "Update schedule rule",
-    "description": "Rewrite one of an agenda’s working rules, named by <schedule-rule>, with the version last read (--expected-version). A rule stays on its agenda.",
+    "description": "Change one of an agenda’s working rules, named by <schedule-rule>, with the version last read (--expected-version). A field left out stays as it is; null clears a date. A rule stays on its agenda.",
     "method": "PATCH",
     "path": "/v1/agenda/schedule-rules/{scheduleRuleId}",
     "pathFields": [
@@ -7176,11 +7309,19 @@
         "nullable": true
       },
       {
+        "name": "from",
+        "at": "/from",
+        "flag": "from",
+        "kind": "string",
+        "required": false,
+        "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
+      },
+      {
         "name": "kind",
         "at": "/kind",
         "flag": "kind",
         "kind": "string",
-        "required": true,
+        "required": false,
         "description": "Declared domain kind of this record or configuration element.",
         "choices": [
           "weekly",
@@ -7190,12 +7331,12 @@
         ]
       },
       {
-        "name": "timezone",
-        "at": "/timezone",
-        "flag": "timezone",
+        "name": "to",
+        "at": "/to",
+        "flag": "to",
         "kind": "string",
-        "required": true,
-        "description": "IANA timezone used to interpret the record’s local dates and time bands."
+        "required": false,
+        "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
       },
       {
         "name": "weekdays",
@@ -7207,27 +7348,11 @@
         "of": "integer"
       },
       {
-        "name": "from",
-        "at": "/from",
-        "flag": "from",
-        "kind": "string",
-        "required": true,
-        "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
-      },
-      {
-        "name": "to",
-        "at": "/to",
-        "flag": "to",
-        "kind": "string",
-        "required": true,
-        "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
-      },
-      {
         "name": "expectedVersion",
         "at": "/expectedVersion",
         "flag": "expected-version",
         "kind": "integer",
-        "required": false,
+        "required": true,
         "description": "Version last read by the caller. The update fails if another writer has changed the rule since."
       },
       {
@@ -7242,21 +7367,20 @@
           "resources",
           "list"
         ]
+      },
+      {
+        "name": "timezone",
+        "at": "/timezone",
+        "flag": "timezone",
+        "kind": "string",
+        "required": false,
+        "description": "Not needed: a rule’s dates and hours are read in its agenda’s timezone. Another one sent here is ignored, and the rule returned says the agenda’s."
       }
     ],
     "needs": [
       [
         {
-          "flag": "kind"
-        },
-        {
-          "flag": "timezone"
-        },
-        {
-          "flag": "from"
-        },
-        {
-          "flag": "to"
+          "flag": "expected-version"
         }
       ]
     ],
@@ -7273,7 +7397,6 @@
               "type": "null"
             }
           ],
-          "default": null,
           "description": "Specific local calendar date for a dated band or closure; null for a weekly band."
         },
         "effectiveFrom": {
@@ -7286,7 +7409,6 @@
               "type": "null"
             }
           ],
-          "default": null,
           "description": "First local date on which this weekly band applies; null means no lower date bound."
         },
         "effectiveTo": {
@@ -7299,8 +7421,12 @@
               "type": "null"
             }
           ],
-          "default": null,
           "description": "Last local date on which this weekly band applies; null means no upper date bound."
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
         },
         "kind": {
           "description": "Declared domain kind of this record or configuration element.",
@@ -7312,9 +7438,10 @@
             "block"
           ]
         },
-        "timezone": {
+        "to": {
           "type": "string",
-          "description": "IANA timezone used to interpret the record’s local dates and time bands."
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
         },
         "weekdays": {
           "type": "array",
@@ -7324,18 +7451,7 @@
             "maximum": 6
           },
           "maxItems": 7,
-          "default": [],
           "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6."
-        },
-        "from": {
-          "type": "string",
-          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-          "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
-        },
-        "to": {
-          "type": "string",
-          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-          "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
         },
         "expectedVersion": {
           "type": "integer",
@@ -7347,6 +7463,10 @@
           "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
           "description": "The rule's agenda. A rule cannot move to another agenda."
         },
+        "timezone": {
+          "type": "string",
+          "description": "Not needed: a rule’s dates and hours are read in its agenda’s timezone. Another one sent here is ignored, and the rule returned says the agenda’s."
+        },
         "scheduleRuleId": {
           "type": "string",
           "pattern": "^sch_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
@@ -7355,10 +7475,7 @@
       },
       "additionalProperties": false,
       "required": [
-        "kind",
-        "timezone",
-        "from",
-        "to",
+        "expectedVersion",
         "scheduleRuleId"
       ]
     },
@@ -11039,7 +11156,7 @@
         "flag": "query",
         "kind": "string",
         "required": false,
-        "description": "Text found in the patient’s full name, or the start of their document number."
+        "description": "Words of the patient’s full name, in any order and with or without accents, or the start of their document number."
       },
       {
         "name": "patientId",
@@ -11095,7 +11212,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 80,
-          "description": "Text found in the patient’s full name, or the start of their document number."
+          "description": "Words of the patient’s full name, in any order and with or without accents, or the start of their document number."
         },
         "patientId": {
           "$ref": "#/components/schemas/AmatePatientId",
@@ -11232,7 +11349,7 @@
         "flag": "query",
         "kind": "string",
         "required": false,
-        "description": "Text found in the full name, or the start of the document number."
+        "description": "Words of the full name, in any order and with or without accents, or the start of the document number."
       },
       {
         "name": "documentType",
@@ -11358,7 +11475,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 80,
-          "description": "Text found in the full name, or the start of the document number."
+          "description": "Words of the full name, in any order and with or without accents, or the start of the document number."
         },
         "documentType": {
           "$ref": "#/components/schemas/AmateDocumentType",
@@ -14973,7 +15090,7 @@
     "question": true,
     "outcome": null,
     "inspect": null,
-    "items": "plans",
+    "items": null,
     "after": null,
     "confirmation": null,
     "hidden": false,
@@ -15137,6 +15254,18 @@
         "kind": "string",
         "required": true,
         "description": "Colombian cédula de ciudadanía (CC), digits only."
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
+        "from": [
+          "integrations",
+          "list"
+        ]
       }
     ],
     "needs": [
@@ -15154,6 +15283,12 @@
           "title": "Citizenship ID",
           "description": "Colombian cédula de ciudadanía (CC), digits only.",
           "pattern": "^[1-9][0-9]{0,9}$"
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z_]{1,64}$",
+          "title": "Account",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
         }
       },
       "additionalProperties": false,
@@ -15180,7 +15315,7 @@
     "question": true,
     "outcome": null,
     "inspect": null,
-    "items": "plans",
+    "items": null,
     "after": null,
     "confirmation": null,
     "hidden": false,
@@ -15230,6 +15365,18 @@
         "kind": "string",
         "required": true,
         "description": ""
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
+        "from": [
+          "integrations",
+          "list"
+        ]
       }
     ],
     "needs": [
@@ -15277,6 +15424,12 @@
           "minLength": 1,
           "maxLength": 15,
           "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*$"
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z_]{1,64}$",
+          "title": "Account",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
         }
       },
       "additionalProperties": false,
@@ -15672,7 +15825,7 @@
         "flag": "branch-office",
         "kind": "string",
         "required": false,
-        "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1."
+        "description": "Only the agendas of this branch, by its id in gMedic. Omit when unknown; one physical site never implies id 1."
       },
       {
         "name": "agendaId",
@@ -15680,7 +15833,7 @@
         "flag": "agenda",
         "kind": "string",
         "required": false,
-        "description": "The agenda id."
+        "description": "Only this agenda, by its id."
       },
       {
         "name": "serviceId",
@@ -15688,7 +15841,7 @@
         "flag": "service",
         "kind": "string",
         "required": false,
-        "description": "The service id."
+        "description": "Only the agendas that offer this service, by its id in gMedic."
       },
       {
         "name": "connectionId",
@@ -15696,7 +15849,7 @@
         "flag": "connection",
         "kind": "string",
         "required": false,
-        "description": "The connection id."
+        "description": "Leave it out: an organization has one gMedic account, which is always the one used. A request that names one is refused."
       }
     ],
     "needs": [
@@ -15728,22 +15881,22 @@
         "branchOfficeId": {
           "type": "string",
           "pattern": "^[1-9][0-9]{0,14}$",
-          "description": "Optional verified branch id returned by list_branch_offices. Omit when unknown; one physical site never implies id 1."
+          "description": "Only the agendas of this branch, by its id in gMedic. Omit when unknown; one physical site never implies id 1."
         },
         "agendaId": {
           "type": "string",
           "pattern": "^[1-9][0-9]{0,14}$",
-          "description": "The agenda id."
+          "description": "Only this agenda, by its id."
         },
         "serviceId": {
           "type": "string",
           "pattern": "^[1-9][0-9]{0,14}$",
-          "description": "The service id."
+          "description": "Only the agendas that offer this service, by its id in gMedic."
         },
         "connectionId": {
           "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "The connection id."
+          "description": "Leave it out: an organization has one gMedic account, which is always the one used. A request that names one is refused."
         }
       },
       "additionalProperties": false
@@ -15827,7 +15980,7 @@
         "flag": "agenda",
         "kind": "string",
         "required": false,
-        "description": "The agenda id.",
+        "description": "Only the appointments of this agenda, by its id in the list of agendas. A request needs at least one of --agenda, date, --appointment and --patient.",
         "from": [
           "integrations",
           "gmedic",
@@ -15841,7 +15994,7 @@
         "flag": "date",
         "kind": "string",
         "required": false,
-        "description": "The date."
+        "description": "Only the appointments of this day, as YYYYMMDD: 20261223 is 23 December 2026."
       },
       {
         "name": "appointmentId",
@@ -15849,7 +16002,7 @@
         "flag": "appointment",
         "kind": "string",
         "required": false,
-        "description": "The appointment id."
+        "description": "Only this appointment, by its id. It takes precedence over --patient."
       },
       {
         "name": "patientId",
@@ -15857,7 +16010,7 @@
         "flag": "patient",
         "kind": "string",
         "required": false,
-        "description": "The patient id."
+        "description": "Only the appointments of this patient, by their id in gMedic."
       },
       {
         "name": "pending",
@@ -15865,7 +16018,7 @@
         "flag": "pending",
         "kind": "boolean",
         "required": false,
-        "description": "The pending."
+        "description": "true: only the appointments after now that are SCHEDULED, CONFIRMED, DECLINED or CANCELED. The date is then ignored."
       },
       {
         "name": "connectionId",
@@ -15873,7 +16026,7 @@
         "flag": "connection",
         "kind": "string",
         "required": false,
-        "description": "The connection id."
+        "description": "Leave it out: an organization has one gMedic account, which is always the one used. A request that names one is refused."
       }
     ],
     "needs": [
@@ -15905,31 +16058,31 @@
         "agendaId": {
           "type": "string",
           "pattern": "^[1-9][0-9]{0,14}$",
-          "description": "The agenda id."
+          "description": "Only the appointments of this agenda, by its id in the list of agendas. A request needs at least one of agendaId, date, appointmentId and patientId."
         },
         "date": {
           "type": "string",
           "maxLength": 20000,
-          "description": "The date."
+          "description": "Only the appointments of this day, as YYYYMMDD: 20261223 is 23 December 2026."
         },
         "appointmentId": {
           "type": "string",
           "pattern": "^[1-9][0-9]{0,14}$",
-          "description": "The appointment id."
+          "description": "Only this appointment, by its id. It takes precedence over patientId."
         },
         "patientId": {
           "type": "string",
           "pattern": "^[1-9][0-9]{0,14}$",
-          "description": "The patient id."
+          "description": "Only the appointments of this patient, by their id in gMedic."
         },
         "pending": {
           "type": "boolean",
-          "description": "The pending."
+          "description": "true: only the appointments after now that are SCHEDULED, CONFIRMED, DECLINED or CANCELED. The date is then ignored."
         },
         "connectionId": {
           "type": "string",
           "pattern": "^con_[0-9A-Za-z]{26}$",
-          "description": "The connection id."
+          "description": "Leave it out: an organization has one gMedic account, which is always the one used. A request that names one is refused."
         }
       },
       "additionalProperties": false
@@ -16210,7 +16363,7 @@
   "integrations nueva-eps affiliations lookup": {
     "operation": "integrations.nueva-eps.lookupAffiliation",
     "title": "Look up member affiliation",
-    "description": "Read member affiliation and primary-provider warnings through the organization’s connected Nueva EPS account. Default: structured JSON. Set --agent-mode=true for concise Spanish text; fields selects top-level output properties. Request member explicitly for additional personal data and timings for measured durations. A provider failure is never an absent member; active affiliation never authorizes a procedure or confirms a clinic contract. No clinical writes are performed.",
+    "description": "Read everything Nueva EPS says about a member through the organization’s connected account: affiliation, regime (contributivo or subsidiado), category, primary provider and its warnings, and the member’s personal data. Default: structured JSON with every field. Set --agent-mode=true for concise Spanish text; fields selects top-level output properties. Request timings explicitly for measured durations. A provider failure is never an absent member; active affiliation never authorizes a procedure or confirms a clinic contract. No clinical writes are performed.",
     "method": "POST",
     "path": "/v1/integrations/nueva-eps/affiliations/lookup",
     "pathFields": [],
@@ -16296,7 +16449,7 @@
         "flag": "affiliation-fields",
         "kind": "list",
         "required": false,
-        "description": "Return only these top-level fields. member opts into additional personal data; timings opts into measured durations. Omit for the standard affiliation record. Agent text always retains affiliation and primary-provider warnings.",
+        "description": "Return only these top-level fields. Omit for the whole affiliation record, the personal data in member included; only timings, the measured durations, must be asked for. Agent text always retains affiliation and primary-provider warnings.",
         "of": "string",
         "choices": [
           "documentType",
@@ -16304,6 +16457,7 @@
           "affiliated",
           "callerIsPrimaryProvider",
           "status",
+          "regime",
           "kind",
           "category",
           "primaryProvider",
@@ -16380,6 +16534,7 @@
               "affiliated",
               "callerIsPrimaryProvider",
               "status",
+              "regime",
               "kind",
               "category",
               "primaryProvider",
@@ -16389,9 +16544,9 @@
             ]
           },
           "minItems": 1,
-          "maxItems": 11,
+          "maxItems": 12,
           "uniqueItems": true,
-          "description": "Return only these top-level fields. member opts into additional personal data; timings opts into measured durations. Omit for the standard affiliation record. Agent text always retains affiliation and primary-provider warnings."
+          "description": "Return only these top-level fields. Omit for the whole affiliation record, the personal data in member included; only timings, the measured durations, must be asked for. Agent text always retains affiliation and primary-provider warnings."
         },
         "includeTimings": {
           "type": "boolean",
@@ -16600,315 +16755,6 @@
     },
     "resultSchema": {
       "$ref": "#/components/schemas/OficlinicAppointmentCancellation"
-    }
-  },
-  "integrations oficlinic patients correct": {
-    "operation": "integrations.oficlinic.correctPatient",
-    "title": "Update a patient's contact details",
-    "description": "Update the contact details or birth date of one patient already registered in e-Oficlinic, found by document type and number as `arbol integrations oficlinic patients lookup` finds them: phone, other phone, e-mail, address with its municipality and zone, and birth date. Use only with the patient's or an authorized representative's explicit confirmation of the new details. Send only what changes, plus the patient's regime, affiliate type, salary range and, when required, relationship, which the provider's form re-saves on every edit: the same clinic-confirmed classification a booking uses. Names and the document are never changed. updated means a fresh read of the record shows every requested value; unchanged means the record already held them and nothing was sent. Repeating the identical request the same day is safe and never sends again: after OUTCOME_UNKNOWN it reads the record and answers updated only when the values are there; another day the record is read afresh and only an edit it does not show yet is sent. PATIENT_RECORD_INCOMPLETE means the saved record lacks a value the form requires: give a missing birth date, address or phone, or hand the change to staff. The edit branch is mapped from the provider's own screen and still needs its first live receipt.",
-    "method": "POST",
-    "path": "/v1/integrations/oficlinic/patients/correct",
-    "pathFields": [],
-    "query": {},
-    "headers": {},
-    "body": "json",
-    "download": false,
-    "effect": "write",
-    "question": false,
-    "outcome": "corrected",
-    "inspect": {
-      "command": [
-        "integrations",
-        "oficlinic",
-        "patients",
-        "list"
-      ],
-      "pathFields": [],
-      "options": [],
-      "resource": "patient",
-      "list": [
-        "integrations",
-        "oficlinic",
-        "patients",
-        "list"
-      ]
-    },
-    "items": null,
-    "after": null,
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "oficlinic:patients:write"
-      ],
-      "scopeMatch": "any"
-    },
-    "fields": [
-      {
-        "name": "documentType",
-        "at": "/documentType",
-        "flag": "document-type",
-        "kind": "string",
-        "required": true,
-        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (`arbol integrations oficlinic catalogs list` with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
-      },
-      {
-        "name": "documentNumber",
-        "at": "/documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "The document number, digits only."
-      },
-      {
-        "name": "birthDate",
-        "at": "/birthDate",
-        "flag": "birth-date",
-        "kind": "string",
-        "required": false,
-        "description": "The confirmed birth date in YYYY-MM-DD, when it changes or the record lacks it.",
-        "format": "date"
-      },
-      {
-        "name": "address",
-        "at": "/address",
-        "flag": "address",
-        "kind": "string",
-        "required": false,
-        "description": "The confirmed residence address, when it changes."
-      },
-      {
-        "name": "municipalityId",
-        "at": "/municipalityId",
-        "flag": "municipality",
-        "kind": "string",
-        "required": false,
-        "description": "The municipality code from the provider's catalog, when the patient now lives in another municipality."
-      },
-      {
-        "name": "zoneId",
-        "at": "/zoneId",
-        "flag": "zone",
-        "kind": "string",
-        "required": false,
-        "description": "The residence zone code from the provider's catalog, when it changes."
-      },
-      {
-        "name": "phone",
-        "at": "/phone",
-        "flag": "phone",
-        "kind": "string",
-        "required": false,
-        "description": "The confirmed contact phone, when it changes."
-      },
-      {
-        "name": "secondaryPhone",
-        "at": "/secondaryPhone",
-        "flag": "secondary-phone",
-        "kind": "string",
-        "required": false,
-        "description": "Another confirmed contact phone, when it changes or the record has none."
-      },
-      {
-        "name": "email",
-        "at": "/email",
-        "flag": "email",
-        "kind": "string",
-        "required": false,
-        "description": "The confirmed e-mail the patient uses, when it changes or the record has none."
-      },
-      {
-        "name": "regimeId",
-        "at": "/regimeId",
-        "flag": "regime",
-        "kind": "string",
-        "required": true,
-        "description": "The clinic-confirmed regime code."
-      },
-      {
-        "name": "affiliateTypeId",
-        "at": "/affiliateTypeId",
-        "flag": "affiliate-type",
-        "kind": "string",
-        "required": true,
-        "description": "The clinic-confirmed affiliate type code for this regime."
-      },
-      {
-        "name": "relationshipId",
-        "at": "/relationshipId",
-        "flag": "relationship",
-        "kind": "string",
-        "required": false,
-        "description": "The provider relationship code, required when the affiliate type is neither C nor N."
-      },
-      {
-        "name": "salaryRangeId",
-        "at": "/salaryRangeId",
-        "flag": "salary-range",
-        "kind": "string",
-        "required": true,
-        "description": "The clinic-confirmed salary range code for this regime."
-      },
-      {
-        "name": "confirm",
-        "at": "/confirm",
-        "flag": "confirm",
-        "kind": "boolean",
-        "required": true,
-        "description": "The authorized person confirmed the patient's identity and asked to save these details.",
-        "choices": [
-          true
-        ]
-      },
-      {
-        "name": "idempotencyKey",
-        "at": "/idempotencyKey",
-        "flag": "idempotency-key",
-        "kind": "string",
-        "required": false,
-        "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
-      },
-      {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      }
-    ],
-    "needs": [
-      [
-        {
-          "flag": "document-type"
-        },
-        {
-          "flag": "document-number"
-        },
-        {
-          "flag": "regime"
-        },
-        {
-          "flag": "affiliate-type"
-        },
-        {
-          "flag": "salary-range"
-        },
-        {
-          "flag": "confirm",
-          "value": true
-        }
-      ]
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "documentType": {
-          "type": "string",
-          "pattern": "^[A-Z]{2,3}$",
-          "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (listCatalog with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
-        },
-        "documentNumber": {
-          "type": "string",
-          "pattern": "^[0-9]{3,15}$",
-          "description": "The document number, digits only."
-        },
-        "birthDate": {
-          "type": "string",
-          "format": "date",
-          "description": "The confirmed birth date in YYYY-MM-DD, when it changes or the record lacks it."
-        },
-        "address": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 160,
-          "pattern": "^(?!\\s*$)[^\\u0000-\\u001f\\u007f¬]+$",
-          "description": "The confirmed residence address, when it changes."
-        },
-        "municipalityId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The municipality code from the provider's catalog, when the patient now lives in another municipality."
-        },
-        "zoneId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The residence zone code from the provider's catalog, when it changes."
-        },
-        "phone": {
-          "type": "string",
-          "pattern": "^\\+?[0-9]{7,15}$",
-          "description": "The confirmed contact phone, when it changes."
-        },
-        "secondaryPhone": {
-          "type": "string",
-          "pattern": "^\\+?[0-9]{7,15}$",
-          "description": "Another confirmed contact phone, when it changes or the record has none."
-        },
-        "email": {
-          "type": "string",
-          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
-          "maxLength": 120,
-          "description": "The confirmed e-mail the patient uses, when it changes or the record has none."
-        },
-        "regimeId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The clinic-confirmed regime code."
-        },
-        "affiliateTypeId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The clinic-confirmed affiliate type code for this regime."
-        },
-        "relationshipId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The provider relationship code, required when the affiliate type is neither C nor N."
-        },
-        "salaryRangeId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The clinic-confirmed salary range code for this regime."
-        },
-        "confirm": {
-          "type": "boolean",
-          "const": true,
-          "description": "The authorized person confirmed the patient's identity and asked to save these details."
-        },
-        "idempotencyKey": {
-          "type": "string",
-          "minLength": 8,
-          "maxLength": 64,
-          "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "Optional. Without it the service derives the key from the request itself, so repeating the identical request answers the recorded outcome and never writes again. A caller that retries with changed values can choose one key per intended write, such as a UUID; another request with it answers IDEMPOTENCY_KEY_REUSED."
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z_]{1,64}$",
-          "title": "Account",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "documentType",
-        "documentNumber",
-        "regimeId",
-        "affiliateTypeId",
-        "salaryRangeId",
-        "confirm"
-      ]
-    },
-    "resultSchema": {
-      "$ref": "#/components/schemas/OficlinicPatientUpdate"
     }
   },
   "integrations oficlinic appointments create": {
@@ -19503,155 +19349,6 @@
       "$ref": "#/components/schemas/OficlinicClinicalExportPage"
     }
   },
-  "integrations oficlinic clinical-histories list": {
-    "operation": "integrations.oficlinic.listClinicalHistories",
-    "title": "List clinical histories",
-    "description": "List one chart per registered patient. Optional inclusive from and to filter the evolutions by date of care in Colombia. An available chart can have no visits in the range. Follow pageInfo.nextCursor with the same filters and limit. Requires clinical export consent.",
-    "method": "GET",
-    "path": "/v1/integrations/oficlinic/clinical-histories",
-    "pathFields": [],
-    "query": {
-      "from": "string",
-      "to": "string",
-      "connectionId": "string",
-      "cursor": "string",
-      "direction": "string",
-      "limit": "integer"
-    },
-    "headers": {},
-    "body": null,
-    "download": false,
-    "effect": "read",
-    "question": true,
-    "outcome": null,
-    "inspect": null,
-    "items": "data",
-    "after": "cursor",
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "oficlinic:clinical-history:read"
-      ],
-      "scopeMatch": "any"
-    },
-    "fields": [
-      {
-        "name": "from",
-        "at": "/from",
-        "flag": "since",
-        "kind": "string",
-        "required": false,
-        "description": "Inclusive Colombian service date. This is not the modification date.",
-        "format": "date"
-      },
-      {
-        "name": "to",
-        "at": "/to",
-        "flag": "until",
-        "kind": "string",
-        "required": false,
-        "description": "Inclusive Colombian service date. This is not the modification date.",
-        "format": "date"
-      },
-      {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      },
-      {
-        "name": "cursor",
-        "at": "/cursor",
-        "flag": "next",
-        "kind": "string",
-        "required": false,
-        "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
-      },
-      {
-        "name": "direction",
-        "at": "/direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "at": "/limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 3; larger reads require another cursor.",
-        "default": 3
-      }
-    ],
-    "needs": [
-      []
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "from": {
-          "type": "string",
-          "format": "date",
-          "description": "Inclusive Colombian service date. This is not the modification date."
-        },
-        "to": {
-          "type": "string",
-          "format": "date",
-          "description": "Inclusive Colombian service date. This is not the modification date."
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z_]{1,64}$",
-          "title": "Account",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
-        },
-        "cursor": {
-          "type": "string",
-          "minLength": 4,
-          "maxLength": 192,
-          "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "An opaque cursor from a previous page's pageInfo.nextCursor or pageInfo.previousCursor."
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "default": "forward",
-          "type": "string",
-          "enum": [
-            "forward",
-            "backward"
-          ]
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 3,
-          "description": "Maximum items returned in one page. Defaults to 3; larger reads require another cursor.",
-          "default": 3
-        }
-      },
-      "additionalProperties": false
-    },
-    "resultSchema": {
-      "$ref": "#/components/schemas/OficlinicClinicalHistoryPage"
-    }
-  },
   "integrations oficlinic patients list": {
     "operation": "integrations.oficlinic.listPatients",
     "title": "List patients",
@@ -21909,263 +21606,6 @@
       "description": "A matching source document does not authenticate the bearer. A judicial statement describes pending matters as of its observation time."
     }
   },
-  "integrations salud-total notices count": {
-    "operation": "integrations.salud-total.countNotices",
-    "title": "Count IPS objection and devolution notices",
-    "description": "Read the IPS objection/devolution notification total from the billing connection. Returns only a count. Never opens or acknowledges a notification.",
-    "method": "GET",
-    "path": "/v1/integrations/salud-total/notices/count",
-    "pathFields": [],
-    "query": {
-      "connectionId": "string"
-    },
-    "headers": {},
-    "body": null,
-    "download": false,
-    "effect": "read",
-    "question": true,
-    "outcome": null,
-    "inspect": null,
-    "items": null,
-    "after": null,
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "salud-total:notices:read"
-      ],
-      "scopeMatch": "any"
-    },
-    "fields": [
-      {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      }
-    ],
-    "needs": [
-      []
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z_]{1,64}$",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
-        }
-      },
-      "additionalProperties": false
-    },
-    "resultSchema": {
-      "$ref": "#/components/schemas/SaludTotalCountNoticesResult"
-    }
-  },
-  "integrations salud-total authorizations document download": {
-    "operation": "integrations.salud-total.downloadAuthorizationDocument",
-    "title": "Download the authorization PDF",
-    "description": "Return a verified PDF for an authorization already observed in this active connection. The document is stored in its authorization object. Provider print registration and clinical utilization are never invoked.",
-    "method": "GET",
-    "path": "/v1/integrations/salud-total/authorizations/{authorizationId}/document",
-    "pathFields": [
-      {
-        "name": "authorizationId",
-        "label": "authorization",
-        "description": "Authorization ID from an observed report.",
-        "from": [
-          "integrations",
-          "salud-total",
-          "authorizations",
-          "list"
-        ]
-      }
-    ],
-    "query": {
-      "connectionId": "string"
-    },
-    "headers": {},
-    "body": null,
-    "download": true,
-    "effect": "read",
-    "question": true,
-    "outcome": null,
-    "inspect": null,
-    "items": null,
-    "after": null,
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "salud-total:authorizations:read"
-      ],
-      "scopeMatch": "any"
-    },
-    "fields": [
-      {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      }
-    ],
-    "needs": [
-      []
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "authorizationId": {
-          "type": "string",
-          "description": "Authorization ID from an observed report.",
-          "pattern": "^[1-9][0-9]{0,9}$"
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z_]{1,64}$",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
-        }
-      },
-      "required": [
-        "authorizationId"
-      ],
-      "additionalProperties": false
-    },
-    "resultSchema": null
-  },
-  "integrations salud-total authorizations list": {
-    "operation": "integrations.salud-total.listAuthorizations",
-    "title": "List stored authorizations",
-    "description": "Page the authorizations already observed for an active IPS connection. Each record retains its source timestamp. This does not refresh the provider. Follow pageInfo.nextCursor for all records.",
-    "method": "GET",
-    "path": "/v1/integrations/salud-total/authorizations",
-    "pathFields": [],
-    "query": {
-      "connectionId": "string",
-      "cursor": "string",
-      "direction": "string",
-      "limit": "integer"
-    },
-    "headers": {},
-    "body": null,
-    "download": false,
-    "effect": "read",
-    "question": true,
-    "outcome": null,
-    "inspect": null,
-    "items": "data",
-    "after": "cursor",
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "salud-total:authorizations:read"
-      ],
-      "scopeMatch": "any"
-    },
-    "fields": [
-      {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      },
-      {
-        "name": "cursor",
-        "at": "/cursor",
-        "flag": "next",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "at": "/direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "at": "/limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      }
-    ],
-    "needs": [
-      []
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z_]{1,64}$",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
-        },
-        "cursor": {
-          "type": "string",
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "default": "forward",
-          "type": "string",
-          "enum": [
-            "forward",
-            "backward"
-          ]
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "default": 25
-        }
-      },
-      "additionalProperties": false
-    },
-    "resultSchema": {
-      "$ref": "#/components/schemas/SaludTotalAuthorizationPage"
-    }
-  },
   "integrations salud-total affiliations lookup": {
     "operation": "integrations.salud-total.lookupAffiliation",
     "title": "Look up one member’s IPS affiliation",
@@ -23009,7 +22449,7 @@
     "question": true,
     "outcome": null,
     "inspect": null,
-    "items": null,
+    "items": "reportedFields",
     "after": null,
     "confirmation": null,
     "hidden": false,
@@ -23029,7 +22469,7 @@
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "Two-letter document type. Sisbén IV accepts CC, CE, TI and RC."
+        "description": "Two-letter document type. Sisbén IV accepts CC, CE, TI, RC, PA (passport), DE (foreign identity document), PE (special stay permit, PEP), PT (temporary protection permit, PPT), SC (safe-conduct) and PC (PEP Tutor)."
       },
       {
         "name": "documentNumber",
@@ -23057,11 +22497,11 @@
         "documentType": {
           "type": "string",
           "pattern": "^[A-Z]{2}$",
-          "description": "Two-letter document type. Sisbén IV accepts CC, CE, TI and RC."
+          "description": "Two-letter document type. Sisbén IV accepts CC, CE, TI, RC, PA (passport), DE (foreign identity document), PE (special stay permit, PEP), PT (temporary protection permit, PPT), SC (safe-conduct) and PC (PEP Tutor)."
         },
         "documentNumber": {
           "type": "string",
-          "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
+          "pattern": "^[A-Z0-9]{1,20}$",
           "description": "Document number as printed, including leading zeros."
         }
       },
@@ -23077,7 +22517,7 @@
   "integrations sura appointments book": {
     "operation": "integrations.sura.bookAppointment",
     "title": "Book an appointment",
-    "description": "Book one appointment at an exact moment for one patient: --starts-at, exactly as an option or the ready booking arguments answered it (or the former date and time). Only call it after the caller has confirmed the day, the hour and the service out loud. The moment must be one that find_availability just returned; the tool re-checks it against the live agenda and refuses if it was taken in the meantime. ok:true with booked:true means the appointment exists.",
+    "description": "Book one appointment at an exact moment for one patient: --starts-at, exactly as an option or the ready booking arguments answered it (or the former date and time). Only call it after the caller has confirmed the day, the hour and the service out loud. The moment must be one that `arbol integrations sura booking-options lookup` just returned; the tool re-checks it against the live agenda and refuses if it was taken in the meantime. ok:true with booked:true means the appointment exists.",
     "method": "POST",
     "path": "/v1/integrations/sura/appointments",
     "pathFields": [],
@@ -23179,7 +22619,7 @@
         "flag": "professional",
         "kind": "string",
         "required": false,
-        "description": "Doctor's name when the caller chose one. Pass the same value used in find_availability, so the hour booked is that doctor's.",
+        "description": "Doctor's name when the caller chose one. Pass the same value used in `arbol integrations sura booking-options lookup`, so the hour booked is that doctor's.",
         "nullable": true
       },
       {
@@ -23265,7 +22705,7 @@
               "type": "null"
             }
           ],
-          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+          "description": "The areaId listServices returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
         },
         "coveragePlan": {
           "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening.",
@@ -23333,11 +22773,11 @@
               "type": "null"
             }
           ],
-          "description": "Doctor's name when the caller chose one. Pass the same value used in find_availability, so the hour booked is that doctor's."
+          "description": "Doctor's name when the caller chose one. Pass the same value used in prepareAppointment, so the hour booked is that doctor's."
         },
         "serviceId": {
           "type": "string",
-          "description": "What the appointment is for: either an id from list_services or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
+          "description": "What the appointment is for: either an id from listServices or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
         },
         "startsAt": {
           "type": "string",
@@ -23626,70 +23066,6 @@
       "$ref": "#/components/schemas/SuraCancelAppointmentResult"
     }
   },
-  "integrations sura login agenda get": {
-    "operation": "integrations.sura.getAgendaInventory",
-    "title": "Read Agenda web registration count",
-    "description": "Number of distinct logins on this installation, for an interactive member. A registration does not imply an active portal session.",
-    "method": "GET",
-    "path": "/v1/integrations/sura/login/agenda",
-    "pathFields": [],
-    "query": {
-      "connectionId": "string"
-    },
-    "headers": {},
-    "body": null,
-    "download": false,
-    "effect": "read",
-    "question": true,
-    "outcome": null,
-    "inspect": null,
-    "items": null,
-    "after": null,
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "integrations:connections:read",
-        "integrations:connections:manage"
-      ],
-      "scopeMatch": "any"
-    },
-    "fields": [
-      {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      }
-    ],
-    "needs": [
-      []
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "connectionId": {
-          "type": "string",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several.",
-          "maxLength": 128,
-          "minLength": 1
-        }
-      },
-      "additionalProperties": false
-    },
-    "resultSchema": {
-      "$ref": "#/components/schemas/SuraGetAgendaInventoryResult"
-    }
-  },
   "integrations sura operations get": {
     "operation": "integrations.sura.getOperation",
     "title": "Get an operation",
@@ -23824,7 +23200,7 @@
   "integrations sura appointments lookup": {
     "operation": "integrations.sura.listAppointments",
     "title": "List appointments",
-    "description": "List the appointments this patient still has coming up, at every clinic, as a page in date and hour order: up to 25 by default, and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor to read the rest before telling the caller what they have. Use it before cancelling, and whenever the caller asks what they have. Read out only the date, the hour and the service; to cancel one, pass its startsAt to `arbol integrations sura appointments cancel`. Entries with cancellable:false belong to a different clinic and cannot be cancelled from this line — read them out, but send the caller to that clinic to change them. An empty page means the patient has nothing pending (offer to book: ask which service and use find_availability); a document the portal does not know answers found:false instead, never an empty page.",
+    "description": "List the appointments this patient still has coming up, at every clinic, as a page in date and hour order: up to 25 by default, and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor to read the rest before telling the caller what they have. Use it before cancelling, and whenever the caller asks what they have. Read out only the date, the hour and the service; to cancel one, pass its startsAt to `arbol integrations sura appointments cancel`. Entries with cancellable:false belong to a different clinic and cannot be cancelled from this line — read them out, but send the caller to that clinic to change them. An empty page means the patient has nothing pending (offer to book: ask which service and use `arbol integrations sura booking-options lookup`); a document the portal does not know answers found:false instead, never an empty page.",
     "method": "POST",
     "path": "/v1/integrations/sura/appointments/lookup",
     "pathFields": [],
@@ -24055,7 +23431,7 @@
   "integrations sura patient-authorizations lookup": {
     "operation": "integrations.sura.listAuthorizations",
     "title": "List a patient's authorizations",
-    "description": "List the authorizations SURA generated for the exact patient from today back one year, by the patient's document, as SaludWeb's own authorization query lists them. One item per authorization: issuerCode and authorizationNumber, when it was issued, SURA's status label and agreement type, the provider it is directed to and the services SURA authorized (CUPS code and name). Use it when the person does not have the authorization number, or a number they gave was not confirmed. Choose only an authorization directed to this institution for the requested service, and confirm it with sura_authorizations_lookup (its issuerCode and authorizationNumber) before booking: that read gives its status, expiry, charge and procedures. --provider-document-number limits the list to one provider, such as this institution's NIT. Pages hold up to 25 authorizations by default, newest first; while pageInfo.hasNextPage is true, call again with cursor set to pageInfo.nextCursor. Never returns the patient's name or diagnoses. An authorization missing from the list does not prove the patient has none: an older one is not listed. A page this service cannot read is refused with AUTHORIZATION_LIST_NOT_RECOGNIZED, never answered as an empty list. Does not issue, attend, modify or pay an authorization.",
+    "description": "List the authorizations SURA generated for the exact patient from today back one year, by the patient's document, as SaludWeb's own authorization query lists them. One item per authorization: issuerCode and authorizationNumber, when it was issued, SURA's status label and agreement type, the provider it is directed to and the services SURA authorized (CUPS code and name). Use it when the person does not have the authorization number, or a number they gave was not confirmed. Choose only an authorization directed to this institution for the requested service, and confirm it with `arbol integrations sura authorizations lookup` (its issuerCode and authorizationNumber) before booking: that read gives its status, expiry, charge and procedures. --provider-document-number limits the list to one provider, such as this institution's NIT. Pages hold up to 25 authorizations by default, newest first; while pageInfo.hasNextPage is true, call again with cursor set to pageInfo.nextCursor. Never returns the patient's name or diagnoses. An authorization missing from the list does not prove the patient has none: an older one is not listed. A page this service cannot read is refused with AUTHORIZATION_LIST_NOT_RECOGNIZED, never answered as an empty list. Does not issue, attend, modify or pay an authorization.",
     "method": "POST",
     "path": "/v1/integrations/sura/patient-authorizations/lookup",
     "pathFields": [],
@@ -24283,7 +23659,7 @@
   "integrations sura professionals list": {
     "operation": "integrations.sura.listProfessionals",
     "title": "List registered professionals",
-    "description": "List SURA's registered professionals for a service at this connection's institution, including doctors without published or free appointments. First obtain --service and optionally --area from `arbol integrations sura services list`. No patient identity is needed. Follow pageInfo.nextCursor while hasNextPage is true before concluding a name is absent from this scoped directory. Absence does not establish that a doctor does not exist or works nowhere else. Registration does not establish coverage, authorization, or availability: use `arbol integrations sura booking-options lookup` with the patient's evidence and the requested professional name to find actual slots. Never substitute another doctor without the patient's agreement. An unreadable or incomplete provider directory is a technical failure, not an empty list. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with operations.get); it is never an outage.",
+    "description": "List SURA's registered professionals for a service at this connection's institution, including doctors without published or free appointments. First obtain --service and optionally --area from `arbol integrations sura services list`. No patient identity is needed. Follow pageInfo.nextCursor while hasNextPage is true before concluding a name is absent from this scoped directory. Absence does not establish that a doctor does not exist or works nowhere else. Registration does not establish coverage, authorization, or availability: use `arbol integrations sura booking-options lookup` with the patient's evidence and the requested professional name to find actual slots. Never substitute another doctor without the patient's agreement. An unreadable or incomplete provider directory is a technical failure, not an empty list. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with `arbol integrations sura operations get`); it is never an outage.",
     "method": "GET",
     "path": "/v1/integrations/sura/professionals",
     "pathFields": [],
@@ -24426,11 +23802,11 @@
               "type": "null"
             }
           ],
-          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+          "description": "The areaId listServices returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
         },
         "serviceId": {
           "type": "string",
-          "description": "Exact numeric service id returned by list_services. This directory is not filtered by patient coverage or available appointments.",
+          "description": "Exact numeric service id returned by listServices. This directory is not filtered by patient coverage or available appointments.",
           "pattern": "^[0-9]{1,20}$"
         },
         "cursor": {
@@ -24486,7 +23862,7 @@
   "integrations sura services list": {
     "operation": "integrations.sura.listServices",
     "title": "List services",
-    "description": "List what this clinic can be booked for. Call it with no arguments to get every service it offers, each with the --area it belongs to, as a page ordered by --area and then id: up to 25 by default (limit up to 100), and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor before deciding a service is not offered. Match the caller's own words to a service here rather than inventing one, and carry both id and --area into find_availability; never substitute an exam with a consultation. A service missing from the catalog does not mean the clinic does not provide it, or that it does not exist at other sites or channels. The catalog is not filtered by plan or coverage: the portal applies the patient's own coverage when availability is read. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with operations.get); it is never an outage.",
+    "description": "List what this clinic can be booked for. Call it with no arguments to get every service it offers, each with the --area it belongs to, as a page ordered by --area and then id: up to 25 by default (limit up to 100), and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor before deciding a service is not offered. Match the caller's own words to a service here rather than inventing one, and carry both id and --area into `arbol integrations sura booking-options lookup`; never substitute an exam with a consultation. A service missing from the catalog does not mean the clinic does not provide it, or that it does not exist at other sites or channels. The catalog is not filtered by plan or coverage: the portal applies the patient's own coverage when availability is read. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with `arbol integrations sura operations get`); it is never an outage.",
     "method": "GET",
     "path": "/v1/integrations/sura/services",
     "pathFields": [],
@@ -24610,7 +23986,7 @@
               "type": "null"
             }
           ],
-          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+          "description": "The areaId listServices returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
         },
         "cursor": {
           "type": "string",
@@ -25182,7 +24558,7 @@
   "integrations sura booking-options lookup": {
     "operation": "integrations.sura.prepareAppointment",
     "title": "Prepare an appointment",
-    "description": "Prepare a SURA appointment in ONE read-only call. With patient identity and the ordered service, first checks existing appointments; if one matches, returns it and stops. Otherwise resolves patient, live service/area and professional names internally and reads availability, checking bounded date and professional alternatives while preserving explicit doctor/date/expiry constraints. Returns patient.primaryIps, actual service/professional, times and ready booking arguments. Use after the required document review, instead of chaining `arbol integrations sura appointments lookup`, lookup_patient, `arbol integrations sura services list` and find_availability. It NEVER books, cancels, changes an appointment or verifies the documents for you. Apply clinic eligibility to the result, offer up to three chronological verified options from options; nextDates are calendar hints that require an hour lookup, never confirmed slots. Use --from-date for later alternatives and preserve explicit date, doctor and time preferences. Propose an actual slot and obtain one confirmation before the separate `arbol integrations sura appointments book` call. Existing-appointment-only questions still use `arbol integrations sura appointments lookup`.",
+    "description": "Prepare a SURA appointment in ONE read-only call. With patient identity and the ordered service, first checks existing appointments; if one matches, returns it and stops. Otherwise resolves patient, live service/area and professional names internally and reads availability, checking bounded date and professional alternatives while preserving explicit doctor/date/expiry constraints. Returns patient.primaryIps, actual service/professional, times and ready booking arguments. Use after the required document review, instead of reading the appointments, the patient and the services one by one. It NEVER books, cancels, changes an appointment or verifies the documents for you. Apply clinic eligibility to the result, offer up to three chronological verified options from options; nextDates are calendar hints that require an hour lookup, never confirmed slots. Use --from-date for later alternatives and preserve explicit date, doctor and time preferences. Propose an actual slot and obtain one confirmation before the separate `arbol integrations sura appointments book` call. Existing-appointment-only questions still use `arbol integrations sura appointments lookup`.",
     "method": "POST",
     "path": "/v1/integrations/sura/booking-options/lookup",
     "pathFields": [],
@@ -25438,7 +24814,7 @@
               "type": "null"
             }
           ],
-          "description": "The areaId list_services returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+          "description": "The areaId listServices returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
         },
         "coveragePlan": {
           "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening.",
@@ -25596,11 +24972,11 @@
               "type": "null"
             }
           ],
-          "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use list_professionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
+          "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use listProfessionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
         },
         "serviceId": {
           "type": "string",
-          "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call list_services first or invent IDs. Preserve consultation/control and pediatric qualifiers."
+          "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call listServices first or invent IDs. Preserve consultation/control and pediatric qualifiers."
         },
         "agentMode": {
           "type": "boolean",
@@ -32178,7 +31554,7 @@
   "manglar patients record list": {
     "operation": "manglar.listPatientRecord",
     "title": "List a patient's record",
-    "description": "List one patient's record, newest first: attentions, diagnoses, orders, prescriptions, results, appointments, coverage and every other kind of fact the organization's systems sent. Every item includes the source's mapped properties. The chart is rebuilt every hour. For newly ingested objects, supply fresh and one type; refreshedAt then says when Manglar received each object. Covers the newest 2000 objects. Pass pageInfo.nextCursor with the same filters for more.",
+    "description": "List one patient's record, newest first: attentions, diagnoses, orders, prescriptions, results, appointments, coverage and every other kind of fact the organization's systems sent. Every item includes the source's mapped properties. The chart is rebuilt every hour. For newly ingested objects, supply fresh and one type; refreshedAt then says when Manglar received each object. Covers the newest 2000 objects. A page with long texts can hold fewer objects than limit. Pass pageInfo.nextCursor with the same filters for more.",
     "method": "GET",
     "path": "/v1/manglar/patients/{patientId}/record",
     "pathFields": [
@@ -35034,7 +34410,7 @@
   "manglar saved-queries run": {
     "operation": "manglar.runSavedQuery",
     "title": "Run a saved query",
-    "description": "Run one of the organization's saved queries by name, at its latest version or the one given, with a value for each parameter it declares and no other.",
+    "description": "Run one of the organization's saved queries by name, at its latest version or the one given, with a value for each parameter it declares and no other. {organization_id:String} is bound by Manglar to the organization's own id and need not be sent.",
     "method": "POST",
     "path": "/v1/manglar/saved-queries/{name}/run",
     "pathFields": [
@@ -35183,7 +34559,7 @@
   "manglar sql run": {
     "operation": "manglar.runSql",
     "title": "Run SQL on the organization's data",
-    "description": "Ask the organization's warehouse anything in SQL: one SELECT over raw.original (every record a source sent, whole), raw.extraction, core (objects, patients, decisions, definitions), marts (charts, events, coverage periods, completeness, freshness, text) and ref (FHIR's and Arbol's definitions). Values go in parameters as {name:Type}, never in the text; {organization_id:String} is bound by Manglar to the organization's own id, so a query can filter by it before it joins, and is never sent. Only the organization's rows exist for the query. Up to 30 seconds and 100,000 rows: past a limit the query fails instead of answering part of its rows, unless --max-rows asks for the first rows and a truncated flag.",
+    "description": "Ask the organization's warehouse anything in SQL: one SELECT over raw.original (every record a source sent, whole), raw.extraction, core (objects, patients, decisions, definitions), marts (charts, events, coverage periods, completeness, freshness, text) and ref (FHIR's and Arbol's definitions). Values go in parameters as {name:Type}, never in the text; {organization_id:String} is bound by Manglar to the organization's own id, so a query can filter by it before it joins, and is never sent. Only the organization's rows exist for the query. Up to 30 seconds, 100,000 rows and 16 MiB: past a limit the query fails instead of answering part of its rows, unless --max-rows asks for the first rows and a truncated flag.",
     "method": "POST",
     "path": "/v1/manglar/sql",
     "pathFields": [],
@@ -35387,7 +34763,7 @@
   "manglar saved-queries save": {
     "operation": "manglar.saveQuery",
     "title": "Save a query",
-    "description": "Save a question of the organization as SQL under a name: a new version each time, every earlier one kept. Declare each {name:Type} parameter the SQL uses. Saving does not run it; `arbol manglar saved-queries run` does. deleted retires the name.",
+    "description": "Save a question of the organization as SQL under a name: a new version each time, every earlier one kept. Declare each {name:Type} parameter the SQL uses, except {organization_id:String}: Manglar binds the organization when the query runs. Saving does not run it; `arbol manglar saved-queries run` does. deleted retires the name.",
     "method": "POST",
     "path": "/v1/manglar/saved-queries",
     "pathFields": [],
@@ -38698,7 +38074,7 @@
           "description": "The status."
         },
         "period": {
-          "description": "Started today or in the last 7, 30, 90 or 365 days including today, counting days in the organization's time zone as `get_report` does. A saved view keeps its period this way, so it moves with the calendar.",
+          "description": "Started today or in the last 7, 30, 90 or 365 days including today, counting days in the organization's time zone as `getReport` does. A saved view keeps its period this way, so it moves with the calendar.",
           "type": "string",
           "enum": [
             "today",
@@ -38715,7 +38091,7 @@
         },
         "toolName": {
           "type": "string",
-          "description": "Conversations where the Agent called this tool: its exact name, as the transcript's tool parts show it (`toolName`). `count_conversations` with `groupBy=tool` lists the names with how many conversations used each.",
+          "description": "Conversations where the Agent called this tool: its exact name, as the transcript's tool parts show it (`toolName`). `countConversations` with `groupBy=tool` lists the names with how many conversations used each.",
           "maxLength": 128,
           "minLength": 1
         },
@@ -38749,7 +38125,7 @@
         },
         "toReview": {
           "type": "boolean",
-          "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history; with the organization's `settings.review.resolveAnsweredHandoffs`, so does an escalation a person of the team answered once its conversation closed, unless it failed or closed by error. `false`: the others."
+          "description": "`true`: conversations to review, as `getReport` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history; with the organization's `settings.review.resolveAnsweredHandoffs`, so does an escalation a person of the team answered once its conversation closed, unless it failed or closed by error. `false`: the others."
         },
         "messagesMin": {
           "type": "integer",
@@ -41586,13 +40962,13 @@
         },
         "filters": {
           "$ref": "#/components/schemas/RaizConversationViewFilters",
-          "description": "The filters of `list_conversations` under the same names, passed to it and to `count_conversations` as they are. A rolling `period` keeps the view moving with the calendar; `startedAfter`/`startedBefore` fix it to dates."
+          "description": "The filters of `listConversations` under the same names, passed to it and to `countConversations` as they are. A rolling `period` keeps the view moving with the calendar; `startedAfter`/`startedBefore` fix it to dates."
         },
         "groupBy": {
           "anyOf": [
             {
               "type": "string",
-              "description": "How the view groups its conversations: `outcome`, `status`, `channel`, `agent`, `sentiment`, `tool` or `fact:<definition key>` (such as the reason for contact); `count_conversations` takes the same value as `groupBy`.",
+              "description": "How the view groups its conversations: `outcome`, `status`, `channel`, `agent`, `sentiment`, `tool` or `fact:<definition key>` (such as the reason for contact); `countConversations` takes the same value as `groupBy`.",
               "pattern": "^(outcome|status|channel|agent|sentiment|tool|fact:[a-z][a-z0-9_]{0,63})$"
             },
             {
@@ -50030,7 +49406,7 @@
           "description": "The status."
         },
         "period": {
-          "description": "Started today or in the last 7, 30, 90 or 365 days including today, counting days in the organization's time zone as `get_report` does. A saved view keeps its period this way, so it moves with the calendar.",
+          "description": "Started today or in the last 7, 30, 90 or 365 days including today, counting days in the organization's time zone as `getReport` does. A saved view keeps its period this way, so it moves with the calendar.",
           "type": "string",
           "enum": [
             "today",
@@ -50047,7 +49423,7 @@
         },
         "toolName": {
           "type": "string",
-          "description": "Conversations where the Agent called this tool: its exact name, as the transcript's tool parts show it (`toolName`). `count_conversations` with `groupBy=tool` lists the names with how many conversations used each.",
+          "description": "Conversations where the Agent called this tool: its exact name, as the transcript's tool parts show it (`toolName`). `countConversations` with `groupBy=tool` lists the names with how many conversations used each.",
           "maxLength": 128,
           "minLength": 1
         },
@@ -50081,7 +49457,7 @@
         },
         "toReview": {
           "type": "boolean",
-          "description": "`true`: conversations to review, as `get_report` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history; with the organization's `settings.review.resolveAnsweredHandoffs`, so does an escalation a person of the team answered once its conversation closed, unless it failed or closed by error. `false`: the others."
+          "description": "`true`: conversations to review, as `getReport` counts them in `toReviewCount`: evaluated failures or unresolved escalations. A success explicitly resolved by the team leaves this queue without erasing its escalation history; with the organization's `settings.review.resolveAnsweredHandoffs`, so does an escalation a person of the team answered once its conversation closed, unless it failed or closed by error. `false`: the others."
         },
         "messagesMin": {
           "type": "integer",
@@ -52906,7 +52282,7 @@
   "raiz conversations send": {
     "operation": "raiz.sendMessage",
     "title": "Send a message",
-    "description": "Write in an open conversation. In a web conversation you write as the visitor (`role: contact`) and the Agent answers in the background; read the transcript to see the reply. On WhatsApp and in a call you write as a person of the organization (`role: operator`): the message is delivered on the channel and `deliveryStatus` follows it, and on WhatsApp it pauses the Agent for this person until resumed. On WhatsApp a message may carry one image or document (up to 5 MiB) with the text as its caption; elsewhere a file fails with CHANNEL_TYPE_MISMATCH. On WhatsApp `--template-…` sends an approved template of the channel instead, the only message WhatsApp delivers when the person has not written in the last 24 hours; a refused template sends nothing (the TEMPLATE_* codes).",
+    "description": "Write in an open conversation. In a web conversation you write as the visitor (`role: contact`) and the Agent answers in the background; read the transcript to see the reply. On WhatsApp and in a call you write as a person of the organization (`role: operator`): the message is delivered on the channel and `deliveryStatus` follows it, and on WhatsApp it pauses the Agent for this person until resumed. On WhatsApp a message may carry one image or document (up to 5 MiB) with the text as its caption; elsewhere a file fails with CHANNEL_TYPE_MISMATCH. On WhatsApp `--template-…` sends an approved template of the channel instead, the only message WhatsApp delivers when the person has not written in the last 24 hours; a refused template sends nothing (the TEMPLATE_* codes). Two equal requests send two messages: give an `--idempotency-key` to be able to repeat one safely.",
     "method": "POST",
     "path": "/v1/raiz/conversations/{conversationId}/send",
     "pathFields": [
@@ -53024,6 +52400,14 @@
         "kind": "string",
         "required": false,
         "description": "A message of the same conversation to quote."
+      },
+      {
+        "name": "idempotencyKey",
+        "at": "/idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": false,
+        "description": "Your own key for this message, unique in the conversation, to repeat a request whose answer was lost. If the key was already used, nothing is sent and the answer is its first message, with its current `deliveryStatus`, even if this request says something else. To try again after `deliveryStatus` is `failed`, use a new key."
       }
     ],
     "needs": [
@@ -53160,6 +52544,11 @@
             "msg_01m45h8q2rf3t9w6y7z0b1c2d3"
           ],
           "pattern": "^msg_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "description": "Your own key for this message, unique in the conversation, to repeat a request whose answer was lost. If the key was already used, nothing is sent and the answer is its first message, with its current `deliveryStatus`, even if this request says something else. To try again after `deliveryStatus` is `failed`, use a new key.",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$"
         },
         "conversationId": {
           "type": "string",
@@ -55763,13 +55152,13 @@
         },
         "filters": {
           "$ref": "#/components/schemas/RaizConversationViewFilters",
-          "description": "The filters of `list_conversations` under the same names, passed to it and to `count_conversations` as they are. A rolling `period` keeps the view moving with the calendar; `startedAfter`/`startedBefore` fix it to dates."
+          "description": "The filters of `listConversations` under the same names, passed to it and to `countConversations` as they are. A rolling `period` keeps the view moving with the calendar; `startedAfter`/`startedBefore` fix it to dates."
         },
         "groupBy": {
           "anyOf": [
             {
               "type": "string",
-              "description": "How the view groups its conversations: `outcome`, `status`, `channel`, `agent`, `sentiment`, `tool` or `fact:<definition key>` (such as the reason for contact); `count_conversations` takes the same value as `groupBy`.",
+              "description": "How the view groups its conversations: `outcome`, `status`, `channel`, `agent`, `sentiment`, `tool` or `fact:<definition key>` (such as the reason for contact); `countConversations` takes the same value as `groupBy`.",
               "pattern": "^(outcome|status|channel|agent|sentiment|tool|fact:[a-z][a-z0-9_]{0,63})$"
             },
             {
