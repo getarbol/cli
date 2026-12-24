@@ -347,6 +347,15 @@ pub fn ways<'a>(schema: &'a Value, schemas: &'a Map<String, Value>) -> Vec<&'a V
     found
 }
 
+/// Whether every answer of a command holds its list. An insurer's may ask something back instead.
+pub fn always_lists(command: &Command, items: &str) -> bool {
+    let schemas = reached(&command.result_schema);
+    ways(&command.result_schema, &schemas).iter().all(|way| {
+        way["required"].as_array().is_some_and(|names| names.iter().any(|name| name == items))
+            && ways(&way["properties"][items], &schemas).iter().all(|list| list["type"] == "array")
+    })
+}
+
 /// The values a schema lists, when it takes no other.
 pub fn listed(schema: &Value) -> impl Iterator<Item = &Value> {
     schema["enum"].as_array().into_iter().flatten().chain(schema.get("const"))

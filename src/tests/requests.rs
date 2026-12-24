@@ -12,7 +12,8 @@ fn plan(machine: &Machine, line: &str) -> Value {
 #[test]
 fn an_api_key_has_its_organization_and_is_never_shown() {
     let key = "sk_synthetic_key";
-    let machine = Machine::with(|_| ok(json!({ "success": true, "data": { "id": "demo" }, "error": null })));
+    let list = json!({ "success": true, "data": { "data": [{ "id": "demo" }] }, "error": null });
+    let machine = Machine::with(move |_| ok(list.clone()));
     machine.set("ARBOL_API_KEY", key);
     let command = "integrations oficlinic payers list --json";
     for extra in ["--organization org_Other", "--profile other", "--api-key-stdin"] {
@@ -22,12 +23,12 @@ fn an_api_key_has_its_organization_and_is_never_shown() {
     assert!(!preview.out.contains(key));
     assert_eq!(preview.json()["as"]["credential"], "api_key");
     assert!(machine.sent().is_empty());
-    assert_eq!(machine.run(command).json()["id"], "demo");
+    assert_eq!(machine.run(command).json()["data"][0]["id"], "demo");
     let sent = &machine.sent()[0];
     assert_eq!(sent.url, format!("{API}/v1/integrations/oficlinic/payers"));
     assert_eq!(sent.headers["authorization"], format!("Bearer {key}"));
     machine.unset("ARBOL_API_KEY").typing(&format!("{key}\n"));
-    assert_eq!(machine.run(&format!("{command} --api-key-stdin")).json()["id"], "demo");
+    assert_eq!(machine.run(&format!("{command} --api-key-stdin")).json()["data"][0]["id"], "demo");
     // A key typed as an option is refused before anything reads it, and is not said again.
     let refused = machine.args(&["raiz", "agents", "list", &format!("--api-key={key}")]);
     assert!(refused.code == 2 && !refused.err.contains(key), "{refused:?}");
