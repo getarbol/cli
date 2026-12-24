@@ -7,7 +7,7 @@ use jiff::tz::TimeZone;
 use serde_json::Value;
 
 use super::{
-    store::{Config, Identity, Organization, PRODUCTION, Profile, Secret, Vault, random_name},
+    store::{Config, Identity, Organization, PRODUCTION, Profile, Secret, Vault, lost, random_name},
     workos::{self, Client, Wanted, end_session, is_organization},
 };
 use crate::{
@@ -51,9 +51,9 @@ pub struct Kept {
 // ------------------------------------------------------------------------------------------------------- who
 
 /// Have a person approve a session in their browser.
-pub fn person(cx: &Context, place: Place, wanted: &Wanted) -> Result<Kept> {
+pub fn person(cx: &Context, mut place: Place, wanted: &Wanted) -> Result<Kept> {
     let client = workos::discover(cx, &place.api)?;
-    let vault = vault(cx, &place)?;
+    let vault = vault(cx, &mut place)?;
     // The system's store is asked first, so that nobody approves a sign-in that cannot be kept.
     vault.check()?;
     if place.environment != PRODUCTION.0 {
@@ -81,8 +81,8 @@ pub fn person(cx: &Context, place: Place, wanted: &Wanted) -> Result<Kept> {
 }
 
 /// Log an application in with its secret: machine to machine.
-pub fn machine(cx: &Context, place: Place, client_id: String, secret: String) -> Result<Kept> {
-    let vault = vault(cx, &place)?;
+pub fn machine(cx: &Context, mut place: Place, client_id: String, secret: String) -> Result<Kept> {
+    let vault = vault(cx, &mut place)?;
     let token_endpoint = workos::token_endpoint(cx, &place.api)?;
     let (access, id) = workos::machine_token(cx, &token_endpoint, &client_id, &secret)?;
     let (organization, known) = described(cx, &place.api, &access.token, Organization::unnamed(&id));
@@ -97,8 +97,8 @@ pub fn machine(cx: &Context, place: Place, client_id: String, secret: String) ->
 }
 
 /// Log in with an API key, whose organization only the API knows.
-pub fn api_key(cx: &Context, place: Place, key: String) -> Result<Kept> {
-    let vault = vault(cx, &place)?;
+pub fn api_key(cx: &Context, mut place: Place, key: String) -> Result<Kept> {
+    let vault = vault(cx, &mut place)?;
     let session = session(cx, &place.api, &key)?;
     let id = session["organizationId"].as_str().filter(|id| is_organization(id));
     let id =
@@ -114,8 +114,19 @@ pub fn api_key(cx: &Context, place: Place, key: String) -> Result<Kept> {
     keep(cx, &vault, place, login)
 }
 
-fn vault(cx: &Context, place: &Place) -> Result<Vault> {
-    Ok(Vault::new(cx, place.insecure || Config::read(cx)?.insecure_storage))
+/// Where a login will be sealed. Where its key is stays as it is now, although a logout changes the configuration
+/// while the person is in the browser.
+fn vault(cx: &Context, place: &mut Place) -> Result<Vault> {
+    let already = Config::read(cx)?.insecure_storage;
+    place.insecure |= already;
+    let vault = Vault::new(cx, place.insecure);
+    // A file left by logins that ended would take the place of the key that opens the ones there are.
+    if place.insecure && !already && vault.any() {
+        return Err(lost(
+            "The key of the saved logins is in the system's credential store, and not in a file.",
+        ));
+    }
+    Ok(vault)
 }
 
 /// An organization with what the API says it is called and which hours it keeps, and whether it answered. Whoever may
@@ -237,6 +248,12 @@ fn keep(cx: &Context, vault: &Vault, place: Place, login: Login) -> Result<Kept>
     for old in replaced {
         end(cx, vault, &kept.profile, &old)?;
     }
+    if place.insecure {
+        cx.warn(
+            "insecure_storage",
+            "The key of your logins is in a file, and not in the system's credential store.",
+        );
+    }
     Ok(kept)
 }
 
@@ -327,6 +344,14 @@ pub fn token(cx: &Context, vault: &Vault, name: &str, profile: &Profile, check: 
             .needs_person()
             .row("Profile", name)
     };
+    // A token that is still good is read without the lock, which cannot be taken where nothing can be written.
+    if !check
+        && !profile.expired
+        && let Some(kept) = vault.read(&profile.credential)?
+        && let Some(token) = kept.fresh(&profile.organization.id)
+    {
+        return Ok(token.into());
+    }
     match &profile.identity {
         Identity::Person { .. } => workos::access_token(cx, vault, name, profile, check),
         Identity::ApiKey => Ok(vault.read(&profile.credential)?.ok_or_else(missing)?.secret),

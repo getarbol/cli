@@ -135,6 +135,8 @@ pub fn logout(cx: &Context, all: bool) -> Result<()> {
     let current = Config::change(cx, |config| {
         config.profiles.retain(|name, _| !names.contains(&name));
         config.current = config.current.take().filter(|current| config.profiles.contains_key(current));
+        // With no login left, the next one asks the system's store again.
+        config.insecure_storage &= vault.any();
         Ok(config.current.clone())
     })?;
     if !unconfirmed.is_empty() {
