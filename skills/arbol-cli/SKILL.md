@@ -36,7 +36,8 @@ arbol whoami
 2. **Find the command.** `arbol help search "<what it does>"` answers in English and in Spanish. `arbol <service>`
    lists what a service has. Names from the API work too: `arbol help search agenda.listAppointments`.
 3. **Read what it takes.** `arbol <command> --help` says it, with the command that lists each id it asks for.
-   With `--json` it adds the schemas of the input and the answer.
+   That is enough for most commands. Add `--json` for the schema of the input, to build a deep one. The schemas of the
+   answer are longer: `arbol help <command> --all --json` adds them.
 4. **Look before you change.** `--dry-run` shows the request without sending it. Show it to the person when it
    changes patients, appointments, agents or messages.
 5. **Run it**, and decide by the exit code.

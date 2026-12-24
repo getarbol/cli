@@ -167,8 +167,10 @@ person's.
 | `2`       | The command must change first, or needs a choice or an approval     |
 | `130`     | It was stopped                                                      |
 
-`arbol help --all --json` is the complete catalog: every command with its schemas, every reason and every
-environment variable. `arbol --help` lists the variables for people.
+`arbol <command> --help --json` describes one command: its options, the schema of its input and the names of its
+answer's fields. `arbol help <command> --all --json` adds the schemas of the answer. `arbol help --all --json` is the
+complete catalog: every command with its schemas, every reason and every environment variable. `arbol --help` lists
+the variables for people.
 
 ## Agents
 

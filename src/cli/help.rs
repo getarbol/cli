@@ -209,15 +209,15 @@ fn opening(description: &str) -> (String, &str) {
 }
 
 /// The help of what the words name. With `exact`, every word must name a command; otherwise what follows the
-/// command is ignored.
-pub fn show(cx: &Context, words: &[String], exact: bool) -> Result<()> {
+/// command is ignored. `whole` is for programs: a command's JSON help with the schemas of its answer too.
+pub fn show(cx: &Context, words: &[String], exact: bool, whole: bool) -> Result<()> {
     let (path, is_group) = known_path(words);
     let count = split(&path).len();
     if count < words.len() && (exact || is_group) {
         return Err(unknown(words));
     }
     if cx.json() {
-        return cx.print_json(&document(&[path], false));
+        return cx.print_json(&document(Some(&path), whole));
     }
     let text = match path.is_empty() {
         true => root_help(),
@@ -295,23 +295,24 @@ pub fn every_path() -> Vec<String> {
     found
 }
 
-/// `arbol <command> --help --json`, or every command with `arbol help --all --json`.
-fn document(paths: &[String], all: bool) -> Value {
-    let expand = if all { Expand::All } else { Expand::One(paths.first().map(String::as_str)) };
-    let mut root = command(expand);
+/// `arbol <command> --help --json`, or every command with `arbol help --all --json`. The schemas of an answer are
+/// most of a command's help, so they are there only when it is `whole`.
+fn document(one: Option<&str>, whole: bool) -> Value {
+    let mut root = command(one.map_or(Expand::All, |path| Expand::One(Some(path))));
     root.build();
     let mut schemas = Map::new();
     let mut commands: Vec<Value> = Vec::new();
-    for path in paths {
-        let found = split(path)
+    for path in one.map_or_else(every_path, |path| vec![path.into()]) {
+        let found = split(&path)
             .into_iter()
             .fold(&root, |command, word| command.find_subcommand(word).expect("a known command"));
-        let api = catalog::command(path);
-        let used = api.iter().flat_map(|api| [&api.result_schema, &api.input_schema]);
+        let api = catalog::command(&path);
+        let described = describe(&path, found, api.as_ref(), whole);
+        let used = ["resultSchema", "inputSchema"].into_iter().filter_map(|name| described.get(name));
         schemas.extend(used.flat_map(catalog::reached));
-        commands.push(describe(path, found, api.as_ref()));
+        commands.push(described);
     }
-    if !all {
+    if one.is_some() {
         let mut document = commands.swap_remove(0);
         if !schemas.is_empty() {
             document["components"] = json!({ "schemas": schemas });
@@ -378,7 +379,7 @@ fn option(arg: &Arg, api: Option<&catalog::Command>) -> Option<Value> {
     Some(value)
 }
 
-fn describe(path: &str, command: &Command, api: Option<&catalog::Command>) -> Value {
+fn describe(path: &str, command: &Command, api: Option<&catalog::Command>, whole: bool) -> Value {
     let mut options: Vec<Value> = command.get_arguments().filter_map(|arg| option(arg, api)).collect();
     options.push(json!({ "name": "--help", "type": "boolean", "short": "-h" }));
     options.push(json!({ "name": "--version", "type": "boolean", "short": "-v" }));
@@ -425,10 +426,20 @@ fn describe(path: &str, command: &Command, api: Option<&catalog::Command>) -> Va
                 "permissions": authorization.scopes,
             },
             "inputSchema": api.input_schema,
-            "resultSchema": api.result_schema,
         });
         let fields = value.as_object_mut().expect("an object");
         fields.extend(more.as_object().cloned().unwrap_or_default());
+        let names = [answer_fields(api), inner_fields(api)].concat();
+        // An answer without fields to name, such as a file, has only its schema to say what it is.
+        if whole || names.is_empty() {
+            fields.insert("resultSchema".into(), api.result_schema.clone());
+        } else {
+            let words = ["help"].into_iter().chain(split(path)).chain(["--all", "--json"]);
+            let next = Next::new("See the schemas of its answer", words);
+            fields.insert("resultItems".into(), json!(api.items));
+            fields.insert("resultFields".into(), json!(names));
+            fields.insert("next".into(), json!([next.when("You need the schemas of its answer").json()]));
+        }
     }
     value
 }
@@ -447,10 +458,10 @@ pub fn help(cx: &Context, matches: &ArgMatches) -> Result<()> {
     let words = super::many(matches, "words");
     match words.split_first() {
         Some((first, query)) if first == "search" => super::search::search(cx, &query.join(" ")),
-        None if super::flag(matches, "all") && cx.json() => cx.print_json(&document(&every_path(), true)),
+        None if super::flag(matches, "all") && cx.json() => cx.print_json(&document(None, true)),
         None if super::flag(matches, "all") => Err(Failure::usage("The complete catalog is for programs.")
             .next(Next::new("Print it", ["help", "--all", "--json"]))),
-        _ => show(cx, &words, true),
+        _ => show(cx, &words, true, super::flag(matches, "all")),
     }
 }
 

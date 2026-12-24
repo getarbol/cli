@@ -153,13 +153,31 @@ fn a_program_reads_help_as_json() {
     let machine = Machine::new();
     let help = machine.run("raiz agents list --help --json").json();
     assert_eq!((&help["path"], &help["effect"]), (&json!(["raiz", "agents", "list"]), &json!("read")));
-    assert!(help["inputSchema"].is_object() && help["components"]["schemas"].is_object());
+    assert!(help["inputSchema"].is_object());
     let options = help["options"].as_array().unwrap();
     let limit = options.iter().find(|option| option["name"] == "--limit").unwrap();
     assert_eq!(
         (&limit["short"], &limit["type"], &limit["field"]),
         (&json!("-n"), &json!("integer"), &json!("limit"))
     );
+    // The schemas of an answer are most of a command's help: it names their fields, and the command that adds them.
+    assert!(help.get("resultSchema").is_none() && help.get("components").is_none());
+    assert_eq!(help["resultItems"], "data");
+    let fields = help["resultFields"].as_array().unwrap();
+    assert!(fields.contains(&json!("id")) && fields.contains(&json!("settings.closure")), "{fields:?}");
+    let next = help["next"][0]["command"].as_str().unwrap();
+    assert_eq!(next, "arbol help raiz agents list --all --json");
+    let whole = machine.run(next.strip_prefix("arbol ").unwrap()).json();
+    assert_eq!(whole["inputSchema"], help["inputSchema"]);
+    assert_eq!(whole["resultSchema"]["$ref"], "#/components/schemas/RaizAgentPage");
+    assert!(whole["components"]["schemas"]["RaizAgentPage"].is_object());
+    // The list's own --all does not ask for them.
+    assert_eq!(machine.run("raiz agents list --all --help --json").json(), help);
+    // What the input refers to stays, and so does the schema of an answer without fields to name.
+    let schemas = machine.run("raiz agents create --help --json").json()["components"]["schemas"].clone();
+    assert!(schemas["RaizAgentSettingsInput"].is_object() && schemas.get("RaizAgent").is_none());
+    let types = machine.run("manglar definitions list --help --json").json();
+    assert!(types["components"]["schemas"]["ManglarDefinitionList"].is_object() && types["next"].is_null());
     assert_eq!(machine.run("agenda appointments list --version --json").json()["version"], "dev");
     assert_eq!(machine.run("-v").out, "dev\n");
 }
