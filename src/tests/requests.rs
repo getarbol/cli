@@ -584,7 +584,7 @@ fn a_day_is_the_organizations_and_its_offset_travels() {
         ("2026-12-23T00:00:00-05:00".into(), "2026-12-24T00:00:00-05:00".into())
     );
     assert_eq!(
-        sent("agenda appointments list --until 2026-12-23T18:30 --since 1h").1,
+        sent("agenda appointments list --until 2026-12-23T18:30 --since 2026-12-23").1,
         "2026-12-23T18:30:00-05:00"
     );
     let today = plan(&machine, "integrations visoft appointments list --date today");
