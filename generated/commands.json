@@ -2,7 +2,7 @@
   "agenda waitlist join": {
     "operation": "agenda.addAgentWaitlistEntry",
     "title": "Add a patient to the waiting list",
-    "description": "Put a patient on the clinic's waiting list for the team to act on, only with the person's consent. Use reason 'payer_review' instead of booking when the patient's payer (EPS) has bookingPolicy 'staff_only' in `arbol agenda booking-requirements get` (`arbol agenda bookings book` refuses them): the team coordinates with the doctor and books it. Use reason 'priority' right after `arbol agenda bookings book` when the patient asked for a priority (urgent) appointment: pass that appointment's id as --appointment so the team can bring it forward. For agent calls, the platform supplies --conversation-url from the invoking conversation; omit that field. Direct callers may supply the referring conversation link so the team can reopen it. Pass the patient's name, --patient-document-number and --patient-document-type, phone, --service and the payer as the patient said it. Use --resource-name for the requested professional when the Agenda id is unknown. It resolves a unique active agenda for --service. If using --resource, copy agendas[].id from `arbol agenda booking-offerings search` verbatim; its top-level id identifies an offering. Never rewrite a prefix. Search the catalog with a short clinical term, such as neurología, then select the exact --service. A WAITLIST_SERVICE_UNAVAILABLE, WAITLIST_RESOURCE_UNAVAILABLE or WAITLIST_RESOURCE_AMBIGUOUS refusal changes no waiting-list entry: correct the reference and retry using the existing consent. For a professional documented in the provider system but absent from Agenda, retain the restriction explicitly in note, omit --resource-name and use resourceId:null on the same manual request. This is a manual preference for the team, never permission to offer any other doctor. If the person accepts several named professionals, preserve their names and the complete time window in note rather than inventing one resource ID. Calling again for the same patient, service and reason returns the same open entry. Only a request from the same verified Raíz conversation may reconcile manual and priority as one entry; payer_review stays separate. A consented reason priority request from the same verified Raíz conversation promotes a manual entry created in that same native conversation in place to priority urgent, preserving its ID, open status and queue date. For an Agenda booking include its verified --appointment; for an external booking omit that ID and retain the verified booking in note. Historical entries, another conversation and explicit desk priority decisions are preserved; inspect the returned priority and never claim an upgrade unless it is urgent. A later manual join never lowers or duplicates that priority request. Supplied consented preferences, note, payer, conversation and appointment association can be reconciled; omit unchanged fields to retain them. A supplied confirmed phone replaces the patient contact phone; omitted or null phone preserves it. Omitted fields preserve their values; resourceId:null clears the Agenda resource filter, but never clears a named-professional restriction recorded in note. When supplying preferences, send the complete consented date/time window; null fields clear those limits. Identical repeats do not change the version. Staff status, explicit desk priority and original queue position are preserved. A closed entry is not reopened. This registers a waiting-list request, never an appointment. Then tell the patient the clinic's team will contact them.",
+    "description": "Put a patient on the clinic's waiting list for the team to act on, only with the person's consent. Use reason 'payer_review' instead of booking when the patient's payer (EPS) has bookingPolicy 'staff_only' in get_intake_settings (`arbol agenda appointments create` refuses them): the team coordinates with the doctor and books it. Use reason 'priority' right after `arbol agenda appointments create` when the patient asked for a priority (urgent) appointment: pass that appointment's id as --appointment so the team can bring it forward. For agent calls, the platform supplies --conversation-url from the invoking conversation; omit that field. Direct callers may supply the referring conversation link so the team can reopen it. Pass the patient's name, --patient-document-number and --patient-document-type, phone, --service and the payer as the patient said it. Use --resource-name for the requested professional when the Agenda id is unknown. It resolves a unique active agenda for --service. If using --resource, copy agendas[].id from bookingOfferings.list verbatim; its top-level id identifies an offering. Never rewrite a prefix. Search the catalog with a short clinical term, such as neurología, then select the exact --service. A WAITLIST_SERVICE_UNAVAILABLE, WAITLIST_RESOURCE_UNAVAILABLE or WAITLIST_RESOURCE_AMBIGUOUS refusal changes no waiting-list entry: correct the reference and retry using the existing consent. For a professional documented in the provider system but absent from Agenda, retain the restriction explicitly in note, omit --resource-name and use resourceId:null on the same manual request. This is a manual preference for the team, never permission to offer any other doctor. If the person accepts several named professionals, preserve their names and the complete time window in note rather than inventing one resource ID. Calling again for the same patient, service and reason returns the same open entry. Only a request from the same verified Raíz conversation may reconcile manual and priority as one entry; payer_review stays separate. A consented reason priority request from the same verified Raíz conversation promotes a manual entry created in that same native conversation in place to priority urgent, preserving its ID, open status and queue date. For an Agenda booking include its verified --appointment; for an external booking omit that ID and retain the verified booking in note. Historical entries, another conversation and explicit desk priority decisions are preserved; inspect the returned priority and never claim an upgrade unless it is urgent. A later manual join never lowers or duplicates that priority request. Supplied consented preferences, note, payer, conversation and appointment association can be reconciled; omit unchanged fields to retain them. A supplied confirmed phone replaces the patient contact phone; omitted or null phone preserves it. Omitted fields preserve their values; resourceId:null clears the Agenda resource filter, but never clears a named-professional restriction recorded in note. When supplying preferences, send the complete consented date/time window; null fields clear those limits. Identical repeats do not change the version. Staff status, explicit desk priority and original queue position are preserved. A closed entry is not reopened. This registers a waiting-list request, never an appointment. Then tell the patient the clinic's team will contact them.",
     "method": "POST",
     "path": "/v1/agenda/waitlist/join",
     "pathFields": [],
@@ -144,14 +144,6 @@
         "format": "date"
       },
       {
-        "name": "resourceName",
-        "at": "/resourceName",
-        "flag": "resource-name",
-        "kind": "string",
-        "required": false,
-        "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If --resource is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit --resource-name/--resource and explicitly restrict the manual request to that professional in note."
-      },
-      {
         "name": "reason",
         "at": "/reason",
         "flag": "reason",
@@ -170,13 +162,21 @@
         "flag": "resource",
         "kind": "string",
         "required": false,
-        "description": "One professional or agenda: copy agendas[].id from `arbol agenda booking-offerings search`, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
+        "description": "One professional or agenda: copy agendas[].id from bookingOfferings.list, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
         "nullable": true,
         "from": [
           "agenda",
           "resources",
           "list"
         ]
+      },
+      {
+        "name": "resourceName",
+        "at": "/resourceName",
+        "flag": "resource-name",
+        "kind": "string",
+        "required": false,
+        "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If --resource is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit --resource-name/--resource and explicitly restrict the manual request to that professional in note."
       },
       {
         "name": "serviceId",
@@ -377,10 +377,6 @@
           "additionalProperties": false,
           "description": "Patient availability preferences retained with the waiting-list entry."
         },
-        "resourceName": {
-          "type": "string",
-          "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If resourceId is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit resourceName/resourceId and explicitly restrict the manual request to that professional in note."
-        },
         "reason": {
           "description": "manual records a consented waitlist request after no suitable availability; payer_review asks staff to coordinate a restricted payer; priority asks staff to bring an existing booking forward.",
           "type": "string",
@@ -401,7 +397,11 @@
               "type": "null"
             }
           ],
-          "description": "One professional or agenda: copy agendas[].id from searchBookableOfferings, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note."
+          "description": "One professional or agenda: copy agendas[].id from bookingOfferings.list, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note."
+        },
+        "resourceName": {
+          "type": "string",
+          "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If resourceId is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit resourceName/resourceId and explicitly restrict the manual request to that professional in note."
         },
         "serviceId": {
           "type": "string",
@@ -439,7 +439,7 @@
   "agenda bookings book": {
     "operation": "agenda.bookAgentAppointment",
     "title": "Book appointment",
-    "description": "Book one slot only after the person explicitly confirms it. Pass the exact --slot-token returned by `arbol agenda booking-slots find`, the patient's name, --patient-document-number and --patient-document-type (one of the organization's documentTypes codes; the first one when omitted), and the intake the organization requires (call `arbol agenda booking-requirements get` first). When the service has an age rule (eligibility in `arbol agenda booking-offerings search`), ask the patient's date of birth and pass --patient-birth-date; never infer age from a name or document type. The booking also creates or updates the patient's record. It answers with guidance to tell the patient and slip: a link, valid for an hour, to the appointment's printable slip PDF (with the service's indications) to send them as a file.",
+    "description": "Book one slot only after the person explicitly confirms it. Pass the exact --slot-token returned by find_availability, the patient's name, --patient-document-number and --patient-document-type (one of the organization's documentTypes codes; the first one when omitted), and the intake the organization requires (call get_intake_settings first). When the service has an age rule (eligibility in `arbol agenda offerings list`), ask the patient's date of birth and pass --patient-birth-date; never infer age from a name or document type. The booking also creates or updates the patient's record. It answers with guidance to tell the patient and slip: a link, valid for an hour, to the appointment's printable slip PDF (with the service's indications) to send them as a file.",
     "method": "POST",
     "path": "/v1/agenda/bookings",
     "pathFields": [],
@@ -703,8 +703,8 @@
                   "description": "Patient display name with surrounding whitespace removed."
                 }
               },
-              "description": "Name and document identifying the patient requesting the appointment.",
-              "additionalProperties": false
+              "additionalProperties": false,
+              "description": "Name and document identifying the patient requesting the appointment."
             },
             {
               "type": "null"
@@ -850,7 +850,6 @@
     ],
     "inputSchema": {
       "type": "object",
-      "additionalProperties": false,
       "properties": {
         "reason": {
           "type": "string",
@@ -878,6 +877,7 @@
           "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
         }
       },
+      "additionalProperties": false,
       "required": [
         "reason",
         "appointmentId"
@@ -925,7 +925,7 @@
     "deprecated": false,
     "authorization": {
       "allowUserSession": true,
-      "allowApiKey": false,
+      "allowApiKey": true,
       "scopes": [
         "caoba:appointments:book"
       ],
@@ -1100,264 +1100,127 @@
       [
         {
           "flag": "idempotency-key"
-        },
-        {
-          "flag": "slot-token"
-        }
-      ],
-      [
-        {
-          "flag": "hold"
-        },
-        {
-          "flag": "idempotency-key"
         }
       ]
     ],
     "inputSchema": {
-      "anyOf": [
-        {
-          "type": "object",
-          "properties": {
-            "bookingChannel": {
-              "type": "string",
-              "description": "Booking source recorded on the appointment; null when no channel was recorded."
-            },
-            "contactId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "description": "Opaque Arbol contact reference associated with this booking; Scheduling does not resolve it.",
-                  "pattern": "^cnt_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "External contact reference associated with this booking; null when it has no external contact."
-            },
-            "holdId": {
-              "type": "string",
-              "pattern": "^hld_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-              "description": "Existing unexpired capacity hold to convert; provide holdId or a freshly returned signed slot token."
-            },
-            "idempotencyKey": {
-              "type": "string",
-              "description": "Stable key for this booking attempt, unique within the verified organization. Reusing it returns the original appointment."
-            },
-            "intake": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Appointment-specific contact, payer, authorization and custom-field values; null when no intake was recorded."
-            },
-            "patient": {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "required": [
-                    "documentNumber",
-                    "name"
-                  ],
-                  "properties": {
-                    "documentNumber": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "Patient document number as typed (\"12.345.678\"), stored normalized; null when the patient has none. Identity combines its type and number."
-                    },
-                    "documentType": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased."
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null,
-                      "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
-                    },
-                    "name": {
-                      "type": "string",
-                      "description": "Patient display name with surrounding whitespace removed."
-                    }
-                  },
-                  "description": "Name and document identifying the patient requesting the appointment.",
-                  "additionalProperties": false
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Patient identity copied into the booking; null when no patient identity was supplied."
-            },
-            "patientBirthDate": {
-              "type": "string",
-              "format": "date",
-              "description": "Patient-supplied date of birth (YYYY-MM-DD), stored on the record and checked against service age eligibility."
-            },
-            "patientId": {
-              "type": "string",
-              "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-              "description": "The registered patient the desk picked. The typed document still decides who it is; this record only gains that document when it had none."
-            },
-            "slotToken": {
-              "type": "string",
-              "description": "Opaque signed token for one exact available slot. Use the returned token unchanged after the patient confirms that time.",
-              "minLength": 20
-            },
-            "title": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Desk-authored appointment title; null permits the service name to supply the display title."
-            }
-          },
-          "additionalProperties": false,
-          "required": [
-            "idempotencyKey",
-            "slotToken"
-          ]
+      "type": "object",
+      "properties": {
+        "bookingChannel": {
+          "type": "string",
+          "description": "Booking source recorded on the appointment; null when no channel was recorded."
         },
-        {
-          "type": "object",
-          "properties": {
-            "bookingChannel": {
+        "contactId": {
+          "anyOf": [
+            {
               "type": "string",
-              "description": "Booking source recorded on the appointment; null when no channel was recorded."
+              "description": "Opaque Arbol contact reference associated with this booking; Scheduling does not resolve it.",
+              "pattern": "^cnt_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
             },
-            "contactId": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "description": "Opaque Arbol contact reference associated with this booking; Scheduling does not resolve it.",
-                  "pattern": "^cnt_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "External contact reference associated with this booking; null when it has no external contact."
-            },
-            "holdId": {
-              "type": "string",
-              "pattern": "^hld_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-              "description": "Existing unexpired capacity hold to convert; provide holdId or a freshly returned signed slot token."
-            },
-            "idempotencyKey": {
-              "type": "string",
-              "description": "Stable key for this booking attempt, unique within the verified organization. Reusing it returns the original appointment."
-            },
-            "intake": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Appointment-specific contact, payer, authorization and custom-field values; null when no intake was recorded."
-            },
-            "patient": {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "required": [
-                    "documentNumber",
-                    "name"
-                  ],
-                  "properties": {
-                    "documentNumber": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "Patient document number as typed (\"12.345.678\"), stored normalized; null when the patient has none. Identity combines its type and number."
-                    },
-                    "documentType": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased."
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "default": null,
-                      "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
-                    },
-                    "name": {
-                      "type": "string",
-                      "description": "Patient display name with surrounding whitespace removed."
-                    }
-                  },
-                  "description": "Name and document identifying the patient requesting the appointment.",
-                  "additionalProperties": false
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Patient identity copied into the booking; null when no patient identity was supplied."
-            },
-            "patientBirthDate": {
-              "type": "string",
-              "format": "date",
-              "description": "Patient-supplied date of birth (YYYY-MM-DD), stored on the record and checked against service age eligibility."
-            },
-            "patientId": {
-              "type": "string",
-              "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-              "description": "The registered patient the desk picked. The typed document still decides who it is; this record only gains that document when it had none."
-            },
-            "slotToken": {
-              "type": "string",
-              "description": "Opaque signed token for one exact available slot. Use the returned token unchanged after the patient confirms that time.",
-              "minLength": 20
-            },
-            "title": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Desk-authored appointment title; null permits the service name to supply the display title."
+            {
+              "type": "null"
             }
-          },
-          "additionalProperties": false,
-          "required": [
-            "idempotencyKey",
-            "holdId"
-          ]
+          ],
+          "description": "External contact reference associated with this booking; null when it has no external contact."
+        },
+        "holdId": {
+          "type": "string",
+          "pattern": "^hld_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "Existing unexpired capacity hold to convert; provide holdId or a freshly returned signed slot token."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "description": "Stable key for this booking attempt, unique within the verified organization. Reusing it returns the original appointment."
+        },
+        "intake": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Appointment-specific contact, payer, authorization and custom-field values; null when no intake was recorded."
+        },
+        "patient": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "documentNumber",
+                "name"
+              ],
+              "properties": {
+                "documentNumber": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Patient document number as typed (\"12.345.678\"), stored normalized; null when the patient has none. Identity combines its type and number."
+                },
+                "documentType": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Patient display name with surrounding whitespace removed."
+                }
+              },
+              "additionalProperties": false,
+              "description": "Name and document identifying the patient requesting the appointment."
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Patient identity copied into the booking; null when no patient identity was supplied."
+        },
+        "patientBirthDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Patient-supplied date of birth (YYYY-MM-DD), stored on the record and checked against service age eligibility."
+        },
+        "patientId": {
+          "type": "string",
+          "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "The registered patient the desk picked. The typed document still decides who it is; this record only gains that document when it had none."
+        },
+        "slotToken": {
+          "type": "string",
+          "description": "Opaque signed token for one exact available slot. Use the returned token unchanged after the patient confirms that time.",
+          "minLength": 20
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Desk-authored appointment title; null permits the service name to supply the display title."
         }
+      },
+      "additionalProperties": false,
+      "required": [
+        "idempotencyKey"
       ]
     },
     "resultSchema": {
@@ -1400,7 +1263,7 @@
     "deprecated": false,
     "authorization": {
       "allowUserSession": true,
-      "allowApiKey": false,
+      "allowApiKey": true,
       "scopes": [
         "caoba:catalog:write"
       ],
@@ -1444,15 +1307,6 @@
         "default": 1
       },
       {
-        "name": "details",
-        "at": "/details",
-        "flag": "details",
-        "kind": "map",
-        "required": false,
-        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
-        "of": "any"
-      },
-      {
         "name": "durationMinutes",
         "at": "/durationMinutes",
         "flag": "duration-minutes",
@@ -1470,14 +1324,6 @@
         "default": 0
       },
       {
-        "name": "name",
-        "at": "/name",
-        "flag": "name",
-        "kind": "string",
-        "required": true,
-        "description": "Display name of this catalog or configuration record."
-      },
-      {
         "name": "slotIntervalMinutes",
         "at": "/slotIntervalMinutes",
         "flag": "slot-interval-minutes",
@@ -1485,6 +1331,23 @@
         "required": false,
         "description": "Minute spacing between candidate appointment start times.",
         "default": 15
+      },
+      {
+        "name": "details",
+        "at": "/details",
+        "flag": "details",
+        "kind": "map",
+        "required": false,
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+        "of": "any"
+      },
+      {
+        "name": "name",
+        "at": "/name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": "Display name of this catalog or configuration record."
       },
       {
         "name": "status",
@@ -1540,31 +1403,51 @@
       "properties": {
         "bookingHorizonDays": {
           "type": "integer",
+          "description": "Farthest number of days ahead that this offering can be booked.",
           "minimum": 1,
           "maximum": 730,
-          "default": 90,
-          "description": "Farthest number of days ahead that this offering can be booked."
+          "default": 90
         },
         "bufferAfterMinutes": {
           "type": "integer",
+          "description": "Resource occupation added after the visible appointment, in minutes.",
           "minimum": 0,
           "maximum": 1440,
-          "default": 0,
-          "description": "Resource occupation added after the visible appointment, in minutes."
+          "default": 0
         },
         "bufferBeforeMinutes": {
           "type": "integer",
+          "description": "Resource occupation added before the visible appointment, in minutes.",
           "minimum": 0,
           "maximum": 1440,
-          "default": 0,
-          "description": "Resource occupation added before the visible appointment, in minutes."
+          "default": 0
         },
         "capacity": {
           "type": "integer",
           "minimum": 1,
           "maximum": 10000,
-          "default": 1,
-          "description": "Legacy concurrent-session limit above 1; details.maxConcurrent takes precedence. The historical default 1 delegates to resource capacity."
+          "description": "Legacy concurrent-session limit above 1; details.maxConcurrent takes precedence. The historical default 1 delegates to resource capacity.",
+          "default": 1
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "description": "Visible appointment duration for this offering, in minutes; resource buffers apply separately.",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "minNoticeMinutes": {
+          "type": "integer",
+          "description": "Minimum advance notice in minutes before this offering can be booked.",
+          "minimum": 0,
+          "maximum": 525600,
+          "default": 0
+        },
+        "slotIntervalMinutes": {
+          "type": "integer",
+          "description": "Minute spacing between candidate appointment start times.",
+          "minimum": 5,
+          "maximum": 240,
+          "default": 15
         },
         "details": {
           "type": "object",
@@ -1575,36 +1458,16 @@
             }
           },
           "additionalProperties": false,
-          "default": {},
-          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
-        },
-        "durationMinutes": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1440,
-          "description": "Visible appointment duration for this offering, in minutes; resource buffers apply separately."
-        },
-        "minNoticeMinutes": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 525600,
-          "default": 0,
-          "description": "Minimum advance notice in minutes before this offering can be booked."
+          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+          "default": {}
         },
         "name": {
           "type": "string",
           "description": "Display name of this catalog or configuration record."
         },
-        "slotIntervalMinutes": {
-          "type": "integer",
-          "minimum": 5,
-          "maximum": 240,
-          "default": 15,
-          "description": "Minute spacing between candidate appointment start times."
-        },
         "status": {
-          "default": "active",
           "description": "Lifecycle state controlling whether this record remains available to its domain consumers.",
+          "default": "active",
           "type": "string",
           "enum": [
             "active",
@@ -1626,9 +1489,9 @@
                   "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
                   "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
+                "description": "Explicit resource alternatives for this requirement; an empty list allows any resource of the required kind.",
                 "maxItems": 100,
-                "default": [],
-                "description": "Explicit resource alternatives for this requirement; an empty list allows any resource of the required kind."
+                "default": []
               },
               "kind": {
                 "description": "Declared domain kind of this record or configuration element.",
@@ -1646,22 +1509,22 @@
               },
               "quantity": {
                 "type": "integer",
+                "description": "Number of resources of this kind required by one booking.",
                 "minimum": 1,
                 "maximum": 100,
-                "default": 1,
-                "description": "Number of resources of this kind required by one booking."
+                "default": 1
               },
               "required": {
                 "type": "boolean",
-                "default": true,
-                "description": "Whether this resource requirement must be satisfied for the booking to proceed."
+                "description": "Whether this resource requirement must be satisfied for the booking to proceed.",
+                "default": true
               }
             },
             "additionalProperties": false
           },
+          "description": "Resource kinds, quantities and explicit alternatives needed by this offering.",
           "maxItems": 30,
-          "default": [],
-          "description": "Resource kinds, quantities and explicit alternatives needed by this offering."
+          "default": []
         },
         "serviceId": {
           "type": "string",
@@ -1716,7 +1579,7 @@
     "deprecated": false,
     "authorization": {
       "allowUserSession": true,
-      "allowApiKey": false,
+      "allowApiKey": true,
       "scopes": [
         "caoba:resources:write"
       ],
@@ -1731,15 +1594,6 @@
         "required": false,
         "description": "Maximum simultaneous capacity units available on this resource; each booking consumes its declared share.",
         "default": 1
-      },
-      {
-        "name": "details",
-        "at": "/details",
-        "flag": "details",
-        "kind": "map",
-        "required": false,
-        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
-        "of": "any"
       },
       {
         "name": "kind",
@@ -1772,6 +1626,15 @@
           "locations",
           "list"
         ]
+      },
+      {
+        "name": "details",
+        "at": "/details",
+        "flag": "details",
+        "kind": "map",
+        "required": false,
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+        "of": "any"
       },
       {
         "name": "name",
@@ -1821,22 +1684,10 @@
       "properties": {
         "capacity": {
           "type": "integer",
+          "description": "Maximum simultaneous capacity units available on this resource; each booking consumes its declared share.",
           "exclusiveMinimum": 0,
           "maximum": 10000,
-          "default": 1,
-          "description": "Maximum simultaneous capacity units available on this resource; each booking consumes its declared share."
-        },
-        "details": {
-          "type": "object",
-          "patternProperties": {
-            "^.{1,200}$": {
-              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-            }
-          },
-          "additionalProperties": false,
-          "default": {},
-          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+          "default": 1
         },
         "kind": {
           "description": "Resource category used to match booking requirements, such as practitioner, room or equipment.",
@@ -1863,16 +1714,28 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "description": "Clinic site associated with this record; null means it is not tied to a site."
+          "description": "Clinic site associated with this record; null means it is not tied to a site.",
+          "default": null
+        },
+        "details": {
+          "type": "object",
+          "patternProperties": {
+            "^.{1,200}$": {
+              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+          "default": {}
         },
         "name": {
           "type": "string",
           "description": "Display name of this catalog or configuration record."
         },
         "status": {
-          "default": "active",
           "description": "Lifecycle state controlling whether this record remains available to its domain consumers.",
+          "default": "active",
           "type": "string",
           "enum": [
             "active",
@@ -1931,7 +1794,7 @@
     "deprecated": false,
     "authorization": {
       "allowUserSession": true,
-      "allowApiKey": false,
+      "allowApiKey": true,
       "scopes": [
         "caoba:schedules:write"
       ],
@@ -1983,6 +1846,15 @@
         ]
       },
       {
+        "name": "weekdays",
+        "at": "/weekdays",
+        "flag": "weekdays",
+        "kind": "list",
+        "required": false,
+        "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6.",
+        "of": "integer"
+      },
+      {
         "name": "resourceId",
         "at": "/resourceId",
         "flag": "resource",
@@ -2002,15 +1874,6 @@
         "kind": "string",
         "required": false,
         "description": "Not needed: a rule’s dates and hours are read in its agenda’s timezone. Another one sent here is ignored, and the rule returned says the agenda’s."
-      },
-      {
-        "name": "weekdays",
-        "at": "/weekdays",
-        "flag": "weekdays",
-        "kind": "list",
-        "required": false,
-        "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6.",
-        "of": "integer"
       },
       {
         "name": "from",
@@ -2058,8 +1921,8 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "description": "Specific local calendar date for a dated band or closure; null for a weekly band."
+          "description": "Specific local calendar date for a dated band or closure; null for a weekly band.",
+          "default": null
         },
         "effectiveFrom": {
           "anyOf": [
@@ -2071,8 +1934,8 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "description": "First local date on which this weekly band applies; null means no lower date bound."
+          "description": "First local date on which this weekly band applies; null means no lower date bound.",
+          "default": null
         },
         "effectiveTo": {
           "anyOf": [
@@ -2084,8 +1947,8 @@
               "type": "null"
             }
           ],
-          "default": null,
-          "description": "Last local date on which this weekly band applies; null means no upper date bound."
+          "description": "Last local date on which this weekly band applies; null means no upper date bound.",
+          "default": null
         },
         "kind": {
           "description": "Declared domain kind of this record or configuration element.",
@@ -2097,6 +1960,17 @@
             "block"
           ]
         },
+        "weekdays": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "maximum": 6,
+            "minimum": 0
+          },
+          "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6.",
+          "maxItems": 7,
+          "default": []
+        },
         "resourceId": {
           "type": "string",
           "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
@@ -2105,17 +1979,6 @@
         "timezone": {
           "type": "string",
           "description": "Not needed: a rule’s dates and hours are read in its agenda’s timezone. Another one sent here is ignored, and the rule returned says the agenda’s."
-        },
-        "weekdays": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 6
-          },
-          "maxItems": 7,
-          "default": [],
-          "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6."
         },
         "from": {
           "type": "string",
@@ -2176,7 +2039,7 @@
     "deprecated": false,
     "authorization": {
       "allowUserSession": true,
-      "allowApiKey": false,
+      "allowApiKey": true,
       "scopes": [
         "caoba:catalog:write"
       ],
@@ -2250,16 +2113,16 @@
             }
           },
           "additionalProperties": false,
-          "default": {},
-          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+          "default": {}
         },
         "name": {
           "type": "string",
           "description": "Display name of this catalog or configuration record."
         },
         "status": {
-          "default": "active",
           "description": "Lifecycle state controlling whether this record remains available to its domain consumers.",
+          "default": "active",
           "type": "string",
           "enum": [
             "active",
@@ -2313,7 +2176,7 @@
     "deprecated": false,
     "authorization": {
       "allowUserSession": true,
-      "allowApiKey": false,
+      "allowApiKey": true,
       "scopes": [
         "caoba:waitlist:write"
       ],
@@ -2352,38 +2215,6 @@
         "required": false,
         "description": "Desk note attached to the waiting-list entry; null means no note is recorded.",
         "nullable": true
-      },
-      {
-        "name": "patient.documentNumber",
-        "at": "/patient/documentNumber",
-        "flag": "patient-document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Patient document number as typed (\"12.345.678\"), stored normalized; null when the patient has none. Identity combines its type and number."
-      },
-      {
-        "name": "patient.documentType",
-        "at": "/patient/documentType",
-        "flag": "patient-document-type",
-        "kind": "string",
-        "required": false,
-        "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
-      },
-      {
-        "name": "patient.name",
-        "at": "/patient/name",
-        "flag": "patient-name",
-        "kind": "string",
-        "required": true,
-        "description": "Patient display name with surrounding whitespace removed."
-      },
-      {
-        "name": "patientId",
-        "at": "/patientId",
-        "flag": "patient-id",
-        "kind": "string",
-        "required": false,
-        "description": "Registered patient selected by the desk; document resolution remains authoritative for patient identity."
       },
       {
         "name": "payer",
@@ -2430,6 +2261,52 @@
         "format": "date"
       },
       {
+        "name": "resourceId",
+        "at": "/resourceId",
+        "flag": "resource",
+        "kind": "string",
+        "required": false,
+        "description": "One professional or agenda: copy agendas[].id from bookingOfferings.list, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
+        "nullable": true,
+        "from": [
+          "agenda",
+          "resources",
+          "list"
+        ]
+      },
+      {
+        "name": "patient.documentNumber",
+        "at": "/patient/documentNumber",
+        "flag": "patient-document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Patient document number as typed (\"12.345.678\"), stored normalized; null when the patient has none. Identity combines its type and number."
+      },
+      {
+        "name": "patient.documentType",
+        "at": "/patient/documentType",
+        "flag": "patient-document-type",
+        "kind": "string",
+        "required": false,
+        "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
+      },
+      {
+        "name": "patient.name",
+        "at": "/patient/name",
+        "flag": "patient-name",
+        "kind": "string",
+        "required": true,
+        "description": "Patient display name with surrounding whitespace removed."
+      },
+      {
+        "name": "patientId",
+        "at": "/patientId",
+        "flag": "patient-id",
+        "kind": "string",
+        "required": false,
+        "description": "Registered patient selected by the desk; document resolution remains authoritative for patient identity."
+      },
+      {
         "name": "priority",
         "at": "/priority",
         "flag": "priority",
@@ -2455,20 +2332,6 @@
           "priority"
         ],
         "default": "manual"
-      },
-      {
-        "name": "resourceId",
-        "at": "/resourceId",
-        "flag": "resource",
-        "kind": "string",
-        "required": false,
-        "description": "One professional or agenda: copy agendas[].id from `arbol agenda booking-offerings search`, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
-        "nullable": true,
-        "from": [
-          "agenda",
-          "resources",
-          "list"
-        ]
       },
       {
         "name": "resourceName",
@@ -2548,51 +2411,6 @@
           "default": null,
           "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
         },
-        "patient": {
-          "type": "object",
-          "required": [
-            "documentNumber",
-            "name"
-          ],
-          "properties": {
-            "documentNumber": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Patient document number as typed (\"12.345.678\"), stored normalized; null when the patient has none. Identity combines its type and number."
-            },
-            "documentType": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased."
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "default": null,
-              "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
-            },
-            "name": {
-              "type": "string",
-              "description": "Patient display name with surrounding whitespace removed."
-            }
-          },
-          "additionalProperties": false,
-          "description": "Patient identity copied into the booking; null when no patient identity was supplied."
-        },
-        "patientId": {
-          "type": "string",
-          "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-          "description": "Registered patient selected by the desk; document resolution remains authoritative for patient identity."
-        },
         "payer": {
           "anyOf": [
             {
@@ -2668,6 +2486,65 @@
           },
           "description": "Patient availability preferences retained with the waiting-list entry."
         },
+        "resourceId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+              "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "One professional or agenda: copy agendas[].id from bookingOfferings.list, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
+          "default": null
+        },
+        "patient": {
+          "type": "object",
+          "required": [
+            "documentNumber",
+            "name"
+          ],
+          "properties": {
+            "documentNumber": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Exact document number, even a single digit. Preserve leading zeros. Supply documentType when multiple types share the number."
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Patient document number as typed (\"12.345.678\"), stored normalized; null when the patient has none. Identity combines its type and number."
+            },
+            "documentType": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased."
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Organization-configured document type code. A number without a supplied type uses the configured first type; no number means no stored type."
+            },
+            "name": {
+              "type": "string",
+              "description": "Patient display name with surrounding whitespace removed."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Patient identity copied into the booking; null when no patient identity was supplied."
+        },
+        "patientId": {
+          "type": "string",
+          "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "Registered patient selected by the desk; document resolution remains authoritative for patient identity."
+        },
         "priority": {
           "default": "normal",
           "description": "Whether the waiting-list entry requests normal handling or an urgent appointment.",
@@ -2686,20 +2563,6 @@
             "payer_review",
             "priority"
           ]
-        },
-        "resourceId": {
-          "anyOf": [
-            {
-              "type": "string",
-              "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-              "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "One professional or agenda: copy agendas[].id from searchBookableOfferings, never the offering id or a rewritten prefix. Null means no Agenda resource filter; retain any external professional restriction explicitly in note.",
-          "default": null
         },
         "resourceName": {
           "type": "string",
@@ -2904,9 +2767,9 @@
         },
         "limit": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "maximum": 100,
+          "minimum": 1,
           "default": 25
         },
         "excludeAppointmentId": {
@@ -2976,7 +2839,7 @@
   "agenda nearest-booking-slots find": {
     "operation": "agenda.findNearestBookableSlots",
     "title": "Find the first available times for a service",
-    "description": "Find the truly nearest bookable times for one service, in ONE call, across every professional, room or equipment that offers it (up to 50 agendas). Leave days out: the search then reaches as far as the service can be booked (its booking horizon, up to a year) and stops at the first `limit` slots, so an opening months away is found at once. Do not page week by week. An empty data list means there is no opening within that reach (searchedUntil says how far it looked); offer the waitlist instead. Pass days only to look at a shorter stretch. group 'time' (default) returns the earliest slots overall, a page at a time: pageInfo.nextCursor reads the slots after these, and pageInfo.previousCursor with direction backward the ones before; group 'offering' returns each agenda's first slots as one page. Use limit 1–3 to quote the nearest time. Each slotToken books with `arbol agenda bookings book`.",
+    "description": "Find the truly nearest bookable times for one service, in ONE call, across every professional, room or equipment that offers it (up to 50 agendas). Leave days out: the search then reaches as far as the service can be booked (its booking horizon, up to a year) and stops at the first `limit` slots, so an opening months away is found at once. Do not page week by week. An empty data list means there is no opening within that reach (searchedUntil says how far it looked); offer the waitlist instead. Pass days only to look at a shorter stretch. group 'time' (default) returns the earliest slots overall, a page at a time: pageInfo.nextCursor reads the slots after these, and pageInfo.previousCursor with direction backward the ones before; group 'offering' returns each agenda's first slots as one page. Use limit 1–3 to quote the nearest time. Each slotToken books with `arbol agenda appointments create`.",
     "method": "GET",
     "path": "/v1/agenda/nearest-booking-slots",
     "pathFields": [],
@@ -2989,10 +2852,10 @@
       "resourceId": "string",
       "serviceId": "string",
       "timezone": "string",
-      "cursor": "string",
-      "direction": "string",
       "channel": "string",
-      "connectionId": "string"
+      "connectionId": "string",
+      "cursor": "string",
+      "direction": "string"
     },
     "headers": {},
     "body": null,
@@ -3102,27 +2965,6 @@
         "description": "IANA timezone used to interpret local dates and agenda working hours."
       },
       {
-        "name": "cursor",
-        "at": "/cursor",
-        "flag": "next",
-        "kind": "string",
-        "required": false,
-        "description": "A slot's place in the nearest times' order, from pageInfo. Omit it for the first page, or with direction backward for the last page within the search's reach."
-      },
-      {
-        "name": "direction",
-        "at": "/direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "forward reads the slots after the cursor; backward reads the ones before it.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
         "name": "channel",
         "at": "/channel",
         "flag": "channel",
@@ -3142,6 +2984,27 @@
         "kind": "string",
         "required": false,
         "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "cursor",
+        "at": "/cursor",
+        "flag": "next",
+        "kind": "string",
+        "required": false,
+        "description": "A slot's place in the nearest times' order, from pageInfo. Omit it for the first page, or with direction backward for the last page within the search's reach."
+      },
+      {
+        "name": "direction",
+        "at": "/direction",
+        "flag": "direction",
+        "kind": "string",
+        "required": false,
+        "description": "forward reads the slots after the cursor; backward reads the ones before it.",
+        "choices": [
+          "forward",
+          "backward"
+        ],
+        "default": "forward"
       }
     ],
     "needs": [
@@ -3203,21 +3066,6 @@
           "type": "string",
           "description": "IANA timezone used to interpret local dates and agenda working hours."
         },
-        "cursor": {
-          "type": "string",
-          "description": "A slot's place in the nearest times' order, from pageInfo. Omit it for the first page, or with direction backward for the last page within the search's reach.",
-          "maxLength": 512,
-          "minLength": 1
-        },
-        "direction": {
-          "default": "forward",
-          "description": "forward reads the slots after the cursor; backward reads the ones before it.",
-          "type": "string",
-          "enum": [
-            "forward",
-            "backward"
-          ]
-        },
         "channel": {
           "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
           "type": "string",
@@ -3233,6 +3081,21 @@
           "maxLength": 128,
           "minLength": 1,
           "pattern": "^[\\w-]+$"
+        },
+        "cursor": {
+          "type": "string",
+          "description": "A slot's place in the nearest times' order, from pageInfo. Omit it for the first page, or with direction backward for the last page within the search's reach.",
+          "maxLength": 512,
+          "minLength": 1
+        },
+        "direction": {
+          "default": "forward",
+          "description": "forward reads the slots after the cursor; backward reads the ones before it.",
+          "type": "string",
+          "enum": [
+            "forward",
+            "backward"
+          ]
         }
       },
       "required": [
@@ -3350,7 +3213,7 @@
   "agenda booking-requirements get": {
     "operation": "agenda.getAgentBookingRequirements",
     "title": "Get booking intake settings",
-    "description": "Get required/optional booking fields, document-type codes and active payers. Pass --payer-query when a document already identifies the payer (e.g. the health plan on an insurance card), to omit unrelated payers. Reuse clear patient data from the conversation or documents instead of asking it again; request only missing required or ambiguous values. Each payer includes attended sites and sitesNote: a nonempty sites list restricts which IPS/sede is served; an empty list means all its sites. Each payer also has bookingPolicy: 'staff_only' means only the clinic's team books its patients, so never book them; use `arbol agenda waitlist join` with reason payer_review instead. An empty payer match does not establish coverage.",
+    "description": "Get required/optional booking fields, document-type codes and active payers. Pass --payer-query when a document already identifies the payer (e.g. the health plan on an insurance card), to omit unrelated payers. Reuse clear patient data from the conversation or documents instead of asking it again; request only missing required or ambiguous values. Each payer includes attended sites and sitesNote: a nonempty sites list restricts which IPS/sede is served; an empty list means all its sites. Each payer also has bookingPolicy: 'staff_only' means only the clinic's team books its patients, so never book them; use add_to_waitlist with reason payer_review instead. An empty payer match does not establish coverage.",
     "method": "GET",
     "path": "/v1/agenda/booking-requirements",
     "pathFields": [],
@@ -3515,14 +3378,14 @@
       "cursor": "string",
       "direction": "string",
       "limit": "integer",
-      "durationMinutes": "integer",
       "excludeAppointmentId": "string",
       "from": "string",
-      "occupationMinutes": "integer",
       "offeringId": "string",
       "preferredResourceIds": "list",
       "timezone": "string",
-      "to": "string"
+      "to": "string",
+      "durationMinutes": "integer",
+      "occupationMinutes": "integer"
     },
     "headers": {},
     "body": null,
@@ -3576,14 +3439,6 @@
         "default": 25
       },
       {
-        "name": "durationMinutes",
-        "at": "/durationMinutes",
-        "flag": "duration-minutes",
-        "kind": "integer",
-        "required": false,
-        "description": "Requested visible appointment duration in minutes; admitted only when the organization permits the override."
-      },
-      {
         "name": "excludeAppointmentId",
         "at": "/excludeAppointmentId",
         "flag": "exclude-appointment",
@@ -3599,14 +3454,6 @@
         "required": true,
         "description": "Inclusive beginning of the requested instant range.",
         "format": "date-time"
-      },
-      {
-        "name": "occupationMinutes",
-        "at": "/occupationMinutes",
-        "flag": "occupation-minutes",
-        "kind": "integer",
-        "required": false,
-        "description": "A study length in minutes among those the offering offers (--occupation-minutes and studyOptions), booked in that length’s arrival hours; absent: its usual length."
       },
       {
         "name": "offeringId",
@@ -3646,6 +3493,22 @@
         "required": true,
         "description": "Exclusive end of the requested instant range.",
         "format": "date-time"
+      },
+      {
+        "name": "durationMinutes",
+        "at": "/durationMinutes",
+        "flag": "duration-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "Requested visible appointment duration in minutes; admitted only when the organization permits the override."
+      },
+      {
+        "name": "occupationMinutes",
+        "at": "/occupationMinutes",
+        "flag": "occupation-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "A study length in minutes among those the offering offers (--occupation-minutes and studyOptions), booked in that length’s arrival hours; absent: its usual length."
       }
     ],
     "needs": [
@@ -3682,16 +3545,10 @@
         },
         "limit": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "default": 25
-        },
-        "durationMinutes": {
-          "type": "integer",
+          "maximum": 100,
           "minimum": 1,
-          "maximum": 1440,
-          "description": "Requested visible appointment duration in minutes; admitted only when the organization permits the override."
+          "default": 25
         },
         "excludeAppointmentId": {
           "type": "string",
@@ -3702,12 +3559,6 @@
           "type": "string",
           "format": "date-time",
           "description": "Inclusive beginning of the requested instant range."
-        },
-        "occupationMinutes": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 2880,
-          "description": "A study length in minutes among those the offering offers (occupationMinutes and studyOptions), booked in that length’s arrival hours; absent: its usual length."
         },
         "offeringId": {
           "type": "string",
@@ -3733,6 +3584,18 @@
           "type": "string",
           "format": "date-time",
           "description": "Exclusive end of the requested instant range."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "Requested visible appointment duration in minutes; admitted only when the organization permits the override."
+        },
+        "occupationMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2880,
+          "description": "A study length in minutes among those the offering offers (occupationMinutes and studyOptions), booked in that length’s arrival hours; absent: its usual length."
         }
       },
       "required": [
@@ -3766,15 +3629,15 @@
       }
     ],
     "query": {
-      "days": "string",
-      "durationMinutes": "string",
+      "days": "integer",
       "from": "string",
-      "occupationMinutes": "string",
       "group": "string",
       "limit": "integer",
       "locationId": "string",
       "resourceId": "string",
-      "timezone": "string"
+      "timezone": "string",
+      "durationMinutes": "integer",
+      "occupationMinutes": "integer"
     },
     "headers": {},
     "body": null,
@@ -3801,17 +3664,9 @@
         "name": "days",
         "at": "/days",
         "flag": "days",
-        "kind": "string",
+        "kind": "integer",
         "required": false,
-        "description": "Maximum number of days to search; omission uses the service booking horizon."
-      },
-      {
-        "name": "durationMinutes",
-        "at": "/durationMinutes",
-        "flag": "duration-minutes",
-        "kind": "string",
-        "required": false,
-        "description": "Requested visible appointment duration in minutes; admitted only when the organization permits the override."
+        "description": "Days to search; absent: as far as the service can be booked."
       },
       {
         "name": "from",
@@ -3819,16 +3674,8 @@
         "flag": "since",
         "kind": "string",
         "required": false,
-        "description": "Earliest instant to examine; omission starts the availability search at the current time.",
+        "description": "Start of the search; defaults to now.",
         "format": "date-time"
-      },
-      {
-        "name": "occupationMinutes",
-        "at": "/occupationMinutes",
-        "flag": "occupation-minutes",
-        "kind": "string",
-        "required": false,
-        "description": "A study length in minutes among those its agendas offer; only agendas offering it are searched, at that length."
       },
       {
         "name": "group",
@@ -3849,7 +3696,8 @@
         "flag": "limit",
         "kind": "integer",
         "required": false,
-        "description": "Maximum returned slots overall or per offering according to group; defaults to 20 and cannot exceed 50."
+        "description": "Maximum returned slots overall or per offering according to group; defaults to 20 and cannot exceed 50.",
+        "default": 20
       },
       {
         "name": "locationId",
@@ -3857,7 +3705,7 @@
         "flag": "location",
         "kind": "string",
         "required": false,
-        "description": "Limit appointments to agendas associated with the selected site.",
+        "description": "Only agendas at this site (and those not tied to any site).",
         "from": [
           "agenda",
           "locations",
@@ -3870,7 +3718,7 @@
         "flag": "resource",
         "kind": "string",
         "required": false,
-        "description": "Agenda identifier within the authenticated organization.",
+        "description": "Only agendas that can use this professional, room or equipment.",
         "from": [
           "agenda",
           "resources",
@@ -3884,6 +3732,22 @@
         "kind": "string",
         "required": true,
         "description": "IANA timezone used to interpret local dates and agenda working hours."
+      },
+      {
+        "name": "durationMinutes",
+        "at": "/durationMinutes",
+        "flag": "duration-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "Every agenda's slots at this length instead of its own."
+      },
+      {
+        "name": "occupationMinutes",
+        "at": "/occupationMinutes",
+        "flag": "occupation-minutes",
+        "kind": "integer",
+        "required": false,
+        "description": "A study length in minutes among those its agendas offer; only agendas offering it are searched, at that length. Absent: each agenda’s usual length."
       }
     ],
     "needs": [
@@ -3902,24 +3766,15 @@
           "description": "Service identifier within the authenticated organization."
         },
         "days": {
-          "type": "string",
-          "pattern": "^[0-9]+$",
-          "description": "Maximum number of days to search; omission uses the service booking horizon."
-        },
-        "durationMinutes": {
-          "type": "string",
-          "pattern": "^[0-9]+$",
-          "description": "Requested visible appointment duration in minutes; admitted only when the organization permits the override."
+          "type": "integer",
+          "description": "Days to search; absent: as far as the service can be booked.",
+          "minimum": 1,
+          "maximum": 366
         },
         "from": {
           "type": "string",
           "format": "date-time",
-          "description": "Earliest instant to examine; omission starts the availability search at the current time."
-        },
-        "occupationMinutes": {
-          "type": "string",
-          "pattern": "^[0-9]+$",
-          "description": "A study length in minutes among those its agendas offer; only agendas offering it are searched, at that length."
+          "description": "Start of the search; defaults to now."
         },
         "group": {
           "default": "time",
@@ -3934,21 +3789,34 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 50,
+          "default": 20,
           "description": "Maximum returned slots overall or per offering according to group; defaults to 20 and cannot exceed 50."
         },
         "locationId": {
           "type": "string",
           "pattern": "^loc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-          "description": "Limit appointments to agendas associated with the selected site."
+          "description": "Only agendas at this site (and those not tied to any site)."
         },
         "resourceId": {
           "type": "string",
           "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
-          "description": "Agenda identifier within the authenticated organization."
+          "description": "Only agendas that can use this professional, room or equipment."
         },
         "timezone": {
           "type": "string",
           "description": "IANA timezone used to interpret local dates and agenda working hours."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "Every agenda's slots at this length instead of its own."
+        },
+        "occupationMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2880,
+          "description": "A study length in minutes among those its agendas offer; only agendas offering it are searched, at that length. Absent: each agenda’s usual length."
         }
       },
       "required": [
@@ -3964,7 +3832,7 @@
   "agenda booking-locations list": {
     "operation": "agenda.listAgentLocations",
     "title": "List sites",
-    "description": "List the organization's sites (sedes), a page at a time: follow pageInfo.nextCursor for more. Pass a site's id as locationId to `arbol agenda nearest-booking-slots find` to search only its agendas.",
+    "description": "List the organization's sites (sedes), a page at a time: follow pageInfo.nextCursor for more. Pass a site's id as locationId to find_first_available to search only its agendas.",
     "method": "GET",
     "path": "/v1/agenda/booking-locations",
     "pathFields": [],
@@ -4069,9 +3937,9 @@
         },
         "limit": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "maximum": 100,
+          "minimum": 1,
           "default": 25
         },
         "channel": {
@@ -4219,23 +4087,23 @@
       "cursor": "string",
       "direction": "string",
       "limit": "integer",
-      "bookingChannel": "string",
       "createdAfter": "string",
       "createdBefore": "string",
-      "createdBy": "string",
       "from": "string",
       "locationId": "string",
       "order": "string",
-      "payer": "string",
       "priority": "string",
-      "reason": "string",
       "resourceId": "string",
       "resourceIds": "list",
       "serviceId": "string",
       "sort": "string",
       "status": "list",
-      "statusChangedBy": "string",
-      "to": "string"
+      "to": "string",
+      "bookingChannel": "string",
+      "createdBy": "string",
+      "payer": "string",
+      "reason": "string",
+      "statusChangedBy": "string"
     },
     "headers": {},
     "body": null,
@@ -4289,14 +4157,6 @@
         "default": 25
       },
       {
-        "name": "bookingChannel",
-        "at": "/bookingChannel",
-        "flag": "booking-channel",
-        "kind": "string",
-        "required": false,
-        "description": "Only appointments booked through this recorded channel."
-      },
-      {
         "name": "createdAfter",
         "at": "/createdAfter",
         "flag": "created-after",
@@ -4313,14 +4173,6 @@
         "required": false,
         "description": "Exclusive creation instant. Use for appointments generated during a period, including future appointments.",
         "format": "date-time"
-      },
-      {
-        "name": "createdBy",
-        "at": "/createdBy",
-        "flag": "created-by",
-        "kind": "string",
-        "required": false,
-        "description": "Only appointments booked by this principal reference."
       },
       {
         "name": "from",
@@ -4358,14 +4210,6 @@
         "default": "desc"
       },
       {
-        "name": "payer",
-        "at": "/payer",
-        "flag": "payer",
-        "kind": "string",
-        "required": false,
-        "description": "Only appointments whose intake names this payer."
-      },
-      {
         "name": "priority",
         "at": "/priority",
         "flag": "priority",
@@ -4376,14 +4220,6 @@
           "normal",
           "urgent"
         ]
-      },
-      {
-        "name": "reason",
-        "at": "/reason",
-        "flag": "reason",
-        "kind": "string",
-        "required": false,
-        "description": "Only appointments cancelled or missed for this recorded reason."
       },
       {
         "name": "resourceId",
@@ -4458,14 +4294,6 @@
         ]
       },
       {
-        "name": "statusChangedBy",
-        "at": "/statusChangedBy",
-        "flag": "status-changed-by",
-        "kind": "string",
-        "required": false,
-        "description": "Only appointments whose latest status change this principal made."
-      },
-      {
         "name": "to",
         "at": "/to",
         "flag": "until",
@@ -4473,6 +4301,46 @@
         "required": false,
         "description": "End of the appointment range; must be paired with --since.",
         "format": "date-time"
+      },
+      {
+        "name": "bookingChannel",
+        "at": "/bookingChannel",
+        "flag": "booking-channel",
+        "kind": "string",
+        "required": false,
+        "description": "Only appointments booked through this recorded channel."
+      },
+      {
+        "name": "createdBy",
+        "at": "/createdBy",
+        "flag": "created-by",
+        "kind": "string",
+        "required": false,
+        "description": "Only appointments booked by this principal reference."
+      },
+      {
+        "name": "payer",
+        "at": "/payer",
+        "flag": "payer",
+        "kind": "string",
+        "required": false,
+        "description": "Only appointments whose intake names this payer."
+      },
+      {
+        "name": "reason",
+        "at": "/reason",
+        "flag": "reason",
+        "kind": "string",
+        "required": false,
+        "description": "Only appointments cancelled or missed for this recorded reason."
+      },
+      {
+        "name": "statusChangedBy",
+        "at": "/statusChangedBy",
+        "flag": "status-changed-by",
+        "kind": "string",
+        "required": false,
+        "description": "Only appointments whose latest status change this principal made."
       }
     ],
     "needs": [
@@ -4496,14 +4364,10 @@
         },
         "limit": {
           "type": "integer",
-          "minimum": 1,
           "maximum": 500,
+          "minimum": 1,
           "default": 25,
           "description": "Maximum number of appointment records returned by one page; defaults to 25 and cannot exceed 500."
-        },
-        "bookingChannel": {
-          "type": "string",
-          "description": "Only appointments booked through this recorded channel."
         },
         "createdAfter": {
           "type": "string",
@@ -4514,10 +4378,6 @@
           "type": "string",
           "format": "date-time",
           "description": "Exclusive creation instant. Use for appointments generated during a period, including future appointments."
-        },
-        "createdBy": {
-          "type": "string",
-          "description": "Only appointments booked by this principal reference."
         },
         "from": {
           "type": "string",
@@ -4538,10 +4398,6 @@
             "asc"
           ]
         },
-        "payer": {
-          "type": "string",
-          "description": "Only appointments whose intake names this payer."
-        },
         "priority": {
           "description": "Only appointments marked priority (\"urgent\"), or only the rest.",
           "type": "string",
@@ -4549,10 +4405,6 @@
             "normal",
             "urgent"
           ]
-        },
-        "reason": {
-          "type": "string",
-          "description": "Only appointments cancelled or missed for this recorded reason."
         },
         "resourceId": {
           "type": "string",
@@ -4620,14 +4472,30 @@
           ],
           "description": "One status, or any of several."
         },
-        "statusChangedBy": {
-          "type": "string",
-          "description": "Only appointments whose latest status change this principal made."
-        },
         "to": {
           "type": "string",
           "format": "date-time",
           "description": "End of the appointment range; must be paired with from."
+        },
+        "bookingChannel": {
+          "type": "string",
+          "description": "Only appointments booked through this recorded channel."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "Only appointments booked by this principal reference."
+        },
+        "payer": {
+          "type": "string",
+          "description": "Only appointments whose intake names this payer."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Only appointments cancelled or missed for this recorded reason."
+        },
+        "statusChangedBy": {
+          "type": "string",
+          "description": "Only appointments whose latest status change this principal made."
         }
       },
       "additionalProperties": false
@@ -4721,9 +4589,9 @@
         },
         "limit": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "maximum": 100,
+          "minimum": 1,
           "default": 25
         }
       },
@@ -4845,9 +4713,9 @@
         },
         "limit": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "maximum": 100,
+          "minimum": 1,
           "default": 25
         },
         "serviceId": {
@@ -4987,9 +4855,9 @@
         },
         "limit": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "maximum": 100,
+          "minimum": 1,
           "default": 25
         },
         "kind": {
@@ -5120,9 +4988,9 @@
         },
         "limit": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "maximum": 100,
+          "minimum": 1,
           "default": 25
         },
         "resourceId": {
@@ -5235,9 +5103,9 @@
         },
         "limit": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "maximum": 100,
+          "minimum": 1,
           "default": 25
         },
         "status": {
@@ -5382,9 +5250,9 @@
         },
         "limit": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
           "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
+          "maximum": 100,
+          "minimum": 1,
           "default": 25
         },
         "offeringId": {
@@ -5442,7 +5310,7 @@
     "deprecated": false,
     "authorization": {
       "allowUserSession": true,
-      "allowApiKey": false,
+      "allowApiKey": true,
       "scopes": [
         "caoba:schedules:write"
       ],
@@ -5503,8 +5371,8 @@
             },
             "additionalProperties": false
           },
-          "maxItems": 400,
-          "description": "Identifiers and versions of the complete schedule loaded by the editor; concurrent changes reject the replacement."
+          "description": "Identifiers and versions of the complete schedule loaded by the editor; concurrent changes reject the replacement.",
+          "maxItems": 400
         },
         "rules": {
           "type": "array",
@@ -5526,8 +5394,8 @@
                     "type": "null"
                   }
                 ],
-                "default": null,
-                "description": "Specific local calendar date for a dated band or closure; null for a weekly band."
+                "description": "Specific local calendar date for a dated band or closure; null for a weekly band.",
+                "default": null
               },
               "effectiveFrom": {
                 "anyOf": [
@@ -5539,8 +5407,8 @@
                     "type": "null"
                   }
                 ],
-                "default": null,
-                "description": "First local date on which this weekly band applies; null means no lower date bound."
+                "description": "First local date on which this weekly band applies; null means no lower date bound.",
+                "default": null
               },
               "effectiveTo": {
                 "anyOf": [
@@ -5552,8 +5420,8 @@
                     "type": "null"
                   }
                 ],
-                "default": null,
-                "description": "Last local date on which this weekly band applies; null means no upper date bound."
+                "description": "Last local date on which this weekly band applies; null means no upper date bound.",
+                "default": null
               },
               "kind": {
                 "description": "Declared domain kind of this record or configuration element.",
@@ -5569,12 +5437,12 @@
                 "type": "array",
                 "items": {
                   "type": "integer",
-                  "minimum": 0,
-                  "maximum": 6
+                  "maximum": 6,
+                  "minimum": 0
                 },
+                "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6.",
                 "maxItems": 7,
-                "default": [],
-                "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6."
+                "default": []
               },
               "from": {
                 "type": "string",
@@ -5589,8 +5457,8 @@
             },
             "additionalProperties": false
           },
-          "maxItems": 400,
-          "description": "Schedule bands or profile policy rules owned by this configuration."
+          "description": "Schedule bands or profile policy rules owned by this configuration.",
+          "maxItems": 400
         },
         "resourceId": {
           "type": "string",
@@ -5612,7 +5480,7 @@
   "agenda bookings reschedule": {
     "operation": "agenda.rescheduleAgentAppointment",
     "title": "Reschedule an appointment",
-    "description": "Move one appointment to a new time after the person confirms it. First find the new time with `arbol agenda booking-slots find` or `arbol agenda nearest-booking-slots find` for the same service (another professional or room of that service is fine), then pass that --slot-token and the appointment as <appointment>. A slot of another service is refused: the appointment keeps its service.",
+    "description": "Move one appointment to a new time after the person confirms it. First find the new time with find_availability or find_first_available for the same service (another professional or room of that service is fine), then pass that --slot-token and the appointment as <appointment>. A slot of another service is refused: the appointment keeps its service.",
     "method": "POST",
     "path": "/v1/agenda/bookings/{appointmentId}/reschedule",
     "pathFields": [
@@ -5700,7 +5568,6 @@
     ],
     "inputSchema": {
       "type": "object",
-      "additionalProperties": false,
       "properties": {
         "slotToken": {
           "type": "string",
@@ -5729,6 +5596,7 @@
           "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
         }
       },
+      "additionalProperties": false,
       "required": [
         "slotToken",
         "appointmentId"
@@ -5787,7 +5655,7 @@
     "deprecated": false,
     "authorization": {
       "allowUserSession": true,
-      "allowApiKey": false,
+      "allowApiKey": true,
       "scopes": [
         "caoba:appointments:reschedule"
       ],
@@ -5824,7 +5692,7 @@
         "flag": "notify",
         "kind": "boolean",
         "required": false,
-        "description": "false: no \"your appointment moved\" email or WhatsApp, for a correction such as fixing only the service. Reminders still follow the new time."
+        "description": "false: no \"your appointment moved\" WhatsApp, for a correction such as fixing only the service. Reminders still follow the new time."
       },
       {
         "name": "reason",
@@ -5855,7 +5723,6 @@
     ],
     "inputSchema": {
       "type": "object",
-      "additionalProperties": false,
       "properties": {
         "bookingChannel": {
           "type": "string",
@@ -5872,7 +5739,7 @@
         },
         "notify": {
           "type": "boolean",
-          "description": "false: no \"your appointment moved\" email or WhatsApp, for a correction such as fixing only the service. Reminders still follow the new time."
+          "description": "false: no \"your appointment moved\" WhatsApp, for a correction such as fixing only the service. Reminders still follow the new time."
         },
         "reason": {
           "type": "string",
@@ -5889,6 +5756,7 @@
           "description": "Organization-owned appointment identifier."
         }
       },
+      "additionalProperties": false,
       "required": [
         "expectedVersion",
         "slotToken",
@@ -5959,24 +5827,6 @@
         "default": 25
       },
       {
-        "name": "bookingChannel",
-        "at": "/bookingChannel",
-        "flag": "booking-channel",
-        "kind": "string",
-        "required": false,
-        "description": "Filter the recorded booking channel; null selects appointments whose channel was never recorded.",
-        "nullable": true
-      },
-      {
-        "name": "createdBy",
-        "at": "/createdBy",
-        "flag": "created-by",
-        "kind": "string",
-        "required": false,
-        "description": "Principal reference of whoever booked it.",
-        "nullable": true
-      },
-      {
         "name": "createdAfter",
         "at": "/createdAfter",
         "flag": "created-after",
@@ -6030,15 +5880,6 @@
         "default": "desc"
       },
       {
-        "name": "payer",
-        "at": "/payer",
-        "flag": "payer",
-        "kind": "string",
-        "required": false,
-        "description": "The payer's name as recorded in the intake.",
-        "nullable": true
-      },
-      {
         "name": "priority",
         "at": "/priority",
         "flag": "priority",
@@ -6049,15 +5890,6 @@
           "normal",
           "urgent"
         ]
-      },
-      {
-        "name": "reason",
-        "at": "/reason",
-        "flag": "reason",
-        "kind": "string",
-        "required": false,
-        "description": "The reason given for a cancellation or no-show.",
-        "nullable": true
       },
       {
         "name": "resourceId",
@@ -6132,15 +5964,6 @@
         ]
       },
       {
-        "name": "statusChangedBy",
-        "at": "/statusChangedBy",
-        "flag": "status-changed-by",
-        "kind": "string",
-        "required": false,
-        "description": "Principal reference of whoever made the latest status change.",
-        "nullable": true
-      },
-      {
         "name": "to",
         "at": "/to",
         "flag": "until",
@@ -6150,12 +5973,57 @@
         "format": "date-time"
       },
       {
+        "name": "bookingChannel",
+        "at": "/bookingChannel",
+        "flag": "booking-channel",
+        "kind": "string",
+        "required": false,
+        "description": "Filter the recorded booking channel; null selects appointments whose channel was never recorded.",
+        "nullable": true
+      },
+      {
+        "name": "createdBy",
+        "at": "/createdBy",
+        "flag": "created-by",
+        "kind": "string",
+        "required": false,
+        "description": "Principal reference of whoever booked it.",
+        "nullable": true
+      },
+      {
+        "name": "payer",
+        "at": "/payer",
+        "flag": "payer",
+        "kind": "string",
+        "required": false,
+        "description": "The payer's name as recorded in the intake.",
+        "nullable": true
+      },
+      {
         "name": "q",
         "at": "/q",
         "flag": "query",
         "kind": "string",
         "required": false,
         "description": "Patient name or document search text; provide this or a complete instant range."
+      },
+      {
+        "name": "reason",
+        "at": "/reason",
+        "flag": "reason",
+        "kind": "string",
+        "required": false,
+        "description": "The reason given for a cancellation or no-show.",
+        "nullable": true
+      },
+      {
+        "name": "statusChangedBy",
+        "at": "/statusChangedBy",
+        "flag": "status-changed-by",
+        "kind": "string",
+        "required": false,
+        "description": "Principal reference of whoever made the latest status change.",
+        "nullable": true
       }
     ],
     "needs": [
@@ -6179,32 +6047,10 @@
         },
         "limit": {
           "type": "integer",
-          "minimum": 1,
           "maximum": 500,
+          "minimum": 1,
           "default": 25,
           "description": "Maximum number of appointment records returned by one page; defaults to 25 and cannot exceed 500."
-        },
-        "bookingChannel": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Filter the recorded booking channel; null selects appointments whose channel was never recorded."
-        },
-        "createdBy": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Principal reference of whoever booked it."
         },
         "createdAfter": {
           "type": "string",
@@ -6235,17 +6081,6 @@
             "asc"
           ]
         },
-        "payer": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "The payer's name as recorded in the intake."
-        },
         "priority": {
           "description": "Only appointments marked priority (\"urgent\"), or only the rest.",
           "type": "string",
@@ -6253,17 +6088,6 @@
             "normal",
             "urgent"
           ]
-        },
-        "reason": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "The reason given for a cancellation or no-show."
         },
         "resourceId": {
           "type": "string",
@@ -6331,6 +6155,59 @@
           ],
           "description": "One status, or any of several."
         },
+        "to": {
+          "type": "string",
+          "format": "date-time",
+          "description": "End of the appointment range; must be paired with from."
+        },
+        "bookingChannel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Filter the recorded booking channel; null selects appointments whose channel was never recorded."
+        },
+        "createdBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Principal reference of whoever booked it."
+        },
+        "payer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The payer's name as recorded in the intake."
+        },
+        "q": {
+          "type": "string",
+          "description": "Patient name or document search text; provide this or a complete instant range."
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The reason given for a cancellation or no-show."
+        },
         "statusChangedBy": {
           "anyOf": [
             {
@@ -6341,15 +6218,6 @@
             }
           ],
           "description": "Principal reference of whoever made the latest status change."
-        },
-        "to": {
-          "type": "string",
-          "format": "date-time",
-          "description": "End of the appointment range; must be paired with from."
-        },
-        "q": {
-          "type": "string",
-          "description": "Patient name or document search text; provide this or a complete instant range."
         }
       },
       "additionalProperties": false
@@ -6503,9 +6371,9 @@
         },
         "limit": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 20,
           "description": "Maximum items returned in one page. Defaults to 10; larger reads require another cursor.",
+          "maximum": 20,
+          "minimum": 1,
           "default": 10
         },
         "locationId": {
@@ -6594,7 +6462,7 @@
     "deprecated": false,
     "authorization": {
       "allowUserSession": true,
-      "allowApiKey": false,
+      "allowApiKey": true,
       "scopes": [
         "caoba:appointments:status"
       ],
@@ -6648,7 +6516,6 @@
     ],
     "inputSchema": {
       "type": "object",
-      "additionalProperties": false,
       "properties": {
         "expectedVersion": {
           "type": "integer",
@@ -6679,6 +6546,7 @@
           "description": "Organization-owned appointment identifier."
         }
       },
+      "additionalProperties": false,
       "required": [
         "expectedVersion",
         "status",
@@ -6736,7 +6604,7 @@
     "deprecated": false,
     "authorization": {
       "allowUserSession": true,
-      "allowApiKey": false,
+      "allowApiKey": true,
       "scopes": [
         "caoba:catalog:write"
       ],
@@ -6776,15 +6644,6 @@
         "description": "Legacy concurrent-session limit above 1; details.maxConcurrent takes precedence. The historical default 1 delegates to resource capacity."
       },
       {
-        "name": "details",
-        "at": "/details",
-        "flag": "details",
-        "kind": "map",
-        "required": false,
-        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
-        "of": "any"
-      },
-      {
         "name": "durationMinutes",
         "at": "/durationMinutes",
         "flag": "duration-minutes",
@@ -6801,20 +6660,29 @@
         "description": "Minimum advance notice in minutes before this offering can be booked."
       },
       {
-        "name": "name",
-        "at": "/name",
-        "flag": "name",
-        "kind": "string",
-        "required": false,
-        "description": "Display name of this catalog or configuration record."
-      },
-      {
         "name": "slotIntervalMinutes",
         "at": "/slotIntervalMinutes",
         "flag": "slot-interval-minutes",
         "kind": "integer",
         "required": false,
         "description": "Minute spacing between candidate appointment start times."
+      },
+      {
+        "name": "details",
+        "at": "/details",
+        "flag": "details",
+        "kind": "map",
+        "required": false,
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+        "of": "any"
+      },
+      {
+        "name": "name",
+        "at": "/name",
+        "flag": "name",
+        "kind": "string",
+        "required": false,
+        "description": "Display name of this catalog or configuration record."
       },
       {
         "name": "status",
@@ -6855,31 +6723,48 @@
     ],
     "inputSchema": {
       "type": "object",
-      "additionalProperties": false,
       "properties": {
         "bookingHorizonDays": {
           "type": "integer",
+          "description": "Farthest number of days ahead that this offering can be booked.",
           "minimum": 1,
-          "maximum": 730,
-          "description": "Farthest number of days ahead that this offering can be booked."
+          "maximum": 730
         },
         "bufferAfterMinutes": {
           "type": "integer",
+          "description": "Resource occupation added after the visible appointment, in minutes.",
           "minimum": 0,
-          "maximum": 1440,
-          "description": "Resource occupation added after the visible appointment, in minutes."
+          "maximum": 1440
         },
         "bufferBeforeMinutes": {
           "type": "integer",
+          "description": "Resource occupation added before the visible appointment, in minutes.",
           "minimum": 0,
-          "maximum": 1440,
-          "description": "Resource occupation added before the visible appointment, in minutes."
+          "maximum": 1440
         },
         "capacity": {
           "type": "integer",
           "minimum": 1,
           "maximum": 10000,
           "description": "Legacy concurrent-session limit above 1; details.maxConcurrent takes precedence. The historical default 1 delegates to resource capacity."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "description": "Visible appointment duration for this offering, in minutes; resource buffers apply separately.",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "minNoticeMinutes": {
+          "type": "integer",
+          "description": "Minimum advance notice in minutes before this offering can be booked.",
+          "minimum": 0,
+          "maximum": 525600
+        },
+        "slotIntervalMinutes": {
+          "type": "integer",
+          "description": "Minute spacing between candidate appointment start times.",
+          "minimum": 5,
+          "maximum": 240
         },
         "details": {
           "type": "object",
@@ -6892,27 +6777,9 @@
           "additionalProperties": false,
           "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
         },
-        "durationMinutes": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1440,
-          "description": "Visible appointment duration for this offering, in minutes; resource buffers apply separately."
-        },
-        "minNoticeMinutes": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 525600,
-          "description": "Minimum advance notice in minutes before this offering can be booked."
-        },
         "name": {
           "type": "string",
           "description": "Display name of this catalog or configuration record."
-        },
-        "slotIntervalMinutes": {
-          "type": "integer",
-          "minimum": 5,
-          "maximum": 240,
-          "description": "Minute spacing between candidate appointment start times."
         },
         "status": {
           "description": "Lifecycle state controlling whether this record remains available to its domain consumers.",
@@ -6937,9 +6804,9 @@
                   "description": "Stable srs-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
                   "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
+                "description": "Explicit resource alternatives for this requirement; an empty list allows any resource of the required kind.",
                 "maxItems": 100,
-                "default": [],
-                "description": "Explicit resource alternatives for this requirement; an empty list allows any resource of the required kind."
+                "default": []
               },
               "kind": {
                 "description": "Declared domain kind of this record or configuration element.",
@@ -6957,15 +6824,15 @@
               },
               "quantity": {
                 "type": "integer",
+                "description": "Number of resources of this kind required by one booking.",
                 "minimum": 1,
                 "maximum": 100,
-                "default": 1,
-                "description": "Number of resources of this kind required by one booking."
+                "default": 1
               },
               "required": {
                 "type": "boolean",
-                "default": true,
-                "description": "Whether this resource requirement must be satisfied for the booking to proceed."
+                "description": "Whether this resource requirement must be satisfied for the booking to proceed.",
+                "default": true
               }
             },
             "additionalProperties": false
@@ -6984,6 +6851,7 @@
           "pattern": "^off_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
         }
       },
+      "additionalProperties": false,
       "required": [
         "expectedVersion",
         "offeringId"
@@ -7040,7 +6908,7 @@
     "deprecated": false,
     "authorization": {
       "allowUserSession": true,
-      "allowApiKey": false,
+      "allowApiKey": true,
       "scopes": [
         "caoba:resources:write"
       ],
@@ -7054,15 +6922,6 @@
         "kind": "integer",
         "required": false,
         "description": "Maximum simultaneous capacity units available on this resource; each booking consumes its declared share."
-      },
-      {
-        "name": "details",
-        "at": "/details",
-        "flag": "details",
-        "kind": "map",
-        "required": false,
-        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
-        "of": "any"
       },
       {
         "name": "kind",
@@ -7095,6 +6954,15 @@
           "locations",
           "list"
         ]
+      },
+      {
+        "name": "details",
+        "at": "/details",
+        "flag": "details",
+        "kind": "map",
+        "required": false,
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+        "of": "any"
       },
       {
         "name": "name",
@@ -7142,24 +7010,12 @@
     ],
     "inputSchema": {
       "type": "object",
-      "additionalProperties": false,
       "properties": {
         "capacity": {
           "type": "integer",
-          "exclusiveMinimum": 0,
           "description": "Maximum simultaneous capacity units available on this resource; each booking consumes its declared share.",
+          "exclusiveMinimum": 0,
           "maximum": 10000
-        },
-        "details": {
-          "type": "object",
-          "patternProperties": {
-            "^.{1,200}$": {
-              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-            }
-          },
-          "additionalProperties": false,
-          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
         },
         "kind": {
           "description": "Resource category used to match booking requirements, such as practitioner, room or equipment.",
@@ -7188,6 +7044,17 @@
           ],
           "description": "Clinic site associated with this record; null means it is not tied to a site."
         },
+        "details": {
+          "type": "object",
+          "patternProperties": {
+            "^.{1,200}$": {
+              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+        },
         "name": {
           "type": "string",
           "description": "Display name of this catalog or configuration record."
@@ -7215,6 +7082,7 @@
           "pattern": "^srs_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
         }
       },
+      "additionalProperties": false,
       "required": [
         "expectedVersion",
         "resourceId"
@@ -7271,7 +7139,7 @@
     "deprecated": false,
     "authorization": {
       "allowUserSession": true,
-      "allowApiKey": false,
+      "allowApiKey": true,
       "scopes": [
         "caoba:schedules:write"
       ],
@@ -7309,12 +7177,29 @@
         "nullable": true
       },
       {
+        "name": "weekdays",
+        "at": "/weekdays",
+        "flag": "weekdays",
+        "kind": "list",
+        "required": false,
+        "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6.",
+        "of": "integer"
+      },
+      {
         "name": "from",
         "at": "/from",
         "flag": "from",
         "kind": "string",
         "required": false,
         "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
+      },
+      {
+        "name": "to",
+        "at": "/to",
+        "flag": "to",
+        "kind": "string",
+        "required": false,
+        "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
       },
       {
         "name": "kind",
@@ -7329,23 +7214,6 @@
           "time_off",
           "block"
         ]
-      },
-      {
-        "name": "to",
-        "at": "/to",
-        "flag": "to",
-        "kind": "string",
-        "required": false,
-        "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
-      },
-      {
-        "name": "weekdays",
-        "at": "/weekdays",
-        "flag": "weekdays",
-        "kind": "list",
-        "required": false,
-        "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6.",
-        "of": "integer"
       },
       {
         "name": "expectedVersion",
@@ -7423,10 +7291,25 @@
           ],
           "description": "Last local date on which this weekly band applies; null means no upper date bound."
         },
+        "weekdays": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "maximum": 6,
+            "minimum": 0
+          },
+          "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6.",
+          "maxItems": 7
+        },
         "from": {
           "type": "string",
           "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
           "description": "Start of this local time band in HH:MM, interpreted in its resource’s timezone."
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
         },
         "kind": {
           "description": "Declared domain kind of this record or configuration element.",
@@ -7437,21 +7320,6 @@
             "time_off",
             "block"
           ]
-        },
-        "to": {
-          "type": "string",
-          "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
-          "description": "End of this local time band in HH:MM, interpreted in its resource’s timezone."
-        },
-        "weekdays": {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 6
-          },
-          "maxItems": 7,
-          "description": "Local weekdays on which a weekly band applies, numbered Sunday 0 through Saturday 6."
         },
         "expectedVersion": {
           "type": "integer",
@@ -7530,7 +7398,7 @@
     "deprecated": false,
     "authorization": {
       "allowUserSession": true,
-      "allowApiKey": false,
+      "allowApiKey": true,
       "scopes": [
         "caoba:catalog:write"
       ],
@@ -7592,7 +7460,6 @@
     ],
     "inputSchema": {
       "type": "object",
-      "additionalProperties": false,
       "properties": {
         "defaultDurationMinutes": {
           "type": "integer",
@@ -7634,6 +7501,7 @@
           "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
         }
       },
+      "additionalProperties": false,
       "required": [
         "expectedVersion",
         "serviceId"
@@ -7685,7 +7553,7 @@
     "deprecated": false,
     "authorization": {
       "allowUserSession": true,
-      "allowApiKey": false,
+      "allowApiKey": true,
       "scopes": [
         "caoba:waitlist:write"
       ],
@@ -7707,6 +7575,16 @@
         ]
       },
       {
+        "name": "conversationUrl",
+        "at": "/conversationUrl",
+        "flag": "conversation-url",
+        "kind": "string",
+        "required": false,
+        "description": "HTTPS link to the originating Arbol conversation on an admitted product hostname; null when absent.",
+        "format": "uri",
+        "nullable": true
+      },
+      {
         "name": "expectedVersion",
         "at": "/expectedVersion",
         "flag": "expected-version",
@@ -7715,13 +7593,12 @@
         "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
       },
       {
-        "name": "conversationUrl",
-        "at": "/conversationUrl",
-        "flag": "conversation-url",
+        "name": "note",
+        "at": "/note",
+        "flag": "note",
         "kind": "string",
         "required": false,
-        "description": "HTTPS link to the originating Arbol conversation on an admitted product hostname; null when absent.",
-        "format": "uri",
+        "description": "Desk note attached to the waiting-list entry; null means no note is recorded.",
         "nullable": true
       },
       {
@@ -7751,6 +7628,18 @@
         "format": "date"
       },
       {
+        "name": "priority",
+        "at": "/priority",
+        "flag": "priority",
+        "kind": "string",
+        "required": false,
+        "description": "Whether the waiting-list entry requests normal handling or an urgent appointment.",
+        "choices": [
+          "normal",
+          "urgent"
+        ]
+      },
+      {
         "name": "resourceId",
         "at": "/resourceId",
         "flag": "resource",
@@ -7771,27 +7660,6 @@
         "kind": "string",
         "required": false,
         "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If --resource is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit --resource-name/--resource and explicitly restrict the manual request to that professional in note."
-      },
-      {
-        "name": "note",
-        "at": "/note",
-        "flag": "note",
-        "kind": "string",
-        "required": false,
-        "description": "Desk note attached to the waiting-list entry; null means no note is recorded.",
-        "nullable": true
-      },
-      {
-        "name": "priority",
-        "at": "/priority",
-        "flag": "priority",
-        "kind": "string",
-        "required": false,
-        "description": "Whether the waiting-list entry requests normal handling or an urgent appointment.",
-        "choices": [
-          "normal",
-          "urgent"
-        ]
       },
       {
         "name": "status",
@@ -7817,7 +7685,6 @@
     ],
     "inputSchema": {
       "type": "object",
-      "additionalProperties": false,
       "properties": {
         "appointmentId": {
           "anyOf": [
@@ -7832,11 +7699,6 @@
           ],
           "description": "Appointment associated with this waiting-list entry; null clears the association."
         },
-        "expectedVersion": {
-          "type": "integer",
-          "exclusiveMinimum": 0,
-          "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
-        },
         "conversationUrl": {
           "anyOf": [
             {
@@ -7849,6 +7711,22 @@
             }
           ],
           "description": "HTTPS link to the originating Arbol conversation on an admitted product hostname; null when absent."
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "description": "Version last read by the caller. The mutation fails if another writer has changed this record."
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
         },
         "preferences": {
           "type": "object",
@@ -7896,6 +7774,14 @@
           "additionalProperties": false,
           "description": "Preferred dates and times for a replacement slot."
         },
+        "priority": {
+          "description": "Whether the waiting-list entry requests normal handling or an urgent appointment.",
+          "type": "string",
+          "enum": [
+            "normal",
+            "urgent"
+          ]
+        },
         "resourceId": {
           "anyOf": [
             {
@@ -7913,25 +7799,6 @@
           "type": "string",
           "description": "The requested professional or agenda name. Resolves only one active agenda offering this service, ignoring accents and professional titles. If resourceId is supplied too, it must identify the same agenda. For a documented external professional absent from Agenda, omit resourceName/resourceId and explicitly restrict the manual request to that professional in note."
         },
-        "note": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Desk note attached to the waiting-list entry; null means no note is recorded."
-        },
-        "priority": {
-          "description": "Whether the waiting-list entry requests normal handling or an urgent appointment.",
-          "type": "string",
-          "enum": [
-            "normal",
-            "urgent"
-          ]
-        },
         "status": {
           "description": "Current waiting-list state: waiting, contacted, booked, expired or removed.",
           "type": "string",
@@ -7948,6 +7815,7 @@
           "description": "Organization-owned waiting-list entry identifier."
         }
       },
+      "additionalProperties": false,
       "required": [
         "expectedVersion",
         "waitlistEntryId"
@@ -19932,7 +19800,7 @@
   "integrations oficlinic studies list": {
     "operation": "integrations.oficlinic.listStudies",
     "title": "List studies",
-    "description": "List the clinic's appointment lines (CAS) as staff booked them in e-Oficlinic: procedure, site, payer, plan, subplan, contract, regime, affiliate type, relationship, salary range and whether an authorization number was entered, in the provider's order. Never a patient's name, document or contact, nor the authorization number. Narrow to one CAS with cas. Pass pageInfo.nextCursor for more.",
+    "description": "List the clinic's appointment lines (CAS) as staff booked them in e-Oficlinic: procedure, site, payer, plan, subplan, contract, regime, affiliate type, relationship, salary range and the authorization number staff entered, in the provider's order. Never a patient's name, document or contact. Narrow to one CAS with cas. Pass pageInfo.nextCursor for more.",
     "method": "GET",
     "path": "/v1/integrations/oficlinic/studies",
     "pathFields": [],
@@ -22232,7 +22100,7 @@
     "question": true,
     "outcome": null,
     "inspect": null,
-    "items": "choices",
+    "items": null,
     "after": null,
     "confirmation": null,
     "hidden": false,
@@ -22394,7 +22262,7 @@
     "question": true,
     "outcome": null,
     "inspect": null,
-    "items": null,
+    "items": "records",
     "after": null,
     "confirmation": null,
     "hidden": false,
@@ -23654,7 +23522,7 @@
   "integrations sura patient-authorizations lookup": {
     "operation": "integrations.sura.listAuthorizations",
     "title": "List a patient's authorizations",
-    "description": "List the authorizations SURA generated for the exact patient from today back one year, by the patient's document, as SaludWeb's own authorization query lists them. One item per authorization: issuerCode and authorizationNumber, when it was issued, SURA's status label and agreement type, the provider it is directed to and the services SURA authorized (CUPS code and name). Use it when the person does not have the authorization number, or a number they gave was not confirmed. Choose only an authorization directed to this institution for the requested service, and confirm it with `arbol integrations sura authorizations lookup` (its issuerCode and authorizationNumber) before booking: that read gives its status, expiry, charge and procedures. --provider-document-number limits the list to one provider, such as this institution's NIT. Pages hold up to 25 authorizations by default, newest first; while pageInfo.hasNextPage is true, call again with cursor set to pageInfo.nextCursor. Never returns the patient's name or diagnoses. An authorization missing from the list does not prove the patient has none: an older one is not listed. A page this service cannot read is refused with AUTHORIZATION_LIST_NOT_RECOGNIZED, never answered as an empty list. Does not issue, attend, modify or pay an authorization.",
+    "description": "List the authorizations SURA generated for the exact patient from today back one year, by the patient's document, as SaludWeb's own authorization query lists them. One item per authorization: issuerCode and authorizationNumber, when it was issued, SURA's status label and agreement type, the provider it is directed to and the services SURA authorized (CUPS code and name). Use it when the person does not have the authorization number, or a number they gave was not confirmed. Choose only an authorization directed to this institution for the requested service, and confirm it with `arbol integrations sura authorizations lookup` (its issuerCode and authorizationNumber) before booking: that read gives its status, expiry, charge and procedures. --provider-document-number limits the list to one provider, such as this institution's NIT. Pages hold up to 25 authorizations by default, newest first; while pageInfo.hasNextPage is true, call again with cursor set to pageInfo.nextCursor. It also gives the patient's name and the diagnosis of each service: they are for analysis, never to be told or confirmed to whoever writes or calls. An authorization missing from the list does not prove the patient has none: an older one is not listed. A page this service cannot read is refused with AUTHORIZATION_LIST_NOT_RECOGNIZED, never answered as an empty list. Does not issue, attend, modify or pay an authorization.",
     "method": "POST",
     "path": "/v1/integrations/sura/patient-authorizations/lookup",
     "pathFields": [],
@@ -34983,6 +34851,185 @@
       "$ref": "#/components/schemas/ManglarSqlResult"
     }
   },
+  "manglar sql batch run": {
+    "operation": "manglar.runSqlBatch",
+    "title": "Run several SQL queries on the organization's data",
+    "description": "Ask up to 12 queries in one call, each as `arbol manglar sql run` takes it and each a page of at most 5000 rows. The answers come in the order of the queries: a result, or the failure of that query alone. The answers share 16 MiB: one that does not fit beside the others fails with RESULT_TOO_LARGE.",
+    "method": "POST",
+    "path": "/v1/manglar/sql/batch",
+    "pathFields": [],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": "answers",
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:sql:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "queries",
+        "at": "/queries",
+        "flag": "queries",
+        "kind": "json",
+        "shape": "[{sql, maxRows, parameters?: {…}, reuse?: {generation, only?, refresh?}}]",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "queries"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "queries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "sql",
+              "maxRows"
+            ],
+            "properties": {
+              "sql": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100000,
+                "description": "One SELECT over raw.original, raw.extraction, core, marts and ref. Values go in parameters as {name:Type}, never pasted into the text."
+              },
+              "parameters": {
+                "type": "object",
+                "patternProperties": {
+                  "^[A-Za-z_][A-Za-z0-9_]{0,63}$": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "boolean"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "description": "A string, number, boolean, null or list, bound as the type the SQL declares for it."
+                  }
+                },
+                "additionalProperties": false,
+                "description": "The value of each {name:Type} parameter of the SQL."
+              },
+              "maxRows": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Read at most this many rows: past it the answer holds the first ones and `truncated` is true, instead of failing as too large.",
+                "maximum": 5000
+              },
+              "reuse": {
+                "type": "object",
+                "required": [
+                  "generation"
+                ],
+                "properties": {
+                  "generation": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$",
+                    "description": "Opaque revision of the data a bounded dashboard reads."
+                  },
+                  "only": {
+                    "type": "boolean",
+                    "description": "Look up a reusable answer without executing any SQL. Returns SQL_REUSE_MISS if absent."
+                  },
+                  "refresh": {
+                    "type": "boolean",
+                    "description": "Bypass a previous answer and replace it on success."
+                  }
+                },
+                "additionalProperties": false,
+                "description": "Opt into reusing small complete answers for at most five minutes in this verified session."
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 12
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "queries"
+      ]
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/ManglarSqlBatchResult"
+    }
+  },
   "manglar saved-queries save": {
     "operation": "manglar.saveQuery",
     "title": "Save a query",
@@ -38989,7 +39036,7 @@
   "raiz campaigns create": {
     "operation": "raiz.createCampaign",
     "title": "Create a campaign",
-    "description": "Prepare a campaign with up to 10000 recipients, each a phone `address` with an optional `contactId` and `variables`. A call campaign (the default) has a voice Agent call each one. With `--channel-type whatsapp` and an approved `--template-…`, each one is sent the template, its `parameters` filled from their `variables` (`{{name}}`) and, when its header is a document, image or video, their own `header` file; its text Agent answers whoever replies. Nobody is reached until it is started. A list adds nobody to the organization's contacts: a recipient becomes the contact it names, or the owner of its number (created when none exists), when the campaign first reaches them. A longer list continues with `arbol raiz campaigns update` and `addRecipients`. Nothing happens outside `--contact-hours` (in `--time-zone`, the organization's by default) or outside `--scheduled-start-at` and `--scheduled-end-at`; each recipient gets up to `--max-attempts` attempts, `--retry-after-minutes` apart, after the results in `--retry-on`. Read it with `expand=readiness` to see whether it can start.",
+    "description": "Prepare a campaign with up to 10000 recipients, each a phone `address` with an optional `contactId` and `variables`. A call campaign (the default) has a voice Agent call each one. With `--channel-type whatsapp` and an approved `--template-…`, each one is sent the template, its `parameters` filled from their `variables` (`{{name}}`) and, when its header is a document, image or video, their own `header` file; its text Agent answers whoever replies. Nobody is reached until it is started. A list adds nobody to the organization's contacts: a recipient becomes the contact it names, or the owner of its number (created when none exists), when the campaign first reaches them. A longer list continues with `arbol raiz campaigns update` and `addRecipients`. Nothing happens outside `--contact-hours` (in `--time-zone`, the organization's by default) or outside `--scheduled-start-at` and `--scheduled-end-at`; each recipient gets up to `--max-attempts` attempts, `--retry-after-minutes` apart, after the results in `--retry-on`. Read it with `expand=readiness` to see whether it can start. Starting it (REST `POST /v1/campaigns/{campaignId}/start`) reaches real people.",
     "method": "POST",
     "path": "/v1/raiz/campaigns",
     "pathFields": [],
@@ -39551,7 +39598,7 @@
   "raiz channels create": {
     "operation": "raiz.createChannel",
     "title": "Add a channel",
-    "description": "Add a channel. `whatsapp` creates a pending channel and a setup link (`setup.url`) where the business connects its WhatsApp number; call `arbol raiz channels verify` once that is done. `voice` connects a platform phone number (`platform_number`) or the organization's own carrier over SIP (`sip_trunk`) at once (SIP credentials are passed on once and never stored). With an Agent, traffic is on by default. Not idempotent: after an unknown outcome, `arbol raiz channels list` before trying again. A person adds channels in Settings → Channels or with the REST API.",
+    "description": "Add a channel. `whatsapp` creates a pending channel and a setup link (`setup.url`) where the business connects its WhatsApp number; call `arbol raiz channels verify` once that is done. `voice` connects a platform phone number (`platform_number`) or the organization's own carrier over SIP (`sip_trunk`) at once (SIP credentials are passed on once and never stored). With an Agent, traffic is on by default. Not idempotent: after an unknown outcome, `arbol raiz channels list` before trying again.",
     "method": "POST",
     "path": "/v1/raiz/channels",
     "pathFields": [],
@@ -51301,7 +51348,7 @@
   "raiz contacts merge": {
     "operation": "raiz.mergeContacts",
     "title": "Merge duplicate contacts",
-    "description": "Merge duplicates into one contact. Contact points, documents, conversations, facts and campaign recipients move to the survivor; the survivor keeps its values and fills its empty ones; the duplicates' ids keep resolving to it, and each absorbed contact is recorded with the reason. Done from a contact's page in People or the REST API.",
+    "description": "Merge duplicates into one contact. Contact points, documents, conversations, facts and campaign recipients move to the survivor; the survivor keeps its values and fills its empty ones; the duplicates' ids keep resolving to it, and each absorbed contact is recorded with the reason.",
     "method": "POST",
     "path": "/v1/raiz/contacts/{contactId}/merge",
     "pathFields": [
