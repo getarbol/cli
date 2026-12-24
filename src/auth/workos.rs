@@ -153,7 +153,14 @@ impl From<Refusal> for Box<Failure> {
 
 fn get(cx: &Context, url: &str) -> std::result::Result<Response, Lost> {
     let headers = vec![("accept".into(), "application/json".into())];
-    let request = Request { method: "GET".into(), url: url.into(), headers, body: None, patience: PATIENCE };
+    let request = Request {
+        method: "GET".into(),
+        url: url.into(),
+        headers,
+        body: None,
+        patience: PATIENCE,
+        download: false,
+    };
     cx.send(&request, None)
 }
 
@@ -173,6 +180,7 @@ fn post(cx: &Context, url: &str, form: &[(&str, &str)]) -> std::result::Result<V
         ],
         body: Some(body.into_bytes()),
         patience: PATIENCE,
+        download: false,
     };
     let response = cx.send(&request, None).map_err(Refusal::Lost)?;
     let (ok, status) = (response.ok(), response.status);
@@ -377,6 +385,7 @@ pub fn organizations(cx: &Context, client: &Client, token: &str) -> Option<Vec<O
         ],
         body: Some(query.to_string().into_bytes()),
         patience: PATIENCE,
+        download: false,
     };
     let answer = json_of(cx.send(&request, None).ok().filter(Response::ok)?)?;
     let organization = |it: &Value| {

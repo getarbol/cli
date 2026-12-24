@@ -42,6 +42,7 @@ fn latest(cx: &Context) -> Result<String> {
         headers: vec![("accept".into(), "application/json".into())],
         body: None,
         patience: Duration::from_secs(15),
+        download: false,
     };
     let unavailable = |cause: String| {
         Failure::new(

@@ -160,6 +160,7 @@ pub fn request(
         headers,
         body,
         patience,
+        download: command.download,
     })
 }
 
@@ -442,6 +443,7 @@ pub fn peek(cx: &Context, api: &str, command: &str, token: &str) -> std::result:
         ],
         body: None,
         patience: Duration::from_secs(10),
+        download: false,
     };
     let response = cx.send(&request, None)?;
     let status = response.status;
