@@ -122,8 +122,9 @@ pub fn run(cx: &Context, name: &str, command: &Command, matches: &ArgMatches) ->
     let destination = destination(cx, command, matches)?;
     let caller = caller?;
     let authorization = &command.authorization;
-    if !caller.is_person() && !authorization.allow_api_key {
-        let message = format!("arbol {name} needs a person's login, not an API key or an application.");
+    // An API key may be a person's own, and only the API knows whose it is.
+    if caller.kind() == "machine" && !authorization.allow_api_key {
+        let message = format!("arbol {name} needs a person's login, not an application.");
         return Err(Failure::new(Reason::LoginRequired, message)
             .needs_person()
             .next(Next::new("Log in", ["login"])));

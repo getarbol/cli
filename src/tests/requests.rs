@@ -37,6 +37,20 @@ fn an_api_key_has_its_organization_and_is_never_shown() {
 }
 
 #[test]
+fn a_command_for_people_takes_a_key_that_may_be_their_own_and_no_application() {
+    let machine = Machine::with(|_| ok(json!({ "data": [{ "id": "admin" }] })));
+    let command = "amate roles list --json";
+    machine.set("ARBOL_API_KEY", "sk_synthetic");
+    assert_eq!(machine.run(command).json()["data"][0]["id"], "admin");
+    assert_eq!(machine.sent()[0].headers["authorization"], "Bearer sk_synthetic");
+    machine.unset("ARBOL_API_KEY").set("ARBOL_CLIENT_ID", "client_1").set("ARBOL_CLIENT_SECRET", "secret-1");
+    let refused = machine.run(command).failure();
+    assert_eq!(refused["reason"], "login_required");
+    assert_eq!(refused["message"], "arbol amate roles list needs a person's login, not an application.");
+    assert_eq!(machine.sent().len(), 1);
+}
+
+#[test]
 fn a_dry_run_shows_the_request_and_sends_nothing() {
     let machine = Machine::new();
     assert_eq!(

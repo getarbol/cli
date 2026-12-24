@@ -169,7 +169,7 @@ fn notes(name: &str, api: &catalog::Command, width: usize) -> String {
             "A list is separated by commas, or JSON when a value holds one: '[\"a, b\",\"c\"]'.".into()
         }),
         (!api.authorization.allow_api_key)
-            .then(|| "It needs a person's sign-in; an API key is refused.".into()),
+            .then(|| "It is for a person: their sign-in, or their own API key where the service takes it.".into()),
         (!api.authorization.allow_user_session).then(|| "It needs an API key.".into()),
         api.confirmation.as_ref().map(|_| {
             "A person approves it first. Where nobody can be asked, --yes says that somebody already did."
@@ -423,6 +423,7 @@ fn describe(path: &str, command: &Command, api: Option<&catalog::Command>, whole
             "authorization": {
                 "person": authorization.allow_user_session,
                 "apiKey": authorization.allow_api_key,
+                "personApiKey": authorization.allow_user_session,
                 "permissions": authorization.scopes,
             },
             "inputSchema": api.input_schema,

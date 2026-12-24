@@ -290,7 +290,7 @@ fn operation(name: &str, command: &catalog::Command) -> Command {
             .confirmation
             .as_ref()
             .map(|_| switch("yes", "Go ahead, because a person approved it").short('y')),
-        command.authorization.allow_api_key.then(key_from_pipe),
+        Some(key_from_pipe()),
         Some(timeout()),
     ];
     let mut options: Vec<Arg> =
