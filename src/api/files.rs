@@ -47,6 +47,21 @@ pub fn read(cx: &Context, path: &str) -> Result<Vec<u8>> {
     }
 }
 
+/// Text in UTF-8 and without the mark before it, which Windows PowerShell writes in UTF-8 or UTF-16.
+pub fn unmarked(bytes: Vec<u8>) -> Vec<u8> {
+    let wide = |read: fn([u8; 2]) -> u16| {
+        let (pairs, rest) = bytes[2..].as_chunks::<2>();
+        let units: Vec<u16> = pairs.iter().copied().map(read).collect();
+        String::from_utf16(&units).ok().filter(|_| rest.is_empty()).map(String::into_bytes)
+    };
+    match bytes.as_slice() {
+        [0xef, 0xbb, 0xbf, text @ ..] => text.to_vec(),
+        [0xff, 0xfe, ..] => wide(u16::from_le_bytes).unwrap_or(bytes),
+        [0xfe, 0xff, ..] => wide(u16::from_be_bytes).unwrap_or(bytes),
+        _ => bytes,
+    }
+}
+
 /// What a file is: by its first bytes when they say it, and otherwise by its name. One that has the name of a kind
 /// that says it in its first bytes, and does not, is not known.
 fn media_type(path: &str, bytes: &[u8]) -> Option<&'static str> {

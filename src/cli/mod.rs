@@ -534,10 +534,61 @@ pub fn known_path(words: &[String]) -> (String, bool) {
     (path.join(" "), found.has_subcommands())
 }
 
+/// A command with every option it takes, also the global ones.
+fn whole(path: &str) -> Option<Command> {
+    let mut root = command(Expand::One(Some(path)));
+    root.build();
+    split(path).into_iter().try_fold(&root, |command, word| command.find_subcommand(word)).cloned()
+}
+
+/// The option this word is, when the next word is its value: `--text` or `-q`, and not `--all` or `--text=Hi`.
+fn awaiting<'a>(command: &'a Command, word: &str) -> Option<&'a Arg> {
+    let is_named = |arg: &&Arg| {
+        arg.get_long().is_some_and(|name| word.strip_prefix("--") == Some(name))
+            || arg.get_short().is_some_and(|letter| word == format!("-{letter}"))
+    };
+    let option = command.get_arguments().find(is_named)?;
+    Some(option).filter(|arg| arg.get_action().takes_values() && !arg.is_require_equals_set())
+}
+
+/// Whether the version is asked for. In `--text -v` it is not.
+pub fn asks_version(arguments: &[String], words: &[String]) -> bool {
+    let is_value = |at: usize| {
+        let command = whole(&known_path(words).0).filter(|_| at > 0);
+        command.is_some_and(|command| awaiting(&command, &arguments[at - 1]).is_some())
+    };
+    let mut typed = arguments.iter().take_while(|word| *word != "--").enumerate();
+    typed.any(|(at, word)| ["--version", "-v"].contains(&word.as_str()) && !is_value(at))
+}
+
+/// The option whose value was typed as if it were another option: `--text -v`, `--query "- one"`.
+fn hyphenated(arguments: &[String], path: &str) -> Option<String> {
+    let command = whole(path)?;
+    let typed: Vec<&String> = arguments.iter().take_while(|word| *word != "--").collect();
+    typed.windows(2).find_map(|pair| {
+        let (option, value) = (awaiting(&command, pair[0])?, pair[1]);
+        let is_read = value == "-"
+            || option.is_allow_hyphen_values_set()
+            || option.is_allow_negative_numbers_set() && value.parse::<f64>().is_ok();
+        option.get_long().filter(|_| value.starts_with('-') && !is_read).map(|name| format!("--{name}"))
+    })
+}
+
 pub fn parse(arguments: &[String], words: &[String]) -> Result<ArgMatches> {
     let typed = std::iter::once("arbol").chain(arguments.iter().map(String::as_str));
     let (path, _) = known_path(words);
-    command(Expand::One(Some(&path))).try_get_matches_from(typed).map_err(|error| refused(&error, words))
+    command(Expand::One(Some(&path))).try_get_matches_from(typed).map_err(|error| {
+        match hyphenated(arguments, &path) {
+            Some(option) => Failure::wrong(
+                &option,
+                &format!(
+                    "needs a value. One that starts with a hyphen goes after an equals sign: {option}=<VALUE>"
+                ),
+            )
+            .next(Next::new("See what it takes", split(&path).into_iter().chain(["--help"]))),
+            None => refused(&error, words),
+        }
+    })
 }
 
 /// The command somebody meant who knows the operation from the API, an SDK or the documentation:
@@ -596,9 +647,7 @@ fn meant(path: &str, typed: &str) -> Option<String> {
             return Some(format!("arbol {path}{}", labels.collect::<String>()));
         }
     }
-    let mut root = command(Expand::One(Some(path)));
-    root.build();
-    let found = split(path).into_iter().try_fold(&root, |command, word| command.find_subcommand(word))?;
+    let found = whole(path)?;
     let options = || found.get_arguments().filter_map(Arg::get_long);
     let has = |option: &str| options().any(|name| Some(name) == option.strip_prefix("--"));
     let synonym = SYNONYMS.iter().find(|(option, names)| names.contains(&typed) && has(option));

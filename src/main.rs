@@ -116,7 +116,7 @@ fn dispatch(cx: &Context) -> Result<()> {
     if asked(cx, &["--help", "-h"]) {
         return help::show(cx, &words, false);
     }
-    if asked(cx, &["--version", "-v"]) {
+    if cli::asks_version(&cx.arguments, &words) {
         return help::version(cx);
     }
     let (path, is_group) = cli::known_path(&words);

@@ -70,7 +70,7 @@ pub fn given(cx: &Context, key_from_pipe: bool) -> Result<Option<Credential>> {
 
 /// A secret another command pipes in.
 pub fn piped(cx: &Context) -> Result<String> {
-    let bytes = files::read(cx, "-")?;
+    let bytes = files::unmarked(files::read(cx, "-")?);
     plain(String::from_utf8_lossy(&bytes).trim_end_matches(['\r', '\n']).into())
 }
 
