@@ -17,7 +17,7 @@ bun run verify:with-tests
 | `bun run generate`  | Write `generated/` from it                                                    |
 | `bun run verify`    | Check types, format and lint, and build. CI runs this one                     |
 | `bun run test`      | Run every test                                                                |
-| `bun run build:all` | Build every platform. Needs Zig, `cargo-zigbuild` and `ARBOL_CLI_VERSION`     |
+| `bun run build:platforms` | Build every platform, or the ones named. Needs Zig, `cargo-zigbuild` and `ARBOL_CLI_VERSION` |
 | `bun run package`   | Write the npm packages in `dist/npm`                                          |
 
 ## How it is made

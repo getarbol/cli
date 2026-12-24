@@ -2,9 +2,10 @@ name: Generate
 
 # Releases @arbol-ai/cli when the content of https://uva.getarbol.com/openapi.json changed: its SHA-256
 # without info.version (generation/openapi-hash.ts), compared with openapiContentSha256 in main's
-# generated/generation.json. Otherwise the run stops: no commit, no publish, whatever started it. A release
-# regenerates generated/ and, when verify passes, commits to main and publishes the CLI with its minor
-# raised (Publish, `bump: minor`).
+# generated/generation.json. If main is current but npm's latest @arbol-ai/cli was generated from other content,
+# a release failed after its commit: the run publishes main as it is. Otherwise it stops: no commit, no publish,
+# whatever started it. A release regenerates generated/ and, when verify passes, commits to main and publishes the
+# CLI with its minor raised (Publish, `bump: minor`).
 #
 # It runs every 6 hours, by hand, and on the repository_dispatch `sdk-release` that the SDK sends
 # when the API changed.
@@ -31,7 +32,7 @@ jobs:
     permissions:
       contents: read
     outputs:
-      commit: ${{ steps.push.outputs.commit }}
+      commit: ${{ steps.push.outputs.commit || steps.openapi.outputs.unpublished }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -46,7 +47,12 @@ jobs:
           served="$(jq -r .info.version openapi.json)"
           current="$(bun scripts/openapi-hash.ts openapi.json)"
           recorded="$(jq -r '.openapiContentSha256 // ""' generated/generation.json)"
-          if [ "$current" = "$recorded" ]; then
+          published="$(npm view --prefer-online @arbol-ai/cli arbol.openapi.sha256)"
+          if [ "$current" = "$recorded" ] && [ "$published" != "$recorded" ]; then
+            echo "::notice::The latest CLI on npm was generated from OpenAPI content ${published:-not recorded}, and main from $recorded: publishing main."
+            echo "unpublished=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          elif [ "$current" = "$recorded" ]; then
             echo "::notice::The OpenAPI's content is unchanged (sha256 $current, served as $served; main was generated from $(jq -r .release generated/generation.json)): nothing to release."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
