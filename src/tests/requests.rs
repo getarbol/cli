@@ -657,6 +657,25 @@ fn a_change_has_a_key_of_its_own_and_is_repeated_with_it() {
 }
 
 #[test]
+fn a_change_to_repeat_is_quoted_so_that_a_shell_sends_the_same_words() {
+    let machine = Machine::with(|_| Err(Lost::TimedOut));
+    machine.logged_in("clinic", "A");
+    let save = ["manglar", "saved-queries", "save", "--name", "visits", "--sql", "select", "--description"];
+    for (description, typed) in [
+        ("TA>140", "\"TA>140\""),
+        ("<90", "\"<90\""),
+        ("<>", "\"<>\""),
+        ("a&b", "\"a&b\""),
+        ("Visits", "Visits"),
+    ] {
+        let words = [&save[..], &[description, "--data", "{\"parameters\":[]}", "--json"]].concat();
+        let failure = machine.args(&words).failure();
+        let again = failure["next"][0]["command"].as_str().unwrap();
+        assert!(again.contains(&format!(" --description {typed} --data ")), "{again}");
+    }
+}
+
+#[test]
 fn a_question_that_gets_no_answer_leaves_nothing_to_check() {
     let machine = Machine::with(|_| Err(Lost::Unknown("reset".into())));
     machine.logged_in("clinic", "A");
