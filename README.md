@@ -1,6 +1,12 @@
 # Arbol CLI
 
-The whole Arbol API in your terminal: for people, scripts and AI agents.
+[Arbol](https://www.getarbol.com) runs the daily work of clinics: appointments, conversations with patients,
+consultations, clinical data and what insurers answer. This is its whole API in your terminal, for people, scripts
+and AI agents. You need an account in an organization that uses Arbol.
+
+[Documentation](https://docs.getarbol.com/en/developers/cli/) ·
+[Documentación](https://docs.getarbol.com/developers/cli/) ·
+[API reference](https://docs.getarbol.com/api/)
 
 ```bash
 npm install --global @arbol-ai/cli
@@ -184,3 +190,7 @@ them. The skill says so. Tell an agent that works without the skill.
 - `--debug` shows methods, paths, times and request ids: never a value, a body or a credential.
 
 Report a vulnerability [in private](SECURITY.md). To change the CLI, read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[Apache 2.0](LICENSE). The package of each platform's program also carries the licenses of what it is built from.
