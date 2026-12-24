@@ -94,10 +94,15 @@ impl Next {
     /// The command as it is typed, each word quoted when a shell would read more than its text.
     pub fn command(&self) -> String {
         let plain = |word: &str| {
-            !word.is_empty() && word.chars().all(|c| c.is_alphanumeric() || "_./:=@,+-<>".contains(c))
+            !word.is_empty() && word.chars().all(|c| c.is_alphanumeric() || "_./:=@,+-".contains(c))
+        };
+        // A blank to fill in, such as `<ORGANIZATION>`, is replaced before it is run, so it needs no quotes.
+        let blank = |word: &str| {
+            let name = word.strip_prefix('<').and_then(|rest| rest.strip_suffix('>')).unwrap_or_default();
+            !name.is_empty() && name.chars().all(|c| c.is_ascii_uppercase())
         };
         let quoted = |word: &String| match word {
-            word if plain(word) => word.clone(),
+            word if plain(word) || blank(word) => word.clone(),
             word if !word.contains(['"', '$', '`', '\\', '%', '!']) => format!("\"{word}\""),
             word if cfg!(windows) => format!("'{}'", word.replace('\'', "''")),
             word => format!("'{}'", word.replace('\'', "'\\''")),
