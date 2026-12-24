@@ -261,7 +261,15 @@ fn setup_teaches_agents_and_leaves_other_skills_alone() {
     let line = format!("setup skills --cwd {} --json", folder.display());
     let first = machine.run(&line).json();
     let again = machine.run(&line).json();
+    let ours = folder.join(".claude/skills/arbol-cli/SKILL.md");
+    let latin1 = b"---\nname: mi-gu\xeda\n---\n";
+    let skill = fs::read(&ours).unwrap();
+    fs::write(&ours, latin1).unwrap();
+    let refused = machine.run(&line);
+    let kept = fs::read(&ours).unwrap();
+    fs::write(&ours, skill).unwrap();
     std::env::set_current_dir(here).unwrap();
+    assert_eq!((refused.reason(), kept.as_slice()), ("conflict".into(), &latin1[..]));
     assert_eq!((&first["outcome"], &again["outcome"]), (&json!("added"), &json!("unchanged")));
     for place in [".agents", ".claude"] {
         let skill = fs::read_to_string(folder.join(place).join("skills/arbol-cli/SKILL.md")).unwrap();

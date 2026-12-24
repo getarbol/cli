@@ -88,7 +88,7 @@ fn main() -> ExitCode {
         animate: true,
     };
     let json = asked(&cx, &["--json"]);
-    interrupt::watch(json, cx.terminals.stderr && !json);
+    interrupt::watch(json, cx.terminals.stderr && !json, cx.terminals.stdout || cx.terminals.stderr);
     ExitCode::from(run(&cx))
 }
 

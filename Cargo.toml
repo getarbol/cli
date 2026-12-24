@@ -49,6 +49,9 @@ serde_json = { version = "1", features = ["preserve_order"] }
 aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys", "ring-io"] }
 tempfile = "3"
 
+[target.'cfg(unix)'.dev-dependencies]
+rustix = { version = "1", features = ["pty"] }
+
 [profile.release]
 # Whole-program optimization takes two minutes more per platform, and a release builds five.
 lto = "thin"

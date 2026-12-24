@@ -21,8 +21,8 @@ pub fn skills(cx: &Context, global: bool, force: bool) -> Result<()> {
         false => PathBuf::from("."),
     };
     let files: Vec<PathBuf> = FOLDERS.iter().map(|folder| root.join(folder).join("SKILL.md")).collect();
-    let is_ours = |text: &str| text.contains("\nname: arbol-cli\n");
-    let differs = files.iter().find(|file| fs::read_to_string(file).is_ok_and(|text| !is_ours(&text)));
+    let is_ours = |bytes: &[u8]| String::from_utf8_lossy(bytes).contains("\nname: arbol-cli\n");
+    let differs = files.iter().find(|file| fs::read(file).is_ok_and(|bytes| !is_ours(&bytes)));
     if let Some(file) = differs.filter(|_| !force) {
         return Err(Failure::new(Reason::Conflict, format!("{} is another skill.", file.display()))
             .needs_action()
