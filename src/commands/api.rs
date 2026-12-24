@@ -111,7 +111,8 @@ pub fn run(cx: &Context, matches: &ArgMatches) -> Result<()> {
         sent.retain(|(known, _)| *known != name);
         sent.push((name, value));
     }
-    if method == "DELETE" && !flag(matches, "yes") {
+    let asks = method == "DELETE" || !reads && catalog::needs_approval(&method, url.path());
+    if asks && !flag(matches, "yes") {
         let consequence = format!("{method} {endpoint} in {}.", caller.organization());
         if !cx.interactive() {
             let words = cx.arguments.iter().map(String::as_str).chain(["--yes"]);

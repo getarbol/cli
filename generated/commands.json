@@ -23393,7 +23393,7 @@
     "inspect": null,
     "items": null,
     "after": null,
-    "confirmation": null,
+    "confirmation": "Cancel one appointment the patient already has, identified by its moment: --starts-at, exactly as `arbol integrations sura appointments lookup` answered it (or the former date and time).",
     "hidden": false,
     "deprecated": false,
     "authorization": {
@@ -51743,7 +51743,7 @@
     },
     "items": null,
     "after": null,
-    "confirmation": null,
+    "confirmation": "Merge duplicates into one contact. This cannot be undone.",
     "hidden": false,
     "deprecated": false,
     "authorization": {
@@ -53223,7 +53223,7 @@
     },
     "items": null,
     "after": null,
-    "confirmation": null,
+    "confirmation": "Start reaching people: from now on the campaign's due recipients are called, at most `settings.channels.maxConcurrentOutboundCalls` (five by default) at once across the organization, or sent their message, a few a second.",
     "hidden": false,
     "deprecated": false,
     "authorization": {

@@ -8,12 +8,12 @@
     "version": "0.5.0"
   },
   "plugins": {
-    "cli": "11fd8bc54e13d95414e9af0c5abeca959d15b15e742a4428e44ee0564f8d23f5"
+    "cli": "7ee987b9d694639152c58699bd2db497682b72874a2c174ddf2cd57e9dd5a8c2"
   },
   "outputs": [
     {
       "path": "generated/commands.json",
-      "sha256": "e3734c716071dc1d9b9bdfeb43d5847c22eabe7f93177d4478e211827158c2af"
+      "sha256": "8fb6c34386b45b4745cb4743ff343e7c9bb8ba9a69478175f837ce804b9c9362"
     },
     {
       "path": "generated/schemas.json",

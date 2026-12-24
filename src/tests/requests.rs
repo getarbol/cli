@@ -708,7 +708,7 @@ fn an_account_the_insurer_refused_is_asked_once() {
         (failure["reason"].clone(), failure["retryable"].clone(), machine.sent().len() - before)
     };
     let read = "integrations sura services list --json";
-    let change = "integrations sura appointments cancel --document-type CC --document-number 00000 --starts-at 2030-01-02T08:00:00-05:00 --json";
+    let change = "integrations sura appointments cancel --document-type CC --document-number 00000 --starts-at 2030-01-02T08:00:00-05:00 --yes --json";
     let not_connected = (json!("integration_not_connected"), Value::Null, 1);
     assert_eq!(refuse("PORTAL_CREDENTIALS_REJECTED", read), not_connected);
     assert_eq!(refuse("PORTAL_CREDENTIALS_REJECTED", change), not_connected);
