@@ -283,6 +283,22 @@ pub fn commands() -> impl Iterator<Item = (&'static str, Command)> {
     INDEX.iter().map(|entry| (entry.name.as_str(), command(&entry.name).expect("a command of the index")))
 }
 
+/// The route of the operation a request calls, `/v1/amate/patients/{patientId}`: its path without the ids in it.
+pub fn route(method: &str, path: &str) -> Option<String> {
+    let calls = |route: &str| {
+        route.split('/').count() == path.split('/').count()
+            && route
+                .split('/')
+                .zip(path.split('/'))
+                .all(|(name, value)| name.starts_with('{') || name == value)
+    };
+    commands()
+        .filter(|(_, command)| command.method == method && calls(&command.path))
+        .map(|(_, command)| command.path)
+        // `/contacts/count` is also `/contacts/{contactId}`.
+        .min_by_key(|route| route.matches('{').count())
+}
+
 /// The component schemas a schema reaches through its references, so that each one resolves beside it.
 pub fn reached(schema: &Value) -> Map<String, Value> {
     fn references<'a>(value: &'a Value, found: &mut Vec<&'a str>) {

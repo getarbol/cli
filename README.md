@@ -188,7 +188,7 @@ them. The skill says so. Tell an agent that works without the skill.
 
 - Logins are encrypted files, under a key that the macOS Keychain, Secret Service or Windows keeps.
 - The CLI collects nothing. It talks to the environment you use, to WorkOS to sign in, and to npm when you upgrade.
-- `--debug` shows methods, paths, times and request ids: never a value, a body or a credential.
+- `--debug` shows methods, routes, times and request ids: never a value, a body or a credential.
 
 Report a vulnerability [in private](SECURITY.md). To change the CLI, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
