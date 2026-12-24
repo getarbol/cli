@@ -635,6 +635,24 @@ fn any_request_can_be_sent_as_it_is() {
 }
 
 #[test]
+fn debug_says_the_route_of_a_request_and_not_the_ids_in_it() {
+    let machine = Machine::with(|_| ok(json!({})));
+    machine.logged_in("mine", "Mine");
+    for (line, said) in [
+        ("amate patients get CC-00000", "GET uva.getarbol.com/v1/amate/patients/{patientId}"),
+        ("api /v1/amate/patients/CC-00000?q=CC-00000", "GET uva.getarbol.com/v1/amate/patients/{patientId}"),
+        ("api /v1/raiz/contacts/count", "GET uva.getarbol.com/v1/raiz/contacts/count"),
+        // No operation has it, so nothing tells an id from a name.
+        ("api /v1/unknown/CC-00000", "GET uva.getarbol.com"),
+    ] {
+        let ran = machine.run(&format!("{line} --debug"));
+        assert_eq!(ran.code, 0, "{ran:?}");
+        assert_eq!(ran.err.lines().next(), Some(format!("debug: {said}").as_str()), "{line}");
+        assert!(!ran.err.contains("00000"), "{ran:?}");
+    }
+}
+
+#[test]
 fn a_day_is_the_organizations_and_its_offset_travels() {
     let machine = Machine::with(whose);
     machine.logged_in("clinic", "A");

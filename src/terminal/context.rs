@@ -15,7 +15,10 @@ use super::{
     spinner,
 };
 use crate::{
-    api::http::{Http, Lost, Request, Response, unread_proxy},
+    api::{
+        catalog,
+        http::{Http, Lost, Request, Response, unread_proxy},
+    },
     auth::keys::KeyStore,
     failure::{Failure, Next, Reason, Result},
 };
@@ -228,19 +231,26 @@ impl Context {
     }
 
     /// Send one request, saying `what` a person waits for. With --debug it says what was sent and answered: never a
-    /// value, a body or a credential.
+    /// value, a body or a credential. A path of the API may hold a patient's id, so its route is said instead, or
+    /// only the host when no operation has it.
     pub fn send(&self, request: &Request, what: Option<&str>) -> std::result::Result<Response, Lost> {
         self.warn_of_the_proxy();
-        let started = Instant::now();
         self.debug(|| {
             let url = url::Url::parse(&request.url).ok();
-            let place = url.map(|url| format!("{}{}", url.host_str().unwrap_or_default(), url.path()));
+            let place = url.map(|url| {
+                let path = match url.path() {
+                    path if path.starts_with("/v1/") => catalog::route(&request.method, path),
+                    path => Some(path.into()),
+                };
+                format!("{}{}", url.host_str().unwrap_or_default(), path.unwrap_or_default())
+            });
             format!("{} {}", request.method, place.unwrap_or_default())
         });
         let send = || {
             let response = self.http.send(request)?;
             if request.download { Ok(response) } else { response.whole() }
         };
+        let started = Instant::now();
         let answered = match what {
             Some(what) => self.waiting(what, send),
             None => send(),
