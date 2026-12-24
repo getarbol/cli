@@ -85,7 +85,9 @@ pub fn run(cx: &Context, name: &str, command: &Command, matches: &ArgMatches) ->
     let needs_zone = input::needs_zone(command, matches);
     let dry_run_only = flag(matches, "dry-run");
     let zone = match &caller {
-        Ok(caller) if needs_zone || caller.is_new() && !dry_run_only => caller.ask_zone(cx, &config),
+        Ok(caller) if needs_zone => caller.ask_zone(cx, &config)?,
+        // Without a day to place, it only decides in which hours the answer is shown.
+        Ok(caller) if caller.is_new() && !dry_run_only => caller.ask_zone(cx, &config).ok().flatten(),
         Ok(caller) => caller.zone(),
         Err(_) if needs_zone => return caller.map(drop),
         Err(_) => None,

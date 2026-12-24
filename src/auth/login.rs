@@ -63,7 +63,7 @@ pub fn person(cx: &Context, mut place: Place, wanted: &Wanted) -> Result<Kept> {
     let signed = workos::sign_in(cx, &client, wanted)?;
     let session = signed.secret.session_id.clone();
     let token = signed.secret.fresh(&signed.organization.id).unwrap_or_default();
-    let (organization, known) = described(cx, &place.api, token, signed.organization);
+    let described = described(cx, &place.api, token, &signed.organization);
     let login = Login {
         identity: Identity::Person {
             user: signed.user,
@@ -71,8 +71,8 @@ pub fn person(cx: &Context, mut place: Place, wanted: &Wanted) -> Result<Kept> {
             client_id: client.id.clone(),
         },
         secret: signed.secret,
-        organization,
-        known,
+        known: described.is_ok(),
+        organization: described.unwrap_or(signed.organization),
         organizations: signed.organizations,
     };
     keep(cx, &vault, place, login).inspect_err(|_| {
@@ -85,12 +85,13 @@ pub fn machine(cx: &Context, mut place: Place, client_id: String, secret: String
     let vault = vault(cx, &mut place)?;
     let token_endpoint = workos::token_endpoint(cx, &place.api)?;
     let (access, id) = workos::machine_token(cx, &token_endpoint, &client_id, &secret)?;
-    let (organization, known) = described(cx, &place.api, &access.token, Organization::unnamed(&id));
+    let organization = Organization::unnamed(&id);
+    let described = described(cx, &place.api, &access.token, &organization);
     let login = Login {
         identity: Identity::Machine { client_id, token_endpoint },
         secret: Secret { secret, access: [(id, access)].into(), ..Secret::default() },
-        organization,
-        known,
+        known: described.is_ok(),
+        organization: described.unwrap_or(organization),
         organizations: None,
     };
     keep(cx, &vault, place, login)
@@ -103,12 +104,13 @@ pub fn api_key(cx: &Context, mut place: Place, key: String) -> Result<Kept> {
     let id = session["organizationId"].as_str().filter(|id| is_organization(id));
     let id =
         id.ok_or_else(|| Failure::new(Reason::LoginFailed, "The API named no organization for the key."))?;
-    let (organization, known) = described(cx, &place.api, &key, Organization::unnamed(id));
+    let organization = Organization::unnamed(id);
+    let described = described(cx, &place.api, &key, &organization);
     let login = Login {
         identity: Identity::ApiKey,
         secret: Secret { secret: key, ..Secret::default() },
-        organization,
-        known,
+        known: described.is_ok(),
+        organization: described.unwrap_or(organization),
         organizations: None,
     };
     keep(cx, &vault, place, login)
@@ -129,19 +131,18 @@ fn vault(cx: &Context, place: &mut Place) -> Result<Vault> {
     Ok(vault)
 }
 
-/// An organization with what the API says it is called and which hours it keeps, and whether it answered. Whoever may
-/// not read it still works there.
-pub fn described(cx: &Context, api: &str, token: &str, organization: Organization) -> (Organization, bool) {
-    match peek(cx, api, "raiz organization get", token) {
-        Ok((200, answer)) => {
+/// An organization with what the API says it is called and which hours it keeps. Whoever may not read it still works
+/// there, and it stays as it was. It fails when the API could not be asked, and then it is worth asking again.
+pub fn described(cx: &Context, api: &str, token: &str, organization: &Organization) -> Result<Organization> {
+    match peek(cx, api, "raiz organization get", token).map_err(|lost| unreachable(api, lost))? {
+        (200, answer) => {
             let said = |key: &str| answer[key].as_str().and_then(workos::name);
             let time_zone = said("timeZone").filter(|zone| TimeZone::get(zone).is_ok());
-            let name = organization.name.or_else(|| said("name"));
-            (Organization { id: organization.id, name, time_zone }, true)
+            let name = organization.name.clone().or_else(|| said("name"));
+            Ok(Organization { id: organization.id.clone(), name, time_zone })
         }
-        // It will not say: nobody asks again.
-        Ok((400..=499, _)) => (organization, true),
-        _ => (organization, false),
+        (status @ (401 | 408 | 429 | 500..), _) => Err(failed(status)),
+        _ => Ok(organization.clone()),
     }
 }
 
@@ -149,12 +150,21 @@ pub fn described(cx: &Context, api: &str, token: &str, organization: Organizatio
 pub fn session(cx: &Context, api: &str, token: &str) -> Result<Value> {
     match peek(cx, api, "raiz session get", token) {
         Ok((200, session)) => Ok(session),
-        Ok((401 | 403, _)) => Err(Failure::new(Reason::InvalidCredential, "The API refused the credential.")
-            .needs_person()
-            .row("Fix", "Check that it is right, not revoked, and of this environment.")),
-        Ok((status, _)) => Err(Failure::new(Reason::ApiError, format!("The API answered {status}."))
-            .retryable(status >= 500 || status == 429)),
+        Ok((status, _)) => Err(failed(status)),
         Err(lost) => Err(unreachable(api, lost)),
+    }
+}
+
+/// What it means that the API does not say whose a credential is.
+fn failed(status: u16) -> Box<Failure> {
+    match status {
+        401 | 403 => Failure::new(Reason::InvalidCredential, "The API refused the credential.")
+            .needs_person()
+            .row("Fix", "Check that it is right, not revoked, and of this environment."),
+        429 => Failure::new(Reason::RateLimited, "Too many requests to the Arbol API. Try again later.")
+            .retryable(true),
+        _ => Failure::new(Reason::ApiError, format!("The API answered {status}."))
+            .retryable(status >= 500 || status == 408),
     }
 }
 
@@ -322,15 +332,13 @@ pub fn refresh(cx: &Context, config: Config) -> Result<Config> {
 
 /// Ask what an organization is called and which hours it keeps the first time a profile is used, and remember it.
 pub fn learn(cx: &Context, name: &str, profile: &Profile, token: &str) -> Result<Organization> {
-    let (organization, known) = described(cx, &profile.api, token, profile.organization.clone());
-    if known {
-        Config::change(cx, |config| {
-            if let Some(profile) = config.profiles.get_mut(name) {
-                (profile.organization, profile.known) = (organization.clone(), true);
-            }
-            Ok(())
-        })?;
-    }
+    let organization = described(cx, &profile.api, token, &profile.organization)?;
+    Config::change(cx, |config| {
+        if let Some(profile) = config.profiles.get_mut(name) {
+            (profile.organization, profile.known) = (organization.clone(), true);
+        }
+        Ok(())
+    })?;
     Ok(organization)
 }
 
