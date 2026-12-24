@@ -106,16 +106,18 @@ enum Refusal {
     Lost(Lost),
     /// It answered something that is not a session for this CLI.
     Invalid(String),
-    /// Its signing keys could not be read, so its answer could not be checked.
-    Unchecked(String),
+    /// Its answer could not be checked: it came broken, its signing keys could not be read, or the time is wrong
+    /// here. With the refresh token it carried, which is the session's newest.
+    Unchecked(String, Option<String>),
 }
 
 impl Refusal {
     /// Whether the same request may still succeed.
     fn transient(&self) -> bool {
         match self {
-            Self::Answered(status, _) => *status >= 500 || [408, 429].contains(status),
-            Self::Lost(_) | Self::Unchecked(_) => true,
+            // WorkOS refuses with a code. An answer without one may be the page of a proxy or a firewall.
+            Self::Answered(status, code) => code.is_none() || *status >= 500 || [408, 429].contains(status),
+            Self::Lost(_) | Self::Unchecked(..) => true,
             Self::Invalid(_) => false,
         }
     }
@@ -134,7 +136,7 @@ impl std::fmt::Display for Refusal {
             Self::Answered(status, Some(code)) => write!(f, "WorkOS answered {status} ({code})."),
             Self::Answered(status, None) => write!(f, "WorkOS answered {status}."),
             Self::Lost(lost) => write!(f, "Couldn't reach WorkOS. {lost}."),
-            Self::Invalid(cause) | Self::Unchecked(cause) => f.write_str(cause),
+            Self::Invalid(cause) | Self::Unchecked(cause, _) => f.write_str(cause),
         }
     }
 }
@@ -176,7 +178,7 @@ fn post(cx: &Context, url: &str, form: &[(&str, &str)]) -> std::result::Result<V
     let (ok, status) = (response.ok(), response.status);
     let body = json_of(response);
     if ok {
-        return body.ok_or(Refusal::Invalid("WorkOS answered something other than JSON.".into()));
+        return body.ok_or(Refusal::Unchecked("WorkOS answered something other than JSON.".into(), None));
     }
     let word = |code: &&str| code.len() <= 64 && code.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
     let code = body.as_ref().and_then(|body| body["error"].as_str().or(body["code"].as_str()).filter(word));
@@ -231,23 +233,22 @@ struct Tokens {
 fn verified(cx: &Context, client: &Client, body: &Value) -> std::result::Result<Tokens, Refusal> {
     let invalid = |cause: &str| Refusal::Invalid(cause.into());
     let not_a_session = || invalid("Expected a WorkOS user session for the Arbol CLI.");
-    // A session just given is of now, unless the time is wrong here.
-    let wrong_time = || {
-        Refusal::Unchecked("This machine's clock does not agree with WorkOS's. Set it, and try again.".into())
-    };
     let text = |key: &str| body[key].as_str().filter(|value| !value.is_empty()).map(String::from);
     let (Some(access_token), Some(refresh_token)) = (text("access_token"), text("refresh_token")) else {
         return Err(invalid("WorkOS answered without a session."));
     };
+    let unchecked = |cause: String| Refusal::Unchecked(cause, Some(refresh_token.clone()));
+    // A session just given is of now, unless the time is wrong here.
+    let wrong_time =
+        || unchecked("This machine's clock does not agree with WorkOS's. Set it, and try again.".into());
+    let unsigned = |cause: String| unchecked(format!("Couldn't check the session's signature. {cause}."));
     let jwks = endpoints_of(&client.issuer).ok_or_else(not_a_session)?.jwks;
-    let unchecked =
-        |cause: String| Refusal::Unchecked(format!("Couldn't check the session's signature. {cause}."));
-    let response = get(cx, &jwks).map_err(|lost| unchecked(lost.to_string()))?;
+    let response = get(cx, &jwks).map_err(|lost| unsigned(lost.to_string()))?;
     if !response.ok() {
-        return Err(unchecked(format!("WorkOS answered {}", response.status)));
+        return Err(unsigned(format!("WorkOS answered {}", response.status)));
     }
     let keys = json_of(response).and_then(|keys| serde_json::from_value::<JwkSet>(keys).ok());
-    let keys = keys.ok_or_else(|| unchecked("WorkOS answered no keys".into()))?;
+    let keys = keys.ok_or_else(|| unsigned("WorkOS answered no keys".into()))?;
     let bad_signature = || invalid("The session's signature is not WorkOS's.");
     let kid = decode_header(&access_token).ok().and_then(|header| header.kid);
     let key = match &kid {
@@ -575,18 +576,26 @@ pub fn access_token(
         let Some(mut session) = vault.read(&profile.credential)? else {
             return Err(ended("This machine has no session for this profile."));
         };
-        if let Some(token) = session.fresh(&organization.id).filter(|_| !check && !session.renewing) {
+        if let Some(token) = session.fresh(&organization.id).filter(|_| !check) {
             return Ok(token.into());
         }
         if !session.renewing {
             session.renewing = true;
             vault.write(&profile.credential, &session)?;
         }
-        let renew = || renew(cx, &client, &session.secret, &user.id, &organization.id);
-        let mut renewed = renew();
+        let mut renew = || -> Result<_> {
+            let renewed = renew(cx, &client, &session.secret, &user.id, &organization.id);
+            // Nothing uses what could not be checked, but its refresh token is the one to send next.
+            if let Err(Refusal::Unchecked(_, Some(newest))) = &renewed {
+                session.secret.clone_from(newest);
+                vault.write(&profile.credential, &session)?;
+            }
+            Ok(renewed)
+        };
+        let mut renewed = renew()?;
         if renewed.as_ref().is_err_and(Refusal::transient) {
             sleep(cx.pause(1));
-            renewed = renew();
+            renewed = renew()?;
         }
         match renewed {
             Ok(tokens) => {
@@ -603,6 +612,7 @@ pub fn access_token(
                 "Couldn't renew the session with WorkOS right now. It is kept; run the command again.",
             )
             .row("Cause", refusal.to_string())
+            .data("cause", json!(refusal.to_string()))
             .retryable(true)),
             // Only this organization asks for more: the session goes on in the others.
             Err(refusal) if refusal.code().is_some_and(|code| OWN_SIGN_IN.contains(&code)) => {

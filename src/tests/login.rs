@@ -439,6 +439,47 @@ fn a_logout_ends_the_login_and_all_it_reached() {
 }
 
 #[test]
+fn a_key_in_a_file_is_said_at_every_login_and_ends_with_the_last_one() {
+    let (machine, _) = signing_in();
+    let key_login = |options: &str| {
+        let ran = machine.typing("sk_synthetic").run(&format!("login --api-key-stdin --json {options}"));
+        ran.json()["warnings"][0]["reason"].clone()
+    };
+    assert_eq!(key_login("--insecure-storage"), "insecure_storage");
+    let person = machine.run("login");
+    assert!(person.err.contains("not in the system's credential store"), "{person:?}");
+    // With another login left, its key is still the one in the file.
+    assert_eq!(machine.run("logout --profile clinica-first").code, 0);
+    assert_eq!((key_login(""), machine.keys.created.get()), (json!("insecure_storage"), 0));
+    assert_eq!(machine.run("logout --all").code, 0);
+    assert_eq!((key_login(""), machine.keys.created.get()), (json!(null), 1));
+    assert_eq!(acted(&machine, ""), "org_Key");
+    // The old file does not take over while a login has its key in the system's store.
+    let refused = machine.run("login --insecure-storage");
+    assert!(refused.code != 0 && refused.err.contains("logout --all"), "{refused:?}");
+    assert_eq!(acted(&machine, ""), "org_Key");
+}
+
+#[test]
+fn a_logout_during_a_login_leaves_the_new_one_its_key() {
+    let (machine, workos) = signing_in();
+    machine.typing("sk_synthetic");
+    assert_eq!(machine.run("login --api-key-stdin --insecure-storage").code, 0);
+    // What a logout leaves in the configuration, while the person is still in the browser.
+    let path = machine.folder().join("config.json");
+    let mut answers = self::workos(&workos);
+    machine.answers(move |sent| {
+        if sent.path() == "/user_management/authenticate" {
+            fs::write(&path, r#"{"version":1,"current":null}"#).unwrap();
+        }
+        answers(sent)
+    });
+    assert_eq!(machine.run("login").code, 0);
+    assert!(machine.config().insecure_storage);
+    assert_eq!(acted(&machine, ""), "org_First");
+}
+
+#[test]
 fn whoami_can_ask_whether_the_session_goes_on() {
     let (machine, workos) = signing_in();
     assert_eq!(machine.run("login").code, 0);
@@ -593,10 +634,24 @@ fn a_lost_renewal_never_leaves_a_profile_stuck() {
         expire(false);
         let failure = read().failure();
         assert_eq!((&failure["reason"], &failure["retryable"]), (&json!("network_error"), &json!(true)));
-        assert!(kept().secret == "kept" && kept().renewing);
+        // An answer that came and could not be checked carried the session's newest token: it is the one to send next.
+        let newest =
+            if keys_down { format!("refresh-{}", workos.borrow().renewals.len()) } else { "kept".into() };
+        assert!(kept().secret == newest && kept().renewing);
     }
     workos.borrow_mut().lose = 0;
     workos.borrow_mut().keys_down = false;
+    // The page of a proxy or a firewall is not WorkOS's word, and neither is half an answer.
+    for (status, page) in [(200, "<html>"), (200, "{\"access"), (302, ""), (403, "<html>"), (404, "")] {
+        machine.answers(move |_| answer(status, &[], page));
+        expire(false);
+        let failure = read().failure();
+        assert_eq!(failure["reason"], "network_error", "{status}");
+        assert!(failure["data"]["cause"].as_str().unwrap().starts_with("WorkOS answered"), "{failure}");
+        assert!(kept().secret == "kept" && kept().renewing && !machine.config().profiles["clinic"].expired);
+    }
+    machine.answers(self::workos(&workos));
+    assert_eq!((read().code, kept().renewing), (0, false));
     // A marked one is renewed before anything else, even with a token that is still good.
     machine.logged_in("clinic", "First");
     vault.write("production-login", &Secret { renewing: true, ..kept() }).unwrap();
@@ -611,6 +666,30 @@ fn a_lost_renewal_never_leaves_a_profile_stuck() {
         assert_eq!(read().reason(), "login_required");
         assert!(machine.config().profiles["clinic"].expired);
     }
+}
+
+#[test]
+fn a_token_that_is_still_good_needs_nothing_written() {
+    let (machine, workos) = signing_in();
+    machine.typing("machine-secret");
+    assert_eq!(machine.run("login --client-id client_01MACHINE --client-secret-stdin").code, 0);
+    machine.logged_in("clinic", "First");
+    // A folder in the place of each lock: nobody can open it to write, whoever runs this.
+    let locks = machine.config().profiles.into_values().map(|profile| format!("{}.lock", profile.credential));
+    let locks: Vec<_> = locks.map(|lock| machine.folder().join("credentials").join(lock)).collect();
+    for lock in &locks {
+        let _ = fs::remove_file(lock);
+        fs::create_dir(lock).unwrap();
+    }
+    for profile in ["clinic", "clinica-first-app"] {
+        let ran = machine.run(&format!("agenda appointments list --profile {profile} --json"));
+        assert_eq!(ran.code, 0, "{ran:?}");
+    }
+    assert_eq!((locks.len(), workos.borrow().machines, workos.borrow().renewals.len()), (2, 1, 0));
+    // One that ended is renewed, and what cannot be written is said by its name.
+    machine.vault().write("production-login", &session()).unwrap();
+    let failure = machine.run("agenda appointments list --profile clinic --json").failure();
+    assert!(failure["message"].as_str().unwrap().contains("production-login.lock"), "{failure}");
 }
 
 #[test]

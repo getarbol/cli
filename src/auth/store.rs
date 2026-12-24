@@ -219,7 +219,7 @@ impl Config {
         let path = Self::path(cx);
         let text = match fs::read_to_string(&path) {
             Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Self::default()),
-            text => text?,
+            text => text.explain(Reason::InvalidConfig, &format!("Couldn't read {}", path.display()))?,
         };
         serde_json::from_str::<Self>(&text).ok().filter(|config| config.version == 1).ok_or_else(|| {
             Failure::new(
@@ -342,9 +342,9 @@ pub struct Access {
 }
 
 impl Secret {
-    /// The token for an organization, while it has a minute left.
+    /// The token for an organization, while it has a minute left and no renewal waits for its answer.
     pub fn fresh(&self, organization: &str) -> Option<&str> {
-        let access = self.access.get(organization)?;
+        let access = self.access.get(organization).filter(|_| !self.renewing)?;
         (access.expires_at > super::workos::now() + 60_000).then_some(access.token.as_str())
     }
 }
@@ -402,7 +402,8 @@ impl Vault {
         Ok(self.cipher.get_or_init(|| Aes256Gcm::new(&key.into())))
     }
 
-    fn any(&self) -> bool {
+    /// Whether it holds any credential.
+    pub fn any(&self) -> bool {
         let entries = fs::read_dir(&self.directory).into_iter().flatten().flatten();
         entries
             .map(|entry| entry.path())
@@ -457,7 +458,7 @@ impl Vault {
     }
 }
 
-fn lost(message: &str) -> Box<Failure> {
+pub fn lost(message: &str) -> Box<Failure> {
     Failure::new(Reason::CredentialStoreUnavailable, message)
         .row("Fix", "Unlock or restore the credential store, or sign out of every profile and sign in again.")
         .next(crate::failure::Next::new("Sign out of every profile", ["logout", "--all"]))
@@ -523,7 +524,8 @@ fn private_directory(path: &Path) -> Result<()> {
 
 /// Hold `path` while `work` runs. The system releases it when the command ends, however it ends.
 fn locked<T>(path: &Path, work: impl FnOnce() -> Result<T>) -> Result<T> {
-    let file = File::options().create(true).truncate(false).write(true).open(path)?;
+    let file = File::options().create(true).truncate(false).write(true).open(path);
+    let file = file.explain(Reason::Failed, &format!("Couldn't write {}", path.display()))?;
     let deadline = Instant::now() + Duration::from_secs(30);
     while let Err(error) = file.try_lock() {
         match error {

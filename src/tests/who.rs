@@ -315,6 +315,10 @@ fn a_login_is_sealed_private_and_bound_to_its_name() {
     fs::write(folder.join("config.json"), "{\"version\":9}").unwrap();
     let broken = machine.run("profiles --json").failure();
     assert!(broken["reason"] == "invalid_config" && contains(&broken["message"], "config.json"));
+    // One that cannot be read at all is named too.
+    fs::write(folder.join("config.json"), [0xff]).unwrap();
+    let unread = machine.run("whoami --json").failure();
+    assert!(unread["reason"] == "invalid_config" && contains(&unread["message"], "config.json"), "{unread}");
 }
 
 #[test]
