@@ -1,6 +1,7 @@
 //! `arbol upgrade`: npm's latest release, installed the way this one was.
 
 use std::{
+    ffi::OsStr,
     fs,
     path::{Path, PathBuf},
     process::{Command, Stdio},
@@ -88,16 +89,16 @@ pub fn installer(
         return Installer::Manual(format!("npx runs a cached copy. Run npx {spec} instead."));
     }
     if holds(&[".bun", "install", "global"]) {
-        return run("bun", &["add", "--global"], None);
+        return run("bun", &["add", "--global", "--ignore-scripts"], None);
     }
     if holds(&["pnpm", "global"]) {
-        return run("pnpm", &["add", "--global"], None);
+        return run("pnpm", &["add", "--global", "--ignore-scripts"], None);
     }
     let manifest: Option<Value> =
         fs::read(owner.join("package.json")).ok().and_then(|text| serde_json::from_slice(&text).ok());
     if manifest.is_some_and(|manifest| manifest["dependencies"].get(PACKAGE).is_some()) {
         return match owner.join("bun.lock").exists() || owner.join("bun.lockb").exists() {
-            true => run("bun", &["add", "--exact"], Some(owner)),
+            true => run("bun", &["add", "--exact", "--ignore-scripts"], Some(owner)),
             false => run("npm", &["install", "--save-exact", "--ignore-scripts"], Some(owner)),
         };
     }
@@ -107,17 +108,24 @@ pub fn installer(
     }
 }
 
-/// npm, bun and pnpm are `.cmd` shims on Windows, which only a shell starts. Their arguments are fixed
-/// words and a checked version.
+/// npm, bun or pnpm. On Windows a shell looks for a bare name in the current directory first, which may be a
+/// project somebody else wrote: they start by their path, and their own `.cmd` finds node without looking there.
 fn program(name: &str) -> Command {
-    match cfg!(windows) {
-        true => {
-            let mut command = Command::new("cmd");
-            command.args(["/d", "/c", name]);
-            command
-        }
-        false => Command::new(name),
+    if !cfg!(windows) {
+        return Command::new(name);
     }
+    let found = std::env::var_os("PATH").and_then(|path| on_path(name, &path));
+    let mut command = Command::new(found.unwrap_or_else(|| name.into()));
+    command.env("NoDefaultCurrentDirectoryInExePath", "1");
+    command
+}
+
+/// The first `name.exe` or `name.cmd` in the absolute folders of a PATH.
+fn on_path(name: &str, path: &OsStr) -> Option<PathBuf> {
+    std::env::split_paths(path)
+        .filter(|folder| folder.is_absolute())
+        .flat_map(|folder| ["exe", "cmd"].map(|kind| folder.join(format!("{name}.{kind}"))))
+        .find(|file| file.is_file())
 }
 
 fn npm_root() -> Option<PathBuf> {
@@ -196,6 +204,19 @@ mod tests {
     }
 
     #[test]
+    fn a_program_of_windows_comes_only_from_the_absolute_folders_of_the_path() {
+        let here = tempfile::tempdir_in(".").unwrap();
+        let folder = std::path::absolute(here.path()).unwrap();
+        fs::write(folder.join("npm.cmd"), "").unwrap();
+        let relative = Path::new(folder.file_name().unwrap());
+        assert!(relative.join("npm.cmd").is_file());
+        assert_eq!(on_path("npm", relative.as_os_str()), None);
+        let path = std::env::join_paths([relative, &folder]).unwrap();
+        assert_eq!(on_path("npm", &path), Some(folder.join("npm.cmd")));
+        assert_eq!(on_path("bun", &path), None);
+    }
+
+    #[test]
     fn the_same_package_manager_updates_it_in_the_same_place() {
         let home = tempfile::tempdir().unwrap();
         let install = |folder: &str| {
@@ -216,8 +237,14 @@ mod tests {
         let root = Some(home.path().join("lib/node_modules"));
         assert_eq!(runs(of(&global, root)), (format!("npm install --global --ignore-scripts {spec}"), false));
         assert!(matches!(of(&global, None), Installer::Manual(_)));
-        assert_eq!(runs(of(&install(".bun/install/global"), None)).0, format!("bun add --global {spec}"));
-        assert_eq!(runs(of(&install("pnpm/global/5"), None)).0, format!("pnpm add --global {spec}"));
+        assert_eq!(
+            runs(of(&install(".bun/install/global"), None)).0,
+            format!("bun add --global --ignore-scripts {spec}")
+        );
+        assert_eq!(
+            runs(of(&install("pnpm/global/5"), None)).0,
+            format!("pnpm add --global --ignore-scripts {spec}")
+        );
         assert!(runs(of(&install("_npx/abc"), None)).0.contains(&format!("npx {spec}")));
         let project = install("project");
         let manifest = r#"{ "dependencies": { "@arbol-ai/cli": "6.0.0" } }"#;
@@ -227,7 +254,7 @@ mod tests {
             (format!("npm install --save-exact --ignore-scripts {spec}"), true)
         );
         fs::write(home.path().join("project/bun.lock"), "").unwrap();
-        assert_eq!(runs(of(&project, None)), (format!("bun add --exact {spec}"), true));
+        assert_eq!(runs(of(&project, None)), (format!("bun add --exact --ignore-scripts {spec}"), true));
         assert!(matches!(installer(None, "6.1.0", || None), Installer::Manual(_)));
     }
 }
