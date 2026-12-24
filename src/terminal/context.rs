@@ -15,7 +15,7 @@ use super::{
     spinner,
 };
 use crate::{
-    api::http::{Http, Lost, Request, Response},
+    api::http::{Http, Lost, Request, Response, unread_proxy},
     auth::keys::KeyStore,
     failure::{Failure, Next, Reason, Result},
 };
@@ -39,7 +39,7 @@ const AGENTS: [&str; 10] = [
 ];
 
 /// The environment variables the CLI reads, as its help lists them.
-pub const VARIABLES: [(&str, &str); 11] = [
+pub const VARIABLES: [(&str, &str); 12] = [
     ("ARBOL_API_KEY", "An API key, instead of a login"),
     ("ARBOL_CLIENT_ID", "An application's id, instead of a login: machine to machine"),
     ("ARBOL_CLIENT_SECRET", "The secret of that application"),
@@ -51,6 +51,7 @@ pub const VARIABLES: [(&str, &str); 11] = [
     ("ARBOL_GUIDANCE_DISABLED", "1 leaves out suggested next steps"),
     ("AI_AGENT", "1 says that an agent runs the command"),
     ("NO_COLOR", "Print without color"),
+    ("HTTPS_PROXY", "The proxy to connect through: http://host:port or socks5://host:port"),
 ];
 
 #[derive(Clone, Copy, Default)]
@@ -229,6 +230,7 @@ impl Context {
     /// Send one request, saying `what` a person waits for. With --debug it says what was sent and answered: never a
     /// value, a body or a credential.
     pub fn send(&self, request: &Request, what: Option<&str>) -> std::result::Result<Response, Lost> {
+        self.warn_of_the_proxy();
         let started = Instant::now();
         self.debug(|| {
             let url = url::Url::parse(&request.url).ok();
@@ -253,6 +255,16 @@ impl Context {
             Err(lost) => format!("no answer in {} ms: {lost}", started.elapsed().as_millis()),
         });
         answered
+    }
+
+    /// Say once that a proxy somebody named is not used. Its address may hold a password, so it is not repeated.
+    fn warn_of_the_proxy(&self) {
+        let reason = "proxy_ignored";
+        let warned = self.warnings.borrow().iter().any(|(said, _)| *said == reason);
+        if let Some(name) = unread_proxy(|name| self.variable(name)).filter(|_| !warned) {
+            let fix = "Write it as http://host:port or socks5://host:port.";
+            self.warn(reason, &format!("{name} is not a proxy's address, so no proxy is used. {fix}"));
+        }
     }
 
     /// How long to wait before trying again.

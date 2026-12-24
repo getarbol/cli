@@ -139,6 +139,19 @@ fn unsent(error: Error) -> Error {
     Error::Other(said.into())
 }
 
+/// Where `ureq` looks for a proxy, in its order.
+const PROXIES: [&str; 6] =
+    ["ALL_PROXY", "all_proxy", "HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"];
+
+/// The variable that names a proxy when `ureq` can read none of them, and so connects without one.
+pub fn unread_proxy<'a>(variable: impl Fn(&str) -> Option<&'a str>) -> Option<&'static str> {
+    let named = || PROXIES.into_iter().filter_map(|name| Some((name, variable(name)?)));
+    match named().any(|(_, address)| ureq::Proxy::new(address).is_ok()) {
+        true => None,
+        false => named().next().map(|(name, _)| name),
+    }
+}
+
 /// The network. It honors HTTPS_PROXY and NO_PROXY, and trusts Mozilla's authorities and those of the PEM
 /// file SSL_CERT_FILE names, as an office's inspecting proxy needs.
 pub struct Network(Agent);
