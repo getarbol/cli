@@ -184,6 +184,29 @@ fn a_dash_reads_a_pipe_once_and_a_credential_only_from_there() {
 }
 
 #[test]
+fn json_text_and_keys_are_read_as_windows_powershell_writes_them() {
+    let machine = Machine::with(whose);
+    let bulletin = "\u{feff}{\"text\":\"Atención\"}";
+    let wide = |write: fn(u16) -> [u8; 2]| -> Vec<u8> { bulletin.encode_utf16().flat_map(write).collect() };
+    for bytes in [bulletin.as_bytes().to_vec(), wide(u16::to_le_bytes), wide(u16::to_be_bytes)] {
+        let path = machine.save("bulletin.json", &bytes);
+        for input in [format!("--input {path}"), format!("--data @{path}")] {
+            assert_eq!(plan(&machine, &format!("raiz bulletins create {input}"))["body"]["text"], "Atención");
+        }
+    }
+    machine.typing(bulletin);
+    assert_eq!(plan(&machine, "raiz bulletins create --input -")["body"]["text"], "Atención");
+    machine.typing("\u{feff}select 1\r\n");
+    assert_eq!(plan(&machine, "manglar sql run --sql -")["body"]["sql"], "select 1");
+    machine.typing("\u{feff}sk_synthetic_key\r\n").run("agenda appointments list --api-key-stdin");
+    assert_eq!(machine.sent()[0].headers["authorization"], "Bearer sk_synthetic_key");
+    // Half a character is refused, and never replaced by another.
+    let broken = machine.save("broken.json", &[&wide(u16::to_le_bytes)[..], &[0]].concat());
+    let failure = machine.run(&format!("raiz bulletins create --input {broken} --json")).failure();
+    assert!(contains(&failure["message"], "must hold JSON"), "{failure}");
+}
+
+#[test]
 fn a_file_travels_whole_with_its_type_and_its_name() {
     let machine = Machine::with(|sent| match sent.method.as_str() {
         "POST" => answer(201, &[], json!({ "id": "doc_1" }).to_string()),
@@ -1007,6 +1030,36 @@ fn an_option_known_by_another_name_leads_to_its_own() {
     assert_eq!(both["message"], "Can't use --data with --input.");
     let wait = machine.run("agenda appointments list --timeout soon --json").failure();
     assert_eq!(wait["message"], "--timeout must be from 1s to 1h, such as 30s or 5m.");
+}
+
+#[test]
+fn a_value_that_starts_with_a_hyphen_goes_after_an_equals_sign() {
+    let machine = Machine::new();
+    let send = ["raiz", "conversations", "send", "cnv_01m45h8q2rf3t9w6y7z0b1c2d3", "--dry-run", "--json"];
+    for text in ["-v", "--version", "- Bring your order", "-5"] {
+        let failure = machine.args(&[&send[..], &["--text", text]].concat()).failure();
+        assert!(contains(&failure["message"], "--text needs a value."), "{text}: {failure}");
+        assert!(contains(&failure["message"], "--text=<VALUE>"), "{text}: {failure}");
+        let whole = format!("--text={text}");
+        let planned = machine.args(&[&send[..], &[whole.as_str()]].concat()).json();
+        assert_eq!(planned["body"]["parts"][0]["text"], text);
+    }
+    let find = "manglar codes find cie10";
+    for (options, message) in [
+        ("-q -x", "--query=<VALUE>."),
+        ("--query colera --limit -v", "--limit=<VALUE>."),
+        // These have their value, and the mistake is another.
+        ("--query colera --limit -5 --bogus", "Unknown option --bogus for arbol manglar codes find."),
+        ("--query=-x --bogus", "Unknown option --bogus for arbol manglar codes find."),
+    ] {
+        let failure = machine.run(&format!("{find} {options} --json")).failure();
+        assert!(failure["message"].as_str().unwrap().ends_with(message), "{options}: {failure}");
+    }
+    let piped = machine.run("agenda appointments create --input - --bogus --json").failure();
+    assert!(contains(&piped["message"], "Unknown option --bogus"), "{piped}");
+    for line in ["-v", "agenda appointments list --all -v", "agenda appointments list --limit 5 --version"] {
+        assert_eq!(machine.run(line).out, machine.run("--version").out, "{line}");
+    }
 }
 
 #[test]

@@ -33,7 +33,7 @@ pub fn read(cx: &Context, command: &Command, matches: &ArgMatches, zone: Option<
     };
     let mut input: Input = match given {
         None => Map::new(),
-        Some((option, bytes)) => match parsed(option, &bytes)? {
+        Some((option, bytes)) => match parsed(option, &files::unmarked(bytes))? {
             Value::Object(fields) => fields,
             _ => return Err(Failure::wrong(option, "must hold one JSON object")),
         },
@@ -88,7 +88,7 @@ fn place(holder: &mut Input, names: &[&str], item: Option<&Input>, value: Value)
 }
 
 fn read_text(cx: &Context) -> Result<String> {
-    let text = String::from_utf8(files::read(cx, "-")?)
+    let text = String::from_utf8(files::unmarked(files::read(cx, "-")?))
         .map_err(|_| Failure::usage("What is piped in is not text."))?;
     Ok(text.strip_suffix("\r\n").or(text.strip_suffix('\n')).unwrap_or(&text).to_string())
 }
@@ -217,7 +217,7 @@ fn values(cx: &Context, field: &Field, matches: &ArgMatches) -> Result<Vec<Value
         Kind::Json => {
             let path = first.strip_prefix('@').or(Some(first.as_str()).filter(|text| *text == "-"));
             let text = path.map_or_else(|| Ok(first.as_bytes().to_vec()), |path| files::read(cx, path))?;
-            parsed(&format!("--{}", field.flag), &text).map(|value| vec![value])
+            parsed(&format!("--{}", field.flag), &files::unmarked(text)).map(|value| vec![value])
         }
         Kind::String if first.as_str() == "-" => read_text(cx).map(|text| vec![json!(text)]),
         kind => typed.iter().map(|text| one(kind, text)).collect::<Result<Vec<_>>>(),
