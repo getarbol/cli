@@ -709,8 +709,8 @@ fn refused(error: &clap::Error, words: &[String]) -> Box<Failure> {
         ErrorKind::InvalidValue => {
             let accepted = texts(ContextKind::ValidValue);
             match accepted.is_empty() {
-                true => Failure::usage(format!("{argument} needs a value.")).next(help),
-                false => Failure::usage(format!("{argument} must be one of {}.", accepted.join(", ")))
+                true => Failure::wrong(&argument, "needs a value").next(help),
+                false => Failure::wrong(&argument, &format!("must be one of {}", accepted.join(", ")))
                     .data("acceptedValues", json!(accepted)),
             }
         }
@@ -737,11 +737,10 @@ fn refused(error: &clap::Error, words: &[String]) -> Box<Failure> {
             .next(help)
         }
         ErrorKind::ValueValidation => {
-            let takes = std::error::Error::source(error).map(|cause| format!("{argument} must be {cause}."));
-            Failure::usage(takes.unwrap_or_else(|| format!("{argument} has a value it does not accept.")))
-                .next(help)
+            let takes = std::error::Error::source(error).map(|cause| format!("must be {cause}"));
+            Failure::wrong(&argument, takes.as_deref().unwrap_or("has a value it does not accept")).next(help)
         }
-        ErrorKind::NoEquals => Failure::usage(format!("{argument} takes its value after =.")).next(help),
+        ErrorKind::NoEquals => Failure::wrong(&argument, "takes its value after =").next(help),
         _ => Failure::usage(format!("{name} could not read its options.")).next(help),
     }
 }

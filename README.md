@@ -155,8 +155,9 @@ repeats it without doing it twice.
 
 ## Scripts
 
-With `--json`, a failure is one JSON line on stderr. Its `reason` is stable, `next` holds the commands that go on
-from there, `data` what they need, and `userActionRequired` says that the step is a person's.
+With `--json`, a failure is one JSON line on stderr. Its `reason` is stable, `fix` says what to do about it, `next`
+holds the commands that go on from there, `data` what they need, and `userActionRequired` says that the step is a
+person's.
 
 | Exit code | Meaning                                                             |
 | --------- | ------------------------------------------------------------------- |

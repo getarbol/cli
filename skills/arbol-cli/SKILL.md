@@ -78,12 +78,12 @@ arbol whoami
 ## When it fails
 
 With `--json`, a failure is one JSON line on stderr, and stdout is empty. Read `reason`; `message` is for people.
-`next` has commands that go on from there, `data` what they need, and `userActionRequired: true` means that only
-the person can decide or do it.
+`fix` says what to do about it, `next` has commands that go on from there, `data` what they need, and
+`userActionRequired: true` means that only the person can decide or do it. Each is there only when it applies.
 
 | Reason                                      | What to do                                                             |
 | ------------------------------------------- | ---------------------------------------------------------------------- |
-| `invalid_arguments`, `invalid_request`      | Fix what `data.issues` names, and run it again                         |
+| `invalid_arguments`, `invalid_request`      | Correct what `data.issues`, `message` or `data.remoteMessage` says     |
 | `unknown_command`, `unknown_option`         | Use `data.suggestion`, or search                                       |
 | `missing_organization`, `ambiguous_profile` | Name the organization, or the profile, the person asked for            |
 | `missing_connection`                        | Name the account in `data.connections` they asked for: `--connection`  |

@@ -156,6 +156,12 @@ impl Failure {
         Self::new(Reason::InvalidArguments, message)
     }
 
+    /// An option or an argument with a wrong value, or with none, named for a program in `data.issues`.
+    pub fn wrong(option: &str, message: &str) -> Box<Self> {
+        Self::usage(format!("{option} {message}."))
+            .data("issues", json!([{ "option": option, "message": message }]))
+    }
+
     pub fn canceled() -> Box<Self> {
         Self::new(Reason::Canceled, "Canceled. Nothing was changed.").data("remote", json!("none"))
     }
@@ -192,7 +198,9 @@ impl Failure {
 
     /// The one document `--json` writes on stderr. Optional fields appear only when they apply.
     pub fn json(&self) -> Value {
+        let fix = self.rows.iter().find(|(label, _)| label == "Fix");
         let optional = [
+            ("fix", fix.map(|(_, fix)| json!(fix))),
             ("userActionRequired", self.user_action.then(|| json!(true))),
             ("retryable", self.retryable.map(|safe| json!(safe))),
             ("retryAfter", self.retry_after.map(|seconds| json!(seconds))),
