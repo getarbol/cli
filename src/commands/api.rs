@@ -37,7 +37,7 @@ fn fields(matches: &ArgMatches) -> Result<Map<String, Value>> {
                 let (key, value) = text
                     .split_once('=')
                     .filter(|(key, _)| !key.is_empty())
-                    .ok_or_else(|| Failure::usage(format!("--{id} takes <KEY=VALUE>.")))?;
+                    .ok_or_else(|| Failure::wrong(&format!("--{id}"), "takes <KEY=VALUE>"))?;
                 let parsed = serde_json::from_str(value).ok().filter(|_| typed);
                 Ok((key.to_string(), parsed.unwrap_or_else(|| json!(value))))
             })
@@ -49,7 +49,7 @@ fn fields(matches: &ArgMatches) -> Result<Map<String, Value>> {
 fn headers(matches: &ArgMatches) -> Result<Vec<(String, String)>> {
     let header = |text: String| {
         let (name, value) =
-            text.split_once(':').ok_or_else(|| Failure::usage("--header takes <NAME: VALUE>."))?;
+            text.split_once(':').ok_or_else(|| Failure::wrong("--header", "takes <NAME: VALUE>"))?;
         let name = name.trim().to_lowercase();
         match ["authorization", "cookie", "host", "content-length"].contains(&name.as_str()) {
             true => Err(Failure::usage(format!("The CLI sets the header {name}."))),

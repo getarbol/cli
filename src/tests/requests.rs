@@ -136,6 +136,37 @@ fn a_name_typed_for_an_id_leads_to_the_list_it_is_in() {
 }
 
 #[test]
+fn a_program_reads_which_option_is_wrong_and_the_fix_a_person_sees() {
+    let machine = Machine::new();
+    for (line, option, message) in [
+        ("raiz agents list --limit 0", "--limit", "must be at least 1"),
+        ("raiz agents list --limit abc", "--limit", "must be a whole number"),
+        ("raiz agents list --limit", "--limit", "needs a value"),
+        ("raiz agents list --timeout x", "--timeout", "must be from 1s to 1h, such as 30s or 5m"),
+        ("agenda appointments list --status confimed", "--status", "must be one of tentative, "),
+        ("agenda appointments list --since 24h --until 48h", "--until", "comes before --since, "),
+        ("raiz contacts create --metadata x", "--metadata", "must be KEY=VALUE"),
+        ("raiz contacts create --data []", "--data", "must hold one JSON object"),
+        ("raiz contacts create --data {", "--data", "must hold JSON. It stops being JSON at line 1"),
+        ("raiz mcp-servers create --bearer-token x", "--bearer-token", "is a credential."),
+        ("api /v1/raiz/agents --field x", "--field", "takes <KEY=VALUE>"),
+        ("completion nope", "<shell>", "must be one of bash, "),
+    ] {
+        let failure = machine.run(&format!("{line} --json")).failure();
+        let issue = &failure["data"]["issues"][0];
+        let said = issue["message"].as_str().unwrap_or_default();
+        assert!(issue["option"] == option && said.starts_with(message), "{line}: {failure}");
+        assert_eq!(failure["message"], format!("{option} {said}."), "{line}");
+    }
+    machine.set("ARBOL_API_KEY", "sk_synthetic").answers(|_| answer(401, &[], ""));
+    let header = machine.run("api /v1/raiz/agents --header x --json").failure();
+    assert_eq!(header["data"]["issues"][0]["option"], "--header");
+    let refused = machine.run("raiz agents list --json").failure();
+    assert_eq!(refused["fix"], "Check that it is right, not revoked, and of this environment.");
+    assert!(machine.run("raiz agents list").err.contains(refused["fix"].as_str().unwrap()));
+}
+
+#[test]
 fn a_dash_reads_a_pipe_once_and_a_credential_only_from_there() {
     let machine = Machine::new();
     machine.typing("select *\nfrom patients\n");

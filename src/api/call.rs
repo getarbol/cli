@@ -102,7 +102,7 @@ fn address(api: &str, command: &Command, input: &Input) -> Result<String> {
     for argument in &command.path_fields {
         let segment = input.get(&argument.name).map(parameter).unwrap_or_default();
         if ["", ".", ".."].contains(&segment.as_str()) {
-            return Err(Failure::usage(format!("<{}> cannot be empty or dots.", argument.label)));
+            return Err(Failure::wrong(&format!("<{}>", argument.label), "cannot be empty or dots"));
         }
         path = path.replace(
             &format!("{{{}}}", argument.name),

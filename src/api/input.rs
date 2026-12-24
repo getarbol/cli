@@ -35,7 +35,7 @@ pub fn read(cx: &Context, command: &Command, matches: &ArgMatches, zone: Option<
         None => Map::new(),
         Some((option, bytes)) => match parsed(option, &bytes)? {
             Value::Object(fields) => fields,
-            _ => return Err(Failure::usage(format!("{option} must hold one JSON object."))),
+            _ => return Err(Failure::wrong(option, "must hold one JSON object")),
         },
     };
     for field in &command.fields {
@@ -55,8 +55,8 @@ pub fn read(cx: &Context, command: &Command, matches: &ArgMatches, zone: Option<
 /// The JSON an option holds. What a parser says can quote the input, which is private: only where it stopped is said.
 fn parsed(option: &str, bytes: &[u8]) -> Result<Value> {
     serde_json::from_slice(bytes).map_err(|error| {
-        let place = format!("It stops being JSON at line {}, column {}.", error.line(), error.column());
-        Failure::usage(format!("{option} must hold JSON. {place}"))
+        let place = format!("line {}, column {}", error.line(), error.column());
+        Failure::wrong(option, &format!("must hold JSON. It stops being JSON at {place}"))
     })
 }
 
@@ -138,7 +138,7 @@ pub fn check_range(command: &Command, input: &Input) -> Result<()> {
     };
     match (end("since"), end("until")) {
         (Some(since), Some(until)) if time::is_empty_range(since, until) => {
-            Err(Failure::usage("--until comes before --since, or at the same time.")
+            Err(Failure::wrong("--until", "comes before --since, or at the same time")
                 .row("Since", since)
                 .row("Until", until)
                 .row("Fix", "A time to come has a +, such as +7d."))
@@ -168,7 +168,7 @@ fn items(text: &str) -> Vec<String> {
 fn values(cx: &Context, field: &Field, matches: &ArgMatches) -> Result<Vec<Value>> {
     let typed: Vec<&String> =
         matches.try_get_many::<String>(&field_id(&field.name)).ok().flatten().into_iter().flatten().collect();
-    let refuse = |kind: &str| Failure::usage(format!("--{} must be {kind}.", field.flag));
+    let refuse = |kind: &str| Failure::wrong(&format!("--{}", field.flag), &format!("must be {kind}"));
     let one = |kind: Kind, text: &str| -> Result<Value> {
         Ok(match kind {
             Kind::Integer => json!(text.parse::<i64>().map_err(|_| refuse("a whole number"))?),
@@ -192,10 +192,9 @@ fn values(cx: &Context, field: &Field, matches: &ArgMatches) -> Result<Vec<Value
     }
     let Some(first) = typed.first() else { return Ok(vec![]) };
     if field.secret && first.as_str() != "-" {
-        return Err(Failure::usage(format!(
-            "--{0} is a credential. Pipe it in with --{0} -, so that it stays out of the shell's history.",
-            field.flag
-        )));
+        let option = format!("--{}", field.flag);
+        let pipe = format!("Pipe it in with {option} -, so that it stays out of the shell's history");
+        return Err(Failure::wrong(&option, &format!("is a credential. {pipe}")));
     }
     let of = field.of.unwrap_or(Kind::String);
     let values = match field.kind {
