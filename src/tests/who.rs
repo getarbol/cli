@@ -60,6 +60,8 @@ fn whoami_asks_the_api_when_only_it_knows() {
     let who = machine.run("whoami --json").json();
     assert_eq!((&who["organization"]["id"], &who["credential"]), (&json!("org_Key"), &json!("api_key")));
     assert_eq!((&who["permissions"], &who["source"]), (&json!(["a:b:read"]), &json!("ARBOL_API_KEY")));
+    machine.answers(|_| ok(json!({ "organizationId": "org_Key", "permissions": ["a\u{9b}2J"] })));
+    assert!(machine.run("whoami").out.contains("Permissions     a2J\n"));
     machine.answers(|_| answer(401, &[], ""));
     assert_eq!(machine.run("whoami --json").reason(), "invalid_credential");
     machine.answers(|_| Err(Lost::Unsent("The connection was refused".into())));

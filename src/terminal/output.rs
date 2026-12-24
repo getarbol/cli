@@ -16,11 +16,29 @@ use crate::{
 
 // ---------------------------------------------------------------------------------------------------- text
 
+/// What is not seen, and changes how the text around it is read.
+fn is_hidden(c: char) -> bool {
+    matches!(c, '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}')
+}
+
+/// A whole answer whose control and hidden characters are written as JSON escapes them: a document stays the same,
+/// and a terminal only shows it.
+pub fn escaped(text: &str) -> String {
+    let mut escaped = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '\n' | '\t' => escaped.push(c),
+            c if c.is_control() || is_hidden(c) => escaped.push_str(&format!("\\u{:04x}", u32::from(c))),
+            c => escaped.push(c),
+        }
+    }
+    escaped
+}
+
 /// Text from elsewhere is data: it cannot move the cursor, hide itself or pretend to be this CLI.
 pub fn clean(text: &str) -> String {
-    let hidden = |c: char| matches!(c, '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}');
     text.chars()
-        .filter(|c| !hidden(*c))
+        .filter(|c| !is_hidden(*c))
         .flat_map(|c| match c {
             '\n' => vec!['\\', 'n'],
             '\t' => vec!['\\', 't'],
@@ -56,6 +74,7 @@ pub fn singular(word: &str) -> String {
 
 /// `appointmentId` as `Appointment ID`.
 pub fn title(name: &str) -> String {
+    let name = clean(name);
     let spaced =
         name.chars().flat_map(|c| if c.is_uppercase() { vec![' ', c.to_ascii_lowercase()] } else { vec![c] });
     let spaced: String = spaced.map(|c| if ['_', '-'].contains(&c) { ' ' } else { c }).collect();
@@ -405,7 +424,7 @@ fn rows(items: &[Value], chosen: &[String], contract: &[String], look: &Look) ->
         }
     }
     let left_out = |shown: &[String]| -> Vec<String> {
-        every.iter().filter(|name| !shown.contains(name)).map(|name| name.to_string()).collect()
+        every.iter().filter(|name| !shown.contains(name)).map(|name| clean(name)).collect()
     };
     if look.place == Place::Pipe {
         let names = if contract.is_empty() { said(items, look) } else { contract.to_vec() };

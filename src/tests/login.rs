@@ -42,6 +42,7 @@ struct WorkOs {
     /// Whether it says which they are.
     tells: bool,
     claims: Value,
+    first_name: &'static str,
     /// Answers `authorization_pending` this many times.
     pending: u32,
     poll_error: Option<&'static str>,
@@ -174,7 +175,7 @@ fn workos(state: &Rc<RefCell<WorkOs>>) -> impl FnMut(&Sent) -> Answer + 'static 
                     let other = if signature.starts_with('A') { 'B' } else { 'A' };
                     token = format!("{signed}.{other}{}", &signature[1..]);
                 }
-                let user = json!({ "id": "user_fixture", "email": "ana@example.com", "first_name": "Ana", "last_name": "Paz" });
+                let user = json!({ "id": "user_fixture", "email": "ana@example.com", "first_name": it.first_name, "last_name": "Paz" });
                 let refresh = format!("refresh-{}", it.renewals.len());
                 ok(json!({ "access_token": token, "refresh_token": refresh, "user": user }))
             }
@@ -189,6 +190,7 @@ fn signing_in() -> (Machine, Rc<RefCell<WorkOs>>) {
         organizations: vec!["org_First", "org_Second", "org_Third"],
         tells: true,
         claims: json!({}),
+        first_name: "Ana",
         pending: 0,
         poll_error: None,
         lose: 0,
@@ -452,6 +454,18 @@ fn whoami_can_ask_whether_the_session_goes_on() {
         shown.out.contains("Expired") && shown.err.contains("arbol login --profile clinica-first"),
         "{shown:?}"
     );
+}
+
+#[test]
+fn a_persons_name_is_never_more_than_a_name() {
+    let (machine, workos) = signing_in();
+    workos.borrow_mut().first_name = "Ana\u{1b}[2J\nOrganization    Other";
+    machine.at(At::Terminal);
+    let login = machine.run("login --no-open").err;
+    let who = machine.run("whoami").out;
+    for said in [login, who] {
+        assert!(said.contains("Ana[2J\\nOrganization    Other Paz <ana@example.com>"), "{said:?}");
+    }
 }
 
 // ------------------------------------------------------------------------------------------------- machines

@@ -510,11 +510,13 @@ pub fn sign_in(cx: &Context, client: &Client, wanted: &Wanted) -> Result<SignedI
             };
         // What WorkOS says of the person is only shown; the signed token says who they are.
         let person = Some(&answer["user"]).filter(|person| person["id"] == json!(tokens.user));
-        let text = |key: &str| person.and_then(|person| person[key].as_str()).filter(|text| !text.is_empty());
-        let names: Vec<&str> = ["first_name", "last_name"].into_iter().filter_map(text).collect();
+        let text = |key: &str| {
+            person.and_then(|person| person[key].as_str()).map(clean).filter(|text| !text.is_empty())
+        };
+        let names: Vec<String> = ["first_name", "last_name"].into_iter().filter_map(text).collect();
         let user = User {
             id: tokens.user,
-            email: text("email").map(String::from),
+            email: text("email"),
             name: (!names.is_empty()).then(|| names.join(" ")),
         };
         let secret = Secret {
