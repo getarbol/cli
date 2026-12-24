@@ -465,14 +465,28 @@ pub fn decode(response: Response) -> Result<Value> {
     match answer["success"].as_bool() {
         Some(true) if answer.get("data").is_some() => Ok(answer["data"].take()),
         _ if answer.is_object() || answer.is_array() => Ok(answer),
-        _ => {
-            let mut failure =
-                Failure::new(Reason::InvalidResponse, "The API answered something this CLI can't read.")
-                    .next(Next::new("Check for a newer CLI", ["upgrade", "--check"]));
-            failure.request_id = request_id;
-            Err(failure)
-        }
+        _ => Err(unreadable(request_id)),
     }
+}
+
+/// The answer a command promises. One without its list, or with nothing at all for a question, is a failure:
+/// shown, it would say that there is nothing.
+pub fn promised(command: &Command, response: Response) -> Result<Value> {
+    let request_id = response.header("x-request-id").map(String::from);
+    let answer = decode(response)?;
+    let lacks = |items: &String| !answer[items].is_array() && catalog::always_lists(command, items);
+    match command.question && answer.is_null() || command.items.as_ref().is_some_and(lacks) {
+        true => Err(unreadable(request_id)),
+        false => Ok(answer),
+    }
+}
+
+fn unreadable(request_id: Option<String>) -> Box<Failure> {
+    let mut failure =
+        Failure::new(Reason::InvalidResponse, "The API answered something this CLI can't read.")
+            .next(Next::new("Check for a newer CLI", ["upgrade", "--check"]));
+    failure.request_id = request_id;
+    failure
 }
 
 /// The command that shows what a change left, when its ids are known: from what was sent, or from the

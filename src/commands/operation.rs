@@ -8,7 +8,7 @@ use serde_json::{Map, Value, json};
 
 use crate::{
     api::{
-        call::{self, Call, decode, inspection},
+        call::{self, Call, decode, inspection, promised},
         catalog::{self, Body, Command, Effect, Field},
         files,
         http::{PATIENCE, Request, Response},
@@ -161,7 +161,7 @@ pub fn run(cx: &Context, name: &str, command: &Command, matches: &ArgMatches) ->
         return save(cx, response, destination, flag(matches, "force"));
     }
     let accepted = response.status == 202;
-    let mut answer = decode(response)?;
+    let mut answer = promised(command, response)?;
     more_pages(cx, &call, &caller, &pages, &mut sent, &mut request, &mut answer)?;
     let secrets: Vec<&str> =
         command.fields.iter().filter(|field| field.secret).map(Field::own_name).collect();
@@ -171,7 +171,7 @@ pub fn run(cx: &Context, name: &str, command: &Command, matches: &ArgMatches) ->
     let items = command.items.as_deref().filter(|items| answer[*items].is_array());
     let next = match outcome {
         Some(_) => inspection(command, &sent, &answer).map(|next| next.with(cx.place())),
-        None => items.and_then(|_| next_page(cx, command, &answer)),
+        None => items.and_then(|_| next_page(cx, command, &sent, &answer)),
     };
     output::select(&mut answer, items, &fields);
     if cx.json() {
@@ -461,13 +461,20 @@ fn more_pages(
 ) -> Result<()> {
     let Some(after) = call.command.after.as_deref() else { return Ok(()) };
     let items = call.command.items.as_deref().unwrap_or("data");
+    let backward = is_backward(input);
     let mut seen = Vec::new();
     loop {
         let fetched = answer[items].as_array().map_or(0, Vec::len);
         let Some(size) = pages.next(fetched as u64) else { return Ok(()) };
-        let Some(start) = next_start(call.command, answer).filter(|start| !seen.contains(start)) else {
-            return Ok(());
+        let incomplete = || {
+            let message = "The API didn't give the rest of this list, so none of it is shown.";
+            Failure::new(Reason::InvalidResponse, message).data("rowsFetched", json!(fetched))
         };
+        let (more, start) = next_start(call.command, backward, answer);
+        let Some(start) = start else { return if more { Err(incomplete()) } else { Ok(()) } };
+        if seen.contains(&start) {
+            return Err(incomplete());
+        }
         seen.push(start.clone());
         input.insert(after.into(), json!(start));
         input.extend(size.map(|size| ("limit".to_string(), json!(size))));
@@ -476,11 +483,13 @@ fn more_pages(
         let page = call::run(cx, call, caller, request, input)
             .and_then(decode)
             .map_err(|failure| failure.data("rowsFetched", json!(fetched)).data(after, json!(start)))?;
-        let Value::Object(mut page) = page else { return Ok(()) };
-        let more = page.remove(items);
-        if let (Some(Value::Array(all)), Some(Value::Array(more))) = (answer.get_mut(items), more) {
-            all.extend(more);
-        }
+        let Value::Object(mut page) = page else { return Err(incomplete()) };
+        let (Some(Value::Array(all)), Some(Value::Array(more))) = (answer.get_mut(items), page.remove(items))
+        else {
+            return Err(incomplete());
+        };
+        let at = if backward { 0 } else { all.len() };
+        all.splice(at..at, more);
         for more in ["pageInfo", "hasMore"] {
             if let Some(told) = page.remove(more) {
                 answer[more] = told;
@@ -489,24 +498,34 @@ fn more_pages(
     }
 }
 
-/// Where the page after this one starts, when there is one.
-fn next_start(command: &Command, answer: &Value) -> Option<String> {
-    let start = match command.after.as_deref()? {
-        "startingAfter" => {
-            let last = answer[command.items.as_deref()?].as_array()?.last()?;
-            last["id"].as_str().filter(|_| answer["hasMore"] == true)
+/// Whether a list is asked for from its end: each page is in the list's order, and the next one goes before it.
+fn is_backward(input: &Input) -> bool {
+    input.get("direction").is_some_and(|direction| direction == "backward")
+}
+
+/// Whether the API says that there is a page after this one, and where it starts.
+fn next_start(command: &Command, backward: bool, answer: &Value) -> (bool, Option<String>) {
+    let (more, start) = match command.after.as_deref() {
+        None => return (false, None),
+        Some("startingAfter") => {
+            let items = command.items.as_deref().and_then(|items| answer[items].as_array());
+            let last = items.and_then(|items| items.last()?["id"].as_str());
+            (&answer["hasMore"], last.filter(|_| answer["hasMore"] == true))
         }
-        _ => {
+        Some(_) => {
             let info = &answer["pageInfo"];
-            info["nextCursor"].as_str().filter(|_| info["hasNextPage"] != false)
+            match backward {
+                true => (&info["hasPreviousPage"], info["previousCursor"].as_str()),
+                false => (&info["hasNextPage"], info["nextCursor"].as_str()),
+            }
         }
     };
-    start.map(String::from)
+    (*more == true, start.filter(|_| *more != false).map(String::from))
 }
 
 /// The same command for the page after this one.
-fn next_page(cx: &Context, command: &Command, answer: &Value) -> Option<Next> {
-    let start = next_start(command, answer)?;
+fn next_page(cx: &Context, command: &Command, input: &Input, answer: &Value) -> Option<Next> {
+    let start = next_start(command, is_backward(input), answer).1?;
     let plain = start.chars().all(|c| c.is_ascii_alphanumeric() || "_-.=~+/:".contains(c));
     let mut words: Vec<&str> = Vec::new();
     let again = cx.again();
@@ -519,8 +538,7 @@ fn next_page(cx: &Context, command: &Command, answer: &Value) -> Option<Next> {
         }
     }
     let next = || Next::new("Next page", words.into_iter().chain(["--next", &start]));
-    plain
-        .then(|| next().when("There are more after these. This gets the next page, and --all gets every one"))
+    plain.then(|| next().when("There are more than these. This gets the next page, and --all gets every one"))
 }
 
 // --------------------------------------------------------------------------------------------------- files
@@ -620,14 +638,14 @@ mod tests {
     fn a_page_says_where_the_next_one_starts() {
         let mut command = catalog::command("agenda appointments list").unwrap();
         let page = |next: Option<&str>| json!({ "data": [{ "id": "a" }], "pageInfo": { "hasNextPage": next.is_some(), "nextCursor": next } });
-        assert_eq!(next_start(&command, &page(Some("c1"))).as_deref(), Some("c1"));
-        assert_eq!(next_start(&command, &page(None)), None);
+        assert_eq!(next_start(&command, false, &page(Some("c1"))), (true, Some("c1".into())));
+        assert_eq!(next_start(&command, false, &page(None)), (false, None));
         // Or only that there are more, and the next one starts after its last item.
         command.after = Some("startingAfter".into());
         let page =
             |more: bool| json!({ "object": "list", "data": [{ "id": "a" }, { "id": "b" }], "hasMore": more });
-        assert_eq!(next_start(&command, &page(true)).as_deref(), Some("b"));
-        assert_eq!(next_start(&command, &page(false)), None);
-        assert_eq!(next_start(&command, &json!({ "data": [], "hasMore": true })), None);
+        assert_eq!(next_start(&command, false, &page(true)), (true, Some("b".into())));
+        assert_eq!(next_start(&command, false, &page(false)), (false, None));
+        assert_eq!(next_start(&command, false, &json!({ "data": [], "hasMore": true })), (true, None));
     }
 }

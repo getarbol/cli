@@ -62,6 +62,69 @@ fn a_page_that_fails_leaves_nothing_on_stdout() {
         (&failure["reason"], &failure["data"]["rowsFetched"]),
         (&json!("invalid_request"), &json!(500))
     );
+    // One that is no page, that starts where another did, or that has more after it and does not say where.
+    let endless = |cursor: Value| json!({ "data": [{ "id": "a" }], "pageInfo": { "hasNextPage": true, "nextCursor": cursor } });
+    for second in [json!({}), json!([]), endless(json!("501")), endless(Value::Null)] {
+        machine.answers(move |sent| match sent.query("cursor") {
+            None => page(1, 500, 700),
+            Some(_) => ok(second.clone()),
+        });
+        let failure = machine.run("agenda appointments list --all --json").failure();
+        assert_eq!(failure["reason"], "invalid_response");
+        assert!(failure["data"]["rowsFetched"].as_u64() >= Some(500), "{failure}");
+    }
+}
+
+#[test]
+fn a_list_read_backwards_goes_on_backwards() {
+    // As the API answers it: the items before a place, or the last ones, in the list's own order.
+    let machine = Machine::with(|sent| {
+        assert_eq!(sent.query("direction").as_deref(), Some("backward"));
+        let number = |name: &str| sent.query(name).map(|text| text.parse::<u64>().unwrap());
+        let (end, size) = (number("cursor").unwrap_or(701), number("limit").unwrap());
+        let start = end.saturating_sub(size).max(1);
+        let cursor = |at: u64| (start < end).then(|| at.to_string());
+        ok(json!({
+            "data": (start..end).map(|number| json!({ "id": number })).collect::<Vec<_>>(),
+            "pageInfo": {
+                "hasNextPage": number("cursor").is_some(), "nextCursor": cursor(end - 1),
+                "hasPreviousPage": start > 1, "previousCursor": cursor(start),
+            },
+        }))
+    });
+    machine.logged_in("clinic", "A");
+    let list = |line: &str| {
+        machine.run(&format!("agenda appointments list --direction backward {line} --json")).json()
+    };
+    let ids = |list: Value| -> Vec<u64> {
+        list["data"].as_array().unwrap().iter().map(|item| item["id"].as_u64().unwrap()).collect()
+    };
+    assert_eq!(ids(list("--all")), (1..701).collect::<Vec<_>>());
+    assert_eq!(ids(list("--next 701 --all")), (1..701).collect::<Vec<_>>());
+    assert_eq!(ids(list("--next 4 --limit 5")), [1, 2, 3]);
+    assert_eq!(ids(list("--next 1 --all")), [0; 0]);
+    let last = list("--next 701 --limit 2");
+    assert!(last["next"][0]["command"].as_str().unwrap().ends_with("--limit 2 --json --next 699"), "{last}");
+}
+
+#[test]
+fn an_answer_without_its_list_is_never_an_empty_one() {
+    let machine = many();
+    for body in ["{}", r#"{"message":"maintenance"}"#, r#"{"data":null}"#, "[]", ""] {
+        machine.answers(move |_| answer(200, &[("x-request-id", "req_1")], body));
+        let failure = machine.run("agenda appointments list --json").failure();
+        assert_eq!(
+            (&failure["reason"], &failure["requestId"]),
+            (&json!("invalid_response"), &json!("req_1"))
+        );
+    }
+    machine.answers(|_| answer(200, &[], ""));
+    assert_eq!(machine.run("raiz organization get --json").reason(), "invalid_response");
+    // An insurer may ask something back instead of giving its list.
+    let asked = json!({ "status": "needs_choice", "field": "service", "choices": [] });
+    machine.answers(move |_| ok(asked.clone()));
+    let line = "integrations salud-total authorizations lookup --document-type CC --document-number 000000 --day 2026-01-02 --json";
+    assert_eq!(machine.run(line).json()["status"], "needs_choice");
 }
 
 #[test]
