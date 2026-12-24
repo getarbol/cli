@@ -10,7 +10,10 @@ use std::{
     time::{Duration, Instant},
 };
 
-use super::{output::wrap, spinner};
+use super::{
+    output::{clean, escaped, wrap},
+    spinner,
+};
 use crate::{
     api::http::{Http, Lost, Request, Response},
     auth::keys::KeyStore,
@@ -241,7 +244,7 @@ impl Context {
                 "{} in {} ms, request {}",
                 response.status,
                 started.elapsed().as_millis(),
-                response.header("x-request-id").unwrap_or("without id"),
+                response.header("x-request-id").map_or("without id".into(), clean),
             ),
             Err(lost) => format!("no answer in {} ms: {lost}", started.elapsed().as_millis()),
         });
@@ -270,7 +273,7 @@ impl Context {
             true => serde_json::to_string_pretty(value),
             false => serde_json::to_string(value),
         };
-        self.print(format!("{}\n", text.expect("JSON")).as_bytes())
+        self.print(format!("{}\n", escaped(&text.expect("JSON"))).as_bytes())
     }
 
     /// A document with the warnings that came up on the way to it.
@@ -443,7 +446,7 @@ impl Context {
     /// A failure, on stderr: one JSON line with `--json`, or a headline, its detail and what to do next.
     pub fn report(&self, failure: &Failure) {
         if self.json() {
-            return self.say(&self.warned(failure.json()).to_string());
+            return self.say(&escaped(&self.warned(failure.json()).to_string()));
         }
         if failure.reason == Reason::Canceled {
             return self.say(&failure.message);
@@ -457,7 +460,7 @@ impl Context {
         let platform =
             [Reason::ApiError, Reason::InvalidResponse, Reason::UnknownOutcome].contains(&failure.reason);
         let request = failure.request_id.iter().filter(|_| platform);
-        let request = request.map(|id| ("Request ID".to_string(), id.clone()));
+        let request = request.map(|id| ("Request ID".to_string(), clean(id)));
         let rows: Vec<(String, String)> = failure.rows.iter().cloned().chain(request).collect();
         self.rows(&rows);
         failure.next.iter().for_each(|next| self.suggest(next));

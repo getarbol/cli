@@ -145,12 +145,16 @@ pub fn run(cx: &Context, matches: &ArgMatches) -> Result<()> {
     let status = response.status;
     let ok = response.ok();
     let request_id = response.header("x-request-id").map(String::from);
+    // The exact answer, whatever it is, and never through a table. Only a terminal gets it escaped.
+    let show = |bytes: &[u8]| match cx.terminals.stdout {
+        true => cx.print(output::escaped(&String::from_utf8_lossy(bytes)).as_bytes()),
+        false => cx.print(bytes),
+    };
     if flag(matches, "include") {
         let lines = response.headers.iter().map(|(name, value)| format!("{name}: {value}\n"));
-        cx.print(format!("HTTP {status}\n{}\n", lines.collect::<String>()).as_bytes())?;
+        show(format!("HTTP {status}\n{}\n", lines.collect::<String>()).as_bytes())?;
     }
-    // The exact answer, whatever it is, and never through a table.
-    cx.print(&response.bytes()?)?;
+    show(&response.bytes()?)?;
     if cx.terminals.stdout {
         cx.print(b"\n")?;
     }

@@ -14,7 +14,7 @@ use crate::{
     failure::{Failure, Next, Reason, Result},
     terminal::{
         context::Context,
-        output::{some, title},
+        output::{clean, some, title},
     },
 };
 
@@ -244,7 +244,7 @@ pub fn whoami(cx: &Context, key_from_pipe: bool, check: bool) -> Result<()> {
     }
     let pad = if cx.terminals.stdout { "  " } else { "" };
     let rows = rows.iter().filter(|(_, value)| !value.is_empty());
-    let text: String = rows.map(|(label, value)| format!("{pad}{label:<16}{value}\n")).collect();
+    let text: String = rows.map(|(label, value)| format!("{pad}{label:<16}{}\n", clean(value))).collect();
     cx.print(text.as_bytes())?;
     if let Some(account) = caller.account().filter(|account| account.profile.expired) {
         cx.suggest(&Next::new("Log in again", ["login", "--profile", &account.name]));

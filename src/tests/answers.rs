@@ -239,6 +239,40 @@ fn a_query_is_a_table_wherever_it_is_read() {
 }
 
 #[test]
+fn an_answer_controls_no_terminal_and_stays_the_same_document() {
+    // They clear the screen, turn the text around, and name the window.
+    let title = "a\u{9b}2J\u{202e}b\u{7f}\u{1b}]0;c\u{7}";
+    let acts = |c: char| c != '\n' && c.is_control() || c == '\u{202e}';
+    let page = json!({ "data": [{ "id": "a", "title": title, "e\u{9b}2J": 1 }], "f\u{9b}2J": 1 });
+    let raw = format!("<{title}>");
+    let (exact, id) = (raw.clone(), format!("req_{title}"));
+    let machine = Machine::with(move |sent| match sent.path().as_str() {
+        "/v1/agenda/appointments" => answer(200, &[("x-request-id", &id)], page.to_string()),
+        "/v1/raw" => answer(200, &[("x-own", &id)], exact.clone()),
+        path if path.starts_with("/v1/raiz/bulletins/") => ok(json!({ "text": title })),
+        _ => answer(500, &[("x-request-id", &id)], json!({ "title": title }).to_string()),
+    });
+    machine.logged_in("clinic", "A").set("NO_COLOR", "1").at(At::Terminal);
+    for line in [
+        "agenda appointments list --debug",
+        "agenda appointments list --json",
+        "agenda appointments get eng_01m45h8q2rf3t9w6y7z0b1c2d3",
+        "agenda appointments get eng_01m45h8q2rf3t9w6y7z0b1c2d3 --json",
+        "api /v1/raw --include",
+        "api /v1/none",
+        // Its failure shows what would go.
+        "raiz bulletins delete bul_01m45h8q2rf3t9w6y7z0b1c2d3 --json",
+    ] {
+        let ran = machine.run(line);
+        assert!(!format!("{}{}", ran.out, ran.err).contains(acts), "{line}: {ran:?}");
+    }
+    assert_eq!(machine.run("agenda appointments list --json").json()["data"][0]["title"], title);
+    assert!(machine.run("api /v1/raw").out.contains("<a\\u009b2J\\u202eb\\u007f\\u001b]0;c\\u0007>"));
+    // Whoever is not a terminal gets the exact bytes.
+    assert_eq!(machine.at(At::Redirected).run("api /v1/raw").out, raw);
+}
+
+#[test]
 fn a_list_that_gives_less_than_was_asked_says_so() {
     let machine = Machine::with(|sent| {
         assert_eq!(sent.query("limit").as_deref(), Some("50"));
