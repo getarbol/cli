@@ -128,9 +128,14 @@ fn a_file_travels_whole_with_its_type_and_its_name() {
     assert_eq!(machine.run(&format!("{download} -o {} --json", target.display())).reason(), "conflict");
     assert_eq!(machine.run(&format!("{download} -o {} --force", target.display())).code, 0);
     assert_eq!(machine.run(&format!("{download} --json")).reason(), "missing_input");
-    // In a folder it keeps the name it travels with, which is a name and never a path.
     let folder = machine.home.path().join("saved");
     fs::create_dir(&folder).unwrap();
+    // It is written as it comes, and one that stops halfway leaves nothing.
+    machine.answers(|_| halfway(200));
+    let half = folder.join("half.csv");
+    assert_eq!(machine.run(&format!("{download} -o {} --json", half.display())).reason(), "failed");
+    assert_eq!(fs::read_dir(&folder).unwrap().count(), 0);
+    // In a folder it keeps the name it travels with, which is a name and never a path.
     for (disposition, name) in [
         ("attachment; filename=\"cups.csv.gz\"", "cups.csv.gz"),
         ("attachment; filename=\"x\"; filename*=UTF-8''Historia%20cl%C3%ADnica.pdf", "Historia clínica.pdf"),
@@ -359,6 +364,16 @@ fn a_read_is_tried_again_and_a_change_never_is() {
     }
     machine.answers(|_| answer(500, &[], ""));
     assert_eq!(machine.run(&change).reason(), "unknown_outcome");
+    // An answer that stops halfway is as lost as one that never came, unless its status says enough.
+    let raw = "api /v1/raiz/contacts -F name=Ana --json";
+    machine.answers(|_| halfway(201));
+    assert_eq!(machine.run(&change).reason(), "unknown_outcome");
+    assert_eq!(machine.run(raw).reason(), "unknown_outcome");
+    machine.answers(|_| halfway(400));
+    assert_eq!(machine.run(&change).reason(), "invalid_request");
+    let mut first = true;
+    machine.answers(move |sent| if std::mem::take(&mut first) { halfway(200) } else { whose(sent) });
+    assert_eq!(machine.run("agenda appointments list --json").code, 0);
     machine.answers(|_| answer(429, &[("retry-after", "7")], ""));
     let failure = machine.run(&change).failure();
     assert_eq!(

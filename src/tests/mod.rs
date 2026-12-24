@@ -11,7 +11,7 @@ use std::{
     cell::{Cell, RefCell},
     collections::HashMap,
     fs,
-    io::{Cursor, Write},
+    io::{Cursor, Read, Write},
     path::PathBuf,
     rc::Rc,
 };
@@ -103,6 +103,18 @@ impl Http for Server {
 pub fn answer(status: u16, headers: &[(&str, &str)], body: impl Into<Vec<u8>>) -> Answer {
     let headers = headers.iter().map(|(name, value)| (name.to_string(), value.to_string())).collect();
     Ok(Response { status, headers, body: Box::new(Cursor::new(body.into())) })
+}
+
+/// An answer whose connection ends before it does.
+pub fn halfway(status: u16) -> Answer {
+    struct Reset;
+    impl Read for Reset {
+        fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
+            Err(std::io::ErrorKind::ConnectionReset.into())
+        }
+    }
+    let body = Cursor::new(b"{\"id\":").chain(Reset);
+    Ok(Response { status, headers: vec![], body: Box::new(body) })
 }
 
 pub fn ok(body: Value) -> Answer {

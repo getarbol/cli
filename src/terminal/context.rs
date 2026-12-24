@@ -235,9 +235,13 @@ impl Context {
             let place = url.map(|url| format!("{}{}", url.host_str().unwrap_or_default(), url.path()));
             format!("{} {}", request.method, place.unwrap_or_default())
         });
+        let send = || {
+            let response = self.http.send(request)?;
+            if request.download { Ok(response) } else { response.whole() }
+        };
         let answered = match what {
-            Some(what) => self.waiting(what, || self.http.send(request)),
-            None => self.http.send(request),
+            Some(what) => self.waiting(what, send),
+            None => send(),
         };
         self.debug(|| match &answered {
             Ok(response) => format!(

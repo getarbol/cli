@@ -129,7 +129,7 @@ pub fn run(cx: &Context, matches: &ArgMatches) -> Result<()> {
     }
     sent.push(("authorization".into(), format!("Bearer {}", caller.enter(cx, &config)?)));
     let patience = matches.try_get_one::<Duration>("timeout").ok().flatten().copied().unwrap_or(PATIENCE);
-    let request = Request { method, url: url.into(), headers: sent, body, patience };
+    let request = Request { method, url: url.into(), headers: sent, body, patience, download: false };
     let Exchange { answer, .. } = exchange(cx, &request, reads, reads);
     let response = answer.map_err(|lost| {
         use crate::api::http::Lost;
