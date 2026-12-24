@@ -469,7 +469,6 @@ fn what_the_api_refuses_is_said_in_this_clis_words() {
         assert!(!contains(&failure, "private detail"));
     }
     assert_eq!(refuse(404)["message"], format!("Couldn't find appointment {APPOINTMENT} in Clinic A."));
-    assert_eq!(refuse(403)["data"]["permissions"], json!(["caoba:viewer:read"]));
     let shown = machine.run(&format!("agenda appointments get {APPOINTMENT}")).err;
     assert!(shown.contains("Detail") && shown.contains("Arbol API: What the API says."), "{shown}");
     // A person asks for the permission. A key may have it, and the operation be only for people.
@@ -478,6 +477,64 @@ fn what_the_api_refuses_is_said_in_this_clis_words() {
     assert!(machine.run(&get).err.contains("Ask an administrator of the organization"));
     machine.set("ARBOL_API_KEY", "sk_synthetic");
     assert!(machine.run(&get).err.contains("only a person runs this command"));
+}
+
+#[test]
+fn a_permission_is_missing_only_when_the_api_says_so() {
+    let machine = Machine::new();
+    machine.logged_in("clinic", "A");
+    let refuse = |code: &str| {
+        let problem = json!({ "status": 403, "code": code, "title": "What the API says." }).to_string();
+        machine.answers(move |_| answer(403, &[], problem.clone()));
+        machine.run(&format!("agenda appointments get {APPOINTMENT} --json")).failure()
+    };
+    assert_eq!(refuse("FORBIDDEN")["data"]["permissions"], json!(["caoba:viewer:read"]));
+    let failure = refuse("PROVIDER_ACCESS_DENIED");
+    assert_eq!(failure["reason"], "permission_denied");
+    assert_eq!(failure["message"], "The API refused to run arbol agenda appointments get.");
+    assert_eq!(failure["data"]["remoteMessage"], "What the API says.");
+    assert!(failure["data"]["permissions"].is_null(), "{failure}");
+}
+
+#[test]
+fn a_refused_input_says_which_options_to_correct() {
+    let machine = Machine::new();
+    machine.logged_in("clinic", "A");
+    let problem = json!({
+        "status": 400, "code": "INVALID_INPUT", "title": "What the API says.", "detail": "private detail",
+        "errors": [
+            { "pointer": "", "detail": "Provide holdId or slotToken", "code": "CUSTOM" },
+            { "pointer": "/patient/documentType", "detail": "Expected one of CC, TI" },
+            { "pointer": "/patient/other", "detail": "Unexpected property" },
+            { "path": "of another shape" },
+        ],
+    });
+    machine.answers(move |_| answer(400, &[], problem.to_string()));
+    let create = "agenda appointments create --title Control";
+    let failure = machine.run(&format!("{create} --json")).failure();
+    assert_eq!(failure["reason"], "invalid_request");
+    assert_eq!(
+        failure["data"]["issues"],
+        json!([
+            { "field": "", "message": "Provide holdId or slotToken" },
+            {
+                "field": "/patient/documentType", "message": "Expected one of CC, TI",
+                "option": "--patient-document-type",
+            },
+            { "field": "/patient/other", "message": "Unexpected property" },
+        ])
+    );
+    assert_eq!(failure["next"][0]["command"], "arbol agenda appointments create --help");
+    assert!(!contains(&failure, "private detail"));
+    let shown = machine.run(create).err;
+    for (label, message) in [
+        ("The input", "Provide holdId or slotToken"),
+        ("--patient-document-type", "Expected one of CC, TI"),
+        ("patient.other", "Unexpected property"),
+    ] {
+        let said = |line: &str| line.trim().starts_with(label) && line.ends_with(message);
+        assert!(shown.lines().any(said), "{label}: {shown}");
+    }
 }
 
 #[test]
@@ -505,9 +562,19 @@ fn an_integration_nobody_connected_says_who_connects_it_and_where() {
         machine.run(command).failure()
     };
     // Each service has its own way to say it.
-    for (status, code) in
-        [(404, "CONNECTION_NOT_FOUND"), (403, "FEATURE_NOT_ENABLED"), (409, "CONNECTION_NOT_CONFIGURED")]
-    {
+    for (status, code) in [
+        (404, "CONNECTION_NOT_FOUND"),
+        (403, "FEATURE_NOT_ENABLED"),
+        (409, "CONNECTION_NOT_CONFIGURED"),
+        (502, "ACCESS_UNAVAILABLE"),
+        (403, "CREDENTIALS_REJECTED"),
+        (409, "CREDENTIALS_REJECTED"),
+        (422, "CREDENTIALS_REJECTED"),
+        (422, "LOGIN_FORM_RETURNED"),
+        (409, "PASSWORD_CHANGE_REQUIRED"),
+        (502, "PORTAL_CREDENTIALS_REJECTED"),
+        (409, "REAUTHENTICATION_REQUIRED"),
+    ] {
         let failure = refuse(status, code, ask);
         assert_eq!(failure["reason"], "integration_not_connected", "{code}");
         assert_eq!(failure["message"], "There is no working connection to sura in Clinic A.");
@@ -531,6 +598,26 @@ fn an_integration_nobody_connected_says_who_connects_it_and_where() {
     assert_eq!(refuse(404, "NOT_FOUND", ask)["reason"], "not_found");
     let product = format!("agenda appointments get {APPOINTMENT} --json");
     assert_eq!(refuse(404, "CONNECTION_NOT_FOUND", &product)["reason"], "not_found");
+}
+
+#[test]
+fn an_account_the_insurer_refused_is_asked_once() {
+    let machine = Machine::new();
+    machine.logged_in("clinic", "A");
+    let refuse = |code: &'static str, command: &str| {
+        machine.answers(move |_| answer(502, &[], json!({ "code": code }).to_string()));
+        let before = machine.sent().len();
+        let failure = machine.run(command).failure();
+        (failure["reason"].clone(), failure["retryable"].clone(), machine.sent().len() - before)
+    };
+    let read = "integrations sura services list --json";
+    let change = "integrations sura appointments cancel --document-type CC --document-number 00000 --starts-at 2030-01-02T08:00:00-05:00 --json";
+    let not_connected = (json!("integration_not_connected"), Value::Null, 1);
+    assert_eq!(refuse("PORTAL_CREDENTIALS_REJECTED", read), not_connected);
+    assert_eq!(refuse("PORTAL_CREDENTIALS_REJECTED", change), not_connected);
+    // The same status with another code is still a failure of the moment.
+    assert_eq!(refuse("PORTAL_UNAVAILABLE", read), (json!("api_error"), json!(true), 3));
+    assert_eq!(refuse("PORTAL_UNAVAILABLE", change), (json!("unknown_outcome"), json!(false), 1));
 }
 
 #[test]

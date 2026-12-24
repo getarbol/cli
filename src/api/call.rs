@@ -1,6 +1,10 @@
 //! One request to the API: how it is built, sent, tried again, and what its answer or its failure means.
 
-use std::{thread::sleep, time::Duration};
+use std::{
+    io::{Cursor, Read},
+    thread::sleep,
+    time::Duration,
+};
 
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
 use serde_json::{Value, json};
@@ -8,7 +12,7 @@ use serde_json::{Value, json};
 use super::{
     catalog::{self, Body, Command, Effect, ScopeMatch},
     http::{Lost, Request, Response},
-    input::Input,
+    input::{self, Input},
 };
 use crate::{
     auth::{
@@ -24,14 +28,20 @@ use crate::{
 };
 
 /// How the services of the API say that an organization has no account of an insurer or system that works: it never
-/// connected one, or has to connect it again.
-const NOT_CONNECTED: [&str; 7] = [
+/// connected one, or has to connect it again, because the insurer refused it or did not say that it took it.
+const NOT_CONNECTED: [&str; 13] = [
+    "ACCESS_UNAVAILABLE",
     "CONNECTION_NOT_CONFIGURED",
     "CONNECTION_NOT_FOUND",
     "CONNECTION_REVIEW_REQUIRED",
     "CONNECTION_UNAVAILABLE",
+    "CREDENTIALS_REJECTED",
     "FEATURE_NOT_ENABLED",
+    "LOGIN_FORM_RETURNED",
     "NOT_CONFIGURED",
+    "PASSWORD_CHANGE_REQUIRED",
+    "PORTAL_CREDENTIALS_REJECTED",
+    "REAUTHENTICATION_REQUIRED",
     "RECONNECT_REQUIRED",
 ];
 /// The command that lists what an organization has connected.
@@ -172,7 +182,24 @@ pub struct Exchange {
     pub retries: u32,
 }
 
-/// Send a request, and a read again when the network or the server fails. Anything else is sent once.
+/// The code of a problem, in either form the API writes it.
+fn code(problem: &Value) -> &Value {
+    problem.pointer("/error/code").unwrap_or(&problem["code"])
+}
+
+/// Whether an answer says that an insurer or system does not take the account. It reads the body, and leaves it as
+/// it was.
+fn is_not_connected(response: &mut Response) -> bool {
+    let mut bytes = Vec::new();
+    // One that breaks off has no code, and is a failure of the server as any other.
+    let _ = response.body.read_to_end(&mut bytes);
+    let problem: Value = serde_json::from_slice(&bytes).unwrap_or_default();
+    response.body = Box::new(Cursor::new(bytes));
+    code(&problem).as_str().is_some_and(|code| NOT_CONNECTED.contains(&code))
+}
+
+/// Send a request, and a read again when the network or the server fails. Anything else is sent once, and so is
+/// what an insurer refused for its account: each login it refuses may be the one that blocks it.
 /// `question` says that it changes nothing, so that stopping it leaves nothing to check.
 pub fn exchange(cx: &Context, request: &Request, reads: bool, question: bool) -> Exchange {
     let mut retries = 0;
@@ -183,10 +210,10 @@ pub fn exchange(cx: &Context, request: &Request, reads: bool, question: bool) ->
             large @ 500_000.. => format!("Sending {}…", output::size(large)),
             _ => "Waiting for Arbol…".into(),
         };
-        let answered = interrupt::during(doing, || cx.send(request, Some(&what)));
-        let wait = match &answered {
-            Ok(response) if [429, 502, 503, 504].contains(&response.status) => {
-                Some(retry_after(response).unwrap_or(1 << retries))
+        let mut answered = interrupt::during(doing, || cx.send(request, Some(&what)));
+        let wait = match &mut answered {
+            Ok(response) if reads && [429, 502, 503, 504].contains(&response.status) => {
+                (!is_not_connected(response)).then(|| retry_after(response).unwrap_or(1 << retries))
             }
             Ok(_) | Err(Lost::TimedOut) => None,
             Err(_) => Some(1 << retries),
@@ -275,7 +302,7 @@ pub fn unreachable(url: &str, lost: Lost) -> Box<Failure> {
 }
 
 /// What a refused call means, in this CLI's words. What the API says travels apart, as its own: a problem's
-/// `title` and `code` (RFC 9457), and never its `detail`, which may echo what was sent.
+/// `title`, `code` and `errors` (RFC 9457), and never its own `detail`, which may echo what was sent.
 fn refused(cx: &Context, call: &Call, caller: &Caller, response: Response, input: &Input) -> Box<Failure> {
     let status = response.status;
     let wait = retry_after(&response);
@@ -284,10 +311,13 @@ fn refused(cx: &Context, call: &Call, caller: &Caller, response: Response, input
         response.bytes().ok().and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default();
     let text =
         |value: &Value| value.as_str().map(output::clean).filter(|text| (1..=500).contains(&text.len()));
-    let code = text(&body["error"]["code"]).or(text(&body["code"]));
+    let code = text(code(&body));
     let said = text(&body["error"]["message"]).or(text(&body["title"]));
     let request_id = text(&body["metadata"]["requestId"]).or(header);
-    if !call.command.question && (status >= 500 || code.as_deref() == Some("OUTCOME_UNKNOWN")) {
+    let unconnected = code.as_deref().filter(|code| NOT_CONNECTED.contains(code)).and(call.provider());
+    let unknown = status >= 500 || code.as_deref() == Some("OUTCOME_UNKNOWN");
+    // With no account to work with, nothing was changed.
+    if !call.command.question && unknown && unconnected.is_none() {
         return unknown_outcome(cx, call, input, request_id);
     }
     let noun = call.noun();
@@ -298,7 +328,6 @@ fn refused(cx: &Context, call: &Call, caller: &Caller, response: Response, input
         .filter_map(|argument| input.get(&argument.name).map(parameter))
         .collect();
     let (name, place) = (call.name, caller.organization());
-    let unconnected = code.as_deref().filter(|code| NOT_CONNECTED.contains(code)).and(call.provider());
     let several = code.as_deref().filter(|code| *code == "CONNECTION_REQUIRED").and(call.provider());
     let named = input.get(CONNECTION).and_then(Value::as_str).filter(|_| status == 404);
     let mut failure = match status {
@@ -314,7 +343,9 @@ fn refused(cx: &Context, call: &Call, caller: &Caller, response: Response, input
         }
         _ if let Some(provider) = unconnected => not_connected(cx, caller, provider),
         401 => unauthorized(caller),
-        403 => forbidden(call, caller),
+        403 if code.as_deref().is_none_or(|code| code == "FORBIDDEN") => forbidden(call, caller),
+        // A reason of the service's own, which no permission changes: `remoteMessage` says it.
+        403 => Failure::new(Reason::PermissionDenied, format!("The API refused to run arbol {name}.")),
         404 if target.is_empty() => {
             Failure::new(Reason::NotFound, format!("Couldn't find the {noun} in {place}."))
         }
@@ -347,6 +378,25 @@ fn refused(cx: &Context, call: &Call, caller: &Caller, response: Response, input
         let own = failure.reason == Reason::MissingConnection;
         failure = if own { failure } else { failure.row("Detail", format!("Arbol API: {said}")) };
         failure = failure.data("remoteMessage", json!(said));
+    }
+    // Which fields it refused and why, said as `input::check` says it before anything is sent.
+    let issues = body["errors"].as_array().into_iter().flatten();
+    let issues: Vec<(String, String)> = issues
+        .filter_map(|issue| Some((issue["pointer"].as_str().map(output::clean)?, text(&issue["detail"])?)))
+        .collect();
+    if !issues.is_empty() {
+        let listed = issues.iter().map(|(at, message)| {
+            let mut said = json!({ "field": at, "message": message });
+            if let Some((option, _)) = input::option(call.command, at) {
+                said["option"] = json!(option);
+            }
+            said
+        });
+        let help = Next::new("See what it takes", name.split(' ').chain(["--help"]));
+        failure = failure.data("issues", listed.collect()).next(help);
+        for (at, message) in &issues {
+            failure = failure.row(input::label(call.command, at), message);
+        }
     }
     if let Some(code) = code {
         // What the headline already says needs no code.
