@@ -1,7 +1,7 @@
 //! Stopping a command with Ctrl+C, SIGTERM or SIGHUP says only what is known: that nothing was changed, or what
 //! was under way and may be done.
 
-use std::{fs, path::PathBuf, process::exit, sync::Mutex};
+use std::{fs, io::Write, path::PathBuf, process::exit, sync::Mutex};
 
 use serde_json::json;
 
@@ -62,20 +62,22 @@ fn stop(json: bool, animated: bool, code: i32) -> ! {
     if animated {
         spinner::clear();
     }
-    match json {
-        true => eprintln!("{}", failure.json()),
-        false => eprintln!("{}", failure.message),
-    }
+    let said = if json { failure.json().to_string() } else { failure.message };
+    // Nobody is left to tell when the terminal is what went away.
+    let _ = writeln!(std::io::stderr(), "{said}");
     exit(code)
 }
 
+/// `on_terminal` says that a terminal shows what this writes. Without one SIGHUP is left as it was found, because
+/// `nohup` had it ignored.
 #[cfg(unix)]
-pub fn watch(json: bool, animated: bool) {
+pub fn watch(json: bool, animated: bool, on_terminal: bool) {
     use signal_hook::{
         consts::{SIGHUP, SIGINT, SIGTERM},
         iterator::Signals,
     };
-    if let Ok(mut signals) = Signals::new([SIGINT, SIGTERM, SIGHUP]) {
+    let hangup = on_terminal.then_some(SIGHUP);
+    if let Ok(mut signals) = Signals::new([SIGINT, SIGTERM].into_iter().chain(hangup)) {
         std::thread::spawn(move || {
             if let Some(signal) = signals.forever().next() {
                 stop(json, animated, 128 + signal);
@@ -85,6 +87,6 @@ pub fn watch(json: bool, animated: bool) {
 }
 
 #[cfg(not(unix))]
-pub fn watch(json: bool, animated: bool) {
+pub fn watch(json: bool, animated: bool, _: bool) {
     let _ = ctrlc::set_handler(move || stop(json, animated, 130));
 }

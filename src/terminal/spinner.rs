@@ -28,8 +28,7 @@ pub fn start(what: String) -> Spinner {
             shown = true;
             let seconds = started.elapsed().as_secs();
             let elapsed = if seconds < 5 { String::new() } else { format!(" {seconds}s") };
-            eprint!("\r  {frame} {what}{elapsed}");
-            let _ = std::io::stderr().flush();
+            say(&format!("\r  {frame} {what}{elapsed}"));
         }
         if shown {
             clear();
@@ -40,8 +39,13 @@ pub fn start(what: String) -> Spinner {
 
 /// Take back the line it turned on.
 pub fn clear() {
-    eprint!("\r\u{1b}[K");
-    let _ = std::io::stderr().flush();
+    say("\r\u{1b}[K");
+}
+
+/// Write on the terminal, which may be gone.
+fn say(text: &str) {
+    let mut err = std::io::stderr();
+    let _ = err.write_all(text.as_bytes()).and_then(|()| err.flush());
 }
 
 impl Drop for Spinner {
