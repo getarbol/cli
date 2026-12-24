@@ -121,8 +121,8 @@ arbol agenda appointments list --since today --until +7d --all
   looks like: `--records '[{…}]'`, or `--records @records.json`.
 - `--data '{"name": "Ana"}'` or `--input input.json` give a whole input at once, and `-` reads a pipe.
 - A value that starts with a hyphen goes after an equals sign: `--text="- Bring your order"`.
-- `--dry-run` shows a request without sending it. Deleting shows what would go and asks first; `--yes` answers
-  for you.
+- `--dry-run` shows a request without sending it. Deleting, cancelling an appointment, merging contacts and starting
+  a campaign show what they would do and ask first; `--yes` answers for you.
 - stdout holds the answer and nothing else. Notes, receipts and next steps go to stderr.
 
 ### Files

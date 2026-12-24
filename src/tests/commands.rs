@@ -39,6 +39,12 @@ fn every_operation_of_the_api_has_a_command_of_its_own() {
     ] {
         find(name);
     }
+    let others = commands.iter().filter(|command| command["effect"] != "delete");
+    let asks: Vec<String> = others.filter(|command| command["confirmation"].is_string()).map(path).collect();
+    assert_eq!(
+        asks,
+        ["integrations sura appointments cancel", "raiz campaigns start", "raiz contacts merge"],
+    );
     for command in commands {
         // An action is a word of its own, never fused to its resource.
         let name = path(command);

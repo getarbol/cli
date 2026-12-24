@@ -429,7 +429,7 @@ fn api() -> Command {
         )
         .arg(repeated(option("raw-field", "KEY=VALUE", "A field that is always text").short('f')))
         .arg(timeout())
-        .arg(switch("yes", "Delete without asking").short('y'))
+        .arg(switch("yes", "Go ahead, because a person approved it").short('y'))
 }
 
 pub fn command(expand: Expand) -> Command {

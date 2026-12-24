@@ -286,6 +286,53 @@ fn a_deletion_needs_a_person_who_sees_what_goes() {
 }
 
 #[test]
+fn a_campaign_a_merge_and_a_cancellation_need_a_person_too() {
+    let machine = Machine::with(|sent| match sent.method.as_str() {
+        "GET" => ok(json!({ "id": "x", "name": "Control de diciembre" })),
+        _ => ok(json!({ "id": "x" })),
+    });
+    machine.logged_in("clinic", "A");
+    let changes = |machine: &Machine| machine.sent().iter().filter(|sent| sent.method != "GET").count();
+    let campaign = "cmp_01m45h8q2rf3t9w6y7z0b1c2d3";
+    let contact = |last: u8| format!("cnt_01m45h8q2rf3t9w6y7z0b1c2d{last}");
+    let commands = [
+        format!("raiz campaigns start {campaign}"),
+        format!("raiz contacts merge {} --merged-contacts {} --reason manual", contact(1), contact(2)),
+        "integrations sura appointments cancel --document-type CC --document-number 00000".into(),
+    ];
+    for command in &commands {
+        let ran = machine.run(&format!("{command} --json"));
+        assert_eq!((ran.code, ran.reason().as_str()), (2, "confirmation_required"), "{ran:?}");
+    }
+    let start = machine.run(&format!("{} --json", commands[0])).failure();
+    let effects = &start["data"]["effects"];
+    assert!(effects["summary"].as_str().unwrap().starts_with("Start reaching people"), "{effects}");
+    assert_eq!(effects["resource"]["name"], "Control de diciembre");
+    let merge = machine.run(&format!("{} --json", commands[1])).failure();
+    assert!(
+        merge["data"]["effects"]["summary"].as_str().unwrap().ends_with("This cannot be undone."),
+        "{merge}"
+    );
+    // The same request through `api` asks too, with a query or not, and what is ordinary does not.
+    let request = format!("api /v1/raiz/campaigns/{campaign}/start");
+    for line in [format!("{request} -X POST"), format!("{request}?x=1 -X post -F a=1")] {
+        assert_eq!(machine.run(&format!("{line} --json")).reason(), "confirmation_required", "{line}");
+    }
+    machine.at(At::Terminal);
+    for command in &commands {
+        assert_eq!(machine.typing("n\n").run(command).code, 130, "{command}");
+    }
+    machine.at(At::Script);
+    assert_eq!(changes(&machine), 0);
+    for command in &commands {
+        assert_eq!(machine.run(&format!("{command} --yes --json")).code, 0, "{command}");
+    }
+    assert_eq!(machine.run(&format!("{request} -X POST --yes")).code, 0);
+    assert_eq!(machine.run("api /v1/raiz/campaigns -X POST -F name=x").code, 0);
+    assert_eq!(changes(&machine), 5);
+}
+
+#[test]
 fn a_query_is_a_table_wherever_it_is_read() {
     let machine = Machine::with(|_| {
         ok(json!({

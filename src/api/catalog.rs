@@ -278,6 +278,25 @@ pub fn texts(name: &str) -> Option<Texts> {
     Some(serde_json::from_str(COMMANDS.get(name)?.get()).expect("the binary's own data"))
 }
 
+/// Whether a request is one of a command that needs a person's approval.
+pub fn needs_approval(method: &str, path: &str) -> bool {
+    #[derive(Deserialize)]
+    struct Route {
+        method: String,
+        path: String,
+        confirmation: Option<String>,
+    }
+    let given: Vec<&str> = path.split('/').collect();
+    COMMANDS.values().any(|text| {
+        let route: Route = serde_json::from_str(text.get()).expect("the binary's own data");
+        let own: Vec<&str> = route.path.split('/').collect();
+        route.confirmation.is_some()
+            && route.method == method
+            && own.len() == given.len()
+            && own.iter().zip(&given).all(|(own, given)| own == given || own.starts_with('{'))
+    })
+}
+
 /// Every command, in order.
 pub fn commands() -> impl Iterator<Item = (&'static str, Command)> {
     INDEX.iter().map(|entry| (entry.name.as_str(), command(&entry.name).expect("a command of the index")))
