@@ -481,7 +481,7 @@ pub fn command(expand: Expand) -> Command {
             .arg(switch("check", "Only say whether there is a newer one")),
         own("help", "Show a command's help, or search every command", " [command]...")
             .arg(argument("command", "A command, or search and what to look for").id("words").num_args(0..))
-            .arg(switch("all", "Every command, with --json")),
+            .arg(switch("all", "With --json: every command, or the schemas of one's answer too")),
     ];
     let root = Command::new("arbol")
         .disable_help_subcommand(true)

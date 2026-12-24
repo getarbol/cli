@@ -114,7 +114,7 @@ fn dispatch(cx: &Context) -> Result<()> {
     cx.options.borrow_mut().no_color = asked(cx, &["--no-color"]);
     let words = cli::command_words(&cx.arguments);
     if asked(cx, &["--help", "-h"]) {
-        return help::show(cx, &words, false);
+        return help::show(cx, &words, false, false);
     }
     if cli::asks_version(&cx.arguments, &words) {
         return help::version(cx);
@@ -123,7 +123,7 @@ fn dispatch(cx: &Context) -> Result<()> {
     let named = cli::split(&path).len() == words.len();
     let default = ["profiles", "environments"].contains(&path.as_str());
     if named && is_group && !default {
-        return help::show(cx, &words, true);
+        return help::show(cx, &words, true, false);
     }
     let arguments = match named && default {
         // A collection of the CLI's own is listed when nothing else is asked of it.
