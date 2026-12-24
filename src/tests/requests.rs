@@ -1,5 +1,7 @@
 //! What is sent, what is never sent, and what happens when it does not arrive.
 
+use std::{io::Read, net::TcpListener, time::Duration};
+
 use super::*;
 use crate::api::{call::CONNECTIONS, catalog};
 
@@ -382,6 +384,55 @@ fn a_read_is_tried_again_and_a_change_never_is() {
     );
     machine.answers(|_| Err(Lost::Unsent("The connection was refused".into())));
     assert_eq!(machine.run(&change).reason(), "network_error");
+}
+
+#[test]
+fn a_socks_proxy_carries_the_requests() {
+    let proxy = TcpListener::bind("127.0.0.1:0").unwrap();
+    proxy.set_nonblocking(true).unwrap();
+    let address = format!("socks5h://{}", proxy.local_addr().unwrap());
+    let config = ureq::Agent::config_builder()
+        .proxy(Some(ureq::Proxy::new(&address).unwrap()))
+        .timeout_global(Some(Duration::from_secs(1)));
+    assert!(ureq::Agent::from(config.build()).get("https://api.invalid/").call().is_err());
+    let mut version = [0];
+    proxy.accept().expect("a connection").0.read_exact(&mut version).unwrap();
+    assert_eq!(version, [5]);
+}
+
+#[test]
+fn a_proxy_that_cannot_be_used_is_said_once() {
+    let line = "agenda appointments list --limit 1";
+    let run = |variables: &[(&str, &str)], line: &str| {
+        let tries = Cell::new(0);
+        // The first try is lost, so that there are two.
+        let machine = Machine::with(move |sent| match tries.replace(1) {
+            0 => Err(Lost::Unknown("reset".into())),
+            _ => whose(sent),
+        });
+        for (name, value) in variables {
+            machine.set(name, value);
+        }
+        machine.set("ARBOL_API_KEY", "key").run(line)
+    };
+    for address in
+        ["ftp://ana:hidden@proxy.example.com", "http://ana:hidden@bad host", "proxy.example.com:80/"]
+    {
+        let bad = ("HTTPS_PROXY", address);
+        let shown = run(&[bad], line).err;
+        assert_eq!(shown.matches("Warning: HTTPS_PROXY is not a proxy's address").count(), 1, "{shown}");
+        assert!(!shown.contains("hidden"), "{shown}");
+        let document = run(&[bad], &format!("{line} --json")).json();
+        assert_eq!(document["warnings"].as_array().unwrap().len(), 1);
+        assert_eq!(document["warnings"][0]["reason"], "proxy_ignored");
+        // It sends nothing.
+        assert!(!run(&[bad], &format!("{line} --dry-run")).err.contains("PROXY"));
+        // Another variable names one that is used.
+        assert!(!run(&[bad, ("HTTP_PROXY", "http://proxy.example.com")], line).err.contains("PROXY"));
+    }
+    for address in ["socks5://127.0.0.1:1080", "https://proxy.example.com", "proxy.example.com:8080", ""] {
+        assert!(!run(&[("ALL_PROXY", address)], line).err.contains("PROXY"), "{address}");
+    }
 }
 
 #[test]
