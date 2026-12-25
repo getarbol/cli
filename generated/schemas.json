@@ -8795,6 +8795,36 @@
       }
     ]
   },
+  "AmateNoteChangedProblem": {
+    "description": "The note changed since it was read: read it again before you have it written.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/amate/note-changed",
+        "status": 409,
+        "title": "The note changed since it was read: read it again before you have it written.",
+        "code": "NOTE_CHANGED"
+      }
+    ],
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AmateProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/amate/note-changed"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "NOTE_CHANGED"
+          }
+        }
+      }
+    ]
+  },
   "AmateNoteFillFailedProblem": {
     "description": "The note could not be written from the recording.",
     "examples": [
