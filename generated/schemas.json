@@ -33722,6 +33722,29 @@
               {
                 "type": "object",
                 "required": [
+                  "kind",
+                  "phone"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "arbol_sip",
+                    "description": "A number whose calls go through Arbol's SIP server. The organization's user and password there are set for it."
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "phone": {
+                    "$ref": "#/components/schemas/RaizPhoneNumber",
+                    "description": "Phone number in E.164 format."
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
                   "address",
                   "kind"
                 ],
@@ -54315,7 +54338,7 @@
           },
           "errors": {
             "type": "array",
-            "maxItems": 10,
+            "maxItems": 100,
             "items": {
               "type": "object",
               "required": [
@@ -54563,7 +54586,6 @@
     ]
   },
   "LibertyHdiAuthorizationsUnavailableProblem": {
-    "description": "Consulta de autorizaciones no disponible en HDI/Liberty.",
     "allOf": [
       {
         "$ref": "#/components/schemas/LibertyHdiProblem"

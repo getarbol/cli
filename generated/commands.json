@@ -39653,7 +39653,7 @@
   "raiz channels create": {
     "operation": "raiz.createChannel",
     "title": "Add a channel",
-    "description": "Add a channel. `whatsapp` creates a pending channel and a setup link (`setup.url`) where the business connects its WhatsApp number; call `arbol raiz channels verify` once that is done. `voice` connects a platform phone number (`platform_number`) or the organization's own carrier over SIP (`sip_trunk`) at once (SIP credentials are passed on once and never stored). With an Agent, traffic is on by default. Not idempotent: after an unknown outcome, `arbol raiz channels list` before trying again.",
+    "description": "Add a channel. `whatsapp` creates a pending channel and a setup link (`setup.url`) where the business connects its WhatsApp number; call `arbol raiz channels verify` once that is done. `voice` connects at once a platform phone number (`platform_number`), a number on Arbol's SIP server (`arbol_sip`, with nothing else to set) or the organization's own carrier over SIP (`sip_trunk`; its credentials are passed on once and never stored). With an Agent, traffic is on by default. Not idempotent: after an unknown outcome, `arbol raiz channels list` before trying again.",
     "method": "POST",
     "path": "/v1/raiz/channels",
     "pathFields": [],
@@ -39749,7 +39749,7 @@
         "at": "/endpoint",
         "flag": "endpoint",
         "kind": "json",
-        "shape": "{kind, label?, phone?, phoneNumber?} or {address, kind, label?, mediaEncryption?, password?, phone?, transport?, username?, phoneNumber?}",
+        "shape": "{kind, label?, phone?, phoneNumber?} or {kind, phone, label?} or {address, kind, label?, mediaEncryption?, password?, phone?, transport?, username?, phoneNumber?}",
         "required": false,
         "description": "Only with --channel-type voice."
       }
@@ -39861,6 +39861,29 @@
                       "$ref": "#/components/schemas/RaizPhoneNumber",
                       "deprecated": true,
                       "description": "Deprecated: use `phone`. Answered until 2027-01-28."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "phone"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "arbol_sip",
+                      "description": "A number whose calls go through Arbol's SIP server. The organization's user and password there are set for it."
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "phone": {
+                      "$ref": "#/components/schemas/RaizPhoneNumber",
+                      "description": "Phone number in E.164 format."
                     }
                   },
                   "additionalProperties": false
