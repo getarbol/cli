@@ -8037,6 +8037,15 @@
     },
     "fields": [
       {
+        "name": "idempotencyKey",
+        "at": "/idempotencyKey",
+        "flag": "idempotency-key",
+        "kind": "string",
+        "required": false,
+        "description": "Repeating the request with the same key returns the consultation the first one started, and what this one brings is saved in it.",
+        "format": "uuid"
+      },
+      {
         "name": "extensionSessionId",
         "at": "/extensionSessionId",
         "flag": "extension-session",
@@ -8111,6 +8120,11 @@
     "inputSchema": {
       "type": "object",
       "properties": {
+        "idempotencyKey": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Repeating the request with the same key returns the consultation the first one started, and what this one brings is saved in it."
+        },
         "extensionSessionId": {
           "type": "string",
           "format": "uuid",
@@ -8483,7 +8497,7 @@
         "flag": "insurer",
         "kind": "string",
         "required": false,
-        "description": ""
+        "description": "Who pays for their care, as the doctor names it: «Sanitas EPS», «Sura», «Particular»."
       }
     ],
     "needs": [
@@ -8540,7 +8554,8 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 80,
-          "pattern": "^\\S(.*\\S)?$"
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "Who pays for their care, as the doctor names it: «Sanitas EPS», «Sura», «Particular»."
         }
       },
       "additionalProperties": false,
@@ -8552,7 +8567,8 @@
       ]
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/AmatePatient"
+      "$ref": "#/components/schemas/AmatePatient",
+      "description": "A patient of the organization."
     }
   },
   "amate patients allergies create": {
@@ -8692,7 +8708,8 @@
           "description": "What a person reads: the concept’s name, or the words: «Penicilina»."
         },
         "coding": {
-          "$ref": "#/components/schemas/AmateItemCoding"
+          "$ref": "#/components/schemas/AmateItemCoding",
+          "description": "What it is, as a FHIR Coding."
         },
         "reaction": {
           "type": "string",
@@ -8853,7 +8870,8 @@
           "description": "What a person reads: the concept’s name, or the words."
         },
         "coding": {
-          "$ref": "#/components/schemas/AmateItemCoding"
+          "$ref": "#/components/schemas/AmateItemCoding",
+          "description": "What it is, as a FHIR Coding."
         },
         "onsetOn": {
           "type": "string",
@@ -9022,7 +9040,8 @@
           "description": "The medicine and its strength: «Losartán 50 mg»."
         },
         "coding": {
-          "$ref": "#/components/schemas/AmateItemCoding"
+          "$ref": "#/components/schemas/AmateItemCoding",
+          "description": "What it is, as a FHIR Coding."
         },
         "dosage": {
           "type": "string",
@@ -9551,7 +9570,7 @@
         "flag": "status",
         "kind": "string",
         "required": false,
-        "description": "",
+        "description": "Whether it is offered.",
         "choices": [
           "draft",
           "active",
@@ -9564,7 +9583,7 @@
         "flag": "description",
         "kind": "string",
         "required": false,
-        "description": ""
+        "description": "What it is for."
       },
       {
         "name": "instructions",
@@ -9624,13 +9643,15 @@
           "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
         },
         "status": {
-          "$ref": "#/components/schemas/AmateTemplateStatus"
+          "$ref": "#/components/schemas/AmateTemplateStatus",
+          "description": "Whether it is offered."
         },
         "description": {
           "type": "string",
           "minLength": 1,
           "maxLength": 300,
-          "pattern": "^\\S(.*\\S)?$"
+          "pattern": "^\\S(.*\\S)?$",
+          "description": "What it is for."
         },
         "instructions": {
           "type": "string",
@@ -9954,7 +9975,7 @@
         "flag": "template",
         "kind": "string",
         "required": true,
-        "description": "",
+        "description": "The consultation’s template.",
         "from": [
           "amate",
           "templates",
@@ -9967,7 +9988,7 @@
         "flag": "notes",
         "kind": "string",
         "required": false,
-        "description": ""
+        "description": "What the clinician has written and not saved yet."
       }
     ],
     "needs": [
@@ -10000,11 +10021,13 @@
         "templateId": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 40
+          "maxLength": 40,
+          "description": "The consultation’s template."
         },
         "notes": {
           "type": "string",
-          "maxLength": 4000
+          "maxLength": 4000,
+          "description": "What the clinician has written and not saved yet."
         },
         "consultationId": {
           "type": "string",
@@ -10371,7 +10394,7 @@
   "amate consultations get": {
     "operation": "amate.getConsultation",
     "title": "Get a consultation",
-    "description": "Read a consultation with its note. The caller can read their own consultations. Administrative access never extends clinical ownership.",
+    "description": "Read a consultation with its note. The caller can read their own consultations. Administrative access never extends clinical ownership. When `noteOfAnotherPatient` is true, something in the note was written while the consultation was with someone else, and may say what is not its patient’s.",
     "method": "GET",
     "path": "/v1/amate/consultations/{consultationId}",
     "pathFields": [
@@ -10541,7 +10564,8 @@
       "additionalProperties": false
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/AmateOrganizationContext"
+      "$ref": "#/components/schemas/AmateOrganizationContext",
+      "description": "Where the organization works and whom it works with."
     }
   },
   "amate patients get": {
@@ -10694,7 +10718,7 @@
         "flag": "expand",
         "kind": "list",
         "required": false,
-        "description": "The expand.",
+        "description": "`processing` adds how far its note has got, and `transcript` what has been heard so far.",
         "of": "string",
         "choices": [
           "processing",
@@ -10727,7 +10751,7 @@
           "minItems": 1,
           "maxItems": 2,
           "uniqueItems": true,
-          "description": "The expand."
+          "description": "`processing` adds how far its note has got, and `transcript` what has been heard so far."
         }
       },
       "required": [
@@ -10818,6 +10842,7 @@
         "version": {
           "type": "integer",
           "minimum": 1,
+          "maximum": 2147483647,
           "description": "Read the content saved at this version."
         },
         "expand": {
@@ -11242,7 +11267,7 @@
         "flag": "last-visit",
         "kind": "string",
         "required": false,
-        "description": "The last visit.",
+        "description": "How long ago they were last seen.",
         "choices": [
           "today",
           "thisWeek",
@@ -11258,7 +11283,7 @@
         "flag": "sex",
         "kind": "string",
         "required": false,
-        "description": "The sex.",
+        "description": "Sex, as RIPS registers it.",
         "choices": [
           "female",
           "male",
@@ -11271,7 +11296,7 @@
         "flag": "age-group",
         "kind": "string",
         "required": false,
-        "description": "The age group.",
+        "description": "An age band, from the recorded birth date.",
         "choices": [
           "minor",
           "adult",
@@ -11284,7 +11309,7 @@
         "flag": "allergies",
         "kind": "string",
         "required": false,
-        "description": "The allergies.",
+        "description": "What is recorded about their allergies.",
         "choices": [
           "some",
           "none",
@@ -11351,19 +11376,19 @@
         },
         "lastVisit": {
           "$ref": "#/components/schemas/AmateLastVisit",
-          "description": "The last visit."
+          "description": "How long ago they were last seen."
         },
         "sex": {
           "$ref": "#/components/schemas/AmateSex",
-          "description": "The sex."
+          "description": "Sex, as RIPS registers it."
         },
         "ageGroup": {
           "$ref": "#/components/schemas/AmateAgeGroup",
-          "description": "The age group."
+          "description": "An age band, from the recorded birth date."
         },
         "allergies": {
           "$ref": "#/components/schemas/AmateAllergyRecord",
-          "description": "The allergies."
+          "description": "What is recorded about their allergies."
         },
         "seenBy": {
           "type": "string",
@@ -11955,7 +11980,8 @@
         "status": {
           "type": "array",
           "items": {
-            "$ref": "#/components/schemas/AmateTemplateStatus"
+            "$ref": "#/components/schemas/AmateTemplateStatus",
+            "description": "Whether it is offered."
           },
           "minItems": 1,
           "maxItems": 3,
@@ -12255,7 +12281,7 @@
   "amate consultations rewrite": {
     "operation": "amate.rewriteConsultation",
     "title": "Write a consultation's note again",
-    "description": "Write a consultation’s note again, from another template or its own. The note starts over from the template’s current version, filled from what was said, the doctor’s notes and history, and the attached documents, whichever the consultation has. What the note said before is replaced, unless it changed or was validated while it was being written: then it stays as it is.",
+    "description": "Write a consultation’s note again, from another template or its own. The note starts over from the template’s current version, filled from what was said, the doctor’s notes and history, and the attached documents, whichever the consultation has. What the note said before is replaced, unless it changed or was validated while it was being written: then it stays as it is. When it was of another patient, or said nothing, what the new one says and what the patient takes home are then brought up to date in the background.",
     "method": "POST",
     "path": "/v1/amate/consultations/{consultationId}/rewrite",
     "pathFields": [
@@ -12446,7 +12472,7 @@
   "amate consultations update": {
     "operation": "amate.updateConsultation",
     "title": "Write a consultation's note",
-    "description": "Write a consultation’s note: `values` is a JSON Merge Patch (RFC 7396) of its values, checked against its sections: an object merges into what is there, any other value replaces it, null clears it, and a field the note does not have or a value its field does not allow refuses the edit with every problem by path. The states of what changed are worked out again. `sections` gives the note’s sections, every one, in order: the template’s stay exactly as they are, any other is added to this note alone, and an added one left out goes with what it said; it applies before `values`. Any change to the note clears its validation. `--patient` says who the consultation is with: the patient it lacked, or another one instead of the one it had, to whom what the note says is proposed once it is validated. `notes` and `background` replace what the doctor writes beside the note while the consultation is recorded (null clears them); the page saves them as they are written, so nothing is lost if it closes. `--line-times` keeps, with them, the second of the recording at which each of their lines was first written. `--template` starts the note over from another template while it has not been written from what was said.",
+    "description": "Write a consultation’s note: `values` is a JSON Merge Patch (RFC 7396) of its values, checked against its sections: an object merges into what is there, any other value replaces it, null clears it, and a field the note does not have or a value its field does not allow refuses the edit with every problem by path. The states of what changed are worked out again. `sections` gives the note’s sections, every one, in order: the template’s stay exactly as they are, any other is added to this note alone, and an added one left out goes with what it said; it applies before `values`. Any change to the note clears its validation. `--patient` says who the consultation is with: the patient it lacked, or another one instead of the one it had. What a recorded note says is then proposed to them, once it is validated when something in it was written while the consultation was with somebody else (`noteOfAnotherPatient`). `notes` and `background` replace what the doctor writes beside the note while the consultation is recorded (null clears them); the page saves them as they are written, so nothing is lost if it closes. `--line-times` keeps, with them, the second of the recording at which each of their lines was first written. `--template` starts the note over from another template while it has not been written from what was said.",
     "method": "PATCH",
     "path": "/v1/amate/consultations/{consultationId}",
     "pathFields": [
@@ -12713,7 +12739,7 @@
         "flag": "city",
         "kind": "string",
         "required": false,
-        "description": "The city.",
+        "description": "The city, or null until someone sets it.",
         "nullable": true
       },
       {
@@ -12758,7 +12784,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "The city, or null until someone sets it."
         },
         "insurers": {
           "type": "array",
@@ -12789,7 +12816,8 @@
       "additionalProperties": false
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/AmateOrganizationContext"
+      "$ref": "#/components/schemas/AmateOrganizationContext",
+      "description": "Where the organization works and whom it works with."
     }
   },
   "amate patients update": {
@@ -12954,7 +12982,8 @@
         "sex": {
           "anyOf": [
             {
-              "$ref": "#/components/schemas/AmateSex"
+              "$ref": "#/components/schemas/AmateSex",
+              "description": "Sex, as RIPS registers it."
             },
             {
               "type": "null"
@@ -12968,7 +12997,8 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 80,
-              "pattern": "^\\S(.*\\S)?$"
+              "pattern": "^\\S(.*\\S)?$",
+              "description": "Who pays for their care, as the doctor names it: «Sanitas EPS», «Sura», «Particular»."
             },
             {
               "type": "null"
@@ -12991,7 +13021,8 @@
       ]
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/AmatePatient"
+      "$ref": "#/components/schemas/AmatePatient",
+      "description": "A patient of the organization."
     }
   },
   "amate patients allergies update": {
@@ -13157,7 +13188,8 @@
         "coding": {
           "anyOf": [
             {
-              "$ref": "#/components/schemas/AmateItemCoding"
+              "$ref": "#/components/schemas/AmateItemCoding",
+              "description": "What it is, as a FHIR Coding."
             },
             {
               "type": "null"
@@ -13418,7 +13450,8 @@
         "coding": {
           "anyOf": [
             {
-              "$ref": "#/components/schemas/AmateItemCoding"
+              "$ref": "#/components/schemas/AmateItemCoding",
+              "description": "What it is, as a FHIR Coding."
             },
             {
               "type": "null"
@@ -13706,7 +13739,8 @@
         "coding": {
           "anyOf": [
             {
-              "$ref": "#/components/schemas/AmateItemCoding"
+              "$ref": "#/components/schemas/AmateItemCoding",
+              "description": "What it is, as a FHIR Coding."
             },
             {
               "type": "null"
@@ -13785,7 +13819,10 @@
         "reasonEnded": {
           "anyOf": [
             {
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^\\S([\\s\\S]*\\S)?$"
             },
             {
               "type": "null"
@@ -13890,7 +13927,7 @@
         "flag": "license-number",
         "kind": "string",
         "required": false,
-        "description": "The professional license number (registro médico).",
+        "description": "The professional license number (registro médico), or null.",
         "nullable": true
       },
       {
@@ -13899,7 +13936,7 @@
         "flag": "specialty",
         "kind": "string",
         "required": false,
-        "description": "The specialty.",
+        "description": "The specialty, or null.",
         "nullable": true
       },
       {
@@ -13942,13 +13979,13 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 40,
-              "pattern": "^\\S(.*\\S)?$",
-              "description": "The professional license number (registro médico)."
+              "pattern": "^\\S(.*\\S)?$"
             },
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "The professional license number (registro médico), or null."
         },
         "specialty": {
           "anyOf": [
@@ -13956,13 +13993,13 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 80,
-              "pattern": "^\\S(.*\\S)?$",
-              "description": "The specialty."
+              "pattern": "^\\S(.*\\S)?$"
             },
             {
               "type": "null"
             }
-          ]
+          ],
+          "description": "The specialty, or null."
         },
         "uppercaseExports": {
           "type": "boolean",
@@ -14251,7 +14288,7 @@
         "flag": "memberships",
         "kind": "list",
         "required": true,
-        "description": "",
+        "description": "Every membership assigned to the site itself: one left out loses that assignment.",
         "of": "string"
       }
     ],
@@ -14269,10 +14306,12 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^om_[a-zA-Z0-9]+$"
+            "pattern": "^om_[a-zA-Z0-9]+$",
+            "description": "A membership of the organization."
           },
           "uniqueItems": true,
-          "maxItems": 500
+          "maxItems": 500,
+          "description": "Every membership assigned to the site itself: one left out loses that assignment."
         },
         "siteId": {
           "type": "string",
@@ -14378,7 +14417,7 @@
         "flag": "status",
         "kind": "string",
         "required": false,
-        "description": "",
+        "description": "Whether it is offered.",
         "choices": [
           "draft",
           "active",
@@ -14431,7 +14470,8 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 300,
-              "pattern": "^\\S(.*\\S)?$"
+              "pattern": "^\\S(.*\\S)?$",
+              "description": "What it is for."
             },
             {
               "type": "null"
@@ -14451,7 +14491,8 @@
           "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
         },
         "status": {
-          "$ref": "#/components/schemas/AmateTemplateStatus"
+          "$ref": "#/components/schemas/AmateTemplateStatus",
+          "description": "Whether it is offered."
         },
         "language": {
           "type": "string",
@@ -14553,15 +14594,28 @@
       ],
       "scopeMatch": "all"
     },
-    "fields": [],
+    "fields": [
+      {
+        "name": "updatedAt",
+        "at": "/updatedAt",
+        "flag": "updated-at",
+        "kind": "string",
+        "required": false,
+        "description": "The `--updated-at` of the consultation as the professional read it: one that changed since is refused with `NOTE_CHANGED`, so nobody answers for what they did not read. Absent: the note is validated as it stands.",
+        "format": "date-time"
+      }
+    ],
     "needs": [
       []
     ],
     "inputSchema": {
       "type": "object",
-      "description": "No fields.",
-      "additionalProperties": false,
       "properties": {
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The `updatedAt` of the consultation as the professional read it: one that changed since is refused with `NOTE_CHANGED`, so nobody answers for what they did not read. Absent: the note is validated as it stands."
+        },
         "consultationId": {
           "type": "string",
           "minLength": 1,
@@ -14569,6 +14623,7 @@
           "description": "The consultation id."
         }
       },
+      "additionalProperties": false,
       "required": [
         "consultationId"
       ]

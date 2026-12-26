@@ -6635,14 +6635,6 @@
   },
   "AmateAllergiesRecordedProblem": {
     "description": "The patient has a confirmed allergy that is active: close or correct it before recording that they have none.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/allergies-recorded",
-        "status": 409,
-        "title": "The patient has a confirmed allergy that is active: close or correct it before recording that they have none.",
-        "code": "ALLERGIES_RECORDED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -6665,14 +6657,6 @@
   },
   "AmateAllergyNotFoundProblem": {
     "description": "The patient has no allergy with this id.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/allergy-not-found",
-        "status": 404,
-        "title": "The patient has no allergy with this id.",
-        "code": "ALLERGY_NOT_FOUND"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -6746,14 +6730,13 @@
         "description": "Its file name, as it was attached."
       },
       "mediaType": {
-        "description": "A PDF, or a JPEG, PNG or WebP image.",
-        "type": "string",
         "enum": [
           "application/pdf",
           "image/jpeg",
           "image/png",
           "image/webp"
-        ]
+        ],
+        "description": "A PDF, or a JPEG, PNG or WebP image."
       },
       "sizeBytes": {
         "type": "integer",
@@ -6771,14 +6754,6 @@
   },
   "AmateArbiDocumentNotFoundProblem": {
     "description": "You attached no document with this id.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/arbi-document-not-found",
-        "status": 404,
-        "title": "You attached no document with this id.",
-        "code": "ARBI_DOCUMENT_NOT_FOUND"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -6899,6 +6874,7 @@
         "items": {
           "$ref": "#/components/schemas/AmateConceptProperty"
         },
+        "maxItems": 2000,
         "description": "The source’s other columns that have a value, in its order: the sex and ages an ICD-10 code applies to, whether a CUPS code is a consultation (`AC`) or a procedure (`AP`), the sanitary registration and each active ingredient of a CUM code…"
       },
       "updatedAt": {
@@ -6911,14 +6887,6 @@
   },
   "AmateConceptNotFoundProblem": {
     "description": "The terminology has no code like this one, in force or retired.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/concept-not-found",
-        "status": 404,
-        "title": "The terminology has no code like this one, in force or retired.",
-        "code": "CONCEPT_NOT_FOUND"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -6952,6 +6920,7 @@
         "items": {
           "$ref": "#/components/schemas/AmateConcept"
         },
+        "maxItems": 100,
         "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
@@ -6990,14 +6959,6 @@
   },
   "AmateConditionNotFoundProblem": {
     "description": "The patient has no condition with this id.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/condition-not-found",
-        "status": 404,
-        "title": "The patient has no condition with this id.",
-        "code": "CONDITION_NOT_FOUND"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -7029,6 +6990,7 @@
       "siteId",
       "fromExtension",
       "note",
+      "noteOfAnotherPatient",
       "notes",
       "transcript",
       "background",
@@ -7076,6 +7038,7 @@
             "description": "The version of the template the note copied."
           }
         },
+        "description": "The template it started from, as it was then.",
         "additionalProperties": false
       },
       "startedAt": {
@@ -7103,7 +7066,12 @@
         "description": "Whether it was recorded from the extension, which says who it is with: its patient is not changed here."
       },
       "note": {
-        "$ref": "#/components/schemas/AmateNote"
+        "$ref": "#/components/schemas/AmateNote",
+        "description": "The template’s sections as they were when the note started, and what it says."
+      },
+      "noteOfAnotherPatient": {
+        "type": "boolean",
+        "description": "Whether something in the note was written while the consultation was with another patient, before the doctor corrected who it is with. It may say what is not theirs: until it is validated or written again, nothing in it is proposed to them or read for their summary but its measures, which were taken in this consultation."
       },
       "notes": {
         "anyOf": [
@@ -7178,6 +7146,7 @@
         "items": {
           "$ref": "#/components/schemas/AmateConsultationDocument"
         },
+        "maxItems": 20,
         "description": "The files attached to it, in the order they were attached; the note is written with them too."
       },
       "updatedAt": {
@@ -7209,14 +7178,13 @@
         "description": "Its file name, as it was attached."
       },
       "mediaType": {
-        "description": "A PDF, or a JPEG, PNG or WebP image.",
-        "type": "string",
         "enum": [
           "application/pdf",
           "image/jpeg",
           "image/png",
           "image/webp"
-        ]
+        ],
+        "description": "A PDF, or a JPEG, PNG or WebP image."
       },
       "sizeBytes": {
         "type": "integer",
@@ -7263,7 +7231,8 @@
           },
           "additionalProperties": false
         },
-        "maxItems": 1000
+        "maxItems": 1000,
+        "description": "The lines of the notes."
       },
       "background": {
         "type": "array",
@@ -7289,21 +7258,14 @@
           },
           "additionalProperties": false
         },
-        "maxItems": 2000
+        "maxItems": 2000,
+        "description": "The lines of the history."
       }
     },
     "additionalProperties": false
   },
   "AmateConsultationNotFoundProblem": {
     "description": "The organization has no consultation with this id.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/consultation-not-found",
-        "status": 404,
-        "title": "The organization has no consultation with this id.",
-        "code": "CONSULTATION_NOT_FOUND"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -7337,6 +7299,7 @@
         "items": {
           "$ref": "#/components/schemas/AmateConsultationSummary"
         },
+        "maxItems": 100,
         "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
@@ -7398,6 +7361,7 @@
             "description": "The version of the template the note copied."
           }
         },
+        "description": "The template it started from, as it was then.",
         "additionalProperties": false
       },
       "startedAt": {
@@ -7418,6 +7382,11 @@
       "templateId"
     ],
     "properties": {
+      "idempotencyKey": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Repeating the request with the same key returns the consultation the first one started, and what this one brings is saved in it."
+      },
       "extensionSessionId": {
         "type": "string",
         "format": "uuid",
@@ -7483,7 +7452,8 @@
         "description": "What a person reads: the concept’s name, or the words: «Penicilina»."
       },
       "coding": {
-        "$ref": "#/components/schemas/AmateItemCoding"
+        "$ref": "#/components/schemas/AmateItemCoding",
+        "description": "What it is, as a FHIR Coding."
       },
       "reaction": {
         "type": "string",
@@ -7552,7 +7522,8 @@
         "type": "string",
         "minLength": 1,
         "maxLength": 80,
-        "pattern": "^\\S(.*\\S)?$"
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "Who pays for their care, as the doctor names it: «Sanitas EPS», «Sura», «Particular»."
       }
     },
     "additionalProperties": false
@@ -7571,7 +7542,8 @@
         "description": "What a person reads: the concept’s name, or the words."
       },
       "coding": {
-        "$ref": "#/components/schemas/AmateItemCoding"
+        "$ref": "#/components/schemas/AmateItemCoding",
+        "description": "What it is, as a FHIR Coding."
       },
       "onsetOn": {
         "type": "string",
@@ -7602,7 +7574,8 @@
         "description": "The medicine and its strength: «Losartán 50 mg»."
       },
       "coding": {
-        "$ref": "#/components/schemas/AmateItemCoding"
+        "$ref": "#/components/schemas/AmateItemCoding",
+        "description": "What it is, as a FHIR Coding."
       },
       "dosage": {
         "type": "string",
@@ -7789,13 +7762,15 @@
         "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
       },
       "status": {
-        "$ref": "#/components/schemas/AmateTemplateStatus"
+        "$ref": "#/components/schemas/AmateTemplateStatus",
+        "description": "Whether it is offered."
       },
       "description": {
         "type": "string",
         "minLength": 1,
         "maxLength": 300,
-        "pattern": "^\\S(.*\\S)?$"
+        "pattern": "^\\S(.*\\S)?$",
+        "description": "What it is for."
       },
       "instructions": {
         "type": "string",
@@ -7819,21 +7794,14 @@
       },
       "deleted": {
         "type": "boolean",
-        "const": true
+        "const": true,
+        "description": "Always true."
       }
     },
     "additionalProperties": false
   },
   "AmateDocumentLimitProblem": {
     "description": "The consultation already has as many documents as it can keep: remove one first.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/document-limit",
-        "status": 409,
-        "title": "The consultation already has as many documents as it can keep: remove one first.",
-        "code": "DOCUMENT_LIMIT"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -7856,14 +7824,6 @@
   },
   "AmateDocumentNotFoundProblem": {
     "description": "The consultation has no document with this id.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/document-not-found",
-        "status": 404,
-        "title": "The consultation has no document with this id.",
-        "code": "DOCUMENT_NOT_FOUND"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -7886,14 +7846,6 @@
   },
   "AmateDocumentNotStoredProblem": {
     "description": "The document could not be stored. Nothing was kept: send it again.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/document-not-stored",
-        "status": 502,
-        "title": "The document could not be stored. Nothing was kept: send it again.",
-        "code": "DOCUMENT_NOT_STORED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -7975,11 +7927,13 @@
       "templateId": {
         "type": "string",
         "minLength": 1,
-        "maxLength": 40
+        "maxLength": 40,
+        "description": "The consultation’s template."
       },
       "notes": {
         "type": "string",
-        "maxLength": 4000
+        "maxLength": 4000,
+        "description": "What the clinician has written and not saved yet."
       }
     },
     "additionalProperties": false
@@ -7994,7 +7948,8 @@
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/AmateNotePiece"
-        }
+        },
+        "description": "What the draft says, in the note’s order."
       }
     },
     "additionalProperties": false
@@ -8012,14 +7967,6 @@
   },
   "AmateEnrollmentRequiredProblem": {
     "description": "The caller works at no active site of the organization.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/enrollment-required",
-        "status": 403,
-        "title": "The caller works at no active site of the organization.",
-        "code": "ENROLLMENT_REQUIRED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -8042,14 +7989,6 @@
   },
   "AmateExtensionConflictProblem": {
     "description": "The recording session belongs to another encounter.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/extension-conflict",
-        "status": 409,
-        "title": "The recording session belongs to another encounter.",
-        "code": "EXTENSION_CONFLICT"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -8277,7 +8216,7 @@
       {
         "type": "string",
         "const": "rejected",
-        "description": "The model gave a value the field does not allow, such as a heart rate of 900: it was dropped."
+        "description": "The model gave a value the field does not allow: a heart rate of 900 was dropped, a text or a list too long was cut."
       },
       {
         "type": "string",
@@ -8323,14 +8262,6 @@
   },
   "AmateForbiddenProblem": {
     "description": "The token does not authorize this operation.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/forbidden",
-        "status": 403,
-        "title": "The token does not authorize this operation.",
-        "code": "FORBIDDEN"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -8401,14 +8332,6 @@
   },
   "AmateInternalErrorProblem": {
     "description": "The service could not complete the operation.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/internal-error",
-        "status": 500,
-        "title": "The service could not complete the operation.",
-        "code": "INTERNAL_ERROR"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -8431,14 +8354,6 @@
   },
   "AmateInvalidCursorProblem": {
     "description": "The cursor does not belong to this list.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/invalid-cursor",
-        "status": 400,
-        "title": "The cursor does not belong to this list.",
-        "code": "INVALID_CURSOR"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -8461,20 +8376,6 @@
   },
   "AmateInvalidInputProblem": {
     "description": "The request does not match the published schema.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/invalid-input",
-        "status": 400,
-        "title": "The request does not match the published schema.",
-        "code": "INVALID_INPUT",
-        "errors": [
-          {
-            "pointer": "/field",
-            "detail": "must be present"
-          }
-        ]
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -8493,7 +8394,7 @@
           },
           "errors": {
             "type": "array",
-            "maxItems": 10,
+            "maxItems": 100,
             "items": {
               "type": "object",
               "required": [
@@ -8585,14 +8486,6 @@
   },
   "AmateMedicationNotFoundProblem": {
     "description": "The patient has no medication with this id.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/medication-not-found",
-        "status": 404,
-        "title": "The patient has no medication with this id.",
-        "code": "MEDICATION_NOT_FOUND"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -8615,14 +8508,6 @@
   },
   "AmateMemberNotFoundProblem": {
     "description": "This practice has no such active membership.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/member-not-found",
-        "status": 404,
-        "title": "This practice has no such active membership.",
-        "code": "MEMBER_NOT_FOUND"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -8668,7 +8553,8 @@
             }
           },
           "additionalProperties": false
-        }
+        },
+        "description": "Their roles: one granted directly and by a group appears twice."
       }
     },
     "additionalProperties": false
@@ -8767,14 +8653,6 @@
   },
   "AmateNoteAlreadyWrittenProblem": {
     "description": "The note was already written from what was said: change its template by writing it again (rewrite).",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/note-already-written",
-        "status": 409,
-        "title": "The note was already written from what was said: change its template by writing it again (rewrite).",
-        "code": "NOTE_ALREADY_WRITTEN"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -8796,15 +8674,7 @@
     ]
   },
   "AmateNoteChangedProblem": {
-    "description": "The note changed since it was read: read it again before you have it written.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/note-changed",
-        "status": 409,
-        "title": "The note changed since it was read: read it again before you have it written.",
-        "code": "NOTE_CHANGED"
-      }
-    ],
+    "description": "The note changed since it was read: read it again before you validate it or have it written.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -8827,14 +8697,6 @@
   },
   "AmateNoteFillFailedProblem": {
     "description": "The note could not be written from the recording.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/note-fill-failed",
-        "status": 502,
-        "title": "The note could not be written from the recording.",
-        "code": "NOTE_FILL_FAILED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -8942,7 +8804,7 @@
           "TOO_MANY_CHARACTERS",
           "TEMPLATE_SECTION_CHANGED"
         ],
-        "description": "The rule it breaks: one of a template’s, or `TEMPLATE_SECTION_CHANGED`, a section of the template left out, changed or moved."
+        "description": "The rule it breaks: one of a template’s (`TEMPLATE_INVALID`), or `TEMPLATE_SECTION_CHANGED`, a section of the template left out, changed or moved."
       }
     },
     "additionalProperties": false
@@ -9105,7 +8967,8 @@
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The city, or null until someone sets it."
       },
       "insurers": {
         "type": "array",
@@ -9137,14 +9000,6 @@
   },
   "AmateOutcomeUnknownProblem": {
     "description": "The operation may have been applied; check its result before repeating it.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/outcome-unknown",
-        "status": 502,
-        "title": "The operation may have been applied; check its result before repeating it.",
-        "code": "OUTCOME_UNKNOWN"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -9305,7 +9160,8 @@
       "sex": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateSex"
+            "$ref": "#/components/schemas/AmateSex",
+            "description": "Sex, as RIPS registers it."
           },
           {
             "type": "null"
@@ -9319,7 +9175,8 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "pattern": "^\\S(.*\\S)?$"
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "Who pays for their care, as the doctor names it: «Sanitas EPS», «Sura», «Particular»."
           },
           {
             "type": "null"
@@ -9365,7 +9222,8 @@
       "coding": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateItemCoding"
+            "$ref": "#/components/schemas/AmateItemCoding",
+            "description": "What it is, as a FHIR Coding."
           },
           {
             "type": "null"
@@ -9471,14 +9329,6 @@
   },
   "AmatePatientAlreadyExistsProblem": {
     "description": "The organization already has a patient with this document.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/patient-already-exists",
-        "status": 409,
-        "title": "The organization already has a patient with this document.",
-        "code": "PATIENT_ALREADY_EXISTS"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -9525,7 +9375,8 @@
       "coding": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateItemCoding"
+            "$ref": "#/components/schemas/AmateItemCoding",
+            "description": "What it is, as a FHIR Coding."
           },
           {
             "type": "null"
@@ -9638,14 +9489,6 @@
   },
   "AmatePatientItemAlreadyRecordedProblem": {
     "description": "The patient already has this item: change it instead of adding it again. An allergy or a problem is one item whatever its status; a medicine is one while its course is open.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/patient-item-already-recorded",
-        "status": 409,
-        "title": "The patient already has this item: change it instead of adding it again. An allergy or a problem is one item whatever its status; a medicine is one while its course is open.",
-        "code": "PATIENT_ITEM_ALREADY_RECORDED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -9668,14 +9511,6 @@
   },
   "AmatePatientItemDatesInvalidProblem": {
     "description": "An item ends on or after its start, and a reason to end a medicine needs the day it ended.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/patient-item-dates-invalid",
-        "status": 422,
-        "title": "An item ends on or after its start, and a reason to end a medicine needs the day it ended.",
-        "code": "PATIENT_ITEM_DATES_INVALID"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -9811,7 +9646,8 @@
       "coding": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateItemCoding"
+            "$ref": "#/components/schemas/AmateItemCoding",
+            "description": "What it is, as a FHIR Coding."
           },
           {
             "type": "null"
@@ -9890,7 +9726,10 @@
       "reasonEnded": {
         "anyOf": [
           {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^\\S([\\s\\S]*\\S)?$"
           },
           {
             "type": "null"
@@ -9958,14 +9797,6 @@
   },
   "AmatePatientNotFoundProblem": {
     "description": "The organization has no patient with this id.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/patient-not-found",
-        "status": 404,
-        "title": "The organization has no patient with this id.",
-        "code": "PATIENT_NOT_FOUND"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -9997,8 +9828,10 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AmatePatient"
+          "$ref": "#/components/schemas/AmatePatient",
+          "description": "A patient of the organization."
         },
+        "maxItems": 100,
         "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
@@ -10087,7 +9920,8 @@
     ],
     "properties": {
       "patient": {
-        "$ref": "#/components/schemas/AmatePatient"
+        "$ref": "#/components/schemas/AmatePatient",
+        "description": "A patient of the organization."
       },
       "summary": {
         "anyOf": [
@@ -10105,6 +9939,7 @@
         "items": {
           "$ref": "#/components/schemas/AmatePatientAllergy"
         },
+        "maxItems": 2000,
         "description": "Their allergies, in the order they were recorded; none entered in error."
       },
       "conditions": {
@@ -10112,6 +9947,7 @@
         "items": {
           "$ref": "#/components/schemas/AmatePatientCondition"
         },
+        "maxItems": 2000,
         "description": "Their problem list, in the order it was recorded; none entered in error."
       },
       "medications": {
@@ -10119,6 +9955,7 @@
         "items": {
           "$ref": "#/components/schemas/AmatePatientMedication"
         },
+        "maxItems": 2000,
         "description": "Their medicines: those still taken first, then the latest started; none entered in error."
       },
       "measures": {
@@ -10126,6 +9963,7 @@
         "items": {
           "$ref": "#/components/schemas/AmatePatientMeasure"
         },
+        "maxItems": 2000,
         "description": "The coded measures of their notes, each with its latest values, in the order of the latest note."
       },
       "consultations": {
@@ -10133,6 +9971,7 @@
         "items": {
           "$ref": "#/components/schemas/AmateConsultationSummary"
         },
+        "maxItems": 20,
         "description": "The latest consultations, newest first."
       }
     },
@@ -10149,20 +9988,24 @@
     ],
     "properties": {
       "id": {
-        "type": "string"
+        "type": "string",
+        "description": "The patient id."
       },
       "givenName": {
-        "type": "string"
+        "type": "string",
+        "description": "Given names."
       },
       "familyName": {
-        "type": "string"
+        "type": "string",
+        "description": "Family names."
       },
       "documentType": {
         "$ref": "#/components/schemas/AmateDocumentType",
         "description": "The kind of identity document."
       },
       "documentNumber": {
-        "type": "string"
+        "type": "string",
+        "description": "The document number."
       }
     },
     "additionalProperties": false
@@ -10201,7 +10044,7 @@
   },
   "AmatePhoneNumber": {
     "type": "string",
-    "pattern": "^\\+[1-9][0-9]{1,14}$"
+    "pattern": "^\\+[1-9][0-9]{6,14}$"
   },
   "AmatePlaceConsultationNoteBody": {
     "type": "object",
@@ -10253,14 +10096,6 @@
   },
   "AmatePlacementUnavailableProblem": {
     "description": "The note could not be placed in the form now. Copy its parts by hand, or try again.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/placement-unavailable",
-        "status": 502,
-        "title": "The note could not be placed in the form now. Copy its parts by hand, or try again.",
-        "code": "PLACEMENT_UNAVAILABLE"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -10330,7 +10165,8 @@
             }
           },
           "additionalProperties": false
-        }
+        },
+        "description": "The roles that open this practice."
       }
     },
     "additionalProperties": false
@@ -10360,19 +10196,24 @@
   },
   "AmateProblem": {
     "type": "object",
+    "description": "RFC 9457 problem details. Branch on `code`; show `title` to people; `detail` tells a developer what to do next.",
     "required": [
       "type",
       "status",
       "title",
-      "code"
+      "code",
+      "retryable",
+      "requestId"
     ],
     "properties": {
       "type": {
         "type": "string",
-        "format": "uri"
+        "format": "uri",
+        "description": "Names the failure, whatever language `title` is in."
       },
       "title": {
-        "type": "string"
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
       },
       "status": {
         "type": "integer",
@@ -10380,14 +10221,21 @@
         "maximum": 599
       },
       "code": {
-        "type": "string"
+        "type": "string",
+        "description": "The failure code, stable across releases."
       },
       "detail": {
-        "type": "string"
-      },
-      "instance": {
         "type": "string",
-        "format": "uri-reference"
+        "description": "What a developer does next about this occurrence."
+      },
+      "retryable": {
+        "type": "boolean",
+        "description": "Whether repeating the same request may succeed."
+      },
+      "requestId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The id `X-Request-Id` repeats, which the service logs carry."
       }
     }
   },
@@ -10458,13 +10306,13 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 40,
-                "pattern": "^\\S(.*\\S)?$",
-                "description": "The professional license number (registro médico)."
+                "pattern": "^\\S(.*\\S)?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The professional license number (registro médico), or null."
           },
           "specialty": {
             "anyOf": [
@@ -10472,13 +10320,13 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 80,
-                "pattern": "^\\S(.*\\S)?$",
-                "description": "The specialty."
+                "pattern": "^\\S(.*\\S)?$"
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The specialty, or null."
           },
           "uppercaseExports": {
             "type": "boolean",
@@ -10492,9 +10340,11 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AmateNamedReference"
-            }
+            },
+            "description": "The active sites the caller works at."
           }
         },
+        "description": "The caller, as the practice knows them.",
         "additionalProperties": false
       },
       "needsFirstSite": {
@@ -10502,24 +10352,18 @@
         "description": "The organization has no site, including archived sites."
       },
       "manager": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "Whether the caller sets up the practice."
       },
       "organization": {
-        "$ref": "#/components/schemas/AmateOrganizationContext"
+        "$ref": "#/components/schemas/AmateOrganizationContext",
+        "description": "Where the organization works and whom it works with."
       }
     },
     "additionalProperties": false
   },
   "AmateRateLimitedProblem": {
     "description": "The request rate limit was exceeded. Try again later.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/rate-limited",
-        "status": 429,
-        "title": "The request rate limit was exceeded. Try again later.",
-        "code": "RATE_LIMITED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -10631,7 +10475,8 @@
       },
       "createdAt": {
         "type": "string",
-        "format": "date-time"
+        "format": "date-time",
+        "description": "When it started."
       },
       "storedAt": {
         "anyOf": [
@@ -10642,7 +10487,8 @@
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "When its audio was stored whole; null while recording."
       }
     },
     "additionalProperties": false
@@ -10738,7 +10584,8 @@
       },
       "createdAt": {
         "type": "string",
-        "format": "date-time"
+        "format": "date-time",
+        "description": "When it started."
       },
       "storedAt": {
         "anyOf": [
@@ -10749,7 +10596,8 @@
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "When its audio was stored whole; null while recording."
       },
       "processing": {
         "type": "object",
@@ -10759,6 +10607,7 @@
         ],
         "properties": {
           "state": {
+            "description": "`idle` until its note is asked for, `pending` while it is written, then `done` or `failed`.",
             "type": "string",
             "enum": [
               "idle",
@@ -10775,7 +10624,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Why it failed; null otherwise."
           },
           "step": {
             "description": "While pending: what is being done now, transcribing the audio or writing the note.",
@@ -10793,24 +10643,18 @@
             "description": "While the note is being written: the sections finished so far, by section key, as the note will keep them. To show only: they are not saved yet and may still change."
           }
         },
+        "description": "How far the note written from it has got, with `expand=processing`.",
         "additionalProperties": false
       },
       "transcript": {
-        "$ref": "#/components/schemas/AmateRecordingTranscript"
+        "$ref": "#/components/schemas/AmateRecordingTranscript",
+        "description": "What has been heard so far, with `expand=transcript`."
       }
     },
     "additionalProperties": false
   },
   "AmateRecordingEmptyProblem": {
     "description": "Nobody speaks in the recording.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/recording-empty",
-        "status": 422,
-        "title": "Nobody speaks in the recording.",
-        "code": "RECORDING_EMPTY"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -10833,14 +10677,6 @@
   },
   "AmateRecordingNotFoundProblem": {
     "description": "The organization has no recording with this id.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/recording-not-found",
-        "status": 404,
-        "title": "The organization has no recording with this id.",
-        "code": "RECORDING_NOT_FOUND"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -10863,14 +10699,6 @@
   },
   "AmateRecordingNotStoredProblem": {
     "description": "The recording could not be stored. Its pieces are kept: try again.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/recording-not-stored",
-        "status": 502,
-        "title": "The recording could not be stored. Its pieces are kept: try again.",
-        "code": "RECORDING_NOT_STORED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -10904,6 +10732,7 @@
         "items": {
           "$ref": "#/components/schemas/AmateRecording"
         },
+        "maxItems": 100,
         "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
@@ -10920,14 +10749,6 @@
   },
   "AmateRecordingStillOpenProblem": {
     "description": "The recording is not stored yet: finish it first.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/recording-still-open",
-        "status": 409,
-        "title": "The recording is not stored yet: finish it first.",
-        "code": "RECORDING_STILL_OPEN"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -10950,14 +10771,6 @@
   },
   "AmateRecordingStoredProblem": {
     "description": "The recording is stored: nothing more is streamed to it, and it is not discarded.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/recording-stored",
-        "status": 409,
-        "title": "The recording is stored: nothing more is streamed to it, and it is not discarded.",
-        "code": "RECORDING_STORED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -11015,14 +10828,6 @@
   },
   "AmateRequestTooLargeProblem": {
     "description": "The request exceeds the allowed size.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/request-too-large",
-        "status": 413,
-        "title": "The request exceeds the allowed size.",
-        "code": "REQUEST_TOO_LARGE"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -11117,14 +10922,17 @@
           ],
           "properties": {
             "userId": {
-              "type": "string"
+              "type": "string",
+              "description": "The person."
             },
             "membershipId": {
               "type": "string",
-              "pattern": "^om_[a-zA-Z0-9]+$"
+              "pattern": "^om_[a-zA-Z0-9]+$",
+              "description": "A membership of the organization."
             },
             "effective": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Whether they can work at the site, inherited access included."
             }
           },
           "additionalProperties": false
@@ -11135,7 +10943,8 @@
         "type": "array",
         "items": {
           "type": "string",
-          "pattern": "^om_[a-zA-Z0-9]+$"
+          "pattern": "^om_[a-zA-Z0-9]+$",
+          "description": "A membership of the organization."
         },
         "uniqueItems": true,
         "maxItems": 500,
@@ -11146,14 +10955,6 @@
   },
   "AmateSiteAccessDeniedProblem": {
     "description": "You cannot start consultations at this site.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/site-access-denied",
-        "status": 403,
-        "title": "You cannot start consultations at this site.",
-        "code": "SITE_ACCESS_DENIED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -11176,14 +10977,6 @@
   },
   "AmateSiteArchivedProblem": {
     "description": "The site is archived: it takes nobody new.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/site-archived",
-        "status": 409,
-        "title": "The site is archived: it takes nobody new.",
-        "code": "SITE_ARCHIVED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -11206,14 +10999,6 @@
   },
   "AmateSiteExistsProblem": {
     "description": "A site with this name already exists.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/site-exists",
-        "status": 409,
-        "title": "A site with this name already exists.",
-        "code": "SITE_EXISTS"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -11236,14 +11021,6 @@
   },
   "AmateSiteNotFoundProblem": {
     "description": "The site is not in this organization.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/site-not-found",
-        "status": 404,
-        "title": "The site is not in this organization.",
-        "code": "SITE_NOT_FOUND"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -11277,6 +11054,7 @@
         "items": {
           "$ref": "#/components/schemas/AmateSite"
         },
+        "maxItems": 100,
         "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
@@ -11293,14 +11071,6 @@
   },
   "AmateSiteRequiredProblem": {
     "description": "The caller works at several sites: say at which one.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/site-required",
-        "status": 422,
-        "title": "The caller works at several sites: say at which one.",
-        "code": "SITE_REQUIRED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -11348,14 +11118,6 @@
   },
   "AmateSpeechFailedProblem": {
     "description": "The answer could not be read aloud.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/speech-failed",
-        "status": 502,
-        "title": "The answer could not be read aloud.",
-        "code": "SPEECH_FAILED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -11414,7 +11176,8 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 300,
-            "pattern": "^\\S(.*\\S)?$"
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "What it is for."
           },
           {
             "type": "null"
@@ -11434,7 +11197,8 @@
         "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
       },
       "status": {
-        "$ref": "#/components/schemas/AmateTemplateStatus"
+        "$ref": "#/components/schemas/AmateTemplateStatus",
+        "description": "Whether it is offered."
       },
       "language": {
         "type": "string",
@@ -11582,7 +11346,7 @@
           "TOO_MANY_OPTIONS",
           "TOO_MANY_CHARACTERS"
         ],
-        "description": "The rule of a template it breaks."
+        "description": "The rule it breaks."
       }
     },
     "additionalProperties": false
@@ -11596,30 +11360,26 @@
     "properties": {
       "object": {
         "type": "string",
-        "const": "list"
+        "const": "list",
+        "description": "Discriminator for a resource list response."
       },
       "data": {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/AmateTemplateSummary"
-        }
+        },
+        "maxItems": 2000,
+        "description": "The templates, by name."
       },
       "pageInfo": {
-        "$ref": "#/components/schemas/AmatePageInfo"
+        "$ref": "#/components/schemas/AmatePageInfo",
+        "description": "The cursors on each side, when a page was requested."
       }
     },
     "additionalProperties": false
   },
   "AmateTemplateNotFoundProblem": {
     "description": "The organization has no template with this id.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/template-not-found",
-        "status": 404,
-        "title": "The organization has no template with this id.",
-        "code": "TEMPLATE_NOT_FOUND"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -11642,14 +11402,6 @@
   },
   "AmateTemplateRetiredProblem": {
     "description": "The template is retired: make it active before starting a consultation with it.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/template-retired",
-        "status": 409,
-        "title": "The template is retired: make it active before starting a consultation with it.",
-        "code": "TEMPLATE_RETIRED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -11724,7 +11476,8 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 300,
-            "pattern": "^\\S(.*\\S)?$"
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "What it is for."
           },
           {
             "type": "null"
@@ -11744,7 +11497,8 @@
         "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
       },
       "status": {
-        "$ref": "#/components/schemas/AmateTemplateStatus"
+        "$ref": "#/components/schemas/AmateTemplateStatus",
+        "description": "Whether it is offered."
       },
       "language": {
         "type": "string",
@@ -11831,14 +11585,6 @@
   },
   "AmateTemplateVersionNotFoundProblem": {
     "description": "The template’s history has no version with this number.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/template-version-not-found",
-        "status": 404,
-        "title": "The template’s history has no version with this number.",
-        "code": "TEMPLATE_VERSION_NOT_FOUND"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -11872,6 +11618,7 @@
         "items": {
           "$ref": "#/components/schemas/AmateTemplateVersionSummary"
         },
+        "maxItems": 100,
         "description": "Items admitted by this resource contract within the verified organization."
       },
       "object": {
@@ -11916,7 +11663,8 @@
         "description": "Who saved it."
       },
       "changes": {
-        "$ref": "#/components/schemas/AmateTemplateVersionChanges"
+        "$ref": "#/components/schemas/AmateTemplateVersionChanges",
+        "description": "What the change did."
       }
     },
     "additionalProperties": false
@@ -11939,13 +11687,16 @@
     "properties": {
       "object": {
         "type": "string",
-        "const": "list"
+        "const": "list",
+        "description": "Discriminator for a resource list response."
       },
       "data": {
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/AmateTerminologySummary"
-        }
+        },
+        "maxItems": 4,
+        "description": "The terminologies Amate supports."
       }
     },
     "additionalProperties": false
@@ -12067,14 +11818,6 @@
   },
   "AmateTranscriptionFailedProblem": {
     "description": "The recording could not be transcribed.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/amate/transcription-failed",
-        "status": 502,
-        "title": "The recording could not be transcribed.",
-        "code": "TRANSCRIPTION_FAILED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -12097,14 +11840,6 @@
   },
   "AmateUnauthorizedProblem": {
     "description": "A valid access token is required.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/unauthorized",
-        "status": 401,
-        "title": "A valid access token is required.",
-        "code": "UNAUTHORIZED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -12149,14 +11884,6 @@
   },
   "AmateUnsupportedMediaTypeProblem": {
     "description": "The request content type is not supported.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/unsupported-media-type",
-        "status": 415,
-        "title": "The request content type is not supported.",
-        "code": "UNSUPPORTED_MEDIA_TYPE"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -12270,7 +11997,8 @@
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The city, or null until someone sets it."
       },
       "insurers": {
         "type": "array",
@@ -12307,7 +12035,8 @@
       "coding": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateItemCoding"
+            "$ref": "#/components/schemas/AmateItemCoding",
+            "description": "What it is, as a FHIR Coding."
           },
           {
             "type": "null"
@@ -12429,7 +12158,8 @@
       "sex": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateSex"
+            "$ref": "#/components/schemas/AmateSex",
+            "description": "Sex, as RIPS registers it."
           },
           {
             "type": "null"
@@ -12443,7 +12173,8 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "pattern": "^\\S(.*\\S)?$"
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "Who pays for their care, as the doctor names it: «Sanitas EPS», «Sura», «Particular»."
           },
           {
             "type": "null"
@@ -12465,7 +12196,8 @@
       "coding": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateItemCoding"
+            "$ref": "#/components/schemas/AmateItemCoding",
+            "description": "What it is, as a FHIR Coding."
           },
           {
             "type": "null"
@@ -12553,7 +12285,8 @@
       "coding": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateItemCoding"
+            "$ref": "#/components/schemas/AmateItemCoding",
+            "description": "What it is, as a FHIR Coding."
           },
           {
             "type": "null"
@@ -12632,7 +12365,10 @@
       "reasonEnded": {
         "anyOf": [
           {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^\\S([\\s\\S]*\\S)?$"
           },
           {
             "type": "null"
@@ -12682,13 +12418,13 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 40,
-            "pattern": "^\\S(.*\\S)?$",
-            "description": "The professional license number (registro médico)."
+            "pattern": "^\\S(.*\\S)?$"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The professional license number (registro médico), or null."
       },
       "specialty": {
         "anyOf": [
@@ -12696,13 +12432,13 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "pattern": "^\\S(.*\\S)?$",
-            "description": "The specialty."
+            "pattern": "^\\S(.*\\S)?$"
           },
           {
             "type": "null"
           }
-        ]
+        ],
+        "description": "The specialty, or null."
       },
       "uppercaseExports": {
         "type": "boolean",
@@ -12763,10 +12499,12 @@
         "type": "array",
         "items": {
           "type": "string",
-          "pattern": "^om_[a-zA-Z0-9]+$"
+          "pattern": "^om_[a-zA-Z0-9]+$",
+          "description": "A membership of the organization."
         },
         "uniqueItems": true,
-        "maxItems": 500
+        "maxItems": 500,
+        "description": "Every membership assigned to the site itself: one left out loses that assignment."
       }
     },
     "additionalProperties": false
@@ -12788,7 +12526,8 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 300,
-            "pattern": "^\\S(.*\\S)?$"
+            "pattern": "^\\S(.*\\S)?$",
+            "description": "What it is for."
           },
           {
             "type": "null"
@@ -12808,7 +12547,8 @@
         "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
       },
       "status": {
-        "$ref": "#/components/schemas/AmateTemplateStatus"
+        "$ref": "#/components/schemas/AmateTemplateStatus",
+        "description": "Whether it is offered."
       },
       "language": {
         "type": "string",
@@ -12843,14 +12583,6 @@
   },
   "AmateUpstreamTimeoutProblem": {
     "description": "The upstream service did not respond before its deadline.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/upstream-timeout",
-        "status": 504,
-        "title": "The upstream service did not respond before its deadline.",
-        "code": "UPSTREAM_TIMEOUT"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -12873,14 +12605,6 @@
   },
   "AmateUpstreamUnavailableProblem": {
     "description": "The upstream service could not complete the request.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/upstream-unavailable",
-        "status": 503,
-        "title": "The upstream service could not complete the request.",
-        "code": "UPSTREAM_UNAVAILABLE"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -12900,6 +12624,18 @@
         }
       }
     ]
+  },
+  "AmateValidateConsultationBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "The `updatedAt` of the consultation as the professional read it: one that changed since is refused with `NOTE_CHANGED`, so nobody answers for what they did not read. Absent: the note is validated as it stands."
+      }
+    },
+    "additionalProperties": false
   },
   "ManglarActionInvalidProblem": {
     "description": "An action that waits on something needs the day it is looked at again, not before today; any other action takes no such day.",
