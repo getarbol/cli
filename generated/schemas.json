@@ -184,7 +184,7 @@
         "description": "Service identifier within the authenticated organization."
       },
       "channel": {
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "type": "string",
         "enum": [
           "voice",
@@ -198,6 +198,12 @@
         "maxLength": 128,
         "minLength": 1,
         "pattern": "^[\\w-]+$"
+      },
+      "patientToken": {
+        "type": "string",
+        "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+        "maxLength": 1200,
+        "minLength": 20
       }
     },
     "additionalProperties": false
@@ -223,6 +229,176 @@
         }
       }
     ]
+  },
+  "AgendaAnswerSlotOfferBody": {
+    "type": "object",
+    "required": [
+      "answer"
+    ],
+    "properties": {
+      "channel": {
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "type": "string",
+        "enum": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      },
+      "patientToken": {
+        "type": "string",
+        "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+        "maxLength": 1200,
+        "minLength": 20
+      },
+      "answer": {
+        "description": "accept takes the time; decline lets it go.",
+        "type": "string",
+        "enum": [
+          "accept",
+          "decline"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaAnswerSurveyBody": {
+    "type": "object",
+    "required": [
+      "answers"
+    ],
+    "properties": {
+      "channel": {
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "type": "string",
+        "enum": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      },
+      "patientToken": {
+        "type": "string",
+        "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+        "maxLength": 1200,
+        "minLength": 20
+      },
+      "answers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "questionId",
+            "value"
+          ],
+          "properties": {
+            "questionId": {
+              "type": "string",
+              "description": "Question it answers.",
+              "pattern": "^[a-z0-9_-]{1,40}$"
+            },
+            "value": {
+              "type": "string",
+              "description": "A number from 1 to 5, the id of an option or a text.",
+              "maxLength": 2000
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "What was answered. A text may be left out.",
+        "maxItems": 15
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaAnswerSurveyResult": {
+    "type": "object",
+    "required": [
+      "closingText",
+      "id",
+      "object"
+    ],
+    "properties": {
+      "closingText": {
+        "type": "string",
+        "description": "What to say to the patient, word for word. Add no advice to it."
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^patient_survey_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "description": "A patient survey id: \"patient_survey_\" and 26 characters.",
+        "examples": [
+          "patient_survey_01h455vb4pex5vsknk084sn02q"
+        ]
+      },
+      "object": {
+        "type": "string",
+        "const": "answered_survey",
+        "description": "Discriminator identifying this response."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaAnsweredSlotOffer": {
+    "type": "object",
+    "required": [
+      "appointment",
+      "object"
+    ],
+    "properties": {
+      "appointment": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "endsAt",
+              "id",
+              "startsAt"
+            ],
+            "properties": {
+              "endsAt": {
+                "type": "string",
+                "description": "When it ends."
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "description": "The appointment."
+              },
+              "startsAt": {
+                "type": "string",
+                "description": "When it starts."
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The appointment it became; null when it was declined."
+      },
+      "object": {
+        "type": "string",
+        "const": "answered_slot_offer",
+        "description": "Discriminator of the answer."
+      }
+    },
+    "additionalProperties": false
   },
   "AgendaAppointment": {
     "type": "object",
@@ -306,6 +482,11 @@
         ],
         "default": null,
         "description": "Principal reference of whoever booked it; compare with the session's subject."
+      },
+      "desiredOn": {
+        "type": "string",
+        "format": "date",
+        "description": "Day the patient asked to be seen on, as the desk wrote it; absent when nobody did."
       },
       "endsAt": {
         "type": "string",
@@ -581,10 +762,32 @@
             "type": "null"
           }
         ],
-        "description": "Current booked service name; null when no service projection is available."
+        "description": "Current booked service name; null when no service projection is available, or when the organization keeps it from its patients and one of them asks: call it «cita»."
       }
     },
     "additionalProperties": false
+  },
+  "AgendaAppointmentInCareProblem": {
+    "description": "The appointment is being attended, or was. Whoever attends has to cancel its encounter first.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:appointment-in-care"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "APPOINTMENT_IN_CARE"
+          }
+        }
+      }
+    ]
   },
   "AgendaAppointmentIntake": {
     "type": "object",
@@ -705,6 +908,19 @@
           "normal",
           "urgent"
         ]
+      },
+      "videoCallUrl": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "HTTPS link of the video call the clinic uses, when the patient is attended at a distance; absent or null otherwise. Messaging apps such as WhatsApp are refused."
       }
     },
     "additionalProperties": false
@@ -819,9 +1035,71 @@
           "normal",
           "urgent"
         ]
+      },
+      "videoCallUrl": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 500
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "HTTPS link of the video call the clinic uses, when the patient is attended at a distance; absent or null otherwise. Messaging apps such as WhatsApp are refused."
       }
     },
     "additionalProperties": false
+  },
+  "AgendaAppointmentList": {
+    "type": "object",
+    "required": [
+      "object",
+      "data",
+      "hasMore"
+    ],
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Always \"list\"."
+      },
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AgendaAppointment"
+        },
+        "description": "The items of this page, in the list’s order."
+      },
+      "hasMore": {
+        "type": "boolean",
+        "description": "Whether more items lie beyond this page."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaAppointmentNotConfirmableProblem": {
+    "description": "Only an open future appointment can be confirmed.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:appointment-not-confirmable"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "APPOINTMENT_NOT_CONFIRMABLE"
+          }
+        }
+      }
+    ]
   },
   "AgendaAppointmentNotMovableProblem": {
     "description": "A closed appointment cannot be moved.",
@@ -1055,7 +1333,7 @@
         "description": "Desk-authored appointment title; null permits the service name to supply the display title."
       },
       "channel": {
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "type": "string",
         "enum": [
           "voice",
@@ -1069,6 +1347,12 @@
         "maxLength": 128,
         "minLength": 1,
         "pattern": "^[\\w-]+$"
+      },
+      "patientToken": {
+        "type": "string",
+        "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+        "maxLength": 1200,
+        "minLength": 20
       }
     },
     "additionalProperties": false
@@ -1446,6 +1730,11 @@
         "default": null,
         "description": "Principal reference of whoever booked it; compare with the session's subject."
       },
+      "desiredOn": {
+        "type": "string",
+        "format": "date",
+        "description": "Day the patient asked to be seen on, as the desk wrote it; absent when nobody did."
+      },
       "endsAt": {
         "type": "string",
         "format": "date-time",
@@ -1663,7 +1952,7 @@
         "description": "Cancellation reason explicitly provided by the person; recorded in appointment history."
       },
       "channel": {
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "type": "string",
         "enum": [
           "voice",
@@ -1677,6 +1966,299 @@
         "maxLength": 128,
         "minLength": 1,
         "pattern": "^[\\w-]+$"
+      },
+      "patientToken": {
+        "type": "string",
+        "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+        "maxLength": 1200,
+        "minLength": 20
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaChangedPatient": {
+    "type": "object",
+    "required": [
+      "addressLine",
+      "archivedAt",
+      "birthDate",
+      "city",
+      "createdAt",
+      "documentNumber",
+      "documentType",
+      "email",
+      "entity",
+      "externalIds",
+      "fields",
+      "gender",
+      "id",
+      "name",
+      "object",
+      "phone",
+      "updatedAt",
+      "version"
+    ],
+    "properties": {
+      "addressLine": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Street address; null when unknown."
+      },
+      "archivedAt": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "ISO instant when the clinic archived the record; null while it is in use."
+      },
+      "birthDate": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Date of birth as YYYY-MM-DD; null when unknown."
+      },
+      "city": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Municipality as the clinic wrote it; null when unknown."
+      },
+      "createdAt": {
+        "type": "string",
+        "description": "ISO instant when the record was created."
+      },
+      "documentNumber": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Document number; null when none is recorded."
+      },
+      "documentType": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Its type code."
+      },
+      "email": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Email address; null when unknown."
+      },
+      "entity": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Payer or insurer as the clinic wrote it; null when unknown."
+      },
+      "externalIds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "externalId",
+            "source"
+          ],
+          "properties": {
+            "externalId": {
+              "type": "string",
+              "description": "What it calls the patient."
+            },
+            "source": {
+              "type": "string",
+              "description": "The other system, by a short name that never changes, such as \"his\" or \"clinic-website\".",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,59}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "What other systems call the patient."
+      },
+      "fields": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        "description": "Answers to the clinic's own fields, by their key."
+      },
+      "gender": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "male",
+              "female",
+              "other",
+              "unknown"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "FHIR administrative gender; null when unknown."
+      },
+      "id": {
+        "type": "string",
+        "description": "Identifier of the patient in Caoba."
+      },
+      "name": {
+        "type": "string",
+        "description": "Full name."
+      },
+      "object": {
+        "type": "string",
+        "const": "scheduling.patient",
+        "description": "Discriminator identifying a patient."
+      },
+      "phone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Contact phone; null when unknown."
+      },
+      "updatedAt": {
+        "type": "string",
+        "description": "ISO instant of the latest change."
+      },
+      "version": {
+        "type": "number",
+        "description": "It grows with each change."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaChangedPatientList": {
+    "type": "object",
+    "required": [
+      "object",
+      "data",
+      "hasMore"
+    ],
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Always \"list\"."
+      },
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AgendaChangedPatient"
+        },
+        "description": "The items of this page, in the list’s order."
+      },
+      "hasMore": {
+        "type": "boolean",
+        "description": "Whether more items lie beyond this page."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaCodeCatalogUnavailableProblem": {
+    "description": "This catalog of codes has not been read yet. Retry later.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:code-catalog-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "CODE_CATALOG_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
+  "AgendaConfirmAgentAppointmentBody": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "channel": {
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "type": "string",
+        "enum": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      },
+      "patientToken": {
+        "type": "string",
+        "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+        "maxLength": 1200,
+        "minLength": 20
       }
     },
     "additionalProperties": false
@@ -1703,6 +2285,11 @@
           }
         ],
         "description": "External contact reference associated with this booking; null when it has no external contact."
+      },
+      "desiredOn": {
+        "type": "string",
+        "format": "date",
+        "description": "Day the patient asked to be seen on (YYYY-MM-DD), which may not be the one they got. Today means as soon as possible."
       },
       "holdId": {
         "type": "string",
@@ -1938,6 +2525,54 @@
         "type": "string",
         "description": "Stable svc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
         "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaCreatePatientUploadLinkBody": {
+    "type": "object",
+    "properties": {
+      "channel": {
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "type": "string",
+        "enum": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      },
+      "patientToken": {
+        "type": "string",
+        "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+        "maxLength": 1200,
+        "minLength": 20
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaCreatePatientUploadLinkResult": {
+    "type": "object",
+    "required": [
+      "expiresAt",
+      "url"
+    ],
+    "properties": {
+      "expiresAt": {
+        "type": "string",
+        "description": "When the link stops working.",
+        "format": "date-time"
+      },
+      "url": {
+        "type": "string",
+        "description": "Send it to this patient as it is, and to nobody else.",
+        "format": "uri"
       }
     },
     "additionalProperties": false
@@ -2237,6 +2872,19 @@
       "name"
     ],
     "properties": {
+      "cupsCode": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Code of the service in CUPS, the procedures of Colombia; null when it has none. Its name and version come from the catalog."
+      },
       "defaultDurationMinutes": {
         "type": "integer",
         "minimum": 1,
@@ -2483,6 +3131,47 @@
     },
     "additionalProperties": false
   },
+  "AgendaCupsCodeNotFoundProblem": {
+    "description": "cupsCode is not a CUPS code in force. Correct it, or send null to leave the service without one.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:cups-code-not-found"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "CUPS_CODE_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "AgendaDeleteExternalIdentifierResult": {
+    "type": "object",
+    "required": [
+      "deleted",
+      "id"
+    ],
+    "properties": {
+      "deleted": {
+        "type": "boolean",
+        "const": true,
+        "description": "True once the other system no longer names the record."
+      },
+      "id": {
+        "type": "string",
+        "description": "Identifier of the saved name, not what the other system calls the record."
+      }
+    },
+    "additionalProperties": false
+  },
   "AgendaDurationChangeOffProblem": {
     "description": "This service does not allow changing appointment duration.",
     "allOf": [
@@ -2500,6 +3189,171 @@
           },
           "code": {
             "const": "DURATION_CHANGE_OFF"
+          }
+        }
+      }
+    ]
+  },
+  "AgendaExternalIdTakenProblem": {
+    "description": "That system already uses this identifier for another record.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:external-id-taken"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "EXTERNAL_ID_TAKEN"
+          }
+        }
+      }
+    ]
+  },
+  "AgendaExternalIdentifier": {
+    "type": "object",
+    "required": [
+      "id",
+      "object",
+      "appointmentId",
+      "createdAt",
+      "externalId",
+      "patientId",
+      "source"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^external_identifier_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "description": "A external identifier id: \"external_identifier_\" and 26 characters.",
+        "examples": [
+          "external_identifier_01h455vb4pex5vsknk084sn02q"
+        ]
+      },
+      "object": {
+        "type": "string",
+        "const": "external_identifier",
+        "description": "Always \"external_identifier\"."
+      },
+      "appointmentId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The appointment it names; null when it names a patient."
+      },
+      "createdAt": {
+        "type": "string",
+        "description": "ISO instant when it was saved."
+      },
+      "externalId": {
+        "type": "string",
+        "description": "What the other system calls the record, exactly as it writes it."
+      },
+      "patientId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The patient it names; null when it names an appointment."
+      },
+      "source": {
+        "type": "string",
+        "description": "The other system, by a short name that never changes, such as \"his\" or \"clinic-website\".",
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,59}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaExternalIdentifierList": {
+    "type": "object",
+    "required": [
+      "object",
+      "data",
+      "hasMore"
+    ],
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Always \"list\"."
+      },
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AgendaExternalIdentifier"
+        },
+        "description": "The items of this page, in the list’s order."
+      },
+      "hasMore": {
+        "type": "boolean",
+        "description": "Whether more items lie beyond this page."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaFeatureNotEnabledProblem": {
+    "description": "The organization does not have this feature enabled.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:nube:feature-not-enabled"
+          },
+          "status": {
+            "const": 403
+          },
+          "code": {
+            "const": "FEATURE_NOT_ENABLED"
+          },
+          "features": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "The required features the organization has not enabled. An administrator of the organization enables them."
+          }
+        }
+      }
+    ]
+  },
+  "AgendaFileContentMismatchProblem": {
+    "description": "The uploaded content does not match its declared file type.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:file-content-mismatch"
+          },
+          "status": {
+            "const": 415
+          },
+          "code": {
+            "const": "FILE_CONTENT_MISMATCH"
           }
         }
       }
@@ -2637,10 +3491,85 @@
       "customFields": {
         "type": "array",
         "items": {
-          "not": {}
+          "type": "object",
+          "required": [
+            "archived",
+            "id",
+            "key",
+            "kind",
+            "label",
+            "object",
+            "options",
+            "position",
+            "subject",
+            "version"
+          ],
+          "properties": {
+            "archived": {
+              "type": "boolean",
+              "description": "No longer asked. What was answered stays."
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^custom_field_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+              "description": "A custom field id: \"custom_field_\" and 26 characters.",
+              "examples": [
+                "custom_field_01h455vb4pex5vsknk084sn02q"
+              ]
+            },
+            "key": {
+              "type": "string",
+              "description": "What each answer carries in `fields`. It never changes."
+            },
+            "kind": {
+              "description": "What an answer is: a text, a number, yes or no, a day as YYYY-MM-DD, or one of its options.",
+              "type": "string",
+              "enum": [
+                "text",
+                "number",
+                "boolean",
+                "date",
+                "option"
+              ]
+            },
+            "label": {
+              "type": "string",
+              "description": "What the team reads. Another label keeps the answers there are."
+            },
+            "object": {
+              "type": "string",
+              "const": "custom_field",
+              "description": "Always \"custom_field\"."
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "What may be answered, in order. Only a field of options has them. An answer that is no longer there stays.",
+              "maxItems": 50
+            },
+            "position": {
+              "type": "integer",
+              "description": "Its place among the others, from the lowest."
+            },
+            "subject": {
+              "description": "Whose the answer is: the patient keeps theirs, and each appointment has its own.",
+              "type": "string",
+              "enum": [
+                "patient",
+                "appointment"
+              ]
+            },
+            "version": {
+              "type": "integer",
+              "description": "Send it as expectedVersion to change it."
+            }
+          },
+          "additionalProperties": false
         },
-        "maxItems": 0,
-        "description": "Organization-defined intake fields. Always empty: every clinic books with the same form."
+        "description": "What the clinic asks of its own, in order, with what it no longer asks. Empty when it asks nothing.",
+        "maxItems": 60
       },
       "documentTypes": {
         "type": "array",
@@ -2968,6 +3897,177 @@
     },
     "additionalProperties": false
   },
+  "AgendaGetPatientPortalResult": {
+    "type": "object",
+    "required": [
+      "acceptsFiles",
+      "acceptsRegistration",
+      "acceptsWaitlist",
+      "sendsMessages",
+      "asksSurveys",
+      "brandColor",
+      "contactPhone",
+      "countryCode",
+      "embedSites",
+      "logoUrl",
+      "name",
+      "offersFreedSlots",
+      "object",
+      "privacyNotice",
+      "privacyNoticeVersion",
+      "slug",
+      "timeZone",
+      "unnamedServiceIds",
+      "url",
+      "version"
+    ],
+    "properties": {
+      "acceptsFiles": {
+        "type": "boolean",
+        "description": "Whether a patient can send the file of their authorization."
+      },
+      "acceptsRegistration": {
+        "type": "boolean",
+        "description": "Whether somebody new can register by themselves: only with a published privacy notice."
+      },
+      "acceptsWaitlist": {
+        "type": "boolean",
+        "description": "Whether a patient can ask to be told when a time is freed."
+      },
+      "sendsMessages": {
+        "type": "boolean",
+        "description": "Whether the organization tells its patients of their appointments, so they can say by which channel."
+      },
+      "asksSurveys": {
+        "type": "boolean",
+        "description": "Whether the organization asks its patients how it went."
+      },
+      "brandColor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Color of the organization as #rrggbb; null while it uses that of Caoba."
+      },
+      "contactPhone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Phone of the team, for what cannot be done here; null when unset."
+      },
+      "countryCode": {
+        "type": "string",
+        "description": "Country of the organization, as an ISO 3166-1 alpha-2 code. It says which documents a patient may have."
+      },
+      "embedSites": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 253,
+          "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$"
+        },
+        "description": "Sites of the organization that may show its page inside theirs, by name and without www: clinica.com. No other site can.",
+        "maxItems": 5
+      },
+      "logoUrl": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Address of its logo, which anybody can read; null while it has none."
+      },
+      "name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Name of the organization, as Nido keeps it."
+      },
+      "offersFreedSlots": {
+        "type": "boolean",
+        "description": "Whether a freed time can be offered to a patient of the waiting list."
+      },
+      "object": {
+        "type": "string",
+        "const": "scheduling.patient_portal",
+        "description": "scheduling.patient_portal identifies this answer."
+      },
+      "privacyNotice": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What a new patient reads and accepts, word for word; null when unset."
+      },
+      "privacyNoticeVersion": {
+        "type": "number",
+        "description": "Version of the notice: send it back in registerPatient."
+      },
+      "slug": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The word of the page; null while the organization has not chosen one."
+      },
+      "timeZone": {
+        "type": "string",
+        "description": "Time zone of the organization, for the days a person names."
+      },
+      "unnamedServiceIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "Stable svc-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+          "pattern": "^svc_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "description": "Services whose name a patient does not read in their appointments, in the page or with an agent, nor in the slip they open: it says «Cita». They still read it when they choose what to book. Empty for whoever is not of the team.",
+        "maxItems": 200,
+        "uniqueItems": true
+      },
+      "url": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Address of the page for patients; null while there is none."
+      },
+      "version": {
+        "type": "number",
+        "description": "Version to send as expectedVersion when it is changed; 0 before the first one."
+      }
+    },
+    "additionalProperties": false
+  },
   "AgendaHoldNotActiveProblem": {
     "description": "The hold is no longer active.",
     "allOf": [
@@ -3148,6 +4248,52 @@
       }
     ]
   },
+  "AgendaInvalidPatientFieldsProblem": {
+    "description": "Correct the indicated patient fields before saving.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:invalid-patient-fields"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "INVALID_PATIENT_FIELDS"
+          },
+          "errors": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "pointer",
+                "detail"
+              ],
+              "properties": {
+                "pointer": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
   "AgendaInvalidSlotTokenProblem": {
     "description": "Request a fresh available slot before booking.",
     "allOf": [
@@ -3207,7 +4353,7 @@
         "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased."
       },
       "channel": {
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "type": "string",
         "enum": [
           "voice",
@@ -3221,6 +4367,12 @@
         "maxLength": 128,
         "minLength": 1,
         "pattern": "^[\\w-]+$"
+      },
+      "patientToken": {
+        "type": "string",
+        "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+        "maxLength": 1200,
+        "minLength": 20
       }
     },
     "additionalProperties": false
@@ -3601,6 +4753,182 @@
         },
         "maxItems": 5000,
         "description": "Candidate patients when an exact document number matches multiple document types; omitted after unique identification."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaListOpenSurveysResult": {
+    "type": "object",
+    "required": [
+      "data",
+      "object"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AgendaOpenSurvey"
+        },
+        "description": "Those the patient can answer now, the oldest first.",
+        "maxItems": 5
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator identifying a list response."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaListOwnAppointmentsResult": {
+    "type": "object",
+    "required": [
+      "data",
+      "object"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "canChange",
+            "endsAt",
+            "guidance",
+            "id",
+            "calendarUrl",
+            "offeringId",
+            "serviceId",
+            "slipUrl",
+            "startsAt",
+            "status",
+            "timeZone"
+          ],
+          "properties": {
+            "canChange": {
+              "type": "boolean",
+              "description": "Whether it can still be confirmed, moved or cancelled here."
+            },
+            "endsAt": {
+              "type": "string",
+              "description": "End, as an ISO instant."
+            },
+            "guidance": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AgendaAppointmentGuidance"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "What to know before coming."
+            },
+            "id": {
+              "type": "string",
+              "description": "Identifier of the appointment, which is also its booking number."
+            },
+            "calendarUrl": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Link that puts it in the calendar of their phone, valid for an hour, without the service nor their name; null once it passed or was cancelled."
+            },
+            "offeringId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Stable off-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+                  "pattern": "^off_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Offering recorded on the appointment; null when the appointment has no linked offering."
+            },
+            "serviceId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Service, to look for another time."
+            },
+            "slipUrl": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Link to its printable slip, valid for an hour; null once it passed or was cancelled, and for who came by the link of the appointment."
+            },
+            "startsAt": {
+              "type": "string",
+              "description": "Start, as an ISO instant."
+            },
+            "status": {
+              "description": "Current appointment lifecycle state; cancelled and completed appointments cannot regain capacity through a status change.",
+              "type": "string",
+              "enum": [
+                "tentative",
+                "scheduled",
+                "confirmed",
+                "checked_in",
+                "completed",
+                "cancelled",
+                "no_show",
+                "unknown"
+              ]
+            },
+            "timeZone": {
+              "type": "string",
+              "description": "Time zone to show it in."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Upcoming first, then the latest past ones.",
+        "maxItems": 5000
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "list identifies a list."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaListOwnSlotOffersResult": {
+    "type": "object",
+    "required": [
+      "data",
+      "object"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AgendaOwnSlotOffer"
+        },
+        "description": "Items admitted by this resource contract within the verified organization.",
+        "maxItems": 5000
+      },
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Discriminator for a complete resource list response."
       }
     },
     "additionalProperties": false
@@ -3999,6 +5327,104 @@
       }
     ]
   },
+  "AgendaOpenSurvey": {
+    "type": "object",
+    "required": [
+      "id",
+      "kind",
+      "object",
+      "occurredAt",
+      "openUntil",
+      "questions"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^patient_survey_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+        "description": "A patient survey id: \"patient_survey_\" and 26 characters.",
+        "examples": [
+          "patient_survey_01h455vb4pex5vsknk084sn02q"
+        ]
+      },
+      "kind": {
+        "description": "How it went, or how they are after a procedure.",
+        "type": "string",
+        "enum": [
+          "satisfaction",
+          "post_procedure"
+        ]
+      },
+      "object": {
+        "type": "string",
+        "const": "open_survey",
+        "description": "Discriminator identifying this response."
+      },
+      "occurredAt": {
+        "type": "string",
+        "description": "ISO instant of the visit it asks about."
+      },
+      "openUntil": {
+        "type": "string",
+        "description": "ISO instant until when it can be answered."
+      },
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "kind",
+            "options",
+            "text"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Identifier to answer it with."
+            },
+            "kind": {
+              "description": "A scale from 1 to 5, one of its options, or a text that may be left out.",
+              "type": "string",
+              "enum": [
+                "scale",
+                "choice",
+                "text"
+              ]
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "What to answer."
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "What the patient reads."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "description": "Those of a choice; empty for the others."
+            },
+            "text": {
+              "type": "string",
+              "description": "What the patient reads, word for word."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "What it asks, in order."
+      }
+    },
+    "additionalProperties": false
+  },
   "AgendaOutcomeUnknownProblem": {
     "description": "The operation may have been applied; check its result before repeating it.",
     "allOf": [
@@ -4020,6 +5446,135 @@
         }
       }
     ]
+  },
+  "AgendaOwnContactPreference": {
+    "type": "object",
+    "required": [
+      "channel",
+      "object"
+    ],
+    "properties": {
+      "channel": {
+        "anyOf": [
+          {
+            "description": "How they asked to be told; none is who asked not to be written to.",
+            "type": "string",
+            "enum": [
+              "whatsapp",
+              "email",
+              "sms",
+              "none"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Null while they have not said: the clinic decides."
+      },
+      "object": {
+        "type": "string",
+        "const": "own_contact_preference",
+        "description": "Discriminator of the preference."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaOwnSlotOffer": {
+    "type": "object",
+    "required": [
+      "expiresAt",
+      "id",
+      "professionals",
+      "replacesAppointmentAt",
+      "site",
+      "startsAt",
+      "timeZone"
+    ],
+    "properties": {
+      "expiresAt": {
+        "type": "string",
+        "description": "Until when it is kept for this person."
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^sof_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "Identifier of the offer."
+      },
+      "professionals": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Who attends."
+      },
+      "replacesAppointmentAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "When the appointment they have now is, which this one takes the place of."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Null when it is a new appointment."
+      },
+      "site": {
+        "anyOf": [
+          {
+            "type": "object",
+            "required": [
+              "address",
+              "city",
+              "name"
+            ],
+            "properties": {
+              "address": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Its address."
+              },
+              "city": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Its city."
+              },
+              "name": {
+                "type": "string",
+                "description": "Its name."
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Where it is; null when the clinic did not say."
+      },
+      "startsAt": {
+        "type": "string",
+        "description": "When it starts."
+      },
+      "timeZone": {
+        "type": "string",
+        "description": "The time zone to say it in."
+      }
+    },
+    "additionalProperties": false
   },
   "AgendaPageInfo": {
     "type": "object",
@@ -4063,6 +5618,50 @@
     },
     "additionalProperties": false
   },
+  "AgendaPatientAccessLockedProblem": {
+    "description": "Too many attempts to identify this patient. Try again later, or let the organization team help them.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:patient-access-locked"
+          },
+          "status": {
+            "const": 429
+          },
+          "code": {
+            "const": "PATIENT_ACCESS_LOCKED"
+          }
+        }
+      }
+    ]
+  },
+  "AgendaPatientDocumentTakenProblem": {
+    "description": "Another patient has that document.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:patient-document-taken"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "PATIENT_DOCUMENT_TAKEN"
+          }
+        }
+      }
+    ]
+  },
   "AgendaPatientIdentity": {
     "type": "object",
     "required": [
@@ -4103,6 +5702,193 @@
     },
     "additionalProperties": false
   },
+  "AgendaPatientNotVerifiedProblem": {
+    "description": "This needs a verified patient. Verify them with verifyPatient, or register them, and pass the patientToken it returns.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:patient-not-verified"
+          },
+          "status": {
+            "const": 403
+          },
+          "code": {
+            "const": "PATIENT_NOT_VERIFIED"
+          }
+        }
+      }
+    ]
+  },
+  "AgendaPatientRegistrationClosedProblem": {
+    "description": "The organization has not published the privacy notice a new patient must accept. Its team registers them.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:patient-registration-closed"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "PATIENT_REGISTRATION_CLOSED"
+          }
+        }
+      }
+    ]
+  },
+  "AgendaPatientSync": {
+    "type": "object",
+    "required": [
+      "data",
+      "object"
+    ],
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "differingFields",
+            "externalId",
+            "fields",
+            "ignoredFields",
+            "patientId",
+            "reason",
+            "status"
+          ],
+          "properties": {
+            "differingFields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "name",
+                  "documentType",
+                  "documentNumber",
+                  "birthDate",
+                  "gender",
+                  "phone",
+                  "email",
+                  "entity",
+                  "city",
+                  "addressLine",
+                  "externalId",
+                  "fields"
+                ]
+              },
+              "description": "What the clinic has and the other system says differently. The clinic keeps its own; read the patient to correct the other system."
+            },
+            "externalId": {
+              "type": "string",
+              "description": "What the other system calls the patient, as it was sent."
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "name",
+                  "documentType",
+                  "documentNumber",
+                  "birthDate",
+                  "gender",
+                  "phone",
+                  "email",
+                  "entity",
+                  "city",
+                  "addressLine",
+                  "externalId",
+                  "fields"
+                ]
+              },
+              "description": "What an update adds, only where the clinic had nothing; or what makes a patient invalid."
+            },
+            "ignoredFields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "name",
+                  "documentType",
+                  "documentNumber",
+                  "birthDate",
+                  "gender",
+                  "phone",
+                  "email",
+                  "entity",
+                  "city",
+                  "addressLine",
+                  "externalId",
+                  "fields"
+                ]
+              },
+              "description": "What is left out because its value is not valid, such as a phone with letters."
+            },
+            "patientId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The patient in Caoba; null when it was not saved."
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "archived_patient",
+                    "birth_date_differs",
+                    "document_differs",
+                    "document_of_another",
+                    "name_differs",
+                    "same_document_number",
+                    "same_name"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Why a person has to look; null in the rest."
+            },
+            "status": {
+              "description": "What was done. needs_review and invalid are not saved, and the others of the call are.",
+              "type": "string",
+              "enum": [
+                "created",
+                "updated",
+                "unchanged",
+                "needs_review",
+                "invalid"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Each patient, in the order they were sent."
+      },
+      "object": {
+        "type": "string",
+        "const": "patient_sync",
+        "description": "Discriminator identifying what a sync did."
+      }
+    },
+    "additionalProperties": false
+  },
   "AgendaPayerStaffOnlyProblem": {
     "description": "This payer requires booking by the organization team. Add the patient to the waitlist for review.",
     "allOf": [
@@ -4120,6 +5906,50 @@
           },
           "code": {
             "const": "PAYER_STAFF_ONLY"
+          }
+        }
+      }
+    ]
+  },
+  "AgendaPortalNotReadyProblem": {
+    "description": "The organization has not chosen the address of its page for patients.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:portal-not-ready"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "PORTAL_NOT_READY"
+          }
+        }
+      }
+    ]
+  },
+  "AgendaPrivacyNoticeChangedProblem": {
+    "description": "The privacy notice changed. Read the current one to the patient and ask again.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:privacy-notice-changed"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "PRIVACY_NOTICE_CHANGED"
           }
         }
       }
@@ -4213,6 +6043,126 @@
         }
       }
     ]
+  },
+  "AgendaRegisterPatientBody": {
+    "type": "object",
+    "required": [
+      "birthDate",
+      "documentNumber",
+      "documentType",
+      "name",
+      "phone",
+      "privacyNoticeVersion"
+    ],
+    "properties": {
+      "birthDate": {
+        "type": "string",
+        "description": "Date of birth as YYYY-MM-DD, as the person says it. Never infer it.",
+        "format": "date"
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "Document number exactly as the person gives it."
+      },
+      "documentType": {
+        "type": "string",
+        "description": "Document type code, from documentTypes in getAgentBookingRequirements: CC, TI, RC, CE…"
+      },
+      "email": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Email for the notices of their appointments, when they give one."
+      },
+      "entity": {
+        "anyOf": [
+          {
+            "type": "string",
+            "description": "Patient payer or insurer named by the clinic; unrelated to the verified organization identity."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Their EPS or insurer, as they say it."
+      },
+      "name": {
+        "type": "string",
+        "description": "Patient display name with surrounding whitespace removed."
+      },
+      "phone": {
+        "type": "string",
+        "description": "Contact phone, as the person gives it."
+      },
+      "privacyNoticeVersion": {
+        "type": "integer",
+        "description": "The privacyNoticeVersion of the notice the person has just read and accepted. Never send it without their yes.",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      "channel": {
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "type": "string",
+        "enum": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaRegisterPatientResult": {
+    "type": "object",
+    "required": [
+      "expiresAt",
+      "isVerified",
+      "patientToken"
+    ],
+    "properties": {
+      "expiresAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When the token stops working; null when not verified."
+      },
+      "isVerified": {
+        "type": "boolean",
+        "description": "False when these data are not those of a patient of the organization. It does not say which one failed, nor whether the document is registered."
+      },
+      "patientToken": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Pass it as patientToken in each call for this patient. It lasts half an hour and is never shown."
+      }
+    },
+    "additionalProperties": false
   },
   "AgendaReplaceScheduleRulesBody": {
     "type": "object",
@@ -4511,7 +6461,7 @@
         "minLength": 20
       },
       "channel": {
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "type": "string",
         "enum": [
           "voice",
@@ -4525,6 +6475,12 @@
         "maxLength": 128,
         "minLength": 1,
         "pattern": "^[\\w-]+$"
+      },
+      "patientToken": {
+        "type": "string",
+        "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+        "maxLength": 1200,
+        "minLength": 20
       }
     },
     "additionalProperties": false
@@ -4741,6 +6697,67 @@
         }
       }
     ]
+  },
+  "AgendaSaveExternalIdentifierBody": {
+    "type": "object",
+    "required": [
+      "externalId",
+      "source"
+    ],
+    "properties": {
+      "appointmentId": {
+        "type": "string",
+        "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "The appointment it names in Caoba."
+      },
+      "externalId": {
+        "type": "string",
+        "description": "What the other system calls the record, exactly as it writes it."
+      },
+      "patientId": {
+        "type": "string",
+        "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+        "description": "The patient it names in Caoba."
+      },
+      "source": {
+        "type": "string",
+        "description": "The other system, by a short name that never changes, such as \"his\" or \"clinic-website\".",
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,59}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaSaveOwnContactPreferenceBody": {
+    "type": "object",
+    "required": [
+      "channel"
+    ],
+    "properties": {
+      "channel": {
+        "description": "How they asked to be told; none is who asked not to be written to.",
+        "type": "string",
+        "enum": [
+          "whatsapp",
+          "email",
+          "sms",
+          "none"
+        ]
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      },
+      "patientToken": {
+        "type": "string",
+        "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+        "maxLength": 1200,
+        "minLength": 20
+      }
+    },
+    "additionalProperties": false
   },
   "AgendaScheduleChangedProblem": {
     "description": "The selected time no longer matches the current schedule.",
@@ -5230,6 +7247,9 @@
   "AgendaService": {
     "type": "object",
     "required": [
+      "cupsCode",
+      "cupsName",
+      "cupsVersion",
       "defaultDurationMinutes",
       "details",
       "id",
@@ -5241,6 +7261,39 @@
       "version"
     ],
     "properties": {
+      "cupsCode": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Code of the service in CUPS, the procedures of Colombia; null when it has none."
+      },
+      "cupsName": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Name of cupsCode in the catalog when it was confirmed."
+      },
+      "cupsVersion": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Release of the catalog cupsCode was confirmed in: since when Manglar saw it as the latest, in UTC."
+      },
       "defaultDurationMinutes": {
         "type": "integer",
         "minimum": 1,
@@ -5447,6 +7500,28 @@
     },
     "additionalProperties": false
   },
+  "AgendaSlotOfferClosedProblem": {
+    "description": "The offer was already answered, withdrawn or ran out.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:slot-offer-closed"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "SLOT_OFFER_CLOSED"
+          }
+        }
+      }
+    ]
+  },
   "AgendaSlotPage": {
     "type": "object",
     "required": [
@@ -5519,6 +7594,301 @@
       }
     ]
   },
+  "AgendaSurveyAnswersInvalidProblem": {
+    "description": "An answer is missing, or is none of those of its question.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:survey-answers-invalid"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "SURVEY_ANSWERS_INVALID"
+          }
+        }
+      }
+    ]
+  },
+  "AgendaSurveyClosedProblem": {
+    "description": "It was already answered, or can no longer be.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:survey-closed"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "SURVEY_CLOSED"
+          }
+        }
+      }
+    ]
+  },
+  "AgendaSurveyVersionMismatchProblem": {
+    "description": "The survey changed after it was loaded.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:survey-version-mismatch"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "SURVEY_VERSION_MISMATCH"
+          }
+        }
+      }
+    ]
+  },
+  "AgendaSyncPatientsBody": {
+    "type": "object",
+    "required": [
+      "patients",
+      "source"
+    ],
+    "properties": {
+      "patients": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "externalId"
+          ],
+          "properties": {
+            "addressLine": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Street address."
+            },
+            "birthDate": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Date of birth as YYYY-MM-DD."
+            },
+            "city": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Municipality."
+            },
+            "documentNumber": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Document number as typed."
+            },
+            "documentType": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Document type code; a number without one uses the configured first type."
+            },
+            "email": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Email address."
+            },
+            "entity": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Payer or insurer."
+            },
+            "fields": {
+              "type": "object",
+              "patternProperties": {
+                "^.*$": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                }
+              },
+              "description": "Answers to the clinic's own fields, by their key. One in words is read as its field asks.",
+              "maxProperties": 60
+            },
+            "gender": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "male, female, other or unknown."
+            },
+            "name": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Full name."
+            },
+            "phone": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Contact phone."
+            },
+            "externalId": {
+              "type": "string",
+              "description": "What the other system calls the patient."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Patients of the other system, each with what it knows of them.",
+        "maxItems": 100,
+        "minItems": 1
+      },
+      "source": {
+        "type": "string",
+        "description": "The other system, by a short name that never changes, such as \"his\" or \"clinic-website\".",
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,59}$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaTooManyAppointmentsProblem": {
+    "description": "This patient already has as many upcoming appointments as they may book by themselves. The organization team books the next one.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:too-many-appointments"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "TOO_MANY_APPOINTMENTS"
+          }
+        }
+      }
+    ]
+  },
+  "AgendaTooManyFilesProblem": {
+    "description": "This patient already sent as many files as they may in a day.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:too-many-files"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "TOO_MANY_FILES"
+          }
+        }
+      }
+    ]
+  },
   "AgendaUnauthorizedProblem": {
     "description": "A valid access token is required.",
     "allOf": [
@@ -5536,6 +7906,28 @@
           },
           "code": {
             "const": "UNAUTHORIZED"
+          }
+        }
+      }
+    ]
+  },
+  "AgendaUnsupportedFileTypeProblem": {
+    "description": "Select a supported attachment file type.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AgendaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:caoba:unsupported-file-type"
+          },
+          "status": {
+            "const": 415
+          },
+          "code": {
+            "const": "UNSUPPORTED_FILE_TYPE"
           }
         }
       }
@@ -6017,6 +8409,19 @@
       "expectedVersion"
     ],
     "properties": {
+      "cupsCode": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Code of the service in CUPS, the procedures of Colombia; null when it has none. Its name and version come from the catalog."
+      },
       "defaultDurationMinutes": {
         "type": "integer",
         "minimum": 1,
@@ -6186,6 +8591,25 @@
     },
     "additionalProperties": false
   },
+  "AgendaUploadPatientAuthorizationResult": {
+    "type": "object",
+    "required": [
+      "id",
+      "object"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Identifier of the file that was kept."
+      },
+      "object": {
+        "type": "string",
+        "const": "scheduling.received_file",
+        "description": "scheduling.received_file identifies this answer."
+      }
+    },
+    "additionalProperties": false
+  },
   "AgendaUpstreamTimeoutProblem": {
     "description": "The upstream service did not respond before its deadline.",
     "allOf": [
@@ -6229,6 +8653,84 @@
         }
       }
     ]
+  },
+  "AgendaVerifyPatientBody": {
+    "type": "object",
+    "required": [
+      "birthDate",
+      "documentNumber",
+      "documentType"
+    ],
+    "properties": {
+      "birthDate": {
+        "type": "string",
+        "description": "Date of birth as YYYY-MM-DD, as the person says it. Never infer it.",
+        "format": "date"
+      },
+      "documentNumber": {
+        "type": "string",
+        "description": "Document number exactly as the person gives it."
+      },
+      "documentType": {
+        "type": "string",
+        "description": "Document type code, from documentTypes in getAgentBookingRequirements: CC, TI, RC, CE…"
+      },
+      "channel": {
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "type": "string",
+        "enum": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      "connectionId": {
+        "type": "string",
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[\\w-]+$"
+      }
+    },
+    "additionalProperties": false
+  },
+  "AgendaVerifyPatientResult": {
+    "type": "object",
+    "required": [
+      "expiresAt",
+      "isVerified",
+      "patientToken"
+    ],
+    "properties": {
+      "expiresAt": {
+        "anyOf": [
+          {
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "When the token stops working; null when not verified."
+      },
+      "isVerified": {
+        "type": "boolean",
+        "description": "False when these data are not those of a patient of the organization. It does not say which one failed, nor whether the document is registered."
+      },
+      "patientToken": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Pass it as patientToken in each call for this patient. It lasts half an hour and is never shown."
+      }
+    },
+    "additionalProperties": false
   },
   "AgendaWaitlistEntry": {
     "type": "object",

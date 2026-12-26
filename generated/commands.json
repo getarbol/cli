@@ -49,12 +49,7 @@
         "kind": "string",
         "required": false,
         "description": "The appointment it relates to: a priority to bring forward.",
-        "nullable": true,
-        "from": [
-          "agenda",
-          "appointments",
-          "list"
-        ]
+        "nullable": true
       },
       {
         "name": "conversationUrl",
@@ -197,7 +192,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "choices": [
           "voice",
           "whatsapp",
@@ -211,6 +206,14 @@
         "kind": "string",
         "required": false,
         "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
       }
     ],
     "needs": [
@@ -409,7 +412,7 @@
           "description": "Service identifier within the authenticated organization."
         },
         "channel": {
-          "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
           "type": "string",
           "enum": [
             "voice",
@@ -423,6 +426,12 @@
           "maxLength": 128,
           "minLength": 1,
           "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
         }
       },
       "additionalProperties": false,
@@ -434,6 +443,295 @@
     },
     "resultSchema": {
       "$ref": "#/components/schemas/AgendaWaitlistEntry"
+    }
+  },
+  "agenda patient-access slot-offers answer": {
+    "operation": "agenda.answerSlotOffer",
+    "title": "Answer a freed time",
+    "description": "Take the freed time offered to this patient, which books it, or decline it, which leaves them on the waiting list. Accept only when they said yes to that day and hour. Accepting again answers the same appointment. SLOT_OFFER_CLOSED means it ran out or was taken back: say so, and never that it was booked.",
+    "method": "POST",
+    "path": "/v1/agenda/patient-access/slot-offers/{slotOfferId}/answer",
+    "pathFields": [
+      {
+        "name": "slotOfferId",
+        "label": "slot-offer",
+        "description": "Identifier of the offer.",
+        "from": [
+          "agenda",
+          "patient-access",
+          "slot-offers",
+          "list"
+        ]
+      }
+    ],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": false,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:appointments:book"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
+      },
+      {
+        "name": "answer",
+        "at": "/answer",
+        "flag": "answer",
+        "kind": "string",
+        "required": true,
+        "description": "accept takes the time; decline lets it go.",
+        "choices": [
+          "accept",
+          "decline"
+        ]
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "answer"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+          "type": "string",
+          "enum": [
+            "voice",
+            "whatsapp",
+            "web"
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
+        },
+        "answer": {
+          "description": "accept takes the time; decline lets it go.",
+          "type": "string",
+          "enum": [
+            "accept",
+            "decline"
+          ]
+        },
+        "slotOfferId": {
+          "type": "string",
+          "pattern": "^sof_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "Identifier of the offer."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "answer",
+        "slotOfferId"
+      ]
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaAnsweredSlotOffer"
+    }
+  },
+  "agenda patient-access surveys answers answer": {
+    "operation": "agenda.answerSurvey",
+    "title": "Answer a survey for the patient",
+    "description": "Keeps what the verified patient answered, whole and once. Send only what they said: never choose, infer or soften an answer. Then say closingText word for word. Never say whether an answer is good, bad or a sign of alarm, and give no advice, even if they ask: offer to hand them to the team.",
+    "method": "POST",
+    "path": "/v1/agenda/patient-access/surveys/{patientSurveyId}/answers",
+    "pathFields": [
+      {
+        "name": "patientSurveyId",
+        "label": "patient-survey",
+        "description": "One of the open surveys of the verified patient."
+      }
+    ],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": false,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:patients:own"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
+      },
+      {
+        "name": "answers",
+        "at": "/answers",
+        "flag": "answers",
+        "kind": "json",
+        "shape": "[{questionId, value}]",
+        "required": true,
+        "description": "What was answered. A text may be left out."
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "answers"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+          "type": "string",
+          "enum": [
+            "voice",
+            "whatsapp",
+            "web"
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
+        },
+        "answers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "questionId",
+              "value"
+            ],
+            "properties": {
+              "questionId": {
+                "type": "string",
+                "description": "Question it answers.",
+                "pattern": "^[a-z0-9_-]{1,40}$"
+              },
+              "value": {
+                "type": "string",
+                "description": "A number from 1 to 5, the id of an option or a text.",
+                "maxLength": 2000
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "What was answered. A text may be left out.",
+          "maxItems": 15
+        },
+        "patientSurveyId": {
+          "type": "string",
+          "pattern": "^patient_survey_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+          "examples": [
+            "patient_survey_01h455vb4pex5vsknk084sn02q"
+          ],
+          "description": "One of the open surveys of the verified patient."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "answers",
+        "patientSurveyId"
+      ]
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaAnswerSurveyResult"
     }
   },
   "agenda bookings book": {
@@ -559,6 +857,15 @@
         "default": "normal"
       },
       {
+        "name": "intake.videoCallUrl",
+        "at": "/intake/videoCallUrl",
+        "flag": "intake-video-call-url",
+        "kind": "string",
+        "required": false,
+        "description": "HTTPS link of the video call the clinic uses, when the patient is attended at a distance; absent or null otherwise. Messaging apps such as WhatsApp are refused.",
+        "format": "uri"
+      },
+      {
         "name": "patient.documentNumber",
         "at": "/patient/documentNumber",
         "flag": "patient-document-number",
@@ -614,7 +921,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "choices": [
           "voice",
           "whatsapp",
@@ -628,6 +935,14 @@
         "kind": "string",
         "required": false,
         "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
       }
     ],
     "needs": [
@@ -734,7 +1049,7 @@
           "description": "Desk-authored appointment title; null permits the service name to supply the display title."
         },
         "channel": {
-          "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
           "type": "string",
           "enum": [
             "voice",
@@ -748,6 +1063,12 @@
           "maxLength": 128,
           "minLength": 1,
           "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
         }
       },
       "additionalProperties": false,
@@ -769,12 +1090,7 @@
       {
         "name": "appointmentId",
         "label": "appointment",
-        "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-        "from": [
-          "agenda",
-          "appointments",
-          "list"
-        ]
+        "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization."
       }
     ],
     "query": {},
@@ -825,7 +1141,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "choices": [
           "voice",
           "whatsapp",
@@ -839,6 +1155,14 @@
         "kind": "string",
         "required": false,
         "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
       }
     ],
     "needs": [
@@ -856,7 +1180,7 @@
           "description": "Cancellation reason explicitly provided by the person; recorded in appointment history."
         },
         "channel": {
-          "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
           "type": "string",
           "enum": [
             "voice",
@@ -870,6 +1194,12 @@
           "maxLength": 128,
           "minLength": 1,
           "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
         },
         "appointmentId": {
           "type": "string",
@@ -885,6 +1215,114 @@
     },
     "resultSchema": {
       "$ref": "#/components/schemas/AgendaAppointment"
+    }
+  },
+  "agenda bookings confirm": {
+    "operation": "agenda.confirmAgentAppointment",
+    "title": "Confirm attendance",
+    "description": "Record that the patient says they will attend one appointment, by its id from `arbol agenda bookings lookup`. Confirming again changes nothing. Then remind them of its guidance. The clinic sends the reminders by itself: never promise one, nor send one of your own.",
+    "method": "POST",
+    "path": "/v1/agenda/bookings/{appointmentId}/confirm",
+    "pathFields": [
+      {
+        "name": "appointmentId",
+        "label": "appointment",
+        "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization."
+      }
+    ],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": false,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:appointments:status"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
+      }
+    ],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+          "type": "string",
+          "enum": [
+            "voice",
+            "whatsapp",
+            "web"
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
+        },
+        "appointmentId": {
+          "type": "string",
+          "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+          "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "appointmentId"
+      ]
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaBooking"
     }
   },
   "agenda appointments create": {
@@ -948,6 +1386,15 @@
         "required": false,
         "description": "External contact reference associated with this booking; null when it has no external contact.",
         "nullable": true
+      },
+      {
+        "name": "desiredOn",
+        "at": "/desiredOn",
+        "flag": "desired-on",
+        "kind": "string",
+        "required": false,
+        "description": "Day the patient asked to be seen on (YYYY-MM-DD), which may not be the one they got. Today means as soon as possible.",
+        "format": "date"
       },
       {
         "name": "holdId",
@@ -1038,6 +1485,15 @@
         "default": "normal"
       },
       {
+        "name": "intake.videoCallUrl",
+        "at": "/intake/videoCallUrl",
+        "flag": "intake-video-call-url",
+        "kind": "string",
+        "required": false,
+        "description": "HTTPS link of the video call the clinic uses, when the patient is attended at a distance; absent or null otherwise. Messaging apps such as WhatsApp are refused.",
+        "format": "uri"
+      },
+      {
         "name": "patient.documentNumber",
         "at": "/patient/documentNumber",
         "flag": "patient-document-number",
@@ -1122,6 +1578,11 @@
             }
           ],
           "description": "External contact reference associated with this booking; null when it has no external contact."
+        },
+        "desiredOn": {
+          "type": "string",
+          "format": "date",
+          "description": "Day the patient asked to be seen on (YYYY-MM-DD), which may not be the one they got. Today means as soon as possible."
         },
         "holdId": {
           "type": "string",
@@ -1541,6 +2002,100 @@
     },
     "resultSchema": {
       "$ref": "#/components/schemas/AgendaOffering"
+    }
+  },
+  "agenda patient-access upload-link create": {
+    "operation": "agenda.createPatientUploadLink",
+    "title": "Create patient upload link",
+    "description": "A link, valid for half an hour, where this verified patient sends the PDF or the photo of their authorization. Send it to them as it is, in this same conversation. The team checks the file: receiving it approves nothing.",
+    "method": "POST",
+    "path": "/v1/agenda/patient-access/upload-link",
+    "pathFields": [],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": false,
+    "outcome": "created",
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:patients:own"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
+      }
+    ],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+          "type": "string",
+          "enum": [
+            "voice",
+            "whatsapp",
+            "web"
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
+        }
+      },
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaCreatePatientUploadLinkResult"
     }
   },
   "agenda resources create": {
@@ -2047,6 +2602,15 @@
     },
     "fields": [
       {
+        "name": "cupsCode",
+        "at": "/cupsCode",
+        "flag": "cups-code",
+        "kind": "string",
+        "required": false,
+        "description": "Code of the service in CUPS, the procedures of Colombia; null when it has none. Its name and version come from the catalog.",
+        "nullable": true
+      },
+      {
         "name": "defaultDurationMinutes",
         "at": "/defaultDurationMinutes",
         "flag": "default-duration-minutes",
@@ -2098,6 +2662,19 @@
     "inputSchema": {
       "type": "object",
       "properties": {
+        "cupsCode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Code of the service in CUPS, the procedures of Colombia; null when it has none. Its name and version come from the catalog."
+        },
         "defaultDurationMinutes": {
           "type": "integer",
           "minimum": 1,
@@ -2190,12 +2767,7 @@
         "kind": "string",
         "required": false,
         "description": "The appointment it relates to: a priority to bring forward.",
-        "nullable": true,
-        "from": [
-          "agenda",
-          "appointments",
-          "list"
-        ]
+        "nullable": true
       },
       {
         "name": "conversationUrl",
@@ -2584,6 +3156,84 @@
       "$ref": "#/components/schemas/AgendaWaitlistEntry"
     }
   },
+  "agenda external-identifiers delete": {
+    "operation": "agenda.deleteExternalIdentifier",
+    "title": "Delete external identifier",
+    "description": "Forget what another system calls a record. The patient or the appointment stays as it is.",
+    "method": "DELETE",
+    "path": "/v1/agenda/external-identifiers/{externalIdentifierId}",
+    "pathFields": [
+      {
+        "name": "externalIdentifierId",
+        "label": "external-identifier",
+        "description": "Identifier of the saved name, not what the other system calls the record.",
+        "from": [
+          "agenda",
+          "external-identifiers",
+          "list"
+        ]
+      }
+    ],
+    "query": {},
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "delete",
+    "question": false,
+    "outcome": "deleted",
+    "inspect": {
+      "command": [
+        "agenda",
+        "external-identifiers",
+        "list"
+      ],
+      "pathFields": [],
+      "options": [],
+      "resource": "externalIdentifier",
+      "list": [
+        "agenda",
+        "external-identifiers",
+        "list"
+      ]
+    },
+    "items": null,
+    "after": null,
+    "confirmation": "Forget what another system calls a record. This cannot be undone.",
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:integrations:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "externalIdentifierId": {
+          "type": "string",
+          "pattern": "^external_identifier_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+          "examples": [
+            "external_identifier_01h455vb4pex5vsknk084sn02q"
+          ],
+          "description": "Identifier of the saved name, not what the other system calls the record."
+        }
+      },
+      "required": [
+        "externalIdentifierId"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaDeleteExternalIdentifierResult"
+    }
+  },
   "agenda booking-slots find": {
     "operation": "agenda.findBookableSlots",
     "title": "Find scheduling availability",
@@ -2602,7 +3252,8 @@
       "timezone": "string",
       "to": "string",
       "channel": "string",
-      "connectionId": "string"
+      "connectionId": "string",
+      "patientToken": "string"
     },
     "headers": {},
     "body": null,
@@ -2717,7 +3368,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "choices": [
           "voice",
           "whatsapp",
@@ -2731,6 +3382,14 @@
         "kind": "string",
         "required": false,
         "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
       }
     ],
     "needs": [
@@ -2808,7 +3467,7 @@
           "description": "Exclusive end of the requested instant range."
         },
         "channel": {
-          "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
           "type": "string",
           "enum": [
             "voice",
@@ -2822,6 +3481,12 @@
           "maxLength": 128,
           "minLength": 1,
           "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
         }
       },
       "required": [
@@ -2854,6 +3519,7 @@
       "timezone": "string",
       "channel": "string",
       "connectionId": "string",
+      "patientToken": "string",
       "cursor": "string",
       "direction": "string"
     },
@@ -2970,7 +3636,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "choices": [
           "voice",
           "whatsapp",
@@ -2984,6 +3650,14 @@
         "kind": "string",
         "required": false,
         "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
       },
       {
         "name": "cursor",
@@ -3067,7 +3741,7 @@
           "description": "IANA timezone used to interpret local dates and agenda working hours."
         },
         "channel": {
-          "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
           "type": "string",
           "enum": [
             "voice",
@@ -3081,6 +3755,12 @@
           "maxLength": 128,
           "minLength": 1,
           "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
         },
         "cursor": {
           "type": "string",
@@ -3118,12 +3798,7 @@
       {
         "name": "appointmentId",
         "label": "appointment",
-        "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-        "from": [
-          "agenda",
-          "appointments",
-          "list"
-        ]
+        "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization."
       }
     ],
     "query": {
@@ -3157,7 +3832,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "choices": [
           "voice",
           "whatsapp",
@@ -3185,7 +3860,7 @@
           "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
         },
         "channel": {
-          "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
           "type": "string",
           "enum": [
             "voice",
@@ -3257,7 +3932,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "choices": [
           "voice",
           "whatsapp",
@@ -3284,7 +3959,7 @@
           "description": "Known payer name to narrow the active payer list; an empty match never establishes coverage."
         },
         "channel": {
-          "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
           "type": "string",
           "enum": [
             "voice",
@@ -3316,12 +3991,7 @@
       {
         "name": "appointmentId",
         "label": "appointment",
-        "description": "Organization-owned appointment identifier.",
-        "from": [
-          "agenda",
-          "appointments",
-          "list"
-        ]
+        "description": "Organization-owned appointment identifier."
       }
     ],
     "query": {},
@@ -3829,6 +4499,145 @@
       "$ref": "#/components/schemas/AgendaFirstAvailability"
     }
   },
+  "agenda patient-access contact-preference get": {
+    "operation": "agenda.getOwnContactPreference",
+    "title": "Get how the patient prefers to be told",
+    "description": "By which channel this patient asked to be told of their appointments; null while they have not said.",
+    "method": "GET",
+    "path": "/v1/agenda/patient-access/contact-preference",
+    "pathFields": [],
+    "query": {
+      "channel": "string",
+      "connectionId": "string",
+      "patientToken": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:viewer:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
+      }
+    ],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+          "type": "string",
+          "enum": [
+            "voice",
+            "whatsapp",
+            "web"
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
+        }
+      },
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaOwnContactPreference"
+    }
+  },
+  "agenda patient-access portal get": {
+    "operation": "agenda.getPatientPortal",
+    "title": "Get the page for patients",
+    "description": "What the organization offers its patients: its name and phone, the address of its page, whether somebody new can register, and the privacyNotice they read and accept first, word for word, with its version.",
+    "method": "GET",
+    "path": "/v1/agenda/patient-access/portal",
+    "pathFields": [],
+    "query": {},
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:viewer:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaGetPatientPortalResult"
+    }
+  },
   "agenda booking-locations list": {
     "operation": "agenda.listAgentLocations",
     "title": "List sites",
@@ -3900,7 +4709,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "choices": [
           "voice",
           "whatsapp",
@@ -3943,7 +4752,7 @@
           "default": 25
         },
         "channel": {
-          "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
           "type": "string",
           "enum": [
             "voice",
@@ -4016,7 +4825,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "choices": [
           "voice",
           "whatsapp",
@@ -4030,6 +4839,14 @@
         "kind": "string",
         "required": false,
         "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
       }
     ],
     "needs": [
@@ -4051,7 +4868,7 @@
           "description": "Document-type code from the organization’s configured active types. Input is trimmed and uppercased."
         },
         "channel": {
-          "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
           "type": "string",
           "enum": [
             "voice",
@@ -4065,6 +4882,12 @@
           "maxLength": 128,
           "minLength": 1,
           "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
         }
       },
       "additionalProperties": false,
@@ -4504,6 +5327,338 @@
       "$ref": "#/components/schemas/AgendaAppointmentPage"
     }
   },
+  "agenda appointments changes list": {
+    "operation": "agenda.listChangedAppointments",
+    "title": "List changed appointments",
+    "description": "The appointments that changed since another system last asked, cancelled ones too, each as it is now and the oldest change first. To go on, send the updatedAt and the id of the last one read in --updated-after and --next, also in the next run. A change appears about half a minute after it is made.",
+    "method": "GET",
+    "path": "/v1/agenda/appointments/changes",
+    "pathFields": [],
+    "query": {
+      "limit": "integer",
+      "startingAfter": "string",
+      "updatedAfter": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": "data",
+    "after": "startingAfter",
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:integrations:write",
+        "caoba:viewer:read"
+      ],
+      "scopeMatch": "all"
+    },
+    "fields": [
+      {
+        "name": "limit",
+        "at": "/limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 100; larger reads require another cursor.",
+        "default": 100
+      },
+      {
+        "name": "startingAfter",
+        "at": "/startingAfter",
+        "flag": "next",
+        "kind": "string",
+        "required": false,
+        "description": "The id of the last record you read. Send it with its updatedAt in --updated-after."
+      },
+      {
+        "name": "updatedAfter",
+        "at": "/updatedAfter",
+        "flag": "updated-after",
+        "kind": "string",
+        "required": false,
+        "description": "Only what changed at this instant or later. Without it, everything from the beginning.",
+        "format": "date-time"
+      }
+    ],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "description": "Maximum items returned in one page. Defaults to 100; larger reads require another cursor.",
+          "maximum": 100,
+          "minimum": 1,
+          "default": 100
+        },
+        "startingAfter": {
+          "type": "string",
+          "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "The id of the last record you read. Send it with its updatedAt in updatedAfter."
+        },
+        "updatedAfter": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Only what changed at this instant or later. Without it, everything from the beginning."
+        }
+      },
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaAppointmentList"
+    }
+  },
+  "agenda patients changes list": {
+    "operation": "agenda.listChangedPatients",
+    "title": "List changed patients",
+    "description": "The patients that changed since another system last asked, archived ones too, the oldest change first. To go on, send the updatedAt and the id of the last one read in --updated-after and --next, also in the next run. A change appears about half a minute after it is made.",
+    "method": "GET",
+    "path": "/v1/agenda/patients/changes",
+    "pathFields": [],
+    "query": {
+      "limit": "integer",
+      "startingAfter": "string",
+      "updatedAfter": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": "data",
+    "after": "startingAfter",
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:integrations:write",
+        "caoba:patients:write"
+      ],
+      "scopeMatch": "all"
+    },
+    "fields": [
+      {
+        "name": "limit",
+        "at": "/limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "Maximum items returned in one page. Defaults to 100; larger reads require another cursor.",
+        "default": 100
+      },
+      {
+        "name": "startingAfter",
+        "at": "/startingAfter",
+        "flag": "next",
+        "kind": "string",
+        "required": false,
+        "description": "The id of the last record you read. Send it with its updatedAt in --updated-after."
+      },
+      {
+        "name": "updatedAfter",
+        "at": "/updatedAfter",
+        "flag": "updated-after",
+        "kind": "string",
+        "required": false,
+        "description": "Only what changed at this instant or later. Without it, everything from the beginning.",
+        "format": "date-time"
+      }
+    ],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "description": "Maximum items returned in one page. Defaults to 100; larger reads require another cursor.",
+          "maximum": 100,
+          "minimum": 1,
+          "default": 100
+        },
+        "startingAfter": {
+          "type": "string",
+          "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "The id of the last record you read. Send it with its updatedAt in updatedAfter."
+        },
+        "updatedAfter": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Only what changed at this instant or later. Without it, everything from the beginning."
+        }
+      },
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaChangedPatientList"
+    }
+  },
+  "agenda external-identifiers list": {
+    "operation": "agenda.listExternalIdentifiers",
+    "title": "List external identifiers",
+    "description": "What other systems call the patients and appointments of the clinic, the newest first. Send source and --external to find the record another system knows, or --patient or --appointment to find what others call it.",
+    "method": "GET",
+    "path": "/v1/agenda/external-identifiers",
+    "pathFields": [],
+    "query": {
+      "limit": "integer",
+      "startingAfter": "string",
+      "endingBefore": "string",
+      "appointmentId": "string",
+      "externalId": "string",
+      "patientId": "string",
+      "source": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": "data",
+    "after": "startingAfter",
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:integrations:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "limit",
+        "at": "/limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "How many items to return, from 1 to 100. Defaults to 10.",
+        "default": 10
+      },
+      {
+        "name": "startingAfter",
+        "at": "/startingAfter",
+        "flag": "next",
+        "kind": "string",
+        "required": false,
+        "description": "An item id. The page starts with the item after it: send the last id of a page for the next."
+      },
+      {
+        "name": "endingBefore",
+        "at": "/endingBefore",
+        "flag": "previous",
+        "kind": "string",
+        "required": false,
+        "description": "An item id. The page ends with the item before it: send the first id of a page for the previous."
+      },
+      {
+        "name": "appointmentId",
+        "at": "/appointmentId",
+        "flag": "appointment",
+        "kind": "string",
+        "required": false,
+        "description": "The appointment it names in Caoba."
+      },
+      {
+        "name": "externalId",
+        "at": "/externalId",
+        "flag": "external",
+        "kind": "string",
+        "required": false,
+        "description": "What the other system calls the record, exactly as it writes it."
+      },
+      {
+        "name": "patientId",
+        "at": "/patientId",
+        "flag": "patient",
+        "kind": "string",
+        "required": false,
+        "description": "The patient it names in Caoba."
+      },
+      {
+        "name": "source",
+        "at": "/source",
+        "flag": "source",
+        "kind": "string",
+        "required": false,
+        "description": "The other system, by a short name that never changes, such as \"his\" or \"clinic-website\"."
+      }
+    ],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "How many items to return, from 1 to 100. Defaults to 10.",
+          "default": 10
+        },
+        "startingAfter": {
+          "type": "string",
+          "pattern": "^external_identifier_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+          "examples": [
+            "external_identifier_01h455vb4pex5vsknk084sn02q"
+          ],
+          "description": "An item id. The page starts with the item after it: send the last id of a page for the next."
+        },
+        "endingBefore": {
+          "type": "string",
+          "pattern": "^external_identifier_[0-7][0-9a-hjkmnp-tv-z]{25}$",
+          "examples": [
+            "external_identifier_01h455vb4pex5vsknk084sn02q"
+          ],
+          "description": "An item id. The page ends with the item before it: send the first id of a page for the previous."
+        },
+        "appointmentId": {
+          "type": "string",
+          "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "The appointment it names in Caoba."
+        },
+        "externalId": {
+          "type": "string",
+          "description": "What the other system calls the record, exactly as it writes it."
+        },
+        "patientId": {
+          "type": "string",
+          "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "The patient it names in Caoba."
+        },
+        "source": {
+          "type": "string",
+          "description": "The other system, by a short name that never changes, such as \"his\" or \"clinic-website\".",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,59}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaExternalIdentifierList"
+    }
+  },
   "agenda locations list": {
     "operation": "agenda.listLocations",
     "title": "List locations",
@@ -4736,6 +5891,243 @@
     },
     "resultSchema": {
       "$ref": "#/components/schemas/AgendaOfferingPage"
+    }
+  },
+  "agenda patient-access surveys list": {
+    "operation": "agenda.listOpenSurveys",
+    "title": "List the surveys a patient can answer",
+    "description": "After `arbol agenda patient-access verification verify`, the surveys this patient can answer now, with their questions. Offer them when the patient opens the message that invites them, or once what they came for is done; never insist. Ask each question word for word, one at a time, and answer with `arbol agenda patient-access surveys answers answer`.",
+    "method": "GET",
+    "path": "/v1/agenda/patient-access/surveys",
+    "pathFields": [],
+    "query": {
+      "channel": "string",
+      "connectionId": "string",
+      "patientToken": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": "data",
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:patients:own"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
+      }
+    ],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+          "type": "string",
+          "enum": [
+            "voice",
+            "whatsapp",
+            "web"
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
+        }
+      },
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaListOpenSurveysResult"
+    }
+  },
+  "agenda patient-access appointments list": {
+    "operation": "agenda.listOwnAppointments",
+    "title": "List my appointments",
+    "description": "The appointments of the patient the credential of the page is for, or the one of the link they came by. An agent uses `arbol agenda bookings lookup` instead.",
+    "method": "GET",
+    "path": "/v1/agenda/patient-access/appointments",
+    "pathFields": [],
+    "query": {},
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": "data",
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:patients:own"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaListOwnAppointmentsResult"
+    }
+  },
+  "agenda patient-access slot-offers list": {
+    "operation": "agenda.listOwnSlotOffers",
+    "title": "List freed times offered to the patient",
+    "description": "The freed times this patient was offered from the waiting list and may still answer: when, where, with whom and until when each is kept. replacesAppointmentAt means that taking it moves the appointment they have at that time: say so before they answer.",
+    "method": "GET",
+    "path": "/v1/agenda/patient-access/slot-offers",
+    "pathFields": [],
+    "query": {
+      "channel": "string",
+      "connectionId": "string",
+      "patientToken": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": "data",
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:viewer:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
+      }
+    ],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+          "type": "string",
+          "enum": [
+            "voice",
+            "whatsapp",
+            "web"
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
+        }
+      },
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaListOwnSlotOffersResult"
     }
   },
   "agenda resources list": {
@@ -5277,6 +6669,233 @@
       "$ref": "#/components/schemas/AgendaWaitlistEntryPage"
     }
   },
+  "agenda patient-access registration register": {
+    "operation": "agenda.registerPatient",
+    "title": "Register a new patient",
+    "description": "Register somebody who comes for the first time, with their full name, document, date of birth and contact phone as they give them. First show them the privacyNotice of `arbol agenda patient-access portal get` and ask whether they accept it; call this only after a clear yes, with its --privacy-notice-version. It answers with a patientToken, as `arbol agenda patient-access verification verify` does. PATIENT_DOCUMENT_TAKEN means the document cannot be registered again: hand the person to the team, without saying anything about another record.",
+    "method": "POST",
+    "path": "/v1/agenda/patient-access/registration",
+    "pathFields": [],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": false,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:patients:own"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "birthDate",
+        "at": "/birthDate",
+        "flag": "birth-date",
+        "kind": "string",
+        "required": true,
+        "description": "Date of birth as YYYY-MM-DD, as the person says it. Never infer it.",
+        "format": "date"
+      },
+      {
+        "name": "documentNumber",
+        "at": "/documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Document number exactly as the person gives it."
+      },
+      {
+        "name": "documentType",
+        "at": "/documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Document type code, from documentTypes in `arbol agenda booking-requirements get`: CC, TI, RC, CE…"
+      },
+      {
+        "name": "email",
+        "at": "/email",
+        "flag": "email",
+        "kind": "string",
+        "required": false,
+        "description": "Email for the notices of their appointments, when they give one.",
+        "format": "email",
+        "nullable": true
+      },
+      {
+        "name": "entity",
+        "at": "/entity",
+        "flag": "entity",
+        "kind": "string",
+        "required": false,
+        "description": "Their EPS or insurer, as they say it.",
+        "nullable": true
+      },
+      {
+        "name": "name",
+        "at": "/name",
+        "flag": "name",
+        "kind": "string",
+        "required": true,
+        "description": "Patient display name with surrounding whitespace removed."
+      },
+      {
+        "name": "phone",
+        "at": "/phone",
+        "flag": "phone",
+        "kind": "string",
+        "required": true,
+        "description": "Contact phone, as the person gives it."
+      },
+      {
+        "name": "privacyNoticeVersion",
+        "at": "/privacyNoticeVersion",
+        "flag": "privacy-notice-version",
+        "kind": "integer",
+        "required": true,
+        "description": "The --privacy-notice-version of the notice the person has just read and accepted. Never send it without their yes."
+      },
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "birth-date"
+        },
+        {
+          "flag": "document-number"
+        },
+        {
+          "flag": "document-type"
+        },
+        {
+          "flag": "name"
+        },
+        {
+          "flag": "phone"
+        },
+        {
+          "flag": "privacy-notice-version"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "birthDate": {
+          "type": "string",
+          "description": "Date of birth as YYYY-MM-DD, as the person says it. Never infer it.",
+          "format": "date"
+        },
+        "documentNumber": {
+          "type": "string",
+          "description": "Document number exactly as the person gives it."
+        },
+        "documentType": {
+          "type": "string",
+          "description": "Document type code, from documentTypes in getAgentBookingRequirements: CC, TI, RC, CE…"
+        },
+        "email": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "email",
+              "maxLength": 254
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Email for the notices of their appointments, when they give one."
+        },
+        "entity": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Patient payer or insurer named by the clinic; unrelated to the verified organization identity."
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Their EPS or insurer, as they say it."
+        },
+        "name": {
+          "type": "string",
+          "description": "Patient display name with surrounding whitespace removed."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone, as the person gives it."
+        },
+        "privacyNoticeVersion": {
+          "type": "integer",
+          "description": "The privacyNoticeVersion of the notice the person has just read and accepted. Never send it without their yes.",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "channel": {
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+          "type": "string",
+          "enum": [
+            "voice",
+            "whatsapp",
+            "web"
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[\\w-]+$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "birthDate",
+        "documentNumber",
+        "documentType",
+        "name",
+        "phone",
+        "privacyNoticeVersion"
+      ]
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaRegisterPatientResult"
+    }
+  },
   "agenda resource-schedules replace": {
     "operation": "agenda.replaceScheduleRules",
     "title": "Update resource schedule",
@@ -5487,12 +7106,7 @@
       {
         "name": "appointmentId",
         "label": "appointment",
-        "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
-        "from": [
-          "agenda",
-          "appointments",
-          "list"
-        ]
+        "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization."
       }
     ],
     "query": {},
@@ -5543,7 +7157,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "choices": [
           "voice",
           "whatsapp",
@@ -5557,6 +7171,14 @@
         "kind": "string",
         "required": false,
         "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
       }
     ],
     "needs": [
@@ -5575,7 +7197,7 @@
           "minLength": 20
         },
         "channel": {
-          "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
           "type": "string",
           "enum": [
             "voice",
@@ -5589,6 +7211,12 @@
           "maxLength": 128,
           "minLength": 1,
           "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
         },
         "appointmentId": {
           "type": "string",
@@ -5616,12 +7244,7 @@
       {
         "name": "appointmentId",
         "label": "appointment",
-        "description": "Organization-owned appointment identifier.",
-        "from": [
-          "agenda",
-          "appointments",
-          "list"
-        ]
+        "description": "Organization-owned appointment identifier."
       }
     ],
     "query": {},
@@ -5765,6 +7388,239 @@
     },
     "resultSchema": {
       "$ref": "#/components/schemas/AgendaAppointment"
+    }
+  },
+  "agenda external-identifiers save": {
+    "operation": "agenda.saveExternalIdentifier",
+    "title": "Save external identifier",
+    "description": "Save what another system calls a patient or an appointment of the clinic. Saving the same one again answers the one there is. An identifier that already names another record is refused.",
+    "method": "POST",
+    "path": "/v1/agenda/external-identifiers",
+    "pathFields": [],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": false,
+    "outcome": "saved",
+    "inspect": {
+      "command": [
+        "agenda",
+        "external-identifiers",
+        "list"
+      ],
+      "pathFields": [],
+      "options": [],
+      "resource": "externalIdentifier",
+      "list": [
+        "agenda",
+        "external-identifiers",
+        "list"
+      ]
+    },
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:integrations:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "appointmentId",
+        "at": "/appointmentId",
+        "flag": "appointment",
+        "kind": "string",
+        "required": false,
+        "description": "The appointment it names in Caoba."
+      },
+      {
+        "name": "externalId",
+        "at": "/externalId",
+        "flag": "external",
+        "kind": "string",
+        "required": true,
+        "description": "What the other system calls the record, exactly as it writes it."
+      },
+      {
+        "name": "patientId",
+        "at": "/patientId",
+        "flag": "patient",
+        "kind": "string",
+        "required": false,
+        "description": "The patient it names in Caoba."
+      },
+      {
+        "name": "source",
+        "at": "/source",
+        "flag": "source",
+        "kind": "string",
+        "required": true,
+        "description": "The other system, by a short name that never changes, such as \"his\" or \"clinic-website\"."
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "external"
+        },
+        {
+          "flag": "source"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "appointmentId": {
+          "type": "string",
+          "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "The appointment it names in Caoba."
+        },
+        "externalId": {
+          "type": "string",
+          "description": "What the other system calls the record, exactly as it writes it."
+        },
+        "patientId": {
+          "type": "string",
+          "pattern": "^pat_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "The patient it names in Caoba."
+        },
+        "source": {
+          "type": "string",
+          "description": "The other system, by a short name that never changes, such as \"his\" or \"clinic-website\".",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,59}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "externalId",
+        "source"
+      ]
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaExternalIdentifier"
+    }
+  },
+  "agenda patient-access contact-preference save": {
+    "operation": "agenda.saveOwnContactPreference",
+    "title": "Save how the patient prefers to be told",
+    "description": "Save by which channel this patient asked to be told of their appointments: whatsapp, email, sms, or none when they ask not to be written to. Call it only when they say so themselves; their last word counts.",
+    "method": "POST",
+    "path": "/v1/agenda/patient-access/contact-preference",
+    "pathFields": [],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": false,
+    "outcome": "saved",
+    "inspect": {
+      "command": [
+        "agenda",
+        "patient-access",
+        "contact-preference",
+        "get"
+      ],
+      "pathFields": [],
+      "options": [],
+      "resource": "contactPreference",
+      "list": null
+    },
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:appointments:book"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": true,
+        "description": "How they asked to be told; none is who asked not to be written to.",
+        "choices": [
+          "whatsapp",
+          "email",
+          "sms",
+          "none"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "channel"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "description": "How they asked to be told; none is who asked not to be written to.",
+          "type": "string",
+          "enum": [
+            "whatsapp",
+            "email",
+            "sms",
+            "none"
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "channel"
+      ]
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaOwnContactPreference"
     }
   },
   "agenda appointments search": {
@@ -6241,7 +8097,8 @@
       "serviceId": "string",
       "q": "string",
       "channel": "string",
-      "connectionId": "string"
+      "connectionId": "string",
+      "patientToken": "string"
     },
     "headers": {},
     "body": null,
@@ -6334,7 +8191,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
         "choices": [
           "voice",
           "whatsapp",
@@ -6348,6 +8205,14 @@
         "kind": "string",
         "required": false,
         "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      },
+      {
+        "name": "patientToken",
+        "at": "/patientToken",
+        "flag": "patient-token",
+        "kind": "string",
+        "required": false,
+        "description": "The --patient-token that `arbol agenda patient-access verification verify` or `arbol agenda patient-access registration register` returned for this patient in this conversation. Never ask the person for it nor show it."
       }
     ],
     "needs": [
@@ -6391,7 +8256,7 @@
           "description": "Free-text filter: a service or offering name, or part of one."
         },
         "channel": {
-          "description": "The conversation's channel, set by the platform. It changes nothing in Agenda; omit it.",
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
           "type": "string",
           "enum": [
             "voice",
@@ -6405,12 +8270,265 @@
           "maxLength": 128,
           "minLength": 1,
           "pattern": "^[\\w-]+$"
+        },
+        "patientToken": {
+          "type": "string",
+          "description": "The patientToken that verifyPatient or registerPatient returned for this patient in this conversation. Never ask the person for it nor show it.",
+          "maxLength": 1200,
+          "minLength": 20
         }
       },
       "additionalProperties": false
     },
     "resultSchema": {
       "$ref": "#/components/schemas/AgendaBookableOfferingPage"
+    }
+  },
+  "agenda patients sync": {
+    "operation": "agenda.syncPatients",
+    "title": "Sync patients",
+    "description": "Send the patients of another system, up to 100 at a time, and learn which each one is in Caoba. It joins the one with the same document, or the one that system named before, adds a new one otherwise, and fills only what the clinic lacks. Sending them again changes nothing. A doubt answers needs_review and is not saved: a person of the clinic decides it.",
+    "method": "POST",
+    "path": "/v1/agenda/patients/sync",
+    "pathFields": [],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": false,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:integrations:write",
+        "caoba:patients:write"
+      ],
+      "scopeMatch": "all"
+    },
+    "fields": [
+      {
+        "name": "patients",
+        "at": "/patients",
+        "flag": "patients",
+        "kind": "json",
+        "shape": "[{externalId, addressLine?, birthDate?, city?, documentNumber?, documentType?, email?, entity?, fields?: {…}, gender?, name?, phone?}]",
+        "required": true,
+        "description": "Patients of the other system, each with what it knows of them."
+      },
+      {
+        "name": "source",
+        "at": "/source",
+        "flag": "source",
+        "kind": "string",
+        "required": true,
+        "description": "The other system, by a short name that never changes, such as \"his\" or \"clinic-website\"."
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "patients"
+        },
+        {
+          "flag": "source"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "patients": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "externalId"
+            ],
+            "properties": {
+              "addressLine": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Street address."
+              },
+              "birthDate": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Date of birth as YYYY-MM-DD."
+              },
+              "city": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Municipality."
+              },
+              "documentNumber": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Document number as typed."
+              },
+              "documentType": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Document type code; a number without one uses the configured first type."
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Email address."
+              },
+              "entity": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Payer or insurer."
+              },
+              "fields": {
+                "type": "object",
+                "patternProperties": {
+                  "^.*$": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                },
+                "description": "Answers to the clinic's own fields, by their key. One in words is read as its field asks.",
+                "maxProperties": 60
+              },
+              "gender": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "male, female, other or unknown."
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Full name."
+              },
+              "phone": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Contact phone."
+              },
+              "externalId": {
+                "type": "string",
+                "description": "What the other system calls the patient."
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Patients of the other system, each with what it knows of them.",
+          "maxItems": 100,
+          "minItems": 1
+        },
+        "source": {
+          "type": "string",
+          "description": "The other system, by a short name that never changes, such as \"his\" or \"clinic-website\".",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,59}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "patients",
+        "source"
+      ]
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaPatientSync"
     }
   },
   "agenda appointments change-status": {
@@ -6423,12 +8541,7 @@
       {
         "name": "appointmentId",
         "label": "appointment",
-        "description": "Organization-owned appointment identifier.",
-        "from": [
-          "agenda",
-          "appointments",
-          "list"
-        ]
+        "description": "Organization-owned appointment identifier."
       }
     ],
     "query": {},
@@ -7406,6 +9519,15 @@
     },
     "fields": [
       {
+        "name": "cupsCode",
+        "at": "/cupsCode",
+        "flag": "cups-code",
+        "kind": "string",
+        "required": false,
+        "description": "Code of the service in CUPS, the procedures of Colombia; null when it has none. Its name and version come from the catalog.",
+        "nullable": true
+      },
+      {
         "name": "defaultDurationMinutes",
         "at": "/defaultDurationMinutes",
         "flag": "default-duration-minutes",
@@ -7461,6 +9583,19 @@
     "inputSchema": {
       "type": "object",
       "properties": {
+        "cupsCode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Code of the service in CUPS, the procedures of Colombia; null when it has none. Its name and version come from the catalog."
+        },
         "defaultDurationMinutes": {
           "type": "integer",
           "minimum": 1,
@@ -7567,12 +9702,7 @@
         "kind": "string",
         "required": false,
         "description": "Appointment associated with this waiting-list entry; null clears the association.",
-        "nullable": true,
-        "from": [
-          "agenda",
-          "appointments",
-          "list"
-        ]
+        "nullable": true
       },
       {
         "name": "conversationUrl",
@@ -7823,6 +9953,232 @@
     },
     "resultSchema": {
       "$ref": "#/components/schemas/AgendaWaitlistEntry"
+    }
+  },
+  "agenda patient-access authorizations upload": {
+    "operation": "agenda.uploadPatientAuthorization",
+    "title": "Send an authorization",
+    "description": "Keep the PDF or the photo of an authorization that the patient sends from the page, for the team to check. It approves nothing.",
+    "method": "POST",
+    "path": "/v1/agenda/patient-access/authorizations",
+    "pathFields": [],
+    "query": {
+      "appointmentId": "string",
+      "title": "string"
+    },
+    "headers": {
+      "contentType": "content-type"
+    },
+    "body": "file",
+    "download": false,
+    "effect": "write",
+    "question": false,
+    "outcome": "uploaded",
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:patients:own"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "appointmentId",
+        "at": "/appointmentId",
+        "flag": "appointment",
+        "kind": "string",
+        "required": false,
+        "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization."
+      },
+      {
+        "name": "contentType",
+        "at": "/contentType",
+        "flag": "content-type",
+        "kind": "string",
+        "required": true,
+        "description": "Media type of the file: PDF, JPEG, PNG or WebP."
+      },
+      {
+        "name": "title",
+        "at": "/title",
+        "flag": "title",
+        "kind": "string",
+        "required": false,
+        "description": "Name of the file."
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "content-type"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "appointmentId": {
+          "type": "string",
+          "description": "Stable eng-prefixed Scheduling record identifier; ownership is checked in the authenticated organization.",
+          "pattern": "^eng_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "contentType": {
+          "type": "string",
+          "description": "Media type of the file: PDF, JPEG, PNG or WebP.",
+          "maxLength": 200
+        },
+        "title": {
+          "type": "string",
+          "description": "Name of the file."
+        }
+      },
+      "required": [
+        "contentType"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaUploadPatientAuthorizationResult"
+    }
+  },
+  "agenda patient-access verification verify": {
+    "operation": "agenda.verifyPatient",
+    "title": "Verify who a patient is",
+    "description": "Before booking, listing, moving, confirming or cancelling anything of a patient, ask their document type, document number and date of birth, and verify them here. Never fill one in from memory, a profile name or another conversation. When isVerified is true, pass the patientToken in every call for that patient; it reaches that patient alone and lasts half an hour, so verify again when it stops working. When isVerified is false, say only that the data do not match, never which one failed nor whether the document is registered; let them correct it once or twice, offer to register them if it is their first time, and otherwise hand them to the team. After PATIENT_ACCESS_LOCKED hand them to the team.",
+    "method": "POST",
+    "path": "/v1/agenda/patient-access/verification",
+    "pathFields": [],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": false,
+    "outcome": "verified",
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "caoba:patients:own"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "birthDate",
+        "at": "/birthDate",
+        "flag": "birth-date",
+        "kind": "string",
+        "required": true,
+        "description": "Date of birth as YYYY-MM-DD, as the person says it. Never infer it.",
+        "format": "date"
+      },
+      {
+        "name": "documentNumber",
+        "at": "/documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "Document number exactly as the person gives it."
+      },
+      {
+        "name": "documentType",
+        "at": "/documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "Document type code, from documentTypes in `arbol agenda booking-requirements get`: CC, TI, RC, CE…"
+      },
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it."
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "birth-date"
+        },
+        {
+          "flag": "document-number"
+        },
+        {
+          "flag": "document-type"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "birthDate": {
+          "type": "string",
+          "description": "Date of birth as YYYY-MM-DD, as the person says it. Never infer it.",
+          "format": "date"
+        },
+        "documentNumber": {
+          "type": "string",
+          "description": "Document number exactly as the person gives it."
+        },
+        "documentType": {
+          "type": "string",
+          "description": "Document type code, from documentTypes in getAgentBookingRequirements: CC, TI, RC, CE…"
+        },
+        "channel": {
+          "description": "The conversation's channel, set by the platform. An appointment keeps it as where it was booked; omit it.",
+          "type": "string",
+          "enum": [
+            "voice",
+            "whatsapp",
+            "web"
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The platform's id for the organization's Agenda, set by the platform. An organization has one Agenda, so it selects nothing; omit it.",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[\\w-]+$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "birthDate",
+        "documentNumber",
+        "documentType"
+      ]
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AgendaVerifyPatientResult"
     }
   },
   "amate recordings connect": {
