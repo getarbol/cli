@@ -18092,14 +18092,19 @@
     "operation": "integrations.famisanar.lookupAffiliation",
     "title": "Look up a Famisanar affiliation",
     "description": "Check whether a person is affiliated to EPS Famisanar, and with which status, by identity document.\n\nThe answer comes from the Famisanar portal, through the IPS account that the organization connected in Nido.\n\n- `affiliation_reported`: `active` says whether the affiliation is active, and `affiliationStatus` keeps the portal’s own words.\n- `not_found_or_invalid`: the portal said twice that it has no valid record for that type and number. Confirm both with the person before you say that they are not affiliated.\n- An error leaves the affiliation unknown. It never means that the person is not affiliated.\n\nBy default, an answer from the last seven days returns at once. Send `--max-age-days 0` to ask the portal now, which usually takes about two seconds. Allow 60 seconds, because the service sometimes has to sign in again first, or to answer many other people. An active affiliation does not authorize a health service.",
-    "method": "POST",
+    "method": "GET",
     "path": "/v1/integrations/famisanar/affiliations/lookup",
     "pathFields": [],
-    "query": {},
+    "query": {
+      "documentType": "string",
+      "documentNumber": "string",
+      "maxAgeDays": "integer",
+      "connectionId": "string"
+    },
     "headers": {},
-    "body": "json",
+    "body": null,
     "download": false,
-    "effect": "write",
+    "effect": "read",
     "question": true,
     "outcome": null,
     "inspect": null,
@@ -18223,10 +18228,10 @@
           "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
         }
       },
-      "additionalProperties": false,
       "required": [
         "documentNumber"
-      ]
+      ],
+      "additionalProperties": false
     },
     "resultSchema": {
       "$ref": "#/components/schemas/FamisanarLookupAffiliationResult"
