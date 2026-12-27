@@ -182,9 +182,9 @@ and a script or an agent gets the accounts and the command to go on with.
 
 ### When something fails
 
-A read that fails on the network is tried again. A change never is: one that fails with `network_error` was not
-sent, and one whose answer is lost fails with `unknown_outcome` and the command to go on with, which checks it or
-repeats it without doing it twice.
+A read that fails on the network is tried again, unless the API says not to repeat it, as when nobody knows whether an
+insurer took a login. A change never is: one that fails with `network_error` was not sent, and one whose answer is lost
+fails with `unknown_outcome` and the command to go on with, which checks it or repeats it without doing it twice.
 
 ## Scripts
 

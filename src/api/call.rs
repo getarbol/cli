@@ -29,7 +29,7 @@ use crate::{
 
 /// How the services of the API say that an organization has no account of an insurer or system that works: it never
 /// connected one, or has to connect it again, because the insurer refused it or did not say that it took it.
-const NOT_CONNECTED: [&str; 13] = [
+const NOT_CONNECTED: [&str; 14] = [
     "ACCESS_UNAVAILABLE",
     "CONNECTION_NOT_CONFIGURED",
     "CONNECTION_NOT_FOUND",
@@ -41,6 +41,7 @@ const NOT_CONNECTED: [&str; 13] = [
     "NOT_CONFIGURED",
     "PASSWORD_CHANGE_REQUIRED",
     "PORTAL_CREDENTIALS_REJECTED",
+    "PROVIDER_ACCOUNT_INACTIVE",
     "REAUTHENTICATION_REQUIRED",
     "RECONNECT_REQUIRED",
 ];
@@ -187,19 +188,19 @@ fn code(problem: &Value) -> &Value {
     problem.pointer("/error/code").unwrap_or(&problem["code"])
 }
 
-/// Whether an answer says that an insurer or system does not take the account. It reads the body, and leaves it as
-/// it was.
-fn is_not_connected(response: &mut Response) -> bool {
+/// Whether a failure says not to repeat the request, or that an insurer or system does not take the account. It reads
+/// the body, and leaves it as it was.
+fn is_final(response: &mut Response) -> bool {
     let mut bytes = Vec::new();
     // One that breaks off has no code, and is a failure of the server as any other.
     let _ = response.body.read_to_end(&mut bytes);
     let problem: Value = serde_json::from_slice(&bytes).unwrap_or_default();
     response.body = Box::new(Cursor::new(bytes));
-    code(&problem).as_str().is_some_and(|code| NOT_CONNECTED.contains(&code))
+    problem["retryable"] == false || code(&problem).as_str().is_some_and(|code| NOT_CONNECTED.contains(&code))
 }
 
 /// Send a request, and a read again when the network or the server fails. Anything else is sent once, and so is
-/// what an insurer refused for its account: each login it refuses may be the one that blocks it.
+/// what an insurer refused for its account, or a login whose answer was lost: each one may be the one that blocks it.
 /// `question` says that it changes nothing, so that stopping it leaves nothing to check.
 pub fn exchange(cx: &Context, request: &Request, reads: bool, question: bool) -> Exchange {
     let mut retries = 0;
@@ -213,7 +214,7 @@ pub fn exchange(cx: &Context, request: &Request, reads: bool, question: bool) ->
         let mut answered = interrupt::during(doing, || cx.send(request, Some(&what)));
         let wait = match &mut answered {
             Ok(response) if reads && [429, 502, 503, 504].contains(&response.status) => {
-                (!is_not_connected(response)).then(|| retry_after(response).unwrap_or(1 << retries))
+                (!is_final(response)).then(|| retry_after(response).unwrap_or(1 << retries))
             }
             Ok(_) | Err(Lost::TimedOut) => None,
             Err(_) => Some(1 << retries),
@@ -364,7 +365,8 @@ fn refused(cx: &Context, call: &Call, caller: &Caller, response: Response, input
             Failure::new(Reason::RateLimited, format!("Too many requests to the Arbol API. {when}"))
                 .retryable(true)
         }
-        _ => Failure::new(Reason::ApiError, "The Arbol API failed to answer.").retryable(true),
+        _ => Failure::new(Reason::ApiError, "The Arbol API failed to answer.")
+            .retryable(body["retryable"] != false),
     };
     if failure.reason == Reason::NotFound
         && let Some(list) = call.command.path_fields.iter().rev().find_map(|argument| argument.from.as_ref())
