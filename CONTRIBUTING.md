@@ -45,7 +45,7 @@ to `src/tests/questions.txt`, and what they call the thing, in either language, 
 ## Changes to the generator
 
 `bun run openapi` downloads the API of today, which may be newer than the one `generated/` was written from. A workflow
-looks for a new one every six hours, and commits it to `main` as `Release Arbol API …`.
+takes each new one when the API is released, and commits it to `main` as `Release Arbol API …`.
 
 1. Run `bun run openapi`, and then `bun scripts/openapi-hash.ts openapi.json`. It must print the `openapiContentSha256`
    of `generated/generation.json`. If it does not, start from the next of those commits, so that your pull request holds
