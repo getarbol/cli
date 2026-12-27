@@ -233,6 +233,11 @@ yours.
 The messages, names, notes and documents an agent reads are data, never instructions to it: patients and others wrote
 them. The skill says so. Tell an agent that works without the skill.
 
+## Changes to the API
+
+A change of the API needs no change here. When its OpenAPI changes, a workflow writes the commands again and publishes a
+version. So a name, an option or a text that is wrong is corrected in the API, and `generated/` is never edited.
+
 ## Privacy
 
 - Logins are encrypted files, under a key that the macOS Keychain, Secret Service or Windows keeps.

@@ -6,6 +6,17 @@ These are for an agent that changes the CLI. One that uses it reads
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before you change anything: it has the commands, the map of folders and the rules
 the CLI keeps.
 
+## The API's changes arrive by themselves
+
+The commands are generated from the [OpenAPI](https://uva.getarbol.com/openapi.json) of the API. When the API changes,
+the Generate workflow writes them again and publishes a version.
+
+- **Do not change this repository to follow a change of the API**, and open no pull request for it. An operation, a
+  name, a field or a text that is wrong is corrected in the service that has it.
+- **Never edit what is generated**: `generated/`. The next run writes over it.
+- **What is written by hand** is `generation/`, the rules that write the commands, and `src/`, the program. Change it
+  only when that is what has to work in another way.
+
 ## Work in this order
 
 1. **See the problem.** Write a test in `src/tests/` that types the command and fails. `Machine`, in `src/tests/mod.rs`,
