@@ -3,7 +3,7 @@
 #
 # It downloads the program for this machine from the project's GitHub releases, checks it against the release's
 # SHA256SUMS, and puts it in ~/.local/bin. It asks for no password and sends nothing about you.
-#   ARBOL_VERSION=7.0.0          installs that release instead of the latest
+#   ARBOL_VERSION=0.0.1          installs that release instead of the latest
 #   ARBOL_INSTALL_DIR=/some/bin  installs it there
 set -eu
 

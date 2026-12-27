@@ -11,7 +11,7 @@ body:
     attributes:
       label: Version and system
       description: What `arbol --version` prints, and your operating system
-      placeholder: 6.0.0, macOS 15 on Apple silicon
+      placeholder: 0.0.1, macOS 15 on Apple silicon
     validations:
       required: true
   - type: textarea

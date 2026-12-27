@@ -99,8 +99,10 @@ may lose access to the project. Mark a draft you have not reviewed yet as one.
 
 ## Releases
 
-A pull request changes no version. When the API changes, a workflow generates its commands and publishes the next minor
+A pull request changes no version. When the API changes, a workflow generates its commands and publishes the next
 version, with every change of the CLI merged until then. To send one out before, a maintainer runs the Publish workflow.
+Every version is `0.0.x`, and only its last number goes up, also when a command changes its name or is gone. The notes of
+the release say what can break a script.
 
 Publish builds every platform, uploads the programs and their `SHA256SUMS` to a GitHub Release, and signs where they
 were built. The installers and `arbol upgrade` read that release, so there is nothing else to publish. `site/` is

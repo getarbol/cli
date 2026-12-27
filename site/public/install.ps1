@@ -2,7 +2,7 @@
 #
 # It downloads the program from the project's GitHub releases, checks it against the release's SHA256SUMS, and puts it in
 # %LOCALAPPDATA%\Programs\Arbol, which it adds to your PATH. It needs no administrator and sends nothing about you.
-#   $env:ARBOL_VERSION = '7.0.0'          installs that release instead of the latest
+#   $env:ARBOL_VERSION = '0.0.1'          installs that release instead of the latest
 #   $env:ARBOL_INSTALL_DIR = 'C:\tools'   installs it there
 & {
     $ErrorActionPreference = 'Stop'

@@ -5,7 +5,7 @@ name: Generate
 # generated/generation.json. If main is current but the latest release was generated from other content,
 # a release failed after its commit: the run publishes main as it is. Otherwise it stops: no commit, no publish,
 # whatever started it. A release regenerates generated/ and, when verify passes, commits to main and publishes the
-# CLI with its minor raised (Publish, `bump: minor`).
+# CLI with the last number of its version raised (Publish).
 #
 # The API starts it with a repository_dispatch `openapi-release` { version } once it is released, and the run waits for
 # that version, since the former one is kept for a minute. It also runs by hand. An announcement that fails loses
@@ -124,4 +124,3 @@ jobs:
     uses: ./.github/workflows/publish.yml
     with:
       ref: ${{ needs.generate.outputs.commit }}
-      bump: minor
