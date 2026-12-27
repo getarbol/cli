@@ -1,0 +1,94 @@
+import { kebab } from './projection';
+
+/**
+ * How an operation is spelled in the terminal, from its route and its `operationId` alone:
+ *
+ *   GET  /v1/agenda/appointments/{appointmentId}      agenda.getAppointment      caoba appointments get <appointment>
+ *   POST /v1/raiz/agents/{agentId}/publish            raiz.publishAgent          saman agents publish <agent>
+ *   POST /v1/manglar/sql                              manglar.runSql             manglar sql run
+ *   GET  /v1/integrations/sura/services               integrations.sura.listServices    sura services list
+ *
+ * The groups are the route's collections, so a command is found where its resource is, and the action is the
+ * word the API uses for it: the route's own when it names one, else the first of the `operationId`.
+ */
+
+/**
+ * The products whose routes keep the name they had before: Agenda is Caoba, and Raíz is Saman. A product is called here
+ * as people know it. ROUTES, in src/cli/mod.rs, is the way back.
+ */
+const PRODUCTS: Readonly<Record<string, string>> = { agenda: 'caoba', raiz: 'saman' };
+
+/** The words a route's last segment starts with when it is an action and not a collection. */
+const ACTIONS: ReadonlySet<string> = new Set([
+  'activate', 'add', 'archive', 'authorize', 'cancel', 'change', 'complete', 'connect', 'continue', 'count',
+  'download', 'draft', 'export', 'fill', 'find', 'finish', 'import', 'join', 'lookup', 'merge', 'process',
+  'promote', 'publish', 'rebase', 'renew', 'reschedule', 'restore', 'retry', 'rewrite', 'run', 'search',
+  'send', 'start', 'stop', 'submit', 'validate', 'verify', 'withdraw',
+]);
+
+const firstWord = (text: string) => text.split(/-|(?=[A-Z])/)[0];
+const isParameter = (segment: string) => segment.startsWith('{');
+
+export const commandOf = (id: string, path: string): string[] => {
+  const service = id.split('.').slice(0, -1);
+  const verb = id.split('.').at(-1) ?? '';
+  // `/v1/<service>/…`, or `/v1/integrations/<provider>/…`.
+  const segments = path.split('/').slice(2 + service.length).filter((segment) => !isParameter(segment));
+  const last = segments.at(-1) ?? '';
+  const action = ACTIONS.has(firstWord(last)) || last === firstWord(verb) ? last : undefined;
+  // An integration is named by itself: `sura`, and not `integrations sura`.
+  const named = service.length > 1 ? service.slice(1) : service;
+  return [...named.map((name) => PRODUCTS[name] ?? name), ...(action ? segments.slice(0, -1) : segments), action ?? firstWord(verb)];
+};
+
+/** One of a collection: `agents` is `agent`, `queries` is `query`. */
+export const singular = (word: string) =>
+  word.replace(/ies$/, 'y').replace(/(ss|x|ch|sh)es$/, '$1').replace(/([^s])s$/, '$1');
+
+export const plural = (word: string) =>
+  /[^aeiou]y$/.test(word) ? word.replace(/y$/, 'ies') : /(s|x|ch|sh)$/.test(word) ? `${word}es` : `${word}s`;
+
+/** What a field that identifies something is called: `agentId` is the `agent`, `resourceIds` the `resources`. */
+export const selector = (field: string) => {
+  const name = kebab(field);
+  return name.endsWith('-ids') ? plural(name.slice(0, -4)) : name.replace(/-id$/, '');
+};
+
+/** A concept that has one option in every command, whatever its field is called. */
+const STANDARD: Readonly<Record<string, string>> = {
+  cursor: 'next', startingAfter: 'next', endingBefore: 'previous', q: 'query', search: 'query',
+};
+/** The range of time a question is about, which every command asks for alike. */
+const RANGE: Readonly<Record<string, string>> = { from: 'since', to: 'until', startDate: 'since', endDate: 'until' };
+
+/** The options any command may take (src/cli/mod.rs). No field may take their place. */
+export const OWN_OPTIONS: ReadonlySet<string> = new Set([
+  'all', 'api-key-stdin', 'cwd', 'data', 'debug', 'dry-run', 'environment', 'fields', 'force', 'help', 'input',
+  'json', 'no-color', 'non-interactive', 'organization', 'output', 'profile', 'timeout', 'version', 'yes',
+]);
+
+/**
+ * Each field's option. An id drops its suffix (`--agent`), unless another field has that name. A field called
+ * as an option of every command is named with its resource: `--template-version`. `times` are the fields a
+ * question takes that say when.
+ */
+export const optionsOf = (
+  command: readonly string[],
+  fields: readonly string[],
+  times: readonly string[] = []
+): Map<string, string> => {
+  const resource = singular(command.at(-2) ?? '');
+  const free = (option: string, taken: readonly string[]) => !OWN_OPTIONS.has(option) && !taken.includes(option);
+  const plain = fields.map(kebab);
+  return fields.reduce((options, field) => {
+    const others = [...options.values(), ...plain.filter((name) => name !== kebab(field))];
+    // `endDate` ends a range only beside its `startDate`.
+    const range = times.includes(field) && (field !== 'endDate' || fields.includes('startDate')) && RANGE[field];
+    const candidates = [range, STANDARD[field], selector(field), kebab(field), `${resource}-${kebab(field)}`];
+    const option = candidates.find((candidate) => candidate && free(candidate, others));
+    if (!option) {
+      throw new Error(`${command.join(' ')}: no free option for ${field}`);
+    }
+    return options.set(field, option);
+  }, new Map<string, string>());
+};

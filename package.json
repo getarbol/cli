@@ -1,0 +1,31 @@
+{
+  "name": "arbol-cli",
+  "private": true,
+  "description": "The Arbol CLI: a Rust program whose commands Cloudflare Forge generates from the public OpenAPI.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "openapi": "curl -fsS --proto =https --max-redirs 0 --max-filesize 33554432 -o openapi.json https://uva.getarbol.com/openapi.json",
+    "generate": "bun scripts/generate.ts openapi.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings",
+    "test": "bun test tests && cargo test --locked",
+    "build": "cargo build --release --locked",
+    "build:platforms": "bun scripts/build-platforms.ts",
+    "package": "bun scripts/package.ts",
+    "verify": "bun run typecheck && bun run lint && bun run build",
+    "verify:with-tests": "bun run typecheck && bun run lint && bun run test && bun run build"
+  },
+  "devDependencies": {
+    "@bytecodealliance/jco": "1.42.0",
+    "@cloudflare/forge": "0.5.0",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.11",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "bun@1.4.5",
+  "overrides": {
+    "minimatch": "^11.0.8",
+    "tar": "^8.0.2"
+  }
+}

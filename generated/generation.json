@@ -1,0 +1,23 @@
+{
+  "formatVersion": 8,
+  "release": "181bb8647e19",
+  "openapiSha256": "9d694b33a435b32e5f611096be0b66b07132feeb6142112ac16d0f09599daafc",
+  "openapiContentSha256": "877c3541a3d932f3245af246142b5b077a2720f6f867b6f9b0bb24f54350accd",
+  "forge": {
+    "package": "@cloudflare/forge",
+    "version": "0.5.0"
+  },
+  "plugins": {
+    "cli": "7ee987b9d694639152c58699bd2db497682b72874a2c174ddf2cd57e9dd5a8c2"
+  },
+  "outputs": [
+    {
+      "path": "generated/commands.json",
+      "sha256": "8e7588c2288cb2885846dd1b3bf864ea8efd8c59ef4bd7e50aeef8ef9f2e2aa6"
+    },
+    {
+      "path": "generated/schemas.json",
+      "sha256": "004816fed433074e94e8ac712f44bb0a1e8be93161bf57a3da0b9b7fbc80f767"
+    }
+  ]
+}

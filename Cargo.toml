@@ -1,0 +1,66 @@
+[package]
+name = "arbol"
+# The published version is its GitHub release's, set in the build by ARBOL_CLI_VERSION.
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97"
+description = "The Arbol API from your terminal, with commands generated from its OpenAPI."
+license = "Apache-2.0"
+repository = "https://github.com/getarbol/cli"
+publish = false
+
+[dependencies]
+aes-gcm = "0.10"
+anstyle = "1"
+base64 = "0.22"
+clap = { version = "4.6", features = ["string", "wrap_help"] }
+clap_complete = { version = "4.6", features = ["unstable-dynamic"] }
+flate2 = "1"
+getrandom = "0.4"
+inquire = "0.9"
+# A container may have no time zones of its own.
+jiff = { version = "0.2", features = ["tzdb-bundle-always"] }
+jsonschema = { version = "0.67", default-features = false }
+# It checks a signature with the cryptography that HTTPS already brings.
+jsonwebtoken = { version = "10", default-features = false, features = ["aws_lc_rs"] }
+percent-encoding = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
+sha2 = "0.10"
+strsim = "0.11"
+tar = { version = "0.4", default-features = false }
+terminal_size = "0.4"
+unicode-width = "0.2"
+ureq = { version = "3", features = ["socks-proxy"] }
+url = "2"
+webpki-root-certs = "1"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["process"] }
+signal-hook = "0.3"
+
+[target.'cfg(not(unix))'.dependencies]
+ctrlc = "3.5"
+
+[build-dependencies]
+flate2 = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[dev-dependencies]
+aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys", "ring-io"] }
+tempfile = "3"
+
+[target.'cfg(unix)'.dev-dependencies]
+rustix = { version = "1", features = ["pty"] }
+
+[profile.release]
+# Whole-program optimization takes two minutes more per platform, and a release builds five.
+lto = "thin"
+panic = "abort"
+strip = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

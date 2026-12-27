@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arbol CLI: la API de Arbol en la línea de comandos</title>
+  <meta name="description" content="Interfaz de línea de comandos oficial de Arbol para la agenda, las conversaciones, los datos clínicos y las integraciones de instituciones de salud. Código abierto.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Arbol CLI: la API de Arbol en la línea de comandos">
+  <meta property="og:description" content="Interfaz de línea de comandos oficial de Arbol para la agenda, las conversaciones, los datos clínicos y las integraciones de instituciones de salud. Código abierto.">
+  <meta property="og:url" content="https://cli.getarbol.com/">
+  <link rel="canonical" href="https://cli.getarbol.com/">
+  <link rel="alternate" hreflang="es" href="https://cli.getarbol.com/">
+  <link rel="alternate" hreflang="en" href="https://cli.getarbol.com/en/">
+  <link rel="icon" href="/brand/arbol-icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Ir al contenido</a>
+  <header class="wrap top">
+    <a href="https://www.getarbol.com">
+      <img src="/brand/arbol-logo-ink.svg" alt="Arbol" width="121" height="38">
+    </a>
+    <nav>
+      <a href="https://docs.getarbol.com/developers/cli/">Docs</a>
+      <a href="https://github.com/getarbol/cli">GitHub</a>
+      <a href="/en/" lang="en" hreflang="en">English</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero">
+      <h1>Arbol en la <span class="mark">línea de comandos</span></h1>
+      <p class="lede">Acceso a la agenda, las conversaciones, los datos clínicos y las integraciones de la organización, para equipos, procesos automatizados y agentes de IA.</p>
+      <ul class="install">
+        <li>
+          <h3>macOS y Linux</h3>
+          <code>curl -fsSL https://cli.getarbol.com/install.sh | sh</code>
+          <button class="copy" type="button" data-done="Copiado" aria-label="Copiar: macOS y Linux" hidden>Copiar</button>
+        </li>
+        <li>
+          <h3>Windows, en PowerShell</h3>
+          <code>irm https://cli.getarbol.com/install.ps1 | iex</code>
+          <button class="copy" type="button" data-done="Copiado" aria-label="Copiar: Windows, en PowerShell" hidden>Copiar</button>
+        </li>
+      </ul>
+      <p class="note">Ejecutable único, sin dependencias. La descarga proviene de los <a href="https://github.com/getarbol/cli/releases">releases de GitHub</a> y su integridad se verifica con SHA-256 antes de la instalación. El código de <a href="/install.sh">install.sh</a> y <a href="/install.ps1">install.ps1</a> está disponible para revisión.</p>
+    </section>
+
+    <section class="band">
+      <div class="wrap split">
+        <div>
+          <h2>Un inicio de sesión para todas las organizaciones</h2>
+          <p class="lede">Cada persona se autentica una vez con <code>arbol login</code> y opera con los permisos de su rol en cada organización. Los resultados se entregan en tablas, en columnas estables para scripts o en JSON.</p>
+        </div>
+        <figure class="terminal">
+          <figcaption>Ejemplo con datos ficticios</figcaption>
+          <pre tabindex="0" aria-label="Ejemplo de la terminal: la lista de citas de hoy y la búsqueda de un comando"><b>$</b> arbol caoba appointments list --since today \
+    --fields startsAt,patient.name,status
+
+<i>  Organization    Clínica Sur</i>
+
+<i>  Starts At         Patient Name  Status</i>
+  2026-12-28 08:00  Ana Ruiz      confirmed
+  2026-12-28 08:40  Luis Mora     scheduled
+  2026-12-28 09:20  Eva Gil       scheduled
+
+<b>$</b> arbol help search "listar citas"
+
+  arbol caoba appointments list          <i>List appointments</i>
+  arbol caoba appointments changes list  <i>List changed appointments</i></pre>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <h2>Cobertura completa de la API</h2>
+      <ul class="family">
+        <li>
+          <img src="/brand/caoba-icon.svg" alt="" width="44" height="44" loading="lazy">
+          <h3>Caoba</h3>
+          <p>Gestión de citas, disponibilidad y pacientes.</p>
+          <code>arbol caoba appointments list</code>
+        </li>
+        <li>
+          <img src="/brand/saman-icon.svg" alt="" width="44" height="44" loading="lazy">
+          <h3>Saman</h3>
+          <p>Conversaciones, agentes, contactos y campañas.</p>
+          <code>arbol saman conversations list</code>
+        </li>
+        <li>
+          <img src="/brand/amate-icon.svg" alt="" width="44" height="44" loading="lazy">
+          <h3>Amate</h3>
+          <p>Consultas y sus notas clínicas.</p>
+          <code>arbol amate consultations list</code>
+        </li>
+        <li>
+          <img src="/brand/manglar-icon.svg" alt="" width="44" height="44" loading="lazy">
+          <h3>Manglar</h3>
+          <p>Datos clínicos, catálogos y SQL.</p>
+          <code>arbol manglar sql run</code>
+        </li>
+        <li>
+          <img src="/brand/arbol-icon.svg" alt="" width="44" height="44" loading="lazy">
+          <h3>Integraciones</h3>
+          <p>Aseguradoras, registros públicos y sistemas clínicos.</p>
+          <code>arbol sura affiliations lookup</code>
+        </li>
+      </ul>
+    </section>
+
+    <section class="band agents">
+      <div class="wrap split">
+        <div>
+          <h2>Preparada para agentes de IA</h2>
+          <p class="lede">Un comando instala la skill oficial, con las instrucciones para encontrar operaciones, trabajar en la organización correcta y solicitar aprobación antes de eliminar o cancelar. <a href="https://docs.getarbol.com/developers/ai-agents/">Documentación para agentes</a>.</p>
+        </div>
+        <ul class="install">
+        <li>
+          <h3>En el proyecto</h3>
+          <code>arbol setup skills</code>
+          <button class="copy" type="button" data-done="Copiado" aria-label="Copiar: En el proyecto" hidden>Copiar</button>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <h2>Seguridad y control</h2>
+      <dl class="facts">
+        <div>
+          <dt>Código abierto</dt>
+          <dd class="plain">Publicada en <a href="https://github.com/getarbol/cli">GitHub</a> bajo la licencia Apache 2.0. Cada versión incluye una atestación verificable de su origen.</dd>
+        </div>
+        <div>
+          <dt>Credenciales cifradas</dt>
+          <dd class="plain">Las sesiones se cifran con una clave que custodia el almacén de credenciales del sistema operativo. La CLI no recopila datos de uso.</dd>
+        </div>
+        <div>
+          <dt>Cambios controlados</dt>
+          <dd class="plain"><code>--dry-run</code> muestra la solicitud sin enviarla. Las operaciones que eliminan o cancelan requieren confirmación.</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Arbol. Código abierto, Apache 2.0.</span>
+      <nav>
+        <a href="https://www.getarbol.com">getarbol.com</a>
+        <a href="https://github.com/getarbol/cli/blob/main/SECURITY.md">Seguridad</a>
+        <a href="https://github.com/getarbol/cli/blob/main/LICENSE">Licencia</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

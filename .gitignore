@@ -1,0 +1,9 @@
+node_modules/
+dist/
+target/
+# The CLI plugin compiled to WebAssembly by `bun run generate`.
+.forge/
+# Downloaded at generation time from https://uva.getarbol.com/openapi.json (`bun run openapi`); generated/generation.json records its release.
+openapi.json
+# What `cf` builds of site/.
+.cloudflare/
