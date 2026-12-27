@@ -45545,22 +45545,30 @@
       "$ref": "#/components/schemas/AxxaLookupEligibilityResult"
     }
   },
-  "colmedica authorizations lookup": {
-    "operation": "integrations.colmedica.lookupAuthorizations",
-    "title": "Look up Colmédica medical consultation authorizations by citizenship ID",
-    "description": "Read medical consultation authorizations from the connected IPS portal, with results cached for up to one hour. checkedAt is the original provider check time. These results do not establish coverage of individual laboratory tests.",
-    "method": "POST",
-    "path": "/v1/integrations/colmedica/authorizations/lookup",
+  "colmedica authorizations list": {
+    "operation": "integrations.colmedica.listAuthorizations",
+    "title": "List Colmédica authorizations",
+    "description": "List what Colmédica authorized for a person: medical consultations, or examinations.\n\nThe answer comes from the Colmédica portal, through the IPS account that the organization connected in Nido.\n\n- It answers the whole list, with no pages: `hasMore` is always false.\n- Without `--authorization-type` it lists medical consultations, by `--document-type` CC and `--document-number` alone. An empty list is the portal saying that there are none.\n- With `--authorization-type=examination` it lists examinations by one of these: `--document-type` and `--document-number`, `--contract-number`, or `office` and `--authorization-number`.\n- `status` of a consultation is the color of its line in the portal: `valid` for green, `expired` for red and `not_reported` for none.\n- An examination has the portal’s own word in `payerStatus` and what was authorized in `services`, when the portal shows them. A column that this service does not know is in `customFields` under the portal’s own title.\n- A consultation in force does not say that an examination is covered.\n- `AUTHORIZATIONS_UNRESOLVED` and `PROVIDER_ASSISTANCE_REQUIRED` leave it unknown. They never mean that there are none.\n- `SIGN_IN_OUTCOME_UNKNOWN` and `CONNECTION_REVIEW_REQUIRED`: do not repeat the call. An administrator checks the account in Nido first.\n- `checkedAt` says when the portal answered, up to an hour ago.\n\nAllow 210 seconds, because the service sometimes has to sign in again first.",
+    "method": "GET",
+    "path": "/v1/integrations/colmedica/authorizations",
     "pathFields": [],
-    "query": {},
+    "query": {
+      "authorizationType": "string",
+      "documentType": "string",
+      "documentNumber": "string",
+      "contractNumber": "string",
+      "office": "string",
+      "authorizationNumber": "string",
+      "connectionId": "string"
+    },
     "headers": {},
-    "body": "json",
+    "body": null,
     "download": false,
-    "effect": "write",
+    "effect": "read",
     "question": true,
     "outcome": null,
     "inspect": null,
-    "items": "authorizations",
+    "items": "data",
     "after": null,
     "confirmation": null,
     "hidden": false,
@@ -45575,99 +45583,17 @@
     },
     "fields": [
       {
-        "name": "documentNumber",
-        "at": "/documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Colombian cédula de ciudadanía (CC), digits only."
-      },
-      {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
+        "name": "authorizationType",
+        "at": "/authorizationType",
+        "flag": "authorization-type",
         "kind": "string",
         "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      }
-    ],
-    "needs": [
-      [
-        {
-          "flag": "document-number"
-        }
-      ]
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "documentNumber": {
-          "type": "string",
-          "title": "Citizenship ID",
-          "description": "Colombian cédula de ciudadanía (CC), digits only.",
-          "pattern": "^[1-9][0-9]{0,9}$"
-        },
-        "connectionId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z_]{1,64}$",
-          "title": "Account",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "documentNumber"
-      ]
-    },
-    "resultSchema": {
-      "$ref": "#/components/schemas/ColmedicaLookupAuthorizationsResult"
-    }
-  },
-  "colmedica authorizations exams lookup": {
-    "operation": "integrations.colmedica.lookupExaminationAuthorizations",
-    "title": "Look up Colmédica examination authorizations",
-    "description": "Use exactly one search mode. For user supply --document-type and --document-number, for contract supply --contract-number, and for authorization supply office and --authorization-number. A support referral is inconclusive.",
-    "method": "POST",
-    "path": "/v1/integrations/colmedica/authorizations/exams/lookup",
-    "pathFields": [],
-    "query": {},
-    "headers": {},
-    "body": "json",
-    "download": false,
-    "effect": "write",
-    "question": true,
-    "outcome": null,
-    "inspect": null,
-    "items": "authorizations",
-    "after": null,
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "colmedica:authorizations:read"
-      ],
-      "scopeMatch": "any"
-    },
-    "fields": [
-      {
-        "name": "mode",
-        "at": "/mode",
-        "flag": "mode",
-        "kind": "string",
-        "required": true,
-        "description": "",
+        "description": "What the authorizations are for. The portal has a form for each: medical_consultation, or examination.",
         "choices": [
-          "user",
-          "contract",
-          "authorization"
-        ]
+          "medical_consultation",
+          "examination"
+        ],
+        "default": "medical_consultation"
       },
       {
         "name": "documentType",
@@ -45675,27 +45601,26 @@
         "flag": "document-type",
         "kind": "string",
         "required": false,
-        "description": "AS = Adulto Sin Identificacion, CC = Cedula de Ciudadania, CE = Cedula de Extranjeria, CN = Certificado de Nacido Vivo, CO = Código, MS = Menor Sin Identificacion, IN = N.I.T. Natural, NU = Numero Unico de Identificacion, PA = Pasaporte, PD = Pasaporte Diplomatico, PC = PEP – TUTOR, PE = Permanencia Especial, PT = Permiso Protección Temporal, RU = Reg. Unico de Contribuyentes, RC = Registro Civil, RM = Registro Medico, SC = Salvoconducto De Permanencia, TE = Tarjeta de Extranjeria, TI = Tarjeta Identidad",
+        "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PE: permiso especial de permanencia. PC: PEP-TUTOR. SC: salvoconducto. RUT: registro único tributario. AS: adulto sin identificar. MS: menor sin identificar. NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. PD: pasaporte diplomático, which is not the CD. TE: tarjeta de extranjería, which foreign minors had before the CE was also theirs. RM: registro médico, of a doctor.",
         "choices": [
-          "AS",
           "CC",
-          "CE",
-          "CN",
-          "CO",
-          "MS",
-          "IN",
-          "NU",
-          "PA",
-          "PD",
-          "PC",
-          "PE",
-          "PT",
-          "RU",
+          "TI",
           "RC",
-          "RM",
+          "CN",
+          "CE",
+          "PA",
+          "PPT",
+          "PT",
+          "PE",
+          "PC",
           "SC",
+          "RUT",
+          "AS",
+          "MS",
+          "NU",
+          "PD",
           "TE",
-          "TI"
+          "RM"
         ]
       },
       {
@@ -45704,7 +45629,7 @@
         "flag": "document-number",
         "kind": "string",
         "required": false,
-        "description": ""
+        "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most."
       },
       {
         "name": "contractNumber",
@@ -45712,7 +45637,7 @@
         "flag": "contract-number",
         "kind": "string",
         "required": false,
-        "description": ""
+        "description": "The number of a contract, to list its examinations without a document."
       },
       {
         "name": "office",
@@ -45720,7 +45645,7 @@
         "flag": "office",
         "kind": "string",
         "required": false,
-        "description": ""
+        "description": "The office that issued an examination, with its `--authorization-number`."
       },
       {
         "name": "authorizationNumber",
@@ -45728,7 +45653,7 @@
         "flag": "authorization-number",
         "kind": "string",
         "required": false,
-        "description": ""
+        "description": "The number of an examination, with its `office`."
       },
       {
         "name": "connectionId",
@@ -45744,73 +45669,80 @@
       }
     ],
     "needs": [
-      [
-        {
-          "flag": "mode"
-        }
-      ]
+      []
     ],
     "inputSchema": {
       "type": "object",
       "properties": {
-        "mode": {
-          "title": "Search by",
+        "authorizationType": {
           "type": "string",
           "enum": [
-            "user",
-            "contract",
-            "authorization"
-          ]
+            "medical_consultation",
+            "examination"
+          ],
+          "description": "What the authorizations are for. The portal has a form for each: medical_consultation, or examination.",
+          "default": "medical_consultation"
         },
         "documentType": {
-          "title": "Document type",
-          "description": "AS = Adulto Sin Identificacion, CC = Cedula de Ciudadania, CE = Cedula de Extranjeria, CN = Certificado de Nacido Vivo, CO = Código, MS = Menor Sin Identificacion, IN = N.I.T. Natural, NU = Numero Unico de Identificacion, PA = Pasaporte, PD = Pasaporte Diplomatico, PC = PEP – TUTOR, PE = Permanencia Especial, PT = Permiso Protección Temporal, RU = Reg. Unico de Contribuyentes, RC = Registro Civil, RM = Registro Medico, SC = Salvoconducto De Permanencia, TE = Tarjeta de Extranjeria, TI = Tarjeta Identidad",
           "type": "string",
           "enum": [
-            "AS",
             "CC",
-            "CE",
-            "CN",
-            "CO",
-            "MS",
-            "IN",
-            "NU",
-            "PA",
-            "PD",
-            "PC",
-            "PE",
-            "PT",
-            "RU",
+            "TI",
             "RC",
-            "RM",
+            "CN",
+            "CE",
+            "PA",
+            "PPT",
+            "PT",
+            "PE",
+            "PC",
             "SC",
+            "RUT",
+            "AS",
+            "MS",
+            "NU",
+            "PD",
             "TE",
-            "TI"
+            "RM"
+          ],
+          "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PE: permiso especial de permanencia. PC: PEP-TUTOR. SC: salvoconducto. RUT: registro único tributario. AS: adulto sin identificar. MS: menor sin identificar. NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. PD: pasaporte diplomático, which is not the CD. TE: tarjeta de extranjería, which foreign minors had before the CE was also theirs. RM: registro médico, of a doctor.",
+          "examples": [
+            "CE"
           ]
         },
         "documentNumber": {
           "type": "string",
-          "title": "Document number",
-          "minLength": 1,
-          "maxLength": 64,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*$"
+          "pattern": "^[0-9A-Z]{3,20}$",
+          "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most.",
+          "maxLength": 15,
+          "examples": [
+            "0000000000"
+          ]
         },
         "contractNumber": {
           "type": "string",
-          "title": "Contract number",
-          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*$",
           "maxLength": 64,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*$"
+          "examples": [
+            "0001"
+          ],
+          "description": "The number of a contract, to list its examinations without a document."
         },
         "office": {
           "type": "string",
-          "title": "Issuing office",
-          "pattern": "^[0-9]{1,3}$"
+          "pattern": "^[0-9]{1,3}$",
+          "examples": [
+            "001"
+          ],
+          "description": "The office that issued an examination, with its `authorizationNumber`."
         },
         "authorizationNumber": {
           "type": "string",
-          "title": "Authorization number",
-          "pattern": "^[0-9]{1,10}$"
+          "pattern": "^[0-9]{1,10}$",
+          "examples": [
+            "0012"
+          ],
+          "description": "The number of an examination, with its `office`."
         },
         "connectionId": {
           "type": "string",
@@ -45819,27 +45751,28 @@
           "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
         }
       },
-      "additionalProperties": false,
-      "required": [
-        "mode"
-      ]
+      "additionalProperties": false
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/ColmedicaLookupExaminationAuthorizationsResult"
+      "$ref": "#/components/schemas/ColmedicaAuthorizationList"
     }
   },
-  "colmedica plans lookup": {
-    "operation": "integrations.colmedica.lookupPlans",
-    "title": "Look up Colmédica laboratory plans by document",
-    "description": "Read plans displayed for simple laboratory services in the provider portal. This lookup does not certify active membership, authorize an exam or initiate a charge.",
-    "method": "POST",
-    "path": "/v1/integrations/colmedica/plans/lookup",
+  "colmedica affiliations lookup": {
+    "operation": "integrations.colmedica.lookupAffiliation",
+    "title": "Look up the Colmédica plans of a person",
+    "description": "Find the Colmédica plans of a person by their identity document, with what each one makes them pay for simple laboratory services.\n\nThe answer comes from the Colmédica portal, through the IPS account that the organization connected in Nido.\n\n- `status` is always `not_reported`: the portal lists the plans and does not say whether the person is covered today. Do not say that they are active or inactive.\n- `plan` is the plan for simple laboratory, radiology without contrast and pathology. `details` has its code, its annex and its direct payment units (UPD). With several plans the others are in `details.otherPlans`, and those of other services in `details.otherServices`.\n- `AFFILIATION_UNRESOLVED`: the portal listed no plan that could be confirmed. It never means that the person is not affiliated.\n- `SIGN_IN_OUTCOME_UNKNOWN` and `CONNECTION_REVIEW_REQUIRED`: do not repeat the call. An administrator checks the account in Nido first.\n- `checkedAt` says when the portal answered, up to an hour ago.\n\nIt neither authorizes a service nor charges for one. Allow 210 seconds, because the service sometimes has to sign in again first.",
+    "method": "GET",
+    "path": "/v1/integrations/colmedica/affiliations/lookup",
     "pathFields": [],
-    "query": {},
+    "query": {
+      "documentType": "string",
+      "documentNumber": "string",
+      "connectionId": "string"
+    },
     "headers": {},
-    "body": "json",
+    "body": null,
     "download": false,
-    "effect": "write",
+    "effect": "read",
     "question": true,
     "outcome": null,
     "inspect": null,
@@ -45852,7 +45785,7 @@
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "colmedica:plans:read"
+        "colmedica:affiliations:read"
       ],
       "scopeMatch": "any"
     },
@@ -45863,27 +45796,26 @@
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "AS = Adulto Sin Identificacion, CC = Cedula de Ciudadania, CE = Cedula de Extranjeria, CN = Certificado de Nacido Vivo, CO = Código, MS = Menor Sin Identificacion, IN = N.I.T. Natural, NU = Numero Unico de Identificacion, PA = Pasaporte, PD = Pasaporte Diplomatico, PC = PEP – TUTOR, PE = Permanencia Especial, PT = Permiso Protección Temporal, RU = Reg. Unico de Contribuyentes, RC = Registro Civil, RM = Registro Medico, SC = Salvoconducto De Permanencia, TE = Tarjeta de Extranjeria, TI = Tarjeta Identidad",
+        "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PE: permiso especial de permanencia. PC: PEP-TUTOR. SC: salvoconducto. RUT: registro único tributario. AS: adulto sin identificar. MS: menor sin identificar. NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. PD: pasaporte diplomático, which is not the CD. TE: tarjeta de extranjería, which foreign minors had before the CE was also theirs. RM: registro médico, of a doctor.",
         "choices": [
-          "AS",
           "CC",
-          "CE",
-          "CN",
-          "CO",
-          "MS",
-          "IN",
-          "NU",
-          "PA",
-          "PD",
-          "PC",
-          "PE",
-          "PT",
-          "RU",
+          "TI",
           "RC",
-          "RM",
+          "CN",
+          "CE",
+          "PA",
+          "PPT",
+          "PT",
+          "PE",
+          "PC",
           "SC",
+          "RUT",
+          "AS",
+          "MS",
+          "NU",
+          "PD",
           "TE",
-          "TI"
+          "RM"
         ]
       },
       {
@@ -45892,7 +45824,7 @@
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": ""
+        "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most."
       },
       {
         "name": "connectionId",
@@ -45921,37 +45853,40 @@
       "type": "object",
       "properties": {
         "documentType": {
-          "title": "Document type",
-          "description": "AS = Adulto Sin Identificacion, CC = Cedula de Ciudadania, CE = Cedula de Extranjeria, CN = Certificado de Nacido Vivo, CO = Código, MS = Menor Sin Identificacion, IN = N.I.T. Natural, NU = Numero Unico de Identificacion, PA = Pasaporte, PD = Pasaporte Diplomatico, PC = PEP – TUTOR, PE = Permanencia Especial, PT = Permiso Protección Temporal, RU = Reg. Unico de Contribuyentes, RC = Registro Civil, RM = Registro Medico, SC = Salvoconducto De Permanencia, TE = Tarjeta de Extranjeria, TI = Tarjeta Identidad",
           "type": "string",
           "enum": [
-            "AS",
             "CC",
-            "CE",
-            "CN",
-            "CO",
-            "MS",
-            "IN",
-            "NU",
-            "PA",
-            "PD",
-            "PC",
-            "PE",
-            "PT",
-            "RU",
+            "TI",
             "RC",
-            "RM",
+            "CN",
+            "CE",
+            "PA",
+            "PPT",
+            "PT",
+            "PE",
+            "PC",
             "SC",
+            "RUT",
+            "AS",
+            "MS",
+            "NU",
+            "PD",
             "TE",
-            "TI"
+            "RM"
+          ],
+          "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PE: permiso especial de permanencia. PC: PEP-TUTOR. SC: salvoconducto. RUT: registro único tributario. AS: adulto sin identificar. MS: menor sin identificar. NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. PD: pasaporte diplomático, which is not the CD. TE: tarjeta de extranjería, which foreign minors had before the CE was also theirs. RM: registro médico, of a doctor.",
+          "examples": [
+            "CE"
           ]
         },
         "documentNumber": {
           "type": "string",
-          "title": "Document number",
-          "minLength": 1,
+          "pattern": "^[0-9A-Z]{3,20}$",
+          "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most.",
           "maxLength": 15,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*$"
+          "examples": [
+            "0000000000"
+          ]
         },
         "connectionId": {
           "type": "string",
@@ -45960,14 +45895,14 @@
           "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
         }
       },
-      "additionalProperties": false,
       "required": [
         "documentType",
         "documentNumber"
-      ]
+      ],
+      "additionalProperties": false
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/ColmedicaLookupPlansResult"
+      "$ref": "#/components/schemas/ColmedicaLookupAffiliationResult"
     }
   },
   "coomeva authorizations list": {
