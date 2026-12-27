@@ -32,7 +32,9 @@ fn page(operation: &str) -> String {
 /// The page of what a group holds: its service's in the API's reference, or this CLI's.
 fn about_group(path: &str) -> String {
     match split(path).as_slice() {
-        ["integrations", service, ..] => format!("https://docs.getarbol.com/api/{service}/"),
+        [service, ..] if catalog::providers().contains(service) => {
+            format!("https://docs.getarbol.com/api/{service}/")
+        }
         [service, ..] if SERVICES.iter().any(|(known, _)| known == service) && *service != "integrations" => {
             // The reference is the API's, with the names of its routes.
             let route = ROUTES.iter().find(|(name, _)| name == service).map_or(*service, |(_, route)| route);

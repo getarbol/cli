@@ -1,8 +1,9 @@
 # Arbol CLI
 
-[Arbol](https://www.getarbol.com) runs the daily work of clinics: appointments, conversations with patients,
-consultations, clinical data and what insurers answer. This is its whole API in your terminal, for people, scripts
-and AI agents. You need an account in an organization that uses Arbol.
+The official command-line interface of [Arbol](https://www.getarbol.com), the platform for healthcare organizations. It
+covers every operation of the Arbol API: scheduling, patient conversations, consultations, clinical data and
+integrations with insurers and clinical systems. It is built for teams, automation and AI agents, and requires an
+account in an organization that uses Arbol.
 
 [Documentation](https://docs.getarbol.com/en/developers/cli/) ·
 [Documentación](https://docs.getarbol.com/developers/cli/) ·
@@ -49,7 +50,10 @@ gh attestation verify arbol-darwin-arm64.tar.gz --repo getarbol/project-arbol-cl
 | `saman`        | Conversations, agents, contacts and campaigns              |
 | `amate`        | Consultations and their clinical notes                     |
 | `manglar`      | Clinical data, catalogs and SQL                            |
-| `integrations` | Insurers, registries and other systems of the clinic       |
+| `integrations` | The insurers, registries and systems of the clinic          |
+
+Each integration is a command of its own, such as `arbol sura` or `arbol visoft`, and `arbol integrations` lists them.
+`arbol integrations sura` works too.
 
 In the paths and operations of the API, Caoba is `agenda` and Saman is `raiz`.
 
@@ -169,7 +173,7 @@ saves what a command downloads: as a file, or in a folder under its own name.
 ### Insurers and other systems
 
 ```bash
-arbol integrations sura affiliations lookup --document-type CC --document-number 1234567
+arbol sura affiliations lookup --document-type CC --document-number 1234567
 ```
 
 An insurer, a registry or another system of the clinic answers once your organization connects it. When it has several
@@ -202,7 +206,7 @@ the variables for people.
 
 ## Agents
 
-Teach the coding agents of a project how to use the CLI:
+Install the skill that instructs the coding agents of a project in the use of the CLI:
 
 ```bash
 arbol setup skills

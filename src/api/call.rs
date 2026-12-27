@@ -78,7 +78,7 @@ impl Call<'_> {
 
     /// The insurer or system it asks, as its command names it: `sura`.
     fn provider(&self) -> Option<&str> {
-        self.name.strip_prefix("integrations ")?.split_once(' ').map(|(provider, _)| provider)
+        catalog::provider(&self.command.operation)
     }
 
     /// Whether sending it again on its own is always safe.

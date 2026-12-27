@@ -123,7 +123,7 @@ fn an_answer_without_its_list_is_never_an_empty_one() {
     // An insurer may ask something back instead of giving its list.
     let asked = json!({ "status": "needs_choice", "field": "service", "choices": [] });
     machine.answers(move |_| ok(asked.clone()));
-    let line = "integrations salud-total authorizations lookup --document-type CC --document-number 000000 --day 2026-01-02 --json";
+    let line = "salud-total authorizations lookup --document-type CC --document-number 000000 --day 2026-01-02 --json";
     assert_eq!(machine.run(line).json()["status"], "needs_choice");
 }
 
@@ -222,7 +222,7 @@ fn a_change_gives_a_receipt_to_a_person_and_its_id_to_a_script() {
     machine.answers(|_| ok(json!({ "id": APPOINTMENT, "status": "confirmed" })));
     // A question is not a change, even when it is a POST.
     machine.at(At::Script).answers(|_| ok(json!({ "success": true, "data": { "status": "active" } })));
-    let line = "integrations adres affiliations lookup --document-type CC --document-number 1";
+    let line = "adres affiliations lookup --document-type CC --document-number 1";
     assert_eq!(machine.run(&format!("{line} --json")).json(), json!({ "status": "active" }));
     assert_eq!(machine.run(line).out, "Status          active\n");
     // Work the API only accepted is not said to be done.
@@ -300,7 +300,7 @@ fn a_campaign_a_merge_and_a_cancellation_need_a_person_too() {
     let commands = [
         format!("saman campaigns start {campaign}"),
         format!("saman contacts merge {} --merged-contacts {} --reason manual", contact(1), contact(2)),
-        "integrations sura appointments cancel --document-type CC --document-number 00000".into(),
+        "sura appointments cancel --document-type CC --document-number 00000".into(),
     ];
     for command in &commands {
         let ran = machine.run(&format!("{command} --json"));

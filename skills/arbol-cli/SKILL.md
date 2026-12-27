@@ -1,6 +1,6 @@
 ---
 name: arbol-cli
-description: Use the Arbol API from a terminal with the arbol command - find the right command among hundreds, act in the right organization, read lists, queries and resources, send and save files, make changes safely, and recover from every failure. Use it whenever a task reads or changes data in Arbol (Saman conversations, agents, contacts and campaigns; Caoba appointments and patients; Amate consultations; Manglar clinical data, catalogs and SQL; insurers and clinical systems under integrations) and a shell is available.
+description: Use the Arbol API from a terminal with the arbol command - find the right command among hundreds, act in the right organization, read lists, queries and resources, send and save files, make changes safely, and recover from every failure. Use it whenever a task reads or changes data in Arbol (Saman conversations, agents, contacts and campaigns; Caoba appointments and patients; Amate consultations; Manglar clinical data, catalogs and SQL; insurers, registries and clinical systems such as SURA, ADRES or Visoft) and a shell is available.
 ---
 
 # The arbol command
@@ -13,7 +13,12 @@ Commands read `arbol <service> <resource> <action> [arguments] [options]`:
 arbol caoba appointments list --since today --until +7d --all
 arbol saman agents get agt_01m45h8q2rf3t9w6y7z0b1c2d3 --json
 arbol manglar sql run --sql "SELECT count(*) FROM core.patients"
+arbol sura affiliations lookup --document-type CC --document-number 1234567
 ```
+
+An integration is a service of its own: `arbol sura`, `arbol adres`, `arbol visoft`. `arbol integrations` names all of
+them, and `arbol integrations list` says which ones the organization has connected. `arbol integrations sura …` works
+too; prefer the short form.
 
 ## Install and log in
 
@@ -23,7 +28,6 @@ arbol whoami
 ```
 
 - In PowerShell: `irm https://cli.getarbol.com/install.ps1 | iex`.
-
 - `arbol whoami` says who commands act as. When nobody is logged in, ask the person to run `arbol login`: they approve
   it once in their browser, and it reaches every organization they belong to.
 - A server or a CI job logs nobody in. It reads an application's `ARBOL_CLIENT_ID` and `ARBOL_CLIENT_SECRET`, or an

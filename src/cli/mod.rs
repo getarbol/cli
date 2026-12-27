@@ -51,7 +51,7 @@ const COMPLETION: &str = "Print the completion script of a shell\n\n\
 pub const SERVICES: [(&str, &str); 5] = [
     ("amate", "Consultations, clinical notes, patients and documents"),
     ("caoba", "The schedule: appointments, availability and patients"),
-    ("integrations", "Insurers, registries and other systems"),
+    ("integrations", "Insurers and other systems, each with its own command: arbol sura"),
     ("manglar", "Clinical data as FHIR, catalogs, questions and SQL"),
     ("saman", "Conversations, contacts, agents and campaigns"),
 ];
@@ -349,6 +349,13 @@ fn operations(parent: Command, prefix: &str, expand: Expand) -> Command {
                 let inner = format!("{name} ");
                 let service =
                     SERVICES.iter().find(|(service, _)| *service == name).map(|(_, about)| about.to_string());
+                let service = service.map(|about| match name == "integrations" {
+                    true => format!(
+                        "{about}\n\nEach integration is a command, arbol <integration>: {}.",
+                        catalog::providers().join(", ")
+                    ),
+                    false => about,
+                });
                 let about = service.unwrap_or_else(|| under(&inner).join(", "));
                 let one = singular(word);
                 let alias = Some(one).filter(|one| one != word && !words.contains(&one.as_str()));
@@ -505,19 +512,37 @@ pub fn command(expand: Expand) -> Command {
 
 // ------------------------------------------------------------------------------------------------ parsing
 
-/// The words that may name a command: every argument that is not an option or a global option's value.
-pub fn command_words(arguments: &[String]) -> Vec<String> {
+/// Where the words are that may name a command: every argument that is not an option or a global option's value.
+fn places(arguments: &[String]) -> Vec<usize> {
     let valued = ["--organization", "--profile", "--environment", "-e", "--cwd"];
-    let mut words = Vec::new();
-    let mut rest = arguments.iter().take_while(|word| *word != "--");
-    while let Some(word) = rest.next() {
+    let mut places = Vec::new();
+    let mut rest = arguments.iter().take_while(|word| *word != "--").enumerate();
+    while let Some((at, word)) = rest.next() {
         if valued.contains(&word.as_str()) {
             rest.next();
         } else if !word.starts_with('-') {
-            words.push(word.clone());
+            places.push(at);
         }
     }
-    words
+    places
+}
+
+pub fn command_words(arguments: &[String]) -> Vec<String> {
+    places(arguments).into_iter().map(|at| arguments[at].clone()).collect()
+}
+
+/// What was typed, with an integration by its own name: `integrations sura` is `sura`, also after `help`.
+pub fn shortened(arguments: &[String]) -> Vec<String> {
+    let mut arguments = arguments.to_vec();
+    let places = places(&arguments);
+    let first = usize::from(places.first().is_some_and(|at| arguments[*at] == "help"));
+    if let Some([group, name]) = places.get(first..first + 2)
+        && ["integrations", "integration"].contains(&arguments[*group].as_str())
+        && catalog::providers().contains(&arguments[*name].as_str())
+    {
+        arguments.remove(*group);
+    }
+    arguments
 }
 
 pub fn split(path: &str) -> Vec<&str> {
@@ -677,7 +702,8 @@ fn by_ending(words: &[String]) -> Option<String> {
         .map(|name| name[..=typed.len()].to_vec())
         .collect();
     found.dedup();
-    let own: Vec<&Vec<&str>> = found.iter().filter(|name| name[0] != "integrations").collect();
+    let providers = catalog::providers();
+    let own: Vec<&Vec<&str>> = found.iter().filter(|name| !providers.contains(&name[0])).collect();
     match (own.as_slice(), found.as_slice()) {
         ([only], _) => Some(only.join(" ")),
         ([], [only]) => Some(only.join(" ")),

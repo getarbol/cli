@@ -17323,7 +17323,7 @@
       "$ref": "#/components/schemas/AmateConsultation"
     }
   },
-  "integrations adres affiliations lookup": {
+  "adres affiliations lookup": {
     "operation": "integrations.adres.lookupAffiliation",
     "title": "Look up EPS affiliation",
     "description": "Get one authorized person's identification, location and EPS affiliations. Use the supplied document type and number. The response includes observation time, source and verification.",
@@ -17434,7 +17434,7 @@
       "$ref": "#/components/schemas/AdresAffiliationLookup"
     }
   },
-  "integrations axxa authorizations lookup": {
+  "axxa authorizations lookup": {
     "operation": "integrations.axxa.lookupAuthorizations",
     "title": "List a patient's AXA authorizations",
     "description": "Use this to see which medical authorizations AXA has issued for a patient, for example before a procedure that needs one. Send the patient's document number. The answer lists each authorization with its number, dates, services and diagnosis. An empty list means AXA has none; an error means the check could not be made, not that there are none.",
@@ -17515,7 +17515,7 @@
       "$ref": "#/components/schemas/AxxaLookupAuthorizationsResult"
     }
   },
-  "integrations axxa coverage lookup": {
+  "axxa coverage lookup": {
     "operation": "integrations.axxa.lookupCoverage",
     "title": "Check whether AXA covers a service",
     "description": "Use this before scheduling a service for an AXA patient. Send the patient's document, the type of care and the service's CUPS code. The answer says whether the patient's plan covers it, whether the clinic has an agreement with AXA for it, whether it needs an authorization, and the voucher (copay) AXA quotes. If AXA does not list the code in that type of care, try another type. This only reads: it never requests an authorization or books anything.",
@@ -17689,7 +17689,7 @@
       "$ref": "#/components/schemas/AxxaLookupCoverageResult"
     }
   },
-  "integrations axxa eligibility lookup": {
+  "axxa eligibility lookup": {
     "operation": "integrations.axxa.lookupEligibility",
     "title": "Find a patient's AXA plans",
     "description": "Use this first to see whether a patient is affiliated with AXA Colpatria and which plans they have for a type of care. Send the patient's document and the type of care. The answer lists the plans, or AXA's messages when the affiliation needs checking. Having a plan does not mean a specific service is covered: ask that with the coverage lookup.",
@@ -17832,7 +17832,7 @@
       "$ref": "#/components/schemas/AxxaLookupEligibilityResult"
     }
   },
-  "integrations colmedica authorizations lookup": {
+  "colmedica authorizations lookup": {
     "operation": "integrations.colmedica.lookupAuthorizations",
     "title": "Look up Colmédica medical consultation authorizations by citizenship ID",
     "description": "Read medical consultation authorizations from the connected IPS portal, with results cached for up to one hour. checkedAt is the original provider check time. These results do not establish coverage of individual laboratory tests.",
@@ -17914,7 +17914,7 @@
       "$ref": "#/components/schemas/ColmedicaLookupAuthorizationsResult"
     }
   },
-  "integrations colmedica authorizations exams lookup": {
+  "colmedica authorizations exams lookup": {
     "operation": "integrations.colmedica.lookupExaminationAuthorizations",
     "title": "Look up Colmédica examination authorizations",
     "description": "Use exactly one search mode. For user supply --document-type and --document-number, for contract supply --contract-number, and for authorization supply office and --authorization-number. A support referral is inconclusive.",
@@ -18115,7 +18115,7 @@
       "$ref": "#/components/schemas/ColmedicaLookupExaminationAuthorizationsResult"
     }
   },
-  "integrations colmedica plans lookup": {
+  "colmedica plans lookup": {
     "operation": "integrations.colmedica.lookupPlans",
     "title": "Look up Colmédica laboratory plans by document",
     "description": "Read plans displayed for simple laboratory services in the provider portal. This lookup does not certify active membership, authorize an exam or initiate a charge.",
@@ -18257,7 +18257,7 @@
       "$ref": "#/components/schemas/ColmedicaLookupPlansResult"
     }
   },
-  "integrations coomeva authorizations lookup": {
+  "coomeva authorizations lookup": {
     "operation": "integrations.coomeva.lookupAuthorizations",
     "title": "Look up authorizations",
     "description": "Check whether Coomeva lists authorizations for one document. Use only for an authorized lookup. A listed authorization may be inactive. Never infer eligibility or a denial from this result. Stop on errors.",
@@ -18423,7 +18423,7 @@
       "$ref": "#/components/schemas/CoomevaLookupAuthorizationsResult"
     }
   },
-  "integrations famisanar affiliations lookup": {
+  "famisanar affiliations lookup": {
     "operation": "integrations.famisanar.lookupAffiliation",
     "title": "Look up a Famisanar affiliation",
     "description": "Check whether a person is affiliated to EPS Famisanar, and with which status, by identity document.\n\nThe answer comes from the Famisanar portal, through the IPS account that the organization connected in Nido.\n\n- `status` says how the person stands, and `payerStatus` keeps the portal’s own word. Only `active` and `job_protected` say that they are covered today.\n- `custom`: a word that nobody has mapped. Read `payerStatus`, and do not take it for active or inactive.\n- `not_found`: the portal said twice that it has no valid record for that type and number. It says the same when the document is wrong, so confirm both with the person before you say that they are not affiliated.\n- An error leaves the affiliation unknown. It never means that the person is not affiliated.\n\nBy default, an answer from the last seven days returns at once. Send `--max-age-days 0` to ask the portal now, which usually takes about two seconds. Allow 60 seconds, because the service sometimes has to sign in again first, or to answer many other people. An active affiliation does not authorize a health service.",
@@ -18576,7 +18576,7 @@
       "$ref": "#/components/schemas/FamisanarLookupAffiliationResult"
     }
   },
-  "integrations gmedic agendas list": {
+  "gmedic agendas list": {
     "operation": "integrations.gmedic.listAgendas",
     "title": "List agendas",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results. Agendas gMedic marks inactive (active: false) are left out, so they are never offered; agendas without that flag are kept. A page can hold fewer items than limit: follow nextCursor while hasNextPage is true.",
@@ -18729,7 +18729,7 @@
       "$ref": "#/components/schemas/GmedicAgendasPage"
     }
   },
-  "integrations gmedic appointments list": {
+  "gmedic appointments list": {
     "operation": "integrations.gmedic.listAppointments",
     "title": "List appointments",
     "description": "Use the organization gMedic account. Read-only request; provider failures are never empty results.",
@@ -18806,7 +18806,6 @@
         "required": false,
         "description": "Only the appointments of this agenda, by its id in the list of agendas. A request needs at least one of --agenda, date, --appointment and --patient.",
         "from": [
-          "integrations",
           "gmedic",
           "agendas",
           "list"
@@ -18915,7 +18914,7 @@
       "$ref": "#/components/schemas/GmedicAppointmentsPage"
     }
   },
-  "integrations liberty-hdi authorizations lookup": {
+  "liberty-hdi authorizations lookup": {
     "operation": "integrations.liberty-hdi.lookupAuthorizations",
     "title": "Look up authorizations",
     "description": "Request an HDI/Liberty authorization lookup by Colombian citizenship ID. HTTP 404 indicates a missing connection. HTTP 503 indicates the lookup is unavailable. This does not indicate whether any authorizations exist.",
@@ -19055,7 +19054,7 @@
       "$ref": "#/components/schemas/IntegrationsIntegrationList"
     }
   },
-  "integrations medplus authorizations lookup": {
+  "medplus authorizations lookup": {
     "operation": "integrations.medplus.lookupAuthorizations",
     "title": "List MedPlus authorization requests by patient",
     "description": "Enter the patient’s ID to list your provider’s requests for the last 60 days, including today in Colombia. Both dates are optional and inclusive. Use the reported status for each request. A listing alone does not establish approval or coverage.",
@@ -19206,7 +19205,7 @@
       "$ref": "#/components/schemas/MedplusLookupAuthorizationsResult"
     }
   },
-  "integrations nueva-eps affiliations lookup": {
+  "nueva-eps affiliations lookup": {
     "operation": "integrations.nueva-eps.lookupAffiliation",
     "title": "Look up member affiliation",
     "description": "Read everything Nueva EPS says about a member through the organization’s connected account: affiliation, regime (contributivo or subsidiado), category, primary provider and its warnings, and the member’s personal data. Default: structured JSON with every field. Set --agent-mode=true for concise Spanish text; fields selects top-level output properties. Request timings explicitly for measured durations. A provider failure is never an absent member; active affiliation never authorizes a procedure or confirms a clinic contract. No clinical writes are performed.",
@@ -19410,17 +19409,17 @@
       "$ref": "#/components/schemas/NuevaEpsLookupAffiliationResult"
     }
   },
-  "integrations oficlinic appointments cancel": {
+  "oficlinic appointments cancel": {
     "operation": "integrations.oficlinic.cancelAppointment",
     "title": "Cancel an appointment",
-    "description": "Cancel one upcoming assigned e-Oficlinic appointment of the patient resolved by document type and number, as `arbol integrations oficlinic patients lookup` resolves them. Use the exact CAS (serviceNumber) from that patient's assigned appointments, one exact listed cancellation reason, and confirm true only after the patient or authorized staff confirms this specific cancellation. Repeating the identical request returns the recorded result without sending again; no idempotency key is needed. OUTCOME_UNKNOWN means the cancellation may have happened: look up the patient's cancelled appointments and do not dispatch it again.",
+    "description": "Cancel one upcoming assigned e-Oficlinic appointment of the patient resolved by document type and number, as `arbol oficlinic patients lookup` resolves them. Use the exact CAS (serviceNumber) from that patient's assigned appointments, one exact listed cancellation reason, and confirm true only after the patient or authorized staff confirms this specific cancellation. Repeating the identical request returns the recorded result without sending again; no idempotency key is needed. OUTCOME_UNKNOWN means the cancellation may have happened: look up the patient's cancelled appointments and do not dispatch it again.",
     "method": "DELETE",
     "path": "/v1/integrations/oficlinic/appointments/{appointmentId}",
     "pathFields": [
       {
         "name": "appointmentId",
         "label": "appointment",
-        "description": "The CAS of one of the patient's assigned appointments, from `arbol integrations oficlinic patients lookup`."
+        "description": "The CAS of one of the patient's assigned appointments, from `arbol oficlinic patients lookup`."
       }
     ],
     "query": {},
@@ -19433,7 +19432,7 @@
     "inspect": null,
     "items": null,
     "after": null,
-    "confirmation": "Cancel one upcoming assigned e-Oficlinic appointment of the patient resolved by document type and number, as `arbol integrations oficlinic patients lookup` resolves them.",
+    "confirmation": "Cancel one upcoming assigned e-Oficlinic appointment of the patient resolved by document type and number, as `arbol oficlinic patients lookup` resolves them.",
     "hidden": false,
     "deprecated": false,
     "authorization": {
@@ -19451,7 +19450,7 @@
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (`arbol integrations oficlinic catalogs list` with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (`arbol oficlinic catalogs list` with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       {
         "name": "documentNumber",
@@ -19486,7 +19485,7 @@
         "flag": "cancellation-reason",
         "kind": "string",
         "required": true,
-        "description": "Why the appointment is cancelled: exactly a reason `arbol integrations oficlinic catalogs list` (kind cancellationReason) answers, or BOOKING_OPTION_NOT_FOUND."
+        "description": "Why the appointment is cancelled: exactly a reason `arbol oficlinic catalogs list` (kind cancellationReason) answers, or BOOKING_OPTION_NOT_FOUND."
       },
       {
         "name": "cancellation.observations",
@@ -19603,10 +19602,10 @@
       "$ref": "#/components/schemas/OficlinicAppointmentCancellation"
     }
   },
-  "integrations oficlinic appointments create": {
+  "oficlinic appointments create": {
     "operation": "integrations.oficlinic.createAppointment",
     "title": "Create an appointment",
-    "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that `arbol integrations oficlinic booking-slots search` offered in an availability flow. Send what a person at the desk chooses: confirm true; the slot's --flow and --slot; the patient's --document-type and --document-number; the payer's --plan and --subplan (`arbol integrations oficlinic payers get`, `arbol integrations oficlinic payers get` (with --plan)); and in classification the patient's regime and --classification-affiliate-type (`arbol integrations oficlinic catalogs list` (kind regime), `arbol integrations oficlinic catalogs list` (kind affiliateType)) and, for copayments, --classification-salary-range (`arbol integrations oficlinic catalogs list` (kind salaryRange)). Leave the rest out: the service resolves it as the provider's own booking screen does. The payer, program and attention type are the flow's; the purpose is the form's default, 10; the contract is the payer's only active one, or none when it has none; billing takes its flags from the payer's row, its copayment rate, cap and moderator fee from the salary range's row, and its tariff from the payer's tariff matrix for the flow's service under the plan and subplan. A value the caller does send is used as given, and a billing object is sent unchanged with nothing resolved. BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved from the provider's own data and nothing was written; send it and repeat: --contract when the payer has several active contracts; classification.relationship when the affiliate type is neither C nor N; classification.--classification-list-status when the payer uses an attention list; a classification.--classification-salary-range the regime lists; or billing when the payer's tariff grid has no positive tariff for the service. Before anything is written, the patient is resolved by document type and number, as `arbol integrations oficlinic patients lookup` resolves them; the source must still count exactly one unit for the program and attention type; the regime, affiliate type, relationship and salary range, and the payer, plan, subplan and contract, must be listed by the provider; the service must be configured for the slot's professional; and a fresh read must still show the slot. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check `arbol integrations oficlinic patients lookup` with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the identical request answers the recorded outcome; no idempotency key is needed. One-slot, one-unit bookings only.",
+    "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that `arbol oficlinic booking-slots search` offered in an availability flow. Send what a person at the desk chooses: confirm true; the slot's --flow and --slot; the patient's --document-type and --document-number; the payer's --plan and --subplan (`arbol oficlinic payers get`, `arbol oficlinic payers get` (with --plan)); and in classification the patient's regime and --classification-affiliate-type (`arbol oficlinic catalogs list` (kind regime), `arbol oficlinic catalogs list` (kind affiliateType)) and, for copayments, --classification-salary-range (`arbol oficlinic catalogs list` (kind salaryRange)). Leave the rest out: the service resolves it as the provider's own booking screen does. The payer, program and attention type are the flow's; the purpose is the form's default, 10; the contract is the payer's only active one, or none when it has none; billing takes its flags from the payer's row, its copayment rate, cap and moderator fee from the salary range's row, and its tariff from the payer's tariff matrix for the flow's service under the plan and subplan. A value the caller does send is used as given, and a billing object is sent unchanged with nothing resolved. BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved from the provider's own data and nothing was written; send it and repeat: --contract when the payer has several active contracts; classification.relationship when the affiliate type is neither C nor N; classification.--classification-list-status when the payer uses an attention list; a classification.--classification-salary-range the regime lists; or billing when the payer's tariff grid has no positive tariff for the service. Before anything is written, the patient is resolved by document type and number, as `arbol oficlinic patients lookup` resolves them; the source must still count exactly one unit for the program and attention type; the regime, affiliate type, relationship and salary range, and the payer, plan, subplan and contract, must be listed by the provider; the service must be configured for the slot's professional; and a fresh read must still show the slot. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check `arbol oficlinic patients lookup` with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the identical request answers the recorded outcome; no idempotency key is needed. One-slot, one-unit bookings only.",
     "method": "POST",
     "path": "/v1/integrations/oficlinic/appointments",
     "pathFields": [],
@@ -19665,7 +19664,7 @@
         "flag": "slot",
         "kind": "string",
         "required": true,
-        "description": "A slot id from `arbol integrations oficlinic booking-slots search` in the same flow."
+        "description": "A slot id from `arbol oficlinic booking-slots search` in the same flow."
       },
       {
         "name": "documentType",
@@ -19673,7 +19672,7 @@
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (`arbol integrations oficlinic catalogs list` with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (`arbol oficlinic catalogs list` with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       {
         "name": "documentNumber",
@@ -19691,7 +19690,6 @@
         "required": false,
         "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
         "from": [
-          "integrations",
           "oficlinic",
           "payers",
           "list"
@@ -19703,7 +19701,7 @@
         "flag": "plan",
         "kind": "string",
         "required": true,
-        "description": "A plan of the payer, from `arbol integrations oficlinic payers get`."
+        "description": "A plan of the payer, from `arbol oficlinic payers get`."
       },
       {
         "name": "subplanId",
@@ -19711,7 +19709,7 @@
         "flag": "subplan",
         "kind": "string",
         "required": true,
-        "description": "A subplan of the plan, from `arbol integrations oficlinic payers get` with --plan."
+        "description": "A subplan of the plan, from `arbol oficlinic payers get` with --plan."
       },
       {
         "name": "contractId",
@@ -19719,7 +19717,7 @@
         "flag": "contract",
         "kind": "string",
         "required": false,
-        "description": "A contract of the payer from `arbol integrations oficlinic payers get`, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when `arbol integrations oficlinic payers get` has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
+        "description": "A contract of the payer from `arbol oficlinic payers get`, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when `arbol oficlinic payers get` has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
         "nullable": true
       },
       {
@@ -19728,7 +19726,7 @@
         "flag": "classification-affiliate-type",
         "kind": "string",
         "required": true,
-        "description": "The patient's affiliate type («tipo de afiliado»), as a code. Required: one `arbol integrations oficlinic catalogs list` (kind affiliateType) answers for the regime."
+        "description": "The patient's affiliate type («tipo de afiliado»), as a code. Required: one `arbol oficlinic catalogs list` (kind affiliateType) answers for the regime."
       },
       {
         "name": "classification.regime",
@@ -19736,7 +19734,7 @@
         "flag": "classification-regime",
         "kind": "string",
         "required": true,
-        "description": "The patient's regime («régimen»), as a code. Required: one `arbol integrations oficlinic catalogs list` (kind regime) answers."
+        "description": "The patient's regime («régimen»), as a code. Required: one `arbol oficlinic catalogs list` (kind regime) answers."
       },
       {
         "name": "classification.relationship",
@@ -19744,7 +19742,7 @@
         "flag": "classification-relationship",
         "kind": "string",
         "required": false,
-        "description": "The patient's relationship to the policy holder («parentesco»), as a code; null for none. One `arbol integrations oficlinic catalogs list` (kind relationship) answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED."
+        "description": "The patient's relationship to the policy holder («parentesco»), as a code; null for none. One `arbol oficlinic catalogs list` (kind relationship) answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED."
       },
       {
         "name": "classification.salaryRange",
@@ -19752,7 +19750,7 @@
         "flag": "classification-salary-range",
         "kind": "string",
         "required": false,
-        "description": "The patient's salary range («rango salarial»), as a code; null for none. One `arbol integrations oficlinic catalogs list` (kind salaryRange) answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values."
+        "description": "The patient's salary range («rango salarial»), as a code; null for none. One `arbol oficlinic catalogs list` (kind salaryRange) answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values."
       },
       {
         "name": "classification.listStatus",
@@ -19760,7 +19758,7 @@
         "flag": "classification-list-status",
         "kind": "string",
         "required": false,
-        "description": "The patient's status in the payer's attention list («estado del listado»), as a code; null for none. `arbol integrations oficlinic catalogs list` does not list these codes and the service does not check them. The screen requires one only when the payer uses an attention list (usesAttentionList in `arbol integrations oficlinic payers list`): leaving it out then answers BOOKING_VALUE_UNRESOLVED."
+        "description": "The patient's status in the payer's attention list («estado del listado»), as a code; null for none. `arbol oficlinic catalogs list` does not list these codes and the service does not check them. The screen requires one only when the payer uses an attention list (usesAttentionList in `arbol oficlinic payers list`): leaving it out then answers BOOKING_VALUE_UNRESOLVED."
       },
       {
         "name": "classification.programId",
@@ -19768,7 +19766,7 @@
         "flag": "classification-program",
         "kind": "string",
         "required": false,
-        "description": "The program's id, from `arbol integrations oficlinic catalogs list` (kind program). Left out: the program the availability flow was opened for. When given it must be that program."
+        "description": "The program's id, from `arbol oficlinic catalogs list` (kind program). Left out: the program the availability flow was opened for. When given it must be that program."
       },
       {
         "name": "classification.attentionTypeId",
@@ -19881,7 +19879,7 @@
         "flag": "referral-authorization-number",
         "kind": "string",
         "required": false,
-        "description": "The payer's authorization number («autorización»); null for none. A payer that requires authorization (requiresAuthorization in `arbol integrations oficlinic payers list`) is still booked without one, as the clinic's staff do; they complete it before the visit."
+        "description": "The payer's authorization number («autorización»); null for none. A payer that requires authorization (requiresAuthorization in `arbol oficlinic payers list`) is still booked without one, as the clinic's staff do; they complete it before the visit."
       },
       {
         "name": "referral.requestedByUser",
@@ -20285,10 +20283,10 @@
       "$ref": "#/components/schemas/OficlinicAppointmentBooking"
     }
   },
-  "integrations oficlinic patients create": {
+  "oficlinic patients create": {
     "operation": "integrations.oficlinic.createPatient",
     "title": "Create a patient",
-    "description": "Create one new patient in e-Oficlinic using the clinic-confirmed legal identity, contact and classification fields. Use only with verified authority to register this person and explicit confirmation of their details. --document-type is a code the clinic's catalog lists (`arbol integrations oficlinic catalogs list` with kind documentType); before registering a child or a young adult, look the number up with the other usual types too, since the same person may already be registered under RC, TI or CC. Requires confirm true; repeating the identical request answers the recorded outcome, with no idempotency key needed. An existing patient is never changed. An uncertain result must be checked with `arbol integrations oficlinic patients lookup` and must not be sent again. The result contains no patient data. Verify the saved patient with `arbol integrations oficlinic patients lookup` before attempting a booking. The submission follows the live-verified Cardiología scheduling form.",
+    "description": "Create one new patient in e-Oficlinic using the clinic-confirmed legal identity, contact and classification fields. Use only with verified authority to register this person and explicit confirmation of their details. --document-type is a code the clinic's catalog lists (`arbol oficlinic catalogs list` with kind documentType); before registering a child or a young adult, look the number up with the other usual types too, since the same person may already be registered under RC, TI or CC. Requires confirm true; repeating the identical request answers the recorded outcome, with no idempotency key needed. An existing patient is never changed. An uncertain result must be checked with `arbol oficlinic patients lookup` and must not be sent again. The result contains no patient data. Verify the saved patient with `arbol oficlinic patients lookup` before attempting a booking. The submission follows the live-verified Cardiología scheduling form.",
     "method": "POST",
     "path": "/v1/integrations/oficlinic/patients",
     "pathFields": [],
@@ -20299,23 +20297,7 @@
     "effect": "write",
     "question": false,
     "outcome": "created",
-    "inspect": {
-      "command": [
-        "integrations",
-        "oficlinic",
-        "patients",
-        "list"
-      ],
-      "pathFields": [],
-      "options": [],
-      "resource": "patient",
-      "list": [
-        "integrations",
-        "oficlinic",
-        "patients",
-        "list"
-      ]
-    },
+    "inspect": null,
     "items": null,
     "after": null,
     "confirmation": null,
@@ -20336,7 +20318,7 @@
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (`arbol integrations oficlinic catalogs list` with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (`arbol oficlinic catalogs list` with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       {
         "name": "documentNumber",
@@ -20699,7 +20681,7 @@
       "$ref": "#/components/schemas/OficlinicPatientRegistration"
     }
   },
-  "integrations oficlinic rips export": {
+  "oficlinic rips export": {
     "operation": "integrations.oficlinic.exportRipsPeriod",
     "title": "Export a period's RIPS",
     "description": "Export the connected provider's RIPS 3374 and 2275 archives by inclusive billing dates (up to 31 days). Requires enabled billing access and clinical export consent. Each page covers one billing client. Repeat with next as after until null. A partial page is not a complete JSON export.",
@@ -20812,7 +20794,7 @@
       "$ref": "#/components/schemas/OficlinicOficlinicBillingExport"
     }
   },
-  "integrations oficlinic appointment-report get": {
+  "oficlinic appointment-report get": {
     "operation": "integrations.oficlinic.getAppointmentReport",
     "title": "Get the appointment report",
     "description": "Inspect the column labels and table row count of one authorized appointment report for one date. Unrecognized column labels are null. Row count includes headings, repeated headings and totals. No patient values are returned.",
@@ -20925,7 +20907,7 @@
       "$ref": "#/components/schemas/OficlinicAppointmentReport"
     }
   },
-  "integrations oficlinic clinical-histories get": {
+  "oficlinic clinical-histories get": {
     "operation": "integrations.oficlinic.getClinicalHistory",
     "title": "Get a clinical history",
     "description": "Read one history using the --patient from patients.list on the same connection. Refresh the directory on a mismatch. Service dates are inclusive. An unlinked result means the directory lacks a usable identity document.",
@@ -20962,7 +20944,6 @@
         "required": true,
         "description": "Patient id returned by patients.list on this connection. Refresh the directory if its order changes.",
         "from": [
-          "integrations",
           "oficlinic",
           "patients",
           "list"
@@ -21052,10 +21033,10 @@
       "$ref": "#/components/schemas/OficlinicClinicalHistoryLookup"
     }
   },
-  "integrations oficlinic daily-roster get": {
+  "oficlinic daily-roster get": {
     "operation": "integrations.oficlinic.getDailyRoster",
     "title": "Get the day's roster",
-    "description": "Read the e-Oficlinic daily patient roster for one professional and one date in Colombia. For authorized clinic staff only. Returns scheduled time, appointment number, patient display name, service and location. A vacant slot is not an appointment. Use the professional's id from `arbol integrations oficlinic professionals list`. Page through the same professional and date with pageInfo.nextCursor; results do not cover other professionals or sites.",
+    "description": "Read the e-Oficlinic daily patient roster for one professional and one date in Colombia. For authorized clinic staff only. Returns scheduled time, appointment number, patient display name, service and location. A vacant slot is not an appointment. Use the professional's id from `arbol oficlinic professionals list`. Page through the same professional and date with pageInfo.nextCursor; results do not cover other professionals or sites.",
     "method": "GET",
     "path": "/v1/integrations/oficlinic/daily-roster",
     "pathFields": [],
@@ -21103,9 +21084,8 @@
         "flag": "professional",
         "kind": "string",
         "required": true,
-        "description": "The professional's provider id, from `arbol integrations oficlinic professionals list`.",
+        "description": "The professional's provider id, from `arbol oficlinic professionals list`.",
         "from": [
-          "integrations",
           "oficlinic",
           "professionals",
           "list"
@@ -21217,19 +21197,18 @@
       "$ref": "#/components/schemas/OficlinicDailyRosterPage"
     }
   },
-  "integrations oficlinic payers get": {
+  "oficlinic payers get": {
     "operation": "integrations.oficlinic.getPayer",
     "title": "Get a payer",
-    "description": "Get one payer with everything a booking chooses from it: its plans and its contracts and, with --plan, that plan's subplans. A contract is not proof of coverage for a patient, and its financial fields are never returned. The payer must be one `arbol integrations oficlinic payers list` answers, or PAYER_NOT_FOUND; the plan must be one of the payer's, or PAYER_OPTION_NOT_FOUND.",
+    "description": "Get one payer with everything a booking chooses from it: its plans and its contracts and, with --plan, that plan's subplans. A contract is not proof of coverage for a patient, and its financial fields are never returned. The payer must be one `arbol oficlinic payers list` answers, or PAYER_NOT_FOUND; the plan must be one of the payer's, or PAYER_OPTION_NOT_FOUND.",
     "method": "GET",
     "path": "/v1/integrations/oficlinic/payers/{payerId}",
     "pathFields": [
       {
         "name": "payerId",
         "label": "payer",
-        "description": "A payer id from `arbol integrations oficlinic payers list`.",
+        "description": "A payer id from `arbol oficlinic payers list`.",
         "from": [
-          "integrations",
           "oficlinic",
           "payers",
           "list"
@@ -21314,7 +21293,7 @@
       "$ref": "#/components/schemas/OficlinicPayerDetail"
     }
   },
-  "integrations oficlinic appointment-contacts list": {
+  "oficlinic appointment-contacts list": {
     "operation": "integrations.oficlinic.listAppointmentContacts",
     "title": "List appointment contacts",
     "description": "List the assigned appointments of one date in the clinic's reception agenda export (Detalle Agendas Excel), by start time, for appointment reminders: the appointment number (CAS), when it starts, the office, service and professional, how to greet the patient (first given name and first surname) and the patient's first Colombian mobile number (the main phone before the others), or null when the export holds none. Document numbers, addresses, birth dates, notes and clinical data are never returned. For machine credentials holding this scope only. A login the provider does not grant the export answers REPORT_NOT_GRANTED, never an empty day. Page with pageInfo.nextCursor.",
@@ -21456,10 +21435,10 @@
       "$ref": "#/components/schemas/OficlinicAppointmentContactPage"
     }
   },
-  "integrations oficlinic booking-professionals list": {
+  "oficlinic booking-professionals list": {
     "operation": "integrations.oficlinic.listBookingProfessionals",
     "title": "List booking professionals",
-    "description": "List the professionals e-Oficlinic schedules for one service (LISTAR_PROFESIONALES_AGENDA) and open an availability flow for that payer, service, program and attention type; every item carries the flowId the next steps take (`arbol integrations oficlinic booking-rooms list`, `arbol integrations oficlinic booking-slots search`, `arbol integrations oficlinic booking-slots search`, then `arbol integrations oficlinic appointments create`). The flow keeps, server-side, the provider's own flow identifier its booking screen generates; no slot is locked or reserved by listing. The payer must be one `arbol integrations oficlinic payers list` answers, or PAYER_NOT_FOUND. The program and attention type come from `arbol integrations oficlinic catalogs list` (kind program), or BOOKING_OPTION_NOT_FOUND; an attention type whose source unit count is not exactly one answers PROGRAM_UNITS_NOT_SUPPORTED, since multi-unit programs are not supported. The flow expires 30 minutes after this first list. Use a configured service id (`arbol integrations oficlinic services search`, or `arbol integrations oficlinic services search` with professionalId). An empty list means the provider schedules no professional for that service now. Pass pageInfo.nextCursor with the same filters for more.",
+    "description": "List the professionals e-Oficlinic schedules for one service (LISTAR_PROFESIONALES_AGENDA) and open an availability flow for that payer, service, program and attention type; every item carries the flowId the next steps take (`arbol oficlinic booking-rooms list`, `arbol oficlinic booking-slots search`, `arbol oficlinic booking-slots search`, then `arbol oficlinic appointments create`). The flow keeps, server-side, the provider's own flow identifier its booking screen generates; no slot is locked or reserved by listing. The payer must be one `arbol oficlinic payers list` answers, or PAYER_NOT_FOUND. The program and attention type come from `arbol oficlinic catalogs list` (kind program), or BOOKING_OPTION_NOT_FOUND; an attention type whose source unit count is not exactly one answers PROGRAM_UNITS_NOT_SUPPORTED, since multi-unit programs are not supported. The flow expires 30 minutes after this first list. Use a configured service id (`arbol oficlinic services search`, or `arbol oficlinic services search` with professionalId). An empty list means the provider schedules no professional for that service now. Pass pageInfo.nextCursor with the same filters for more.",
     "method": "GET",
     "path": "/v1/integrations/oficlinic/booking-professionals",
     "pathFields": [],
@@ -21500,9 +21479,8 @@
         "flag": "payer",
         "kind": "string",
         "required": true,
-        "description": "A payer id from `arbol integrations oficlinic payers list`.",
+        "description": "A payer id from `arbol oficlinic payers list`.",
         "from": [
-          "integrations",
           "oficlinic",
           "payers",
           "list"
@@ -21514,7 +21492,7 @@
         "flag": "service",
         "kind": "string",
         "required": true,
-        "description": "A service id, such as one `arbol integrations oficlinic services search` answers."
+        "description": "A service id, such as one `arbol oficlinic services search` answers."
       },
       {
         "name": "programId",
@@ -21522,7 +21500,7 @@
         "flag": "program",
         "kind": "string",
         "required": true,
-        "description": "A program id from `arbol integrations oficlinic catalogs list` (kind program)."
+        "description": "A program id from `arbol oficlinic catalogs list` (kind program)."
       },
       {
         "name": "attentionTypeId",
@@ -21530,7 +21508,7 @@
         "flag": "attention-type",
         "kind": "string",
         "required": true,
-        "description": "An attention type id the program lists in `arbol integrations oficlinic catalogs list` (kind program), with bookable true."
+        "description": "An attention type id the program lists in `arbol oficlinic catalogs list` (kind program), with bookable true."
       },
       {
         "name": "connectionId",
@@ -21656,10 +21634,10 @@
       "$ref": "#/components/schemas/OficlinicBookingProfessionalPage"
     }
   },
-  "integrations oficlinic booking-rooms list": {
+  "oficlinic booking-rooms list": {
     "operation": "integrations.oficlinic.listBookingRooms",
     "title": "List booking rooms",
-    "description": "List the rooms where e-Oficlinic schedules one professional for the flow's service (LISTAR_CONSULTORIOSxPROFE_AGENDA). The professional must be one `arbol integrations oficlinic booking-professionals list` offered in the same flow, or SELECTION_NOT_AVAILABLE; an expired or unknown flow answers SELECTION_EXPIRED. Read-only: nothing is locked. Pass pageInfo.nextCursor with the same filters for more.",
+    "description": "List the rooms where e-Oficlinic schedules one professional for the flow's service (LISTAR_CONSULTORIOSxPROFE_AGENDA). The professional must be one `arbol oficlinic booking-professionals list` offered in the same flow, or SELECTION_NOT_AVAILABLE; an expired or unknown flow answers SELECTION_EXPIRED. Read-only: nothing is locked. Pass pageInfo.nextCursor with the same filters for more.",
     "method": "GET",
     "path": "/v1/integrations/oficlinic/booking-rooms",
     "pathFields": [],
@@ -21706,9 +21684,8 @@
         "flag": "professional",
         "kind": "string",
         "required": true,
-        "description": "A professional id `arbol integrations oficlinic booking-professionals list` offered in the flow.",
+        "description": "A professional id `arbol oficlinic booking-professionals list` offered in the flow.",
         "from": [
-          "integrations",
           "oficlinic",
           "professionals",
           "list"
@@ -21820,7 +21797,7 @@
       "$ref": "#/components/schemas/OficlinicBookingRoomPage"
     }
   },
-  "integrations oficlinic catalogs list": {
+  "oficlinic catalogs list": {
     "operation": "integrations.oficlinic.listCatalog",
     "title": "List the valid values of a field",
     "description": "List the values e-Oficlinic accepts for one field of a patient, a booking or a cancellation, as its own forms offer them: program (with its attention types; only a bookable one can be booked), regime, affiliateType and salaryRange (both for one --regime), relationship, cancellationReason, documentType, gender, zone, municipality and consentForm. --query keeps the names that hold the words, accents ignored, or the exact id. It shows what the provider accepts, never which value applies to a patient: that is the clinic's decision. Pass pageInfo.nextCursor with the same filters for more.",
@@ -22014,7 +21991,7 @@
       "$ref": "#/components/schemas/OficlinicCatalogPage"
     }
   },
-  "integrations oficlinic clinical-exports list": {
+  "oficlinic clinical-exports list": {
     "operation": "integrations.oficlinic.listClinicalExports",
     "title": "List clinical exports",
     "description": "Read a consented clinical export for the connected organization. Follow pageInfo.nextCursor until null. Each page contains one batch. Repeat scans to detect corrections. Agenda returns one Colombian day per batch, defaulting to today. Includes directory rows without appointments and chart originals, evolutions and linked projections. Does not certify order grids, template catalogs or file contents.",
@@ -22195,7 +22172,7 @@
       "$ref": "#/components/schemas/OficlinicClinicalExportPage"
     }
   },
-  "integrations oficlinic patients list": {
+  "oficlinic patients list": {
     "operation": "integrations.oficlinic.listPatients",
     "title": "List patients",
     "description": "List registered patients in provider order, even without appointments. The directory is live. Keep the same limit with pageInfo.nextCursor and reconcile by patient id. Requires clinical export consent.",
@@ -22314,7 +22291,7 @@
       "$ref": "#/components/schemas/OficlinicDirectoryPatientPage"
     }
   },
-  "integrations oficlinic payers list": {
+  "oficlinic payers list": {
     "operation": "integrations.oficlinic.listPayers",
     "title": "List payers",
     "description": "List the payers (EPS, insurers and other contracting clients) configured in e-Oficlinic for the connection's verified company and IPS, in the provider's order. Flags the provider does not spell in a recognized way are null. Pass pageInfo.nextCursor as cursor for more.",
@@ -22433,10 +22410,10 @@
       "$ref": "#/components/schemas/OficlinicPayerPage"
     }
   },
-  "integrations oficlinic professionals list": {
+  "oficlinic professionals list": {
     "operation": "integrations.oficlinic.listProfessionals",
     "title": "List professionals",
-    "description": "List the professionals of the e-Oficlinic account's directory, a page at a time in the provider's order: id, name, specialty and active flag. Identity documents, addresses and phones of professionals are never returned. This directory is not an availability or scheduling answer: `arbol integrations oficlinic booking-professionals list` answers who the provider schedules for a service. Pass pageInfo.nextCursor as cursor for more.",
+    "description": "List the professionals of the e-Oficlinic account's directory, a page at a time in the provider's order: id, name, specialty and active flag. Identity documents, addresses and phones of professionals are never returned. This directory is not an availability or scheduling answer: `arbol oficlinic booking-professionals list` answers who the provider schedules for a service. Pass pageInfo.nextCursor as cursor for more.",
     "method": "GET",
     "path": "/v1/integrations/oficlinic/professionals",
     "pathFields": [],
@@ -22552,7 +22529,7 @@
       "$ref": "#/components/schemas/OficlinicProfessionalPage"
     }
   },
-  "integrations oficlinic studies list": {
+  "oficlinic studies list": {
     "operation": "integrations.oficlinic.listStudies",
     "title": "List studies",
     "description": "List the clinic's appointment lines (CAS) as staff booked them in e-Oficlinic: procedure, site, payer, plan, subplan, contract, regime, affiliate type, relationship, salary range and the authorization number staff entered, in the provider's order. Never a patient's name, document or contact. Narrow to one CAS with cas. Pass pageInfo.nextCursor for more.",
@@ -22685,7 +22662,7 @@
       "$ref": "#/components/schemas/OficlinicStudyPage"
     }
   },
-  "integrations oficlinic clinical-histories lookup": {
+  "oficlinic clinical-histories lookup": {
     "operation": "integrations.oficlinic.lookupClinicalHistory",
     "title": "Look up a patient's clinical histories",
     "description": "Read one patient's history by exact document type and number. Send the directory --patient to cross-check it. An unmatched or ambiguous identity fails before the chart is opened. The optional inclusive service dates filter evolutions. An empty array means no matching evolutions for the verified patient and care context.",
@@ -22738,7 +22715,6 @@
         "required": false,
         "description": "When supplied, the directory id must match the patient resolved by document.",
         "from": [
-          "integrations",
           "oficlinic",
           "patients",
           "list"
@@ -22842,7 +22818,7 @@
       "$ref": "#/components/schemas/OficlinicClinicalHistoryLookup"
     }
   },
-  "integrations oficlinic patients lookup": {
+  "oficlinic patients lookup": {
     "operation": "integrations.oficlinic.lookupPatient",
     "title": "Look up a patient and their appointments",
     "description": "Look up one patient by document type and number, with their appointments in the same answer. The document goes in the body, never in a URL. found answers the saved record and, for each status in appointments, its history: assigned (the default), cancelled, absence (no-show) or legalized, a provider category that does not prove attendance. In an appointment, serviceNumber is the CAS that rescheduling and cancelling take. A history with available false could not be read: say so, never that the patient has no appointments. not_found answers only the provider's explicit negative for that type and number; the same person may be registered under another type, such as a child's RC or TI. DOCUMENT_TYPE_NOT_LISTED means the clinic's catalog does not list the type, so nothing was read. Any other failure is not evidence that the patient is absent. This verifies neither payer rights nor the identity of who presents the document.",
@@ -22877,7 +22853,7 @@
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (`arbol integrations oficlinic catalogs list` with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (`arbol oficlinic catalogs list` with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       {
         "name": "documentNumber",
@@ -22977,10 +22953,10 @@
       "$ref": "#/components/schemas/OficlinicLookupPatientResult"
     }
   },
-  "integrations oficlinic appointments reschedule": {
+  "oficlinic appointments reschedule": {
     "operation": "integrations.oficlinic.rescheduleAppointment",
     "title": "Reschedule an appointment",
-    "description": "Reschedule one assigned e-Oficlinic appointment. The provider has no individual reschedule (its REPROGRAMAR_AGENDA moves a professional's whole agenda and is never used), so this is a saga, never atomic: the original must be an upcoming assigned appointment of the patient resolved by document type and number (its CAS, serviceNumber in `arbol integrations oficlinic patients lookup`); the cancellation reason must be exactly one `arbol integrations oficlinic catalogs list` (kind cancellationReason) answers; the new slot is booked first exactly as `arbol integrations oficlinic appointments create` books it, from the same input: the new slot's --flow and --slot, the patient's document, the payer's --plan and --subplan, and in classification the patient's regime, --classification-affiliate-type and, for copayments, --classification-salary-range. The service resolves the payer, program, attention type, purpose, contract and billing with its tariff from the flow and the provider's own data, as `arbol integrations oficlinic appointments create` describes; BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved, nothing was written and the original is untouched: send it and repeat. Only after the provider acknowledged the new booking is the original cancelled (CANECELAR_CITAS) with the given reason and observations. If the new booking fails, nothing changes; if its outcome is unknown, OUTCOME_UNKNOWN answers and the original is never cancelled. Once the new booking is acknowledged the answer reports each phase: completed when the cancellation was confirmed too, partial otherwise (cancellation pending, unknown or not possible), when the patient may hold both appointments. pending continues when the identical request is repeated, which resumes the cancellation alone; nothing is ever resent. The slot and the original are fenced from the first dispatch: WRITE_TARGET_UNRESOLVED means another key's write to either has no final outcome, and nothing was sent.",
+    "description": "Reschedule one assigned e-Oficlinic appointment. The provider has no individual reschedule (its REPROGRAMAR_AGENDA moves a professional's whole agenda and is never used), so this is a saga, never atomic: the original must be an upcoming assigned appointment of the patient resolved by document type and number (its CAS, serviceNumber in `arbol oficlinic patients lookup`); the cancellation reason must be exactly one `arbol oficlinic catalogs list` (kind cancellationReason) answers; the new slot is booked first exactly as `arbol oficlinic appointments create` books it, from the same input: the new slot's --flow and --slot, the patient's document, the payer's --plan and --subplan, and in classification the patient's regime, --classification-affiliate-type and, for copayments, --classification-salary-range. The service resolves the payer, program, attention type, purpose, contract and billing with its tariff from the flow and the provider's own data, as `arbol oficlinic appointments create` describes; BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved, nothing was written and the original is untouched: send it and repeat. Only after the provider acknowledged the new booking is the original cancelled (CANECELAR_CITAS) with the given reason and observations. If the new booking fails, nothing changes; if its outcome is unknown, OUTCOME_UNKNOWN answers and the original is never cancelled. Once the new booking is acknowledged the answer reports each phase: completed when the cancellation was confirmed too, partial otherwise (cancellation pending, unknown or not possible), when the patient may hold both appointments. pending continues when the identical request is repeated, which resumes the cancellation alone; nothing is ever resent. The slot and the original are fenced from the first dispatch: WRITE_TARGET_UNRESOLVED means another key's write to either has no final outcome, and nothing was sent.",
     "method": "POST",
     "path": "/v1/integrations/oficlinic/appointments/{appointmentId}/reschedule",
     "pathFields": [
@@ -23045,7 +23021,7 @@
         "flag": "slot",
         "kind": "string",
         "required": true,
-        "description": "A slot id from `arbol integrations oficlinic booking-slots search` in the same flow."
+        "description": "A slot id from `arbol oficlinic booking-slots search` in the same flow."
       },
       {
         "name": "documentType",
@@ -23053,7 +23029,7 @@
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (`arbol integrations oficlinic catalogs list` with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
+        "description": "The document type as the clinic's e-Oficlinic catalog codes it, usually CC (cédula de ciudadanía), TI (tarjeta de identidad), RC (registro civil), CE (cédula de extranjería), PA (pasaporte) or PT (permiso por protección temporal). It must be a code the clinic's catalog lists (`arbol oficlinic catalogs list` with kind documentType): a type other than CC is checked against that catalog before the patient is read, and an unlisted one answers DOCUMENT_TYPE_NOT_LISTED, never a negative lookup."
       },
       {
         "name": "documentNumber",
@@ -23071,7 +23047,6 @@
         "required": false,
         "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
         "from": [
-          "integrations",
           "oficlinic",
           "payers",
           "list"
@@ -23083,7 +23058,7 @@
         "flag": "plan",
         "kind": "string",
         "required": true,
-        "description": "A plan of the payer, from `arbol integrations oficlinic payers get`."
+        "description": "A plan of the payer, from `arbol oficlinic payers get`."
       },
       {
         "name": "subplanId",
@@ -23091,7 +23066,7 @@
         "flag": "subplan",
         "kind": "string",
         "required": true,
-        "description": "A subplan of the plan, from `arbol integrations oficlinic payers get` with --plan."
+        "description": "A subplan of the plan, from `arbol oficlinic payers get` with --plan."
       },
       {
         "name": "contractId",
@@ -23099,7 +23074,7 @@
         "flag": "contract",
         "kind": "string",
         "required": false,
-        "description": "A contract of the payer from `arbol integrations oficlinic payers get`, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when `arbol integrations oficlinic payers get` has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
+        "description": "A contract of the payer from `arbol oficlinic payers get`, which must not be inactive. An explicit null sends none. Leaving the key out is not the same as null: the service then sends the payer's only contract when `arbol oficlinic payers get` has exactly one that is not inactive and marks it active, sends none when the payer has no contract or only inactive ones, and answers BOOKING_VALUE_UNRESOLVED otherwise (several contracts, or an unrecognized active flag).",
         "nullable": true
       },
       {
@@ -23108,7 +23083,7 @@
         "flag": "classification-affiliate-type",
         "kind": "string",
         "required": true,
-        "description": "The patient's affiliate type («tipo de afiliado»), as a code. Required: one `arbol integrations oficlinic catalogs list` (kind affiliateType) answers for the regime."
+        "description": "The patient's affiliate type («tipo de afiliado»), as a code. Required: one `arbol oficlinic catalogs list` (kind affiliateType) answers for the regime."
       },
       {
         "name": "classification.regime",
@@ -23116,7 +23091,7 @@
         "flag": "classification-regime",
         "kind": "string",
         "required": true,
-        "description": "The patient's regime («régimen»), as a code. Required: one `arbol integrations oficlinic catalogs list` (kind regime) answers."
+        "description": "The patient's regime («régimen»), as a code. Required: one `arbol oficlinic catalogs list` (kind regime) answers."
       },
       {
         "name": "classification.relationship",
@@ -23124,7 +23099,7 @@
         "flag": "classification-relationship",
         "kind": "string",
         "required": false,
-        "description": "The patient's relationship to the policy holder («parentesco»), as a code; null for none. One `arbol integrations oficlinic catalogs list` (kind relationship) answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED."
+        "description": "The patient's relationship to the policy holder («parentesco»), as a code; null for none. One `arbol oficlinic catalogs list` (kind relationship) answers. The screen disables it for the affiliate types C and N; for any other affiliate type it requires one, so leaving it out then answers BOOKING_VALUE_UNRESOLVED."
       },
       {
         "name": "classification.salaryRange",
@@ -23132,7 +23107,7 @@
         "flag": "classification-salary-range",
         "kind": "string",
         "required": false,
-        "description": "The patient's salary range («rango salarial»), as a code; null for none. One `arbol integrations oficlinic catalogs list` (kind salaryRange) answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values."
+        "description": "The patient's salary range («rango salarial»), as a code; null for none. One `arbol oficlinic catalogs list` (kind salaryRange) answers for the regime, or BOOKING_VALUE_UNRESOLVED. Required when billing is left out: its row supplies the copayment values."
       },
       {
         "name": "classification.listStatus",
@@ -23140,7 +23115,7 @@
         "flag": "classification-list-status",
         "kind": "string",
         "required": false,
-        "description": "The patient's status in the payer's attention list («estado del listado»), as a code; null for none. `arbol integrations oficlinic catalogs list` does not list these codes and the service does not check them. The screen requires one only when the payer uses an attention list (usesAttentionList in `arbol integrations oficlinic payers list`): leaving it out then answers BOOKING_VALUE_UNRESOLVED."
+        "description": "The patient's status in the payer's attention list («estado del listado»), as a code; null for none. `arbol oficlinic catalogs list` does not list these codes and the service does not check them. The screen requires one only when the payer uses an attention list (usesAttentionList in `arbol oficlinic payers list`): leaving it out then answers BOOKING_VALUE_UNRESOLVED."
       },
       {
         "name": "classification.programId",
@@ -23148,7 +23123,7 @@
         "flag": "classification-program",
         "kind": "string",
         "required": false,
-        "description": "The program's id, from `arbol integrations oficlinic catalogs list` (kind program). Left out: the program the availability flow was opened for. When given it must be that program."
+        "description": "The program's id, from `arbol oficlinic catalogs list` (kind program). Left out: the program the availability flow was opened for. When given it must be that program."
       },
       {
         "name": "classification.attentionTypeId",
@@ -23261,7 +23236,7 @@
         "flag": "referral-authorization-number",
         "kind": "string",
         "required": false,
-        "description": "The payer's authorization number («autorización»); null for none. A payer that requires authorization (requiresAuthorization in `arbol integrations oficlinic payers list`) is still booked without one, as the clinic's staff do; they complete it before the visit."
+        "description": "The payer's authorization number («autorización»); null for none. A payer that requires authorization (requiresAuthorization in `arbol oficlinic payers list`) is still booked without one, as the clinic's staff do; they complete it before the visit."
       },
       {
         "name": "referral.requestedByUser",
@@ -23287,7 +23262,7 @@
         "flag": "cancellation-reason",
         "kind": "string",
         "required": true,
-        "description": "Why the appointment is cancelled: exactly a reason `arbol integrations oficlinic catalogs list` (kind cancellationReason) answers, or BOOKING_OPTION_NOT_FOUND."
+        "description": "Why the appointment is cancelled: exactly a reason `arbol oficlinic catalogs list` (kind cancellationReason) answers, or BOOKING_OPTION_NOT_FOUND."
       },
       {
         "name": "cancellation.observations",
@@ -23718,10 +23693,10 @@
       "$ref": "#/components/schemas/OficlinicAppointmentReschedule"
     }
   },
-  "integrations oficlinic booking-slots search": {
+  "oficlinic booking-slots search": {
     "operation": "integrations.oficlinic.searchBookingSlots",
     "title": "Search booking slots",
-    "description": "Find the nearest real slots e-Oficlinic offers for one payer, service, program and attention type, in one call: it opens an availability flow, reads the professionals the provider schedules for the service, their rooms and each combination's agenda days, then the slots of the earliest days, and answers up to --slots-per-room future slots for each room with the professional, the room, the day and the flowId and slotId that book it. Use it instead of walking `arbol integrations oficlinic booking-professionals list` and `arbol integrations oficlinic booking-rooms list` yourself. Without from it starts today in Colombia; for one requested day pass that day as both from and to. --professionals keeps a named professional; --rooms keeps the rooms of one site, since a room is the place of care and this provider names the site only in the room's name. dates lists every agenda day with availability found in those days, at most 60, so another date can be offered and searched next. Slots already past are left out. complete false means a bound stopped the search early (at most 40 professionals, 60 professional and room combinations, 16 agenda days read for slots, and 8 seconds): narrow the filters, and never present the result as the nearest. An empty slots list concerns this payer, service and filters only. The payer must be one `arbol integrations oficlinic payers list` answers, or PAYER_NOT_FOUND; the program and attention type come from `arbol integrations oficlinic catalogs list` (kind program), or BOOKING_OPTION_NOT_FOUND, and an attention type that is not exactly one unit answers PROGRAM_UNITS_NOT_SUPPORTED. Read-only: nothing is locked or reserved. The flow expires 30 minutes after the search; for `arbol integrations oficlinic appointments create` or `arbol integrations oficlinic appointments reschedule`, copy the selected slot's flowId and slotId verbatim.",
+    "description": "Find the nearest real slots e-Oficlinic offers for one payer, service, program and attention type, in one call: it opens an availability flow, reads the professionals the provider schedules for the service, their rooms and each combination's agenda days, then the slots of the earliest days, and answers up to --slots-per-room future slots for each room with the professional, the room, the day and the flowId and slotId that book it. Use it instead of walking `arbol oficlinic booking-professionals list` and `arbol oficlinic booking-rooms list` yourself. Without from it starts today in Colombia; for one requested day pass that day as both from and to. --professionals keeps a named professional; --rooms keeps the rooms of one site, since a room is the place of care and this provider names the site only in the room's name. dates lists every agenda day with availability found in those days, at most 60, so another date can be offered and searched next. Slots already past are left out. complete false means a bound stopped the search early (at most 40 professionals, 60 professional and room combinations, 16 agenda days read for slots, and 8 seconds): narrow the filters, and never present the result as the nearest. An empty slots list concerns this payer, service and filters only. The payer must be one `arbol oficlinic payers list` answers, or PAYER_NOT_FOUND; the program and attention type come from `arbol oficlinic catalogs list` (kind program), or BOOKING_OPTION_NOT_FOUND, and an attention type that is not exactly one unit answers PROGRAM_UNITS_NOT_SUPPORTED. Read-only: nothing is locked or reserved. The flow expires 30 minutes after the search; for `arbol oficlinic appointments create` or `arbol oficlinic appointments reschedule`, copy the selected slot's flowId and slotId verbatim.",
     "method": "GET",
     "path": "/v1/integrations/oficlinic/booking-slots",
     "pathFields": [],
@@ -23764,9 +23739,8 @@
         "flag": "payer",
         "kind": "string",
         "required": true,
-        "description": "A payer id from `arbol integrations oficlinic payers list`.",
+        "description": "A payer id from `arbol oficlinic payers list`.",
         "from": [
-          "integrations",
           "oficlinic",
           "payers",
           "list"
@@ -23778,7 +23752,7 @@
         "flag": "service",
         "kind": "string",
         "required": true,
-        "description": "A service id, such as one `arbol integrations oficlinic services search` answers."
+        "description": "A service id, such as one `arbol oficlinic services search` answers."
       },
       {
         "name": "programId",
@@ -23786,7 +23760,7 @@
         "flag": "program",
         "kind": "string",
         "required": true,
-        "description": "A program id from `arbol integrations oficlinic catalogs list` (kind program)."
+        "description": "A program id from `arbol oficlinic catalogs list` (kind program)."
       },
       {
         "name": "attentionTypeId",
@@ -23794,7 +23768,7 @@
         "flag": "attention-type",
         "kind": "string",
         "required": true,
-        "description": "An attention type id the program lists in `arbol integrations oficlinic catalogs list` (kind program), with bookable true."
+        "description": "An attention type id the program lists in `arbol oficlinic catalogs list` (kind program), with bookable true."
       },
       {
         "name": "professionalIds",
@@ -23805,7 +23779,6 @@
         "description": "Only these professionals. Empty, the default, searches every professional the provider schedules for the service.",
         "of": "string",
         "from": [
-          "integrations",
           "oficlinic",
           "professionals",
           "list"
@@ -23957,7 +23930,7 @@
       "$ref": "#/components/schemas/OficlinicBookingSlotSearch"
     }
   },
-  "integrations oficlinic services search": {
+  "oficlinic services search": {
     "operation": "integrations.oficlinic.searchServices",
     "title": "Search services",
     "description": "Search the e-Oficlinic services by text over the connection's local index of the provider's complete master catalog and its professionals' configured services (GRID_PROCEDIMIENTOS), read through the connection and published only when complete. Results rank by an exact provider id, code or CUPS code, then the text as a phrase of the name, every word (accents ignored, prefixes allowed), then words within a small spelling distance. --exclude-terms and --exclude-services are hard exclusions applied before ranking: no excluded service ever comes back, related ones included. --configured-only (true by default) keeps services configured for at least one active professional; false searches the whole master catalog, which is not coverage. --include-related adds, below every direct match, services configured for active professionals whose specialty matches the text, marked related_specialty: it is not a claim of clinical equivalence. Nothing here is coverage, an authorization or an open slot. The first search of a connection starts building the index and answers INDEX_NOT_READY until it is complete; an older index keeps serving while a refresh builds. Pass pageInfo.nextCursor with the same filters for more.",
@@ -24041,7 +24014,6 @@
         "required": false,
         "description": "Only services configured for this active professional (GRID_PROCEDIMIENTOS); PROFESSIONAL_NOT_FOUND when the index holds no such active professional.",
         "from": [
-          "integrations",
           "oficlinic",
           "professionals",
           "list"
@@ -24211,7 +24183,7 @@
       "$ref": "#/components/schemas/OficlinicServiceSearchPage"
     }
   },
-  "integrations pijaos-salud affiliations lookup": {
+  "pijaos-salud affiliations lookup": {
     "operation": "integrations.pijaos-salud.lookupAffiliation",
     "title": "Look up affiliation",
     "description": "Read the affiliation status for one document through the organization’s active Pijaos Salud connection. An unconfirmed identity leaves affiliation unknown.",
@@ -24358,7 +24330,7 @@
       "$ref": "#/components/schemas/PijaosSaludLookupAffiliationResult"
     }
   },
-  "integrations policia-colombia judicial-records lookup": {
+  "policia-colombia judicial-records lookup": {
     "operation": "integrations.policia-colombia.lookupJudicialRecord",
     "title": "Look up a Colombian judicial statement",
     "description": "Read one authorized document. Identity fields and the verbatim judicial statement are null when no verified observation is available. A statement about pending matters is not a conviction history.",
@@ -24452,7 +24424,7 @@
       "description": "A matching source document does not authenticate the bearer. A judicial statement describes pending matters as of its observation time."
     }
   },
-  "integrations salud-total affiliations lookup": {
+  "salud-total affiliations lookup": {
     "operation": "integrations.salud-total.lookupAffiliation",
     "title": "Look up one member’s IPS affiliation",
     "description": "Consult affiliation for one exact CC document using an active tenant connection. Returns only the provider status for a unique match. Confirmed matches and explicit absence notices are reused for up to eight hours. No match and ambiguity are distinct from outages. This read does not authorize treatment.",
@@ -24554,7 +24526,7 @@
       "$ref": "#/components/schemas/SaludTotalAffiliationLookup"
     }
   },
-  "integrations salud-total authorizations lookup": {
+  "salud-total authorizations lookup": {
     "operation": "integrations.salud-total.lookupAuthorizations",
     "title": "Consult and store authorizations from the IPS report",
     "description": "Pass from/to and a permitted site to query the IPS report without a member filter, store each authorization and return one page with its number, provider status, validity and document state. The source permits at most 30 days. Location choices are returned when needed. The legacy member/day input still returns a count. Completed counts and report pages can be reused for one hour. Reused pages have source stored and retain the original observedAt. A provider status is preserved verbatim; a filing number is not approval.",
@@ -24840,7 +24812,7 @@
       "$ref": "#/components/schemas/SaludTotalLookupAuthorizationsResult"
     }
   },
-  "integrations salud-total filings lookup": {
+  "salud-total filings lookup": {
     "operation": "integrations.salud-total.lookupFilings",
     "title": "Look up filing records for one member and day",
     "description": "Availability of requests for the matched member and IPS on one calendar day. The provider filing search is institution-wide after site admission. Returns a count or location_required with permitted choices. Start without --branch or --site. For location_required, repeat with the chosen ID in field, or pass nextChoiceCursor as --choice-cursor for more choices.",
@@ -25002,7 +24974,7 @@
       "$ref": "#/components/schemas/SaludTotalRecordAvailability"
     }
   },
-  "integrations salud-total invoices lookup": {
+  "salud-total invoices lookup": {
     "operation": "integrations.salud-total.lookupInvoice",
     "title": "Look up an exact IPS invoice reference",
     "description": "Look up one exact invoice prefix and number in the active billing connection’s institution. Returns the number of matching rows. Outside the provider’s live reporting hours, REPORTING_WINDOW_CLOSED means to resume during the institution’s reporting window in Bogotá. Payment or rejection requires separate evidence.",
@@ -25099,7 +25071,7 @@
       "$ref": "#/components/schemas/SaludTotalInvoiceLookupResult"
     }
   },
-  "integrations sanitas affiliations lookup": {
+  "sanitas affiliations lookup": {
     "operation": "integrations.sanitas.lookupAffiliation",
     "title": "Look up affiliation",
     "description": "Use a scoped organization API key, a signed-in user or M2M to read one member contract from the organization’s connected Sanitas account. Personal API keys are refused. Confirmed affiliation results and explicit absence notices are reused for up to eight hours. When the provider lists no contract for the document in the company, outcome noContract and active null leave coverage unknown. Confirm the document and company with the person. PATIENT_UNRESOLVED means it listed several contracts and none was chosen. The session is kept alive through the day, and one renewal is admitted only on expiry. This does not authorize care.",
@@ -25287,7 +25259,7 @@
       "$ref": "#/components/schemas/SanitasLookupAffiliationResult"
     }
   },
-  "integrations sisben classifications lookup": {
+  "sisben classifications lookup": {
     "operation": "integrations.sisben.lookupClassification",
     "title": "Read an official Sisbén classification",
     "description": "Read registration, group, subgroup and the observation time for an authorized identity. A null registered value means no verified observation is available. An outage or unsupported document cannot establish non-registration.",
@@ -25367,10 +25339,10 @@
       "$ref": "#/components/schemas/SisbenLookupClassificationResult"
     }
   },
-  "integrations sura appointments book": {
+  "sura appointments book": {
     "operation": "integrations.sura.bookAppointment",
     "title": "Book an appointment",
-    "description": "Book one appointment at an exact moment for one patient: --starts-at, exactly as an option or the ready booking arguments answered it (or the former date and time). Only call it after the caller has confirmed the day, the hour and the service out loud. The moment must be one that `arbol integrations sura booking-options lookup` just returned; the tool re-checks it against the live agenda and refuses if it was taken in the meantime. ok:true with booked:true means the appointment exists.",
+    "description": "Book one appointment at an exact moment for one patient: --starts-at, exactly as an option or the ready booking arguments answered it (or the former date and time). Only call it after the caller has confirmed the day, the hour and the service out loud. The moment must be one that `arbol sura booking-options lookup` just returned; the tool re-checks it against the live agenda and refuses if it was taken in the meantime. ok:true with booked:true means the appointment exists.",
     "method": "POST",
     "path": "/v1/integrations/sura/appointments",
     "pathFields": [],
@@ -25402,7 +25374,7 @@
         "flag": "area",
         "kind": "string",
         "required": false,
-        "description": "The --area `arbol integrations sura services list` returned beside that service. Pass it with an exact --service to skip a catalog lookup; omit it whenever you are naming the service in words.",
+        "description": "The --area `arbol sura services list` returned beside that service. Pass it with an exact --service to skip a catalog lookup; omit it whenever you are naming the service in words.",
         "nullable": true
       },
       {
@@ -25472,7 +25444,7 @@
         "flag": "professional",
         "kind": "string",
         "required": false,
-        "description": "Doctor's name when the caller chose one. Pass the same value used in `arbol integrations sura booking-options lookup`, so the hour booked is that doctor's.",
+        "description": "Doctor's name when the caller chose one. Pass the same value used in `arbol sura booking-options lookup`, so the hour booked is that doctor's.",
         "nullable": true
       },
       {
@@ -25481,9 +25453,8 @@
         "flag": "service",
         "kind": "string",
         "required": true,
-        "description": "What the appointment is for: either an id from `arbol integrations sura services list` or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing.",
+        "description": "What the appointment is for: either an id from `arbol sura services list` or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing.",
         "from": [
-          "integrations",
           "sura",
           "services",
           "list"
@@ -25669,10 +25640,10 @@
       "$ref": "#/components/schemas/SuraBookAppointmentResult"
     }
   },
-  "integrations sura appointments cancel": {
+  "sura appointments cancel": {
     "operation": "integrations.sura.cancelAppointment",
     "title": "Cancel an appointment",
-    "description": "Cancel one appointment the patient already has, identified by its moment: --starts-at, exactly as `arbol integrations sura appointments lookup` answered it (or the former date and time). Confirm with the caller which appointment, in their own words, before calling. Only appointments at this clinic can be cancelled here. ok:true with cancelled:true means it is gone; anything else means it is not, so never tell the caller it was cancelled without that.",
+    "description": "Cancel one appointment the patient already has, identified by its moment: --starts-at, exactly as `arbol sura appointments lookup` answered it (or the former date and time). Confirm with the caller which appointment, in their own words, before calling. Only appointments at this clinic can be cancelled here. ok:true with cancelled:true means it is gone; anything else means it is not, so never tell the caller it was cancelled without that.",
     "method": "POST",
     "path": "/v1/integrations/sura/appointments/cancel",
     "pathFields": [],
@@ -25686,7 +25657,7 @@
     "inspect": null,
     "items": null,
     "after": null,
-    "confirmation": "Cancel one appointment the patient already has, identified by its moment: --starts-at, exactly as `arbol integrations sura appointments lookup` answered it (or the former date and time).",
+    "confirmation": "Cancel one appointment the patient already has, identified by its moment: --starts-at, exactly as `arbol sura appointments lookup` answered it (or the former date and time).",
     "hidden": false,
     "deprecated": false,
     "authorization": {
@@ -25761,7 +25732,6 @@
         "description": "Only needed when the patient has more than one appointment at that exact date and time, which the tool will tell you.",
         "nullable": true,
         "from": [
-          "integrations",
           "sura",
           "services",
           "list"
@@ -25919,7 +25889,7 @@
       "$ref": "#/components/schemas/SuraCancelAppointmentResult"
     }
   },
-  "integrations sura operations get": {
+  "sura operations get": {
     "operation": "integrations.sura.getOperation",
     "title": "Get an operation",
     "description": "Get the result of an earlier call that answered status \"pending\", by its <operation>. SURA's portal does one thing at a time per account, so a call may wait its turn; it keeps running even if you stop waiting. Call this after retryAfterSeconds. It waits briefly and answers pending again while the operation is still running. Repeating the original call with the same arguments also returns the same operation. An operation of the Agenda account (services, professionals, booking options, appointments) is read with --connection \"sura-agenda\"; without it the SaludWeb account's is read.",
@@ -26050,10 +26020,10 @@
       "$ref": "#/components/schemas/SuraGetOperationResult"
     }
   },
-  "integrations sura appointments lookup": {
+  "sura appointments lookup": {
     "operation": "integrations.sura.listAppointments",
     "title": "List appointments",
-    "description": "List the appointments this patient still has coming up, at every clinic, as a page in date and hour order: up to 25 by default, and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor to read the rest before telling the caller what they have. Use it before cancelling, and whenever the caller asks what they have. Read out only the date, the hour and the service; to cancel one, pass its startsAt to `arbol integrations sura appointments cancel`. Entries with cancellable:false belong to a different clinic and cannot be cancelled from this line — read them out, but send the caller to that clinic to change them. An empty page means the patient has nothing pending (offer to book: ask which service and use `arbol integrations sura booking-options lookup`); a document the portal does not know answers found:false instead, never an empty page.",
+    "description": "List the appointments this patient still has coming up, at every clinic, as a page in date and hour order: up to 25 by default, and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor to read the rest before telling the caller what they have. Use it before cancelling, and whenever the caller asks what they have. Read out only the date, the hour and the service; to cancel one, pass its startsAt to `arbol sura appointments cancel`. Entries with cancellable:false belong to a different clinic and cannot be cancelled from this line — read them out, but send the caller to that clinic to change them. An empty page means the patient has nothing pending (offer to book: ask which service and use `arbol sura booking-options lookup`); a document the portal does not know answers found:false instead, never an empty page.",
     "method": "POST",
     "path": "/v1/integrations/sura/appointments/lookup",
     "pathFields": [],
@@ -26281,10 +26251,10 @@
       "$ref": "#/components/schemas/SuraListAppointmentsResult"
     }
   },
-  "integrations sura patient-authorizations lookup": {
+  "sura patient-authorizations lookup": {
     "operation": "integrations.sura.listAuthorizations",
     "title": "List a patient's authorizations",
-    "description": "List the authorizations SURA generated for the exact patient from today back one year, by the patient's document, as SaludWeb's own authorization query lists them. One item per authorization: issuerCode and authorizationNumber, when it was issued, SURA's status label and agreement type, the provider it is directed to and the services SURA authorized (CUPS code and name). Use it when the person does not have the authorization number, or a number they gave was not confirmed. Choose only an authorization directed to this institution for the requested service, and confirm it with `arbol integrations sura authorizations lookup` (its issuerCode and authorizationNumber) before booking: that read gives its status, expiry, charge and procedures. --provider-document-number limits the list to one provider, such as this institution's NIT. Pages hold up to 25 authorizations by default, newest first; while pageInfo.hasNextPage is true, call again with cursor set to pageInfo.nextCursor. It also gives the patient's name and the diagnosis of each service: they are for analysis, never to be told or confirmed to whoever writes or calls. An authorization missing from the list does not prove the patient has none: an older one is not listed. A page this service cannot read is refused with AUTHORIZATION_LIST_NOT_RECOGNIZED, never answered as an empty list. Does not issue, attend, modify or pay an authorization.",
+    "description": "List the authorizations SURA generated for the exact patient from today back one year, by the patient's document, as SaludWeb's own authorization query lists them. One item per authorization: issuerCode and authorizationNumber, when it was issued, SURA's status label and agreement type, the provider it is directed to and the services SURA authorized (CUPS code and name). Use it when the person does not have the authorization number, or a number they gave was not confirmed. Choose only an authorization directed to this institution for the requested service, and confirm it with `arbol sura authorizations lookup` (its issuerCode and authorizationNumber) before booking: that read gives its status, expiry, charge and procedures. --provider-document-number limits the list to one provider, such as this institution's NIT. Pages hold up to 25 authorizations by default, newest first; while pageInfo.hasNextPage is true, call again with cursor set to pageInfo.nextCursor. It also gives the patient's name and the diagnosis of each service: they are for analysis, never to be told or confirmed to whoever writes or calls. An authorization missing from the list does not prove the patient has none: an older one is not listed. A page this service cannot read is refused with AUTHORIZATION_LIST_NOT_RECOGNIZED, never answered as an empty list. Does not issue, attend, modify or pay an authorization.",
     "method": "POST",
     "path": "/v1/integrations/sura/patient-authorizations/lookup",
     "pathFields": [],
@@ -26509,10 +26479,10 @@
       "$ref": "#/components/schemas/SuraListAuthorizationsResult"
     }
   },
-  "integrations sura professionals list": {
+  "sura professionals list": {
     "operation": "integrations.sura.listProfessionals",
     "title": "List registered professionals",
-    "description": "List SURA's registered professionals for a service at this connection's institution, including doctors without published or free appointments. First obtain --service and optionally --area from `arbol integrations sura services list`. No patient identity is needed. Follow pageInfo.nextCursor while hasNextPage is true before concluding a name is absent from this scoped directory. Absence does not establish that a doctor does not exist or works nowhere else. Registration does not establish coverage, authorization, or availability: use `arbol integrations sura booking-options lookup` with the patient's evidence and the requested professional name to find actual slots. Never substitute another doctor without the patient's agreement. An unreadable or incomplete provider directory is a technical failure, not an empty list. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with `arbol integrations sura operations get`); it is never an outage.",
+    "description": "List SURA's registered professionals for a service at this connection's institution, including doctors without published or free appointments. First obtain --service and optionally --area from `arbol sura services list`. No patient identity is needed. Follow pageInfo.nextCursor while hasNextPage is true before concluding a name is absent from this scoped directory. Absence does not establish that a doctor does not exist or works nowhere else. Registration does not establish coverage, authorization, or availability: use `arbol sura booking-options lookup` with the patient's evidence and the requested professional name to find actual slots. Never substitute another doctor without the patient's agreement. An unreadable or incomplete provider directory is a technical failure, not an empty list. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with `arbol sura operations get`); it is never an outage.",
     "method": "GET",
     "path": "/v1/integrations/sura/professionals",
     "pathFields": [],
@@ -26554,7 +26524,7 @@
         "flag": "area",
         "kind": "string",
         "required": false,
-        "description": "The --area `arbol integrations sura services list` returned beside that service. Pass it with an exact --service to skip a catalog lookup; omit it whenever you are naming the service in words.",
+        "description": "The --area `arbol sura services list` returned beside that service. Pass it with an exact --service to skip a catalog lookup; omit it whenever you are naming the service in words.",
         "nullable": true
       },
       {
@@ -26563,9 +26533,8 @@
         "flag": "service",
         "kind": "string",
         "required": true,
-        "description": "Exact numeric service id returned by `arbol integrations sura services list`. This directory is not filtered by patient coverage or available appointments.",
+        "description": "Exact numeric service id returned by `arbol sura services list`. This directory is not filtered by patient coverage or available appointments.",
         "from": [
-          "integrations",
           "sura",
           "services",
           "list"
@@ -26712,10 +26681,10 @@
       "$ref": "#/components/schemas/SuraProfessionalPage"
     }
   },
-  "integrations sura services list": {
+  "sura services list": {
     "operation": "integrations.sura.listServices",
     "title": "List services",
-    "description": "List what this clinic can be booked for. Call it with no arguments to get every service it offers, each with the --area it belongs to, as a page ordered by --area and then id: up to 25 by default (limit up to 100), and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor before deciding a service is not offered. Match the caller's own words to a service here rather than inventing one, and carry both id and --area into `arbol integrations sura booking-options lookup`; never substitute an exam with a consultation. A service missing from the catalog does not mean the clinic does not provide it, or that it does not exist at other sites or channels. The catalog is not filtered by plan or coverage: the portal applies the patient's own coverage when availability is read. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with `arbol integrations sura operations get`); it is never an outage.",
+    "description": "List what this clinic can be booked for. Call it with no arguments to get every service it offers, each with the --area it belongs to, as a page ordered by --area and then id: up to 25 by default (limit up to 100), and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor before deciding a service is not offered. Match the caller's own words to a service here rather than inventing one, and carry both id and --area into `arbol sura booking-options lookup`; never substitute an exam with a consultation. A service missing from the catalog does not mean the clinic does not provide it, or that it does not exist at other sites or channels. The catalog is not filtered by plan or coverage: the portal applies the patient's own coverage when availability is read. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with `arbol sura operations get`); it is never an outage.",
     "method": "GET",
     "path": "/v1/integrations/sura/services",
     "pathFields": [],
@@ -26756,7 +26725,7 @@
         "flag": "area",
         "kind": "string",
         "required": false,
-        "description": "The --area `arbol integrations sura services list` returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
+        "description": "The --area `arbol sura services list` returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
         "nullable": true
       },
       {
@@ -26888,7 +26857,7 @@
       "$ref": "#/components/schemas/SuraServicePage"
     }
   },
-  "integrations sura authorizations lookup": {
+  "sura authorizations lookup": {
     "operation": "integrations.sura.lookupAuthorization",
     "title": "Look up an authorization",
     "description": "Read an existing SaludWeb authorization for the exact patient, issuer and authorization number. Reports its status, dates, the authorized procedures, the provider it is directed to, explicit charge type, fixed fee or copay percentage and provider-reported payments. Procedures that could not be read, unknown balance and copay cap remain null. Does not issue, attend, modify or pay an authorization. It cannot search or list a patient’s authorizations: to check one, ask the person for its issuer code and number, and never say SURA is checking whether they have one. A pending or missing answer never means the patient has no authorization.",
@@ -27078,7 +27047,7 @@
       "$ref": "#/components/schemas/SuraLookupAuthorizationResult"
     }
   },
-  "integrations sura copays lookup": {
+  "sura copays lookup": {
     "operation": "integrations.sura.lookupCopayHistory",
     "title": "List copay history",
     "description": "Read the exact CC patient's annual copay utilization history. Accumulated copays are historical amounts, not an outstanding balance or a current voucher quote. No history does not imply exemption. Incomplete or unknown provider responses fail closed. Never updates accumulated copays.",
@@ -27250,7 +27219,7 @@
       "$ref": "#/components/schemas/SuraLookupCopayHistoryResult"
     }
   },
-  "integrations sura affiliations lookup": {
+  "sura affiliations lookup": {
     "operation": "integrations.sura.lookupEligibility",
     "title": "Look up eligibility",
     "description": "Look up affiliate rights by exact document. Verified results for the same document and connection are reused for seven days. Eligible coverage does not authorize a procedure or determine patient charges. A noContract outcome is distinct from inactive or unavailable.",
@@ -27408,10 +27377,10 @@
       "$ref": "#/components/schemas/SuraLookupEligibilityResult"
     }
   },
-  "integrations sura booking-options lookup": {
+  "sura booking-options lookup": {
     "operation": "integrations.sura.prepareAppointment",
     "title": "Prepare an appointment",
-    "description": "Prepare a SURA appointment in ONE read-only call. With patient identity and the ordered service, first checks existing appointments; if one matches, returns it and stops. Otherwise resolves patient, live service/area and professional names internally and reads availability, checking bounded date and professional alternatives while preserving explicit doctor/date/expiry constraints. Returns patient.primaryIps, actual service/professional, times and ready booking arguments. Use after the required document review, instead of reading the appointments, the patient and the services one by one. It NEVER books, cancels, changes an appointment or verifies the documents for you. Apply clinic eligibility to the result, offer up to three chronological verified options from options; nextDates are calendar hints that require an hour lookup, never confirmed slots. Use --from-date for later alternatives and preserve explicit date, doctor and time preferences. Propose an actual slot and obtain one confirmation before the separate `arbol integrations sura appointments book` call. Existing-appointment-only questions still use `arbol integrations sura appointments lookup`.",
+    "description": "Prepare a SURA appointment in ONE read-only call. With patient identity and the ordered service, first checks existing appointments; if one matches, returns it and stops. Otherwise resolves patient, live service/area and professional names internally and reads availability, checking bounded date and professional alternatives while preserving explicit doctor/date/expiry constraints. Returns patient.primaryIps, actual service/professional, times and ready booking arguments. Use after the required document review, instead of reading the appointments, the patient and the services one by one. It NEVER books, cancels, changes an appointment or verifies the documents for you. Apply clinic eligibility to the result, offer up to three chronological verified options from options; nextDates are calendar hints that require an hour lookup, never confirmed slots. Use --from-date for later alternatives and preserve explicit date, doctor and time preferences. Propose an actual slot and obtain one confirmation before the separate `arbol sura appointments book` call. Existing-appointment-only questions still use `arbol sura appointments lookup`.",
     "method": "POST",
     "path": "/v1/integrations/sura/booking-options/lookup",
     "pathFields": [],
@@ -27444,7 +27413,7 @@
         "flag": "area",
         "kind": "string",
         "required": false,
-        "description": "The --area `arbol integrations sura services list` returned beside that service. Pass it with an exact --service to skip a catalog lookup; omit it whenever you are naming the service in words.",
+        "description": "The --area `arbol sura services list` returned beside that service. Pass it with an exact --service to skip a catalog lookup; omit it whenever you are naming the service in words.",
         "nullable": true
       },
       {
@@ -27590,7 +27559,7 @@
         "flag": "professional",
         "kind": "string",
         "required": false,
-        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use `arbol integrations sura professionals list` to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest.",
+        "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use `arbol sura professionals list` to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest.",
         "nullable": true
       },
       {
@@ -27599,9 +27568,8 @@
         "flag": "service",
         "kind": "string",
         "required": true,
-        "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call `arbol integrations sura services list` first or invent IDs. Preserve consultation/control and pediatric qualifiers.",
+        "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call `arbol sura services list` first or invent IDs. Preserve consultation/control and pediatric qualifiers.",
         "from": [
-          "integrations",
           "sura",
           "services",
           "list"
@@ -27863,7 +27831,7 @@
       "$ref": "#/components/schemas/SuraPrepareAppointmentResult"
     }
   },
-  "integrations visoft appointments cancel": {
+  "visoft appointments cancel": {
     "operation": "integrations.visoft.cancelAppointment",
     "title": "Cancel an appointment",
     "description": "Use this to cancel one of a patient's appointments. First look the patient up with their agenda, then send the appointment's reference exactly as that lookup gave it. The agenda is read again just before cancelling: an appointment no longer in it is APPOINTMENT_NOT_CANCELLABLE, and one that starts sooner than --minimum-notice-minutes is CANCEL_NOTICE_REQUIRED. CANCELLATION_REFUSED means SIIPS did not confirm it; the problem's detail says why. OUTCOME_UNKNOWN means it may or may not be cancelled: read the patient's agenda before anything else, and never repeat it blindly.",
@@ -27877,23 +27845,7 @@
     "effect": "delete",
     "question": false,
     "outcome": "canceled",
-    "inspect": {
-      "command": [
-        "integrations",
-        "visoft",
-        "appointments",
-        "list"
-      ],
-      "pathFields": [],
-      "options": [],
-      "resource": "appointment",
-      "list": [
-        "integrations",
-        "visoft",
-        "appointments",
-        "list"
-      ]
-    },
+    "inspect": null,
     "items": null,
     "after": null,
     "confirmation": "Cancel an appointment.",
@@ -28063,7 +28015,7 @@
       "$ref": "#/components/schemas/VisoftCancellation"
     }
   },
-  "integrations visoft patients correct": {
+  "visoft patients correct": {
     "operation": "integrations.visoft.correctPatient",
     "title": "Correct a patient's details",
     "description": "Use this to fix some of a registered patient's details. Send the document and only the fields to change; every other field keeps its stored value, gender identity and sexual orientation included. The change is read back before answering. PATIENT_NOT_FOUND means SIIPS has no such patient; PATIENT_NOT_SAVED means SIIPS answered but the fresh read did not show the change. OUTCOME_UNKNOWN means it may or may not be saved: look the patient up, and never repeat it blindly.",
@@ -28295,7 +28247,7 @@
       "$ref": "#/components/schemas/VisoftPatient"
     }
   },
-  "integrations visoft appointments create": {
+  "visoft appointments create": {
     "operation": "integrations.visoft.createAppointment",
     "title": "Book an appointment",
     "description": "Use this to book a free slot for a patient. Send the slot's reference exactly as the free-slots search gave it, the contract and service of that search, and the patient's document. APPOINTMENT_REQUEST_EXISTS means the patient already has a requested appointment for that service; BOOKING_REFUSED means SIIPS refused it, and the problem's detail says why. Nothing is booked in either case. OUTCOME_UNKNOWN means it may or may not be booked: read the patient's agenda before anything else, and never book it again blindly.",
@@ -28309,23 +28261,7 @@
     "effect": "write",
     "question": false,
     "outcome": "created",
-    "inspect": {
-      "command": [
-        "integrations",
-        "visoft",
-        "appointments",
-        "list"
-      ],
-      "pathFields": [],
-      "options": [],
-      "resource": "appointment",
-      "list": [
-        "integrations",
-        "visoft",
-        "appointments",
-        "list"
-      ]
-    },
+    "inspect": null,
     "items": null,
     "after": null,
     "confirmation": null,
@@ -28530,7 +28466,7 @@
       "$ref": "#/components/schemas/VisoftBooking"
     }
   },
-  "integrations visoft patients create": {
+  "visoft patients create": {
     "operation": "integrations.visoft.createPatient",
     "title": "Register a patient",
     "description": "Use this when looking the patient up found no record. Send the patient's details, and the cost centre when the clinic has more than one. The record is read back to prove it saved. A patient SIIPS already has answers alreadyExisted:true and nothing is written. PATIENT_NOT_SAVED means SIIPS answered but the record did not show up: look the patient up before trying again. OUTCOME_UNKNOWN means it may or may not be saved: look the patient up, and never repeat it blindly.",
@@ -29133,7 +29069,7 @@
       "$ref": "#/components/schemas/VisoftPatientRegistration"
     }
   },
-  "integrations visoft admission-inventory get": {
+  "visoft admission-inventory get": {
     "operation": "integrations.visoft.getAdmissionInventory",
     "title": "List a cost centre's admissions",
     "description": "Use this to see who was admitted at a cost centre on one day or over up to seven days. Send the first day and, for several days, the last; name the cost centre when the clinic has more than one. The answer lists each admitted patient once, by document number, with their admissions in those days. It only reads.",
@@ -29247,7 +29183,7 @@
       "$ref": "#/components/schemas/VisoftAdmissionInventory"
     }
   },
-  "integrations visoft appointment-inventory get": {
+  "visoft appointment-inventory get": {
     "operation": "integrations.visoft.getAppointmentInventory",
     "title": "List a day's appointment references",
     "description": "Use this to get every patient with an appointment at a cost centre on one day, from SIIPS's daily report. Send the day, and the cost centre when the clinic has more than one. The answer lists the patients' document numbers once each, the day's appointments, and those whose patient has no readable document. Set --include-report for the original columns and rows on that day. It only reads.",
@@ -29359,7 +29295,7 @@
       "$ref": "#/components/schemas/VisoftAppointmentInventory"
     }
   },
-  "integrations visoft clinic get": {
+  "visoft clinic get": {
     "operation": "integrations.visoft.getClinic",
     "title": "Get the clinic",
     "description": "Use this first to learn the connected clinic: its name, its SIIPS address, its timezone and its cost centres, with the one a call that names none runs at. Every time the other operations answer carries that timezone's offset. Send nothing. An organization that has not connected its account in Nido answers CONNECTION_NOT_FOUND. It reads no patient data and does not sign in to SIIPS.",
@@ -29422,7 +29358,7 @@
       "$ref": "#/components/schemas/VisoftClinic"
     }
   },
-  "integrations visoft orders get": {
+  "visoft orders get": {
     "operation": "integrations.visoft.getOrder",
     "title": "Get an order",
     "description": "Use this to answer about one order after looking orders up: since when it is in its state, what was ordered, what it costs, what is paid and what is left, the contract and the professional, and every state it has been in. Send the order's reference, as looking orders up answered it. Times carry the clinic's offset and amounts are Colombian pesos. It changes no order.",
@@ -29500,7 +29436,7 @@
       "$ref": "#/components/schemas/VisoftOrderDetail"
     }
   },
-  "integrations visoft service-catalog get": {
+  "visoft service-catalog get": {
     "operation": "integrations.visoft.getServiceCatalog",
     "title": "Get a contract's whole service catalog",
     "description": "For a backend that searches a contract's catalog itself: every service of one contract at a cost centre, in one answer. A contract may list hundreds of services, so people and agents page with the contract's services list instead. Send the contract, and the cost centre when the clinic has more than one. It is cached for 6 hours; send refresh to read SIIPS again.",
@@ -29613,7 +29549,7 @@
       "$ref": "#/components/schemas/VisoftServiceCatalog"
     }
   },
-  "integrations visoft appointments list": {
+  "visoft appointments list": {
     "operation": "integrations.visoft.listAppointments",
     "title": "List a day's appointments",
     "description": "Use this to see the appointments assigned at a cost centre on one day, for every professional or one. Send the day, and the cost centre when the clinic has more than one. The answer lists each appointment in time order with the patient's document number, the contact phone, its state in SIIPS (status) and the reference the receipt lookup takes. When an agenda cannot be read in full the call answers PROVIDER_UNAVAILABLE instead of a partial list. It changes no appointment and sends no message.",
@@ -29706,7 +29642,6 @@
         "required": false,
         "description": "Only this professional's agenda; omit for the whole cost centre.",
         "from": [
-          "integrations",
           "visoft",
           "professionals",
           "list"
@@ -29786,7 +29721,7 @@
       "$ref": "#/components/schemas/VisoftAssignedAppointmentPage"
     }
   },
-  "integrations visoft contracts list": {
+  "visoft contracts list": {
     "operation": "integrations.visoft.listContracts",
     "title": "List the clinic's contracts",
     "description": "Use this to find the contracts (convenios) the clinic works under at a cost centre, before listing their services or searching free slots. Send the cost centre when the clinic has more than one. The answer lists them by code. It is cached for 12 hours; send refresh to read SIIPS again.",
@@ -29929,7 +29864,7 @@
       "$ref": "#/components/schemas/VisoftContractPage"
     }
   },
-  "integrations visoft professionals list": {
+  "visoft professionals list": {
     "operation": "integrations.visoft.listProfessionals",
     "title": "List the professionals of a service",
     "description": "Use this to see who attends a service at a cost centre, for example to search one professional's free slots. Send the service, and the cost centre when the clinic has more than one. The answer lists them by id. It is cached for one hour; send refresh to read SIIPS again.",
@@ -30095,7 +30030,7 @@
       "$ref": "#/components/schemas/VisoftProfessionalPage"
     }
   },
-  "integrations visoft services list": {
+  "visoft services list": {
     "operation": "integrations.visoft.listServices",
     "title": "List a contract's services",
     "description": "Use this to find a service's code under a contract before searching free slots. Send the contract, the cost centre when the clinic has more than one, and words in --query to keep the services whose code or name contains each of them, ignoring case and accents. The answer is paged by code. A service listed here is not a free slot: the free-slots search says when one is. It is cached for 6 hours; send refresh to read SIIPS again.",
@@ -30276,7 +30211,7 @@
       "$ref": "#/components/schemas/VisoftContractServicePage"
     }
   },
-  "integrations visoft appointment-receipts lookup": {
+  "visoft appointment-receipts lookup": {
     "operation": "integrations.visoft.lookupAppointmentReceipt",
     "title": "Lookup appointment receipt",
     "description": "Use this to get the receipt (ticket) SIIPS prints for an assigned appointment. Send the appointment's reference as the day's appointments list gave it. The answer is SIIPS's own PDF, unchanged, in base64, given only when its text names the appointment's day, hour and patient; otherwise APPOINTMENT_RECEIPT_UNAVAILABLE. It is never cached, changes no appointment and sends nothing to the patient.",
@@ -30360,7 +30295,7 @@
       "$ref": "#/components/schemas/VisoftAppointmentReceipt"
     }
   },
-  "integrations visoft availability lookup": {
+  "visoft availability lookup": {
     "operation": "integrations.visoft.lookupAvailability",
     "title": "Find free slots",
     "description": "Use this to find when a service can be booked. Send the contract, the service (from the contract's services), the day to search from, and the cost centre when the clinic has more than one; name a professional to search only their agenda. The answer lists each professional's free slots, each with the reference booking takes. A professional with failed:true could not be read: their slots are unknown, not none. It is never cached and books nothing.",
@@ -30440,7 +30375,6 @@
         "required": false,
         "description": "Search only this professional's agenda.",
         "from": [
-          "integrations",
           "visoft",
           "professionals",
           "list"
@@ -30548,7 +30482,7 @@
       "$ref": "#/components/schemas/VisoftAvailability"
     }
   },
-  "integrations visoft clinical-histories lookup": {
+  "visoft clinical-histories lookup": {
     "operation": "integrations.visoft.lookupClinicalHistory",
     "title": "Read a patient's clinical histories",
     "description": "Use this to read a patient's clinical histories in SIIPS. Send only the document number to get the index of their histories; then send one history's id from that index to open it, or two to four ids to open them together, and ask for the evolution notes when needed. Each opened history reports its own result. It only reads.",
@@ -30699,7 +30633,7 @@
       "$ref": "#/components/schemas/VisoftClinicalHistoryLookup"
     }
   },
-  "integrations visoft orders lookup": {
+  "visoft orders lookup": {
     "operation": "integrations.visoft.lookupOrders",
     "title": "Look up orders",
     "description": "Use this to see a clinic's orders of one type and how far each one is: with type optical, those of glasses and contact lenses. Send the patient's document number, an order number, or a range of order days; a cost centre or a state narrows any of them. The answer lists the matching orders of every cost centre, newest first, each with its state as SIIPS stores it and the reference that getting the order takes, to know since when it is in that state, what was ordered and what is left to pay. An empty list means SIIPS has no such order: an answer, not an error. When the list cannot be read whole the call fails instead of answering part of it. It changes no order.",
@@ -30932,7 +30866,7 @@
       "$ref": "#/components/schemas/VisoftOrderPage"
     }
   },
-  "integrations visoft patients lookup": {
+  "visoft patients lookup": {
     "operation": "integrations.visoft.lookupPatient",
     "title": "Look up a patient",
     "description": "Use this first for anything about a patient. Send the document number, and ask for history to also get their agenda (each appointment with the reference cancelling takes) and admissions. found:false means SIIPS has no such patient: an answer, not an error. The record may be up to five minutes old (send refresh to read SIIPS again); the agenda is always read fresh.",

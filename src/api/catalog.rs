@@ -200,6 +200,20 @@ pub struct Entry {
     pub operation: String,
 }
 
+/// The insurer or system an operation asks: `integrations.sura.listServices` asks `sura`.
+/// `integrations.listIntegrations` asks none.
+pub fn provider(operation: &str) -> Option<&str> {
+    operation.strip_prefix("integrations.")?.split_once('.').map(|(provider, _)| provider)
+}
+
+/// Every integration that has commands, by name.
+pub fn providers() -> Vec<&'static str> {
+    let mut names: Vec<&str> = index().iter().filter_map(|entry| provider(&entry.operation)).collect();
+    names.sort_unstable();
+    names.dedup();
+    names
+}
+
 static INDEX: LazyLock<Vec<Entry>> = LazyLock::new(|| {
     serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/index.json")))
         .expect("the binary's own data")

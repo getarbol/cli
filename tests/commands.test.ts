@@ -52,11 +52,11 @@ function release(...namespaces: string[]) {
 }
 
 describe("integration commands", () => {
-  test("retain the provider slug and nest below integrations", () => {
+  test("are named by the provider slug alone", () => {
     const { operations } = preparePublicOpenApi(release("demo-provider", "sanitas"));
     expect(operations.map((op) => op.command)).toEqual([
-      ["integrations", "demo-provider", "things", "list"],
-      ["integrations", "sanitas", "things", "list"],
+      ["demo-provider", "things", "list"],
+      ["sanitas", "things", "list"],
     ]);
     expect(operations[1].id).toBe("integrations.sanitas.listThings");
     expect(operations[1].path).toBe("/v1/integrations/sanitas/things");
@@ -78,7 +78,7 @@ describe("integration commands", () => {
     const { operations } = preparePublicOpenApi(document);
     expect(operations.map((operation) => operation.command.join(" ")).toSorted()).toEqual([
       "integrations list",
-      "integrations sura things list",
+      "sura things list",
     ]);
     // A provider cannot be called as the whole is, nor can an operation be out of its path.
     listing.get.operationId = "integrations.integrations.listIntegrations";
@@ -245,7 +245,7 @@ test("a command is where its resource is, and its action is the API's own word",
     ["agenda.changeAppointmentStatus", "/v1/agenda/appointments/{id}/change-status", "caoba appointments change-status"],
     ["manglar.runSql", "/v1/manglar/sql", "manglar sql run"],
     ["manglar.getMedicine", "/v1/manglar/catalogs/{country}/{source}/medicines/{code}", "manglar catalogs medicines get"],
-    ["integrations.sura.lookupAuthorizations", "/v1/integrations/sura/authorizations/lookup", "integrations sura authorizations lookup"],
+    ["integrations.sura.lookupAuthorizations", "/v1/integrations/sura/authorizations/lookup", "sura authorizations lookup"],
     ["raiz.correctPatient", "/v1/raiz/patients/{patientId}/correct", "saman patients correct"],
   ]) {
     expect(commandOf(id, path).join(" ")).toBe(command);

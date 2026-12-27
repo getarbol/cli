@@ -113,11 +113,12 @@ fn dispatch(cx: &Context) -> Result<()> {
     // So that even a refusal to parse is one JSON document.
     cx.options.borrow_mut().json = asked(cx, &["--json"]);
     cx.options.borrow_mut().no_color = asked(cx, &["--no-color"]);
-    let words = cli::command_words(&cx.arguments);
+    let arguments = cli::shortened(&cx.arguments);
+    let words = cli::command_words(&arguments);
     if asked(cx, &["--help", "-h"]) {
         return help::show(cx, &words, false, false);
     }
-    if cli::asks_version(&cx.arguments, &words) {
+    if cli::asks_version(&arguments, &words) {
         return help::version(cx);
     }
     let (path, is_group) = cli::known_path(&words);
@@ -128,8 +129,8 @@ fn dispatch(cx: &Context) -> Result<()> {
     }
     let arguments = match named && default {
         // A collection of the CLI's own is listed when nothing else is asked of it.
-        true => cx.arguments.iter().cloned().chain(["list".into()]).collect(),
-        false => cx.arguments.clone(),
+        true => arguments.into_iter().chain(["list".into()]).collect(),
+        false => arguments,
     };
     let matches = cli::parse(&arguments, &words)?;
     *cx.options.borrow_mut() = Options {

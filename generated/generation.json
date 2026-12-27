@@ -13,7 +13,7 @@
   "outputs": [
     {
       "path": "generated/commands.json",
-      "sha256": "8c32bd10438ec82ec0efed793efe7d59c35c804829682fd90161550cc70135ce"
+      "sha256": "8e7588c2288cb2885846dd1b3bf864ea8efd8c59ef4bd7e50aeef8ef9f2e2aa6"
     },
     {
       "path": "generated/schemas.json",

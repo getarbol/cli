@@ -17,7 +17,7 @@ fn an_api_key_has_its_organization_and_is_never_shown() {
     let list = json!({ "success": true, "data": { "data": [{ "id": "demo" }] }, "error": null });
     let machine = Machine::with(move |_| ok(list.clone()));
     machine.set("ARBOL_API_KEY", key);
-    let command = "integrations oficlinic payers list --json";
+    let command = "oficlinic payers list --json";
     for extra in ["--organization org_Other", "--profile other", "--api-key-stdin"] {
         assert_eq!(machine.run(&format!("{command} {extra}")).code, 2, "{extra}");
     }
@@ -54,10 +54,7 @@ fn a_command_for_people_takes_a_key_that_may_be_their_own_and_no_application() {
 fn a_dry_run_shows_the_request_and_sends_nothing() {
     let machine = Machine::new();
     assert_eq!(
-        plan(
-            &machine,
-            "integrations visoft appointments cancel --document-number DEMO01 --reference synthetic"
-        ),
+        plan(&machine, "visoft appointments cancel --document-number DEMO01 --reference synthetic"),
         json!({
             "operation": "integrations.visoft.cancelAppointment",
             "method": "DELETE",
@@ -675,7 +672,7 @@ fn names_with_commas_are_checked_and_sent_as_the_api_takes_them() {
 fn an_integration_nobody_connected_says_who_connects_it_and_where() {
     let machine = Machine::new();
     machine.logged_in("clinic", "A");
-    let ask = "integrations sura affiliations lookup --document-type CC --document-number 123 --json";
+    let ask = "sura affiliations lookup --document-type CC --document-number 123 --json";
     let refuse = |status: u16, code: &str, command: &str| {
         let problem = json!({ "status": status, "code": code, "title": "What the API says." }).to_string();
         machine.answers(move |_| answer(status, &[], problem.clone()));
@@ -730,8 +727,8 @@ fn an_account_the_insurer_refused_is_asked_once() {
         let failure = machine.run(command).failure();
         (failure["reason"].clone(), failure["retryable"].clone(), machine.sent().len() - before)
     };
-    let read = "integrations sura services list --json";
-    let change = "integrations sura appointments cancel --document-type CC --document-number 00000 --starts-at 2030-01-02T08:00:00-05:00 --yes --json";
+    let read = "sura services list --json";
+    let change = "sura appointments cancel --document-type CC --document-number 00000 --starts-at 2030-01-02T08:00:00-05:00 --yes --json";
     let not_connected = (json!("integration_not_connected"), Value::Null, 1);
     assert_eq!(refuse("PORTAL_CREDENTIALS_REJECTED", read), not_connected);
     assert_eq!(refuse("PORTAL_CREDENTIALS_REJECTED", change), not_connected);
@@ -760,7 +757,7 @@ fn with_several_accounts_of_an_insurer_somebody_chooses_one() {
     };
     let machine = Machine::with(serve(json!([account("res_agenda", "Agenda")])));
     machine.logged_in("clinic", "A");
-    let ask = "integrations sura affiliations lookup --document-type CC --document-number 123";
+    let ask = "sura affiliations lookup --document-type CC --document-number 123";
     // The catalogue may still be of a release of the API without the list of what is connected.
     let is_listed = catalog::command(CONNECTIONS).is_some();
 
@@ -879,7 +876,7 @@ fn a_day_is_the_organizations_and_its_offset_travels() {
         sent("caoba appointments list --until 2026-12-23T18:30 --since 2026-12-23").1,
         "2026-12-23T18:30:00-05:00"
     );
-    let today = plan(&machine, "integrations visoft appointments list --date today");
+    let today = plan(&machine, "visoft appointments list --date today");
     let day = jiff::Timestamp::now().in_tz("America/Bogota").unwrap().date();
     assert!(today["url"].as_str().unwrap().ends_with(&format!("?date={day}")), "{today}");
     // An optional time is read like any other.
@@ -1011,7 +1008,7 @@ fn a_change_to_repeat_is_quoted_so_that_a_shell_sends_the_same_words() {
 fn a_question_that_gets_no_answer_leaves_nothing_to_check() {
     let machine = Machine::with(|_| Err(Lost::Unknown("reset".into())));
     machine.logged_in("clinic", "A");
-    let lookup = "integrations adres affiliations lookup --document-type CC --document-number 1 --json";
+    let lookup = "adres affiliations lookup --document-type CC --document-number 1 --json";
     let failure = machine.run(lookup).failure();
     assert_eq!((&failure["reason"], &failure["retryable"]), (&json!("network_error"), &json!(true)));
     // It is a POST, so nothing sends it again on its own.

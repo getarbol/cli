@@ -179,7 +179,7 @@ impl Said {
 
     /// The insurer or the system it asks, when it is one's. `integrations list` is of none.
     fn provider(&self) -> Option<&str> {
-        self.path.strip_prefix("integrations ")?.split_once(' ').map(|(provider, _)| provider)
+        catalog::provider(self.operation.as_deref()?)
     }
 }
 

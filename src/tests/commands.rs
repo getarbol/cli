@@ -7,8 +7,9 @@ use crate::{api::catalog, cli::search, failure::Reason};
 fn every_operation_of_the_api_has_a_command_of_its_own() {
     let services: std::collections::BTreeSet<&str> =
         catalog::index().iter().filter_map(|entry| entry.name.split(' ').next()).collect();
+    let providers = catalog::providers();
     assert_eq!(
-        services.into_iter().collect::<Vec<_>>(),
+        services.into_iter().filter(|name| !providers.contains(name)).collect::<Vec<_>>(),
         ["amate", "caoba", "integrations", "manglar", "saman"]
     );
     let catalog = Machine::new().run("help --all --json").json();
@@ -33,7 +34,7 @@ fn every_operation_of_the_api_has_a_command_of_its_own() {
         "saman agents publish",
         "manglar sql run",
         "manglar catalogs medicines get",
-        "integrations salud-total authorizations lookup",
+        "salud-total authorizations lookup",
         "whoami",
         "profiles switch",
     ] {
@@ -41,10 +42,7 @@ fn every_operation_of_the_api_has_a_command_of_its_own() {
     }
     let others = commands.iter().filter(|command| command["effect"] != "delete");
     let asks: Vec<String> = others.filter(|command| command["confirmation"].is_string()).map(path).collect();
-    assert_eq!(
-        asks,
-        ["integrations sura appointments cancel", "saman campaigns start", "saman contacts merge"],
-    );
+    assert_eq!(asks, ["saman campaigns start", "saman contacts merge", "sura appointments cancel"],);
     for command in commands {
         // An action is a word of its own, never fused to its resource.
         let name = path(command);
@@ -122,21 +120,37 @@ fn a_product_has_one_name_and_its_reference_keeps_the_apis() {
 }
 
 #[test]
+fn an_integration_is_a_command_by_its_own_name() {
+    let machine = Machine::new();
+    let help = machine.run("sura affiliations lookup --help").out;
+    assert!(help.contains("Usage: arbol sura affiliations lookup"), "{help}");
+    let ask = "affiliations lookup --document-type CC --document-number 1234567 --dry-run --json";
+    let short = machine.run(&format!("sura {ask}")).json();
+    assert_eq!(short["operation"], "integrations.sura.lookupEligibility");
+    for long in ["integrations sura", "integration sura", "--organization x integrations sura"] {
+        assert_eq!(machine.run(&format!("{long} {ask}")).json()["url"], short["url"], "{long}");
+    }
+    assert_eq!(machine.run("integrations sura affiliations lookup --help").out, help);
+    assert_eq!(machine.run("help integrations sura affiliations lookup").out, help);
+    assert!(machine.run("sura --help").out.contains("https://docs.getarbol.com/api/sura/"));
+    // What is of all of them stays together, and says which there are.
+    assert!(machine.run("integrations list --help").out.contains("Usage: arbol integrations list"));
+    let all = machine.run("integrations --help").out;
+    for name in catalog::providers() {
+        assert!(all.contains(name), "{name}: {all}");
+        // None takes the place of a command of the CLI's own.
+        assert_eq!(machine.run(&format!("{name} --help --json")).json()["path"], json!([name]));
+    }
+    assert_eq!(machine.run("integrations nobody --json").reason(), "unknown_command");
+}
+
+#[test]
 fn help_needs_nothing_and_wins_over_everything_else() {
     let machine = Machine::new();
     machine.logged_in("clinic", "A");
     assert_eq!(machine.run("logout --help --profile clinic --unused").code, 0);
     assert_eq!(machine.config().profiles.len(), 1);
-    for line in [
-        "",
-        "help",
-        "caoba",
-        "caoba appointments",
-        "setup",
-        "integrations sura",
-        "whoami --help",
-        "help switch",
-    ] {
+    for line in ["", "help", "caoba", "caoba appointments", "setup", "sura", "whoami --help", "help switch"] {
         let ran = machine.run(line);
         assert!(ran.code == 0 && ran.out.contains("Usage: arbol") && ran.err.is_empty(), "{line}: {ran:?}");
         assert!(!ran.out.contains('\u{1b}'), "{line}");
@@ -215,7 +229,7 @@ fn search_finds_a_command_by_what_it_does_or_by_its_name_in_the_api() {
     assert_eq!(first("reprogamar una cita"), "caoba appointments reschedule");
     // The clinic's own caoba before an insurer's, unless the insurer is named.
     assert_eq!(first("cancelar cita"), "caoba bookings cancel");
-    assert_eq!(first("cancelar cita sura"), "integrations sura appointments cancel");
+    assert_eq!(first("cancelar cita sura"), "sura appointments cancel");
     // Looking comes first, unless the question asks for a change.
     assert_eq!(first("whatsapp templates"), "saman templates list");
     assert_eq!(first("bloquear un número"), "saman suppressions create");

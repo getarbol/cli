@@ -381,7 +381,7 @@ fn accounts(cx: &Context, name: &str, caller: &Caller, token: &str) -> Vec<Value
     let listed = catalog::command(call::CONNECTIONS)
         .and_then(|_| call::peek(cx, &caller.api, call::CONNECTIONS, token).ok())
         .map(|(_, answer)| answer["data"].as_array().cloned().unwrap_or_default());
-    let provider = name.split(' ').nth(1).unwrap_or_default();
+    let provider = name.split(' ').next().unwrap_or_default();
     let asked =
         |id: &str| id.strip_prefix(provider).is_some_and(|rest| rest.is_empty() || rest.starts_with('-'));
     let mut accounts = Vec::new();

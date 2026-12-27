@@ -6,6 +6,7 @@ import { kebab } from './projection';
  *   GET  /v1/agenda/appointments/{appointmentId}      agenda.getAppointment      caoba appointments get <appointment>
  *   POST /v1/raiz/agents/{agentId}/publish            raiz.publishAgent          saman agents publish <agent>
  *   POST /v1/manglar/sql                              manglar.runSql             manglar sql run
+ *   GET  /v1/integrations/sura/services               integrations.sura.listServices    sura services list
  *
  * The groups are the route's collections, so a command is found where its resource is, and the action is the
  * word the API uses for it: the route's own when it names one, else the first of the `operationId`.
@@ -35,7 +36,9 @@ export const commandOf = (id: string, path: string): string[] => {
   const segments = path.split('/').slice(2 + service.length).filter((segment) => !isParameter(segment));
   const last = segments.at(-1) ?? '';
   const action = ACTIONS.has(firstWord(last)) || last === firstWord(verb) ? last : undefined;
-  return [...service.map((name) => PRODUCTS[name] ?? name), ...(action ? segments.slice(0, -1) : segments), action ?? firstWord(verb)];
+  // An integration is named by itself: `sura`, and not `integrations sura`.
+  const named = service.length > 1 ? service.slice(1) : service;
+  return [...named.map((name) => PRODUCTS[name] ?? name), ...(action ? segments.slice(0, -1) : segments), action ?? firstWord(verb)];
 };
 
 /** One of a collection: `agents` is `agent`, `queries` is `query`. */
