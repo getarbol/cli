@@ -68,7 +68,7 @@ describe("integration commands", () => {
     document.paths["/v1/agenda/things"].get.operationId = "raiz.listThings";
     expect(() => preparePublicOpenApi(document)).toThrow("no valid public name");
     document.paths["/v1/agenda/things"].get.operationId = "agenda.listThings";
-    expect(preparePublicOpenApi(document).operations[0].command).toEqual(["agenda", "things", "list"]);
+    expect(preparePublicOpenApi(document).operations[0].command).toEqual(["caoba", "things", "list"]);
   });
   test("what is of every integration is integrations.<native id>, at the root of its paths", () => {
     const document: any = release("sura");
@@ -233,32 +233,32 @@ test("a change names the command that shows it, and a list where its items are",
   expect(byItem.listing).toEqual({ items: "data", after: "startingAfter" });
   expect(byItem.fields).toMatchObject([{ name: "startingAfter", flag: "next" }]);
   expect(operations.updateThingStatus.inspect).toEqual({
-    command: ["agenda", "things", "get"], pathFields: ["thingId"], options: [], resource: "thing", list: ["agenda", "things", "list"],
+    command: ["caoba", "things", "get"], pathFields: ["thingId"], options: [], resource: "thing", list: ["caoba", "things", "list"],
   });
-  expect(operations.deleteThing).toMatchObject({ outcome: "deleted", inspect: { command: ["agenda", "things", "list"] } });
+  expect(operations.deleteThing).toMatchObject({ outcome: "deleted", inspect: { command: ["caoba", "things", "list"] } });
   expect(operations.getThing.inspect).toBeNull();
 });
 test("a command is where its resource is, and its action is the API's own word", () => {
   for (const [id, path, command] of [
-    ["agenda.getAppointment", "/v1/agenda/appointments/{appointmentId}", "agenda appointments get"],
-    ["raiz.publishAgent", "/v1/raiz/agents/{agentId}/publish", "raiz agents publish"],
-    ["agenda.changeAppointmentStatus", "/v1/agenda/appointments/{id}/change-status", "agenda appointments change-status"],
+    ["agenda.getAppointment", "/v1/agenda/appointments/{appointmentId}", "caoba appointments get"],
+    ["raiz.publishAgent", "/v1/raiz/agents/{agentId}/publish", "saman agents publish"],
+    ["agenda.changeAppointmentStatus", "/v1/agenda/appointments/{id}/change-status", "caoba appointments change-status"],
     ["manglar.runSql", "/v1/manglar/sql", "manglar sql run"],
     ["manglar.getMedicine", "/v1/manglar/catalogs/{country}/{source}/medicines/{code}", "manglar catalogs medicines get"],
     ["integrations.sura.lookupAuthorizations", "/v1/integrations/sura/authorizations/lookup", "integrations sura authorizations lookup"],
-    ["raiz.correctPatient", "/v1/raiz/patients/{patientId}/correct", "raiz patients correct"],
+    ["raiz.correctPatient", "/v1/raiz/patients/{patientId}/correct", "saman patients correct"],
   ]) {
     expect(commandOf(id, path).join(" ")).toBe(command);
   }
 });
 test("an option is what its field identifies, and one concept has one name", () => {
   const options = (command: string, ...fields: string[]) => [...optionsOf(command.split(" "), fields).values()];
-  expect(options("agenda appointments list", "agentId", "resourceIds", "cursor", "q")).toEqual([
+  expect(options("caoba appointments list", "agentId", "resourceIds", "cursor", "q")).toEqual([
     "agent", "resources", "next", "query",
   ]);
   // Two fields that would share a name keep what tells them apart, and none takes an option of the CLI's.
-  expect(options("raiz agents list", "patient", "patientId")).toEqual(["patient", "patient-id"]);
-  expect(options("raiz templates update", "version", "json")).toEqual(["template-version", "template-json"]);
+  expect(options("saman agents list", "patient", "patientId")).toEqual(["patient", "patient-id"]);
+  expect(options("saman templates update", "version", "json")).toEqual(["template-version", "template-json"]);
   expect(["agents", "queries", "eval-cases", "access"].map(singular)).toEqual([
     "agent", "query", "eval-case", "access",
   ]);
@@ -295,12 +295,12 @@ test("a description says things by their name here", () => {
   };
   const update = preparePublicOpenApi(document).operations.find((op) => op.verb === "updateThing");
   expect(update?.description).toBe(
-    "Change `<thing>`. Pair --starts-at with `--ends-at`; see `arbol agenda things list`, or `arbol agenda things list`. A `status` is a word. `GET /v1/none` is not one.",
+    "Change `<thing>`. Pair --starts-at with `--ends-at`; see `arbol caoba things list`, or `arbol caoba things list`. A `status` is a word. `GET /v1/none` is not one.",
   );
-  expect(update?.pathFields[0].from).toEqual(["agenda", "things", "list"]);
+  expect(update?.pathFields[0].from).toEqual(["caoba", "things", "list"]);
   // An id of another service is where its description says, by the route of that list.
   const owner = update?.fields.find(({ name }) => name === "ownerId");
-  expect(owner).toMatchObject({ description: "Whose it is, by its id in `arbol raiz things list`.", from: ["raiz", "things", "list"] });
+  expect(owner).toMatchObject({ description: "Whose it is, by its id in `arbol saman things list`.", from: ["saman", "things", "list"] });
 });
 describe("the options of an input", () => {
   const text = { type: "string" };
@@ -400,6 +400,6 @@ test("what a change left is seen where its id leads, with what it changed", () =
   add("conversations/{conversationId}/send", "post", "sendMessage", { parameters: [one("conversationId", "cnv")], responses: answers({ type: "object", properties: { id: id("msg") } }) });
   const operations = Object.fromEntries(preparePublicOpenApi(document).operations.map((op) => [op.verb, op]));
   // A task does the import, so it is started, and the task says when it is done.
-  expect(operations.importContacts).toMatchObject({ outcome: "started", inspect: { command: ["raiz", "tasks", "get"], list: ["raiz", "tasks", "list"] } });
-  expect(operations.sendMessage).toMatchObject({ outcome: "sent", inspect: { command: ["raiz", "conversations", "get"], options: ["--expand", "messages"] } });
+  expect(operations.importContacts).toMatchObject({ outcome: "started", inspect: { command: ["saman", "tasks", "get"], list: ["saman", "tasks", "list"] } });
+  expect(operations.sendMessage).toMatchObject({ outcome: "sent", inspect: { command: ["saman", "conversations", "get"], options: ["--expand", "messages"] } });
 });

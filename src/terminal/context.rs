@@ -89,6 +89,8 @@ pub struct Context {
     /// Opens an address in the person's browser, or answers false. The tests only write it down.
     pub browser: Rc<dyn Fn(&str) -> bool>,
     pub version: String,
+    /// Where this program is, which `arbol upgrade` replaces.
+    pub program: PathBuf,
     pub stdin: RefCell<Box<dyn BufRead>>,
     pub stdout: RefCell<Box<dyn Write>>,
     pub stderr: RefCell<Box<dyn Write>>,

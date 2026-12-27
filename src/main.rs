@@ -29,7 +29,7 @@ use crate::{
     },
 };
 
-/// npm's version, set by the release build; a build from source is `dev`.
+/// The release's version, set by its build; a build from source is `dev`.
 const VERSION: &str = match option_env!("ARBOL_CLI_VERSION") {
     Some(version) => version,
     None => "dev",
@@ -76,6 +76,7 @@ fn main() -> ExitCode {
         width,
         http: Rc::new(Network::new(VERSION)),
         version: VERSION.into(),
+        program: std::env::current_exe().unwrap_or_default(),
         stdin: RefCell::new(Box::new(io::stdin().lock())),
         stdout: RefCell::new(Box::new(io::stdout())),
         stderr: RefCell::new(Box::new(io::stderr())),

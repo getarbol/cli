@@ -134,7 +134,7 @@ fn vault(cx: &Context, place: &mut Place) -> Result<Vault> {
 /// An organization with what the API says it is called and which hours it keeps. Whoever may not read it still works
 /// there, and it stays as it was. It fails when the API could not be asked, and then it is worth asking again.
 pub fn described(cx: &Context, api: &str, token: &str, organization: &Organization) -> Result<Organization> {
-    match peek(cx, api, "raiz organization get", token).map_err(|lost| unreachable(api, lost))? {
+    match peek(cx, api, "saman organization get", token).map_err(|lost| unreachable(api, lost))? {
         (200, answer) => {
             let said = |key: &str| answer[key].as_str().and_then(workos::name);
             let time_zone = said("timeZone").filter(|zone| TimeZone::get(zone).is_ok());
@@ -148,7 +148,7 @@ pub fn described(cx: &Context, api: &str, token: &str, organization: &Organizati
 
 /// What the API knows of a credential: its organization and its permissions.
 pub fn session(cx: &Context, api: &str, token: &str) -> Result<Value> {
-    match peek(cx, api, "raiz session get", token) {
+    match peek(cx, api, "saman session get", token) {
         Ok((200, session)) => Ok(session),
         Ok((status, _)) => Err(failed(status)),
         Err(lost) => Err(unreachable(api, lost)),

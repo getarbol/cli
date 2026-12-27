@@ -33,7 +33,7 @@ fn a_limit_is_the_total_and_no_more_is_asked_for() {
     let machine = many();
     let limits = |line: &str| {
         let before = machine.sent().len();
-        let list = machine.run(&format!("agenda appointments list {line} --json")).json();
+        let list = machine.run(&format!("caoba appointments list {line} --json")).json();
         let sent = machine.sent()[before..].iter().map(|sent| sent.query("limit")).collect::<Vec<_>>();
         (count(&list), sent.into_iter().map(|limit| limit.unwrap_or_default()).collect::<Vec<_>>())
     };
@@ -42,11 +42,11 @@ fn a_limit_is_the_total_and_no_more_is_asked_for() {
     assert_eq!(limits("--limit 620"), (620, vec!["500".into(), "120".into()]));
     assert_eq!(limits("--limit 9000"), (700, vec!["500".into(), "500".into()]));
     assert_eq!(limits("--all"), (700, vec!["500".into(), "500".into()]));
-    assert_eq!(machine.run("agenda appointments list --all --limit 3 --json").code, 2);
+    assert_eq!(machine.run("caoba appointments list --all --limit 3 --json").code, 2);
     // The next page is a command, ready to run.
-    let list = machine.run("agenda appointments list --limit 2 --json").json();
-    assert_eq!(list["next"][0]["command"], "arbol agenda appointments list --limit 2 --json --next 3");
-    let next = machine.run("agenda appointments list --limit 2 --json --next 3").json();
+    let list = machine.run("caoba appointments list --limit 2 --json").json();
+    assert_eq!(list["next"][0]["command"], "arbol caoba appointments list --limit 2 --json --next 3");
+    let next = machine.run("caoba appointments list --limit 2 --json --next 3").json();
     assert_eq!(next["data"][0]["id"], "apt_3");
 }
 
@@ -57,7 +57,7 @@ fn a_page_that_fails_leaves_nothing_on_stdout() {
         None => page(1, 500, 700),
         Some(_) => answer(400, &[], json!({ "code": "BAD", "title": "Bad." }).to_string()),
     });
-    let failure = machine.run("agenda appointments list --all --json").failure();
+    let failure = machine.run("caoba appointments list --all --json").failure();
     assert_eq!(
         (&failure["reason"], &failure["data"]["rowsFetched"]),
         (&json!("invalid_request"), &json!(500))
@@ -69,7 +69,7 @@ fn a_page_that_fails_leaves_nothing_on_stdout() {
             None => page(1, 500, 700),
             Some(_) => ok(second.clone()),
         });
-        let failure = machine.run("agenda appointments list --all --json").failure();
+        let failure = machine.run("caoba appointments list --all --json").failure();
         assert_eq!(failure["reason"], "invalid_response");
         assert!(failure["data"]["rowsFetched"].as_u64() >= Some(500), "{failure}");
     }
@@ -94,7 +94,7 @@ fn a_list_read_backwards_goes_on_backwards() {
     });
     machine.logged_in("clinic", "A");
     let list = |line: &str| {
-        machine.run(&format!("agenda appointments list --direction backward {line} --json")).json()
+        machine.run(&format!("caoba appointments list --direction backward {line} --json")).json()
     };
     let ids = |list: Value| -> Vec<u64> {
         list["data"].as_array().unwrap().iter().map(|item| item["id"].as_u64().unwrap()).collect()
@@ -112,14 +112,14 @@ fn an_answer_without_its_list_is_never_an_empty_one() {
     let machine = many();
     for body in ["{}", r#"{"message":"maintenance"}"#, r#"{"data":null}"#, "[]", ""] {
         machine.answers(move |_| answer(200, &[("x-request-id", "req_1")], body));
-        let failure = machine.run("agenda appointments list --json").failure();
+        let failure = machine.run("caoba appointments list --json").failure();
         assert_eq!(
             (&failure["reason"], &failure["requestId"]),
             (&json!("invalid_response"), &json!("req_1"))
         );
     }
     machine.answers(|_| answer(200, &[], ""));
-    assert_eq!(machine.run("raiz organization get --json").reason(), "invalid_response");
+    assert_eq!(machine.run("saman organization get --json").reason(), "invalid_response");
     // An insurer may ask something back instead of giving its list.
     let asked = json!({ "status": "needs_choice", "field": "service", "choices": [] });
     machine.answers(move |_| ok(asked.clone()));
@@ -131,11 +131,11 @@ fn an_answer_without_its_list_is_never_an_empty_one() {
 fn each_reader_gets_a_list_its_own_way() {
     let machine = many();
     machine.set("NO_COLOR", "1");
-    let line = "agenda appointments list --limit 2";
+    let line = "caoba appointments list --limit 2";
     let shown = machine.at(At::Terminal).run(line);
     assert_eq!(shown.out, "  ID     Status  Patient\n  apt_1  booked  Ana\n  apt_2  booked  Ana\n");
     assert!(
-        shown.err.contains("Next page:\n    arbol agenda appointments list --limit 2 --next 3"),
+        shown.err.contains("Next page:\n    arbol caoba appointments list --limit 2 --next 3"),
         "{shown:?}"
     );
     // A pipe gets every column the API promises, always in the same place, or the ones it names.
@@ -166,7 +166,7 @@ fn what_comes_beside_a_list_is_said_when_it_says_something() {
         let answer = json!({ "data": [{ "id": "a" }], "unavailable": unavailable });
         let machine = Machine::with(move |_| ok(answer.clone()));
         machine.logged_in("clinic", "A");
-        machine.run("agenda appointments list").err
+        machine.run("caoba appointments list").err
     };
     assert!(beside(json!(["sanitas"])).contains("Unavailable     sanitas"));
     assert!(!beside(json!([])).contains("Unavailable"));
@@ -181,18 +181,18 @@ fn an_empty_list_is_an_answer() {
         assert!(ran.code == 0 && ran.out.lines().count() == 1, "only the heading: {ran:?}");
         ran.err.lines().next().unwrap().trim().to_string()
     };
-    assert_eq!(said("agenda appointments list"), "No appointments in Clinic A.");
+    assert_eq!(said("caoba appointments list"), "No appointments in Clinic A.");
     // The first one is made by the command beside it, when there is one.
-    assert!(machine.run("agenda appointments list").err.contains("arbol agenda appointments create --help"));
+    assert!(machine.run("caoba appointments list").err.contains("arbol caoba appointments create --help"));
     assert_eq!(
-        said("agenda appointments list --status scheduled"),
+        said("caoba appointments list --status scheduled"),
         "No appointments match this filter. Remove --status to see all appointments."
     );
     assert_eq!(
-        said("agenda appointments list --status scheduled --payer x"),
+        said("caoba appointments list --status scheduled --payer x"),
         "No appointments match these filters."
     );
-    assert_eq!(machine.run("agenda appointments list --json").json()["data"], json!([]));
+    assert_eq!(machine.run("caoba appointments list --json").json()["data"], json!([]));
 }
 
 #[test]
@@ -200,24 +200,24 @@ fn a_change_gives_a_receipt_to_a_person_and_its_id_to_a_script() {
     let machine = Machine::with(|_| ok(json!({ "id": APPOINTMENT, "status": "confirmed" })));
     machine.logged_in("clinic", "A").set("NO_COLOR", "1");
     let command =
-        format!("agenda appointments change-status {APPOINTMENT} --status confirmed --expected-version 1");
+        format!("caoba appointments change-status {APPOINTMENT} --status confirmed --expected-version 1");
     let done = machine.run(&format!("{command} --json")).json();
     assert_eq!((&done["status"], &done["outcome"]), (&json!("confirmed"), &json!("updated")));
-    assert_eq!(done["next"][0]["argv"], json!(["arbol", "agenda", "appointments", "get", APPOINTMENT]));
+    assert_eq!(done["next"][0]["argv"], json!(["arbol", "caoba", "appointments", "get", APPOINTMENT]));
     let script = machine.run(&command);
     assert_eq!(script.out, format!("{APPOINTMENT}\n"));
     assert!(script.err.starts_with("Updated eng_"), "{script:?}");
     let person = machine.at(At::Terminal).run(&command);
     assert_eq!(person.out, "");
     assert!(person.err.starts_with("  Organization    Clinic A\n\n✓ Updated         eng_"), "{person:?}");
-    assert!(person.err.contains(&format!("Check it:\n    arbol agenda appointments get {APPOINTMENT}")));
+    assert!(person.err.contains(&format!("Check it:\n    arbol caoba appointments get {APPOINTMENT}")));
     machine.set("ARBOL_GUIDANCE_DISABLED", "1");
     assert!(!machine.run(&command).err.contains("Check it"));
     // A link the change made is what it was for, wherever the answer has it.
     machine.answers(|_| {
         ok(json!({ "id": "chn_1", "name": "Citas", "setup": { "url": "https://example.com/s" } }))
     });
-    let linked = machine.run("raiz channels renew-setup chn_01m45h8q2rf3t9w6y7z0b1c2d3").err;
+    let linked = machine.run("saman channels renew-setup chn_01m45h8q2rf3t9w6y7z0b1c2d3").err;
     assert!(linked.contains("Setup URL       https://example.com/s"), "{linked}");
     machine.answers(|_| ok(json!({ "id": APPOINTMENT, "status": "confirmed" })));
     // A question is not a change, even when it is a POST.
@@ -240,7 +240,7 @@ fn a_deletion_needs_a_person_who_sees_what_goes() {
     });
     machine.logged_in("clinic", "A");
     let changes = |machine: &Machine| machine.sent().iter().filter(|sent| sent.method != "GET").count();
-    let delete = format!("raiz bulletins delete {BULLETIN}");
+    let delete = format!("saman bulletins delete {BULLETIN}");
     let ran = machine.run(&format!("{delete} --json"));
     let failure = ran.failure();
     assert_eq!(
@@ -272,11 +272,13 @@ fn a_deletion_needs_a_person_who_sees_what_goes() {
     }
     assert_eq!(changes(&machine), 0);
     assert_eq!(machine.typing("y\n").run(&delete).code, 0);
-    let done =
-        machine.at(At::Script).run(&format!("raiz bulletin rm {BULLETIN} -y --profile clinic --json")).json();
+    let done = machine
+        .at(At::Script)
+        .run(&format!("saman bulletin rm {BULLETIN} -y --profile clinic --json"))
+        .json();
     // What goes on from it acts in the same place.
     assert_eq!(done["outcome"], "deleted");
-    assert_eq!(done["next"][0]["command"], "arbol raiz bulletins list --profile clinic");
+    assert_eq!(done["next"][0]["command"], "arbol saman bulletins list --profile clinic");
     assert_eq!(changes(&machine), 2);
     // Nobody is asked about what does not exist, and whoever may not read it approves its id.
     machine.answers(|_| answer(404, &[], ""));
@@ -296,8 +298,8 @@ fn a_campaign_a_merge_and_a_cancellation_need_a_person_too() {
     let campaign = "cmp_01m45h8q2rf3t9w6y7z0b1c2d3";
     let contact = |last: u8| format!("cnt_01m45h8q2rf3t9w6y7z0b1c2d{last}");
     let commands = [
-        format!("raiz campaigns start {campaign}"),
-        format!("raiz contacts merge {} --merged-contacts {} --reason manual", contact(1), contact(2)),
+        format!("saman campaigns start {campaign}"),
+        format!("saman contacts merge {} --merged-contacts {} --reason manual", contact(1), contact(2)),
         "integrations sura appointments cancel --document-type CC --document-number 00000".into(),
     ];
     for command in &commands {
@@ -364,19 +366,19 @@ fn an_answer_controls_no_terminal_and_stays_the_same_document() {
     });
     machine.logged_in("clinic", "A").set("NO_COLOR", "1").at(At::Terminal);
     for line in [
-        "agenda appointments list --debug",
-        "agenda appointments list --json",
-        "agenda appointments get eng_01m45h8q2rf3t9w6y7z0b1c2d3",
-        "agenda appointments get eng_01m45h8q2rf3t9w6y7z0b1c2d3 --json",
+        "caoba appointments list --debug",
+        "caoba appointments list --json",
+        "caoba appointments get eng_01m45h8q2rf3t9w6y7z0b1c2d3",
+        "caoba appointments get eng_01m45h8q2rf3t9w6y7z0b1c2d3 --json",
         "api /v1/raw --include",
         "api /v1/none",
         // Its failure shows what would go.
-        "raiz bulletins delete bul_01m45h8q2rf3t9w6y7z0b1c2d3 --json",
+        "saman bulletins delete bul_01m45h8q2rf3t9w6y7z0b1c2d3 --json",
     ] {
         let ran = machine.run(line);
         assert!(!format!("{}{}", ran.out, ran.err).contains(acts), "{line}: {ran:?}");
     }
-    assert_eq!(machine.run("agenda appointments list --json").json()["data"][0]["title"], title);
+    assert_eq!(machine.run("caoba appointments list --json").json()["data"][0]["title"], title);
     assert!(machine.run("api /v1/raw").out.contains("<a\\u009b2J\\u202eb\\u007f\\u001b]0;c\\u0007>"));
     // Whoever is not a terminal gets the exact bytes.
     assert_eq!(machine.at(At::Redirected).run("api /v1/raw").out, raw);
@@ -404,20 +406,20 @@ fn a_list_that_gives_less_than_was_asked_says_so() {
 fn a_person_sees_which_clinic_an_answer_is_of() {
     let machine = many();
     machine.logged_in("other", "B").set("NO_COLOR", "1").at(At::Terminal);
-    let shown = machine.run("agenda appointments list --limit 1").err;
+    let shown = machine.run("caoba appointments list --limit 1").err;
     assert!(shown.starts_with("  Organization    Clinic A\n\n"), "{shown}");
     // What was typed is not repeated.
-    assert!(!machine.run("agenda appointments list --limit 1 --profile other").err.contains("Clinic B"));
-    let aimed = machine.set("ARBOL_PROFILE", "other").run("agenda appointments list --limit 1").err;
+    assert!(!machine.run("caoba appointments list --limit 1 --profile other").err.contains("Clinic B"));
+    let aimed = machine.set("ARBOL_PROFILE", "other").run("caoba appointments list --limit 1").err;
     assert!(aimed.contains("Clinic B") && aimed.contains("Source          ARBOL_PROFILE"), "{aimed}");
     // With several clinics a script is told too. With one there is nothing to tell apart.
     machine.at(At::Script);
-    assert!(machine.run("agenda appointments list --limit 1").err.contains("Clinic B"));
+    assert!(machine.run("caoba appointments list --limit 1").err.contains("Clinic B"));
     let alone = many();
-    assert!(!alone.run("agenda appointments list --limit 1").err.contains("Clinic A"));
+    assert!(!alone.run("caoba appointments list --limit 1").err.contains("Clinic A"));
     machine.answers(|_| ok(json!({ "id": APPOINTMENT })));
     let change =
-        format!("agenda appointments change-status {APPOINTMENT} --status confirmed --expected-version 1");
+        format!("caoba appointments change-status {APPOINTMENT} --status confirmed --expected-version 1");
     let told = machine.run(&change).err;
     assert!(told.contains("Clinic B") && told.contains("ARBOL_PROFILE"), "{told}");
 }

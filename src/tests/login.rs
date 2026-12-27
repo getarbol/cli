@@ -217,7 +217,7 @@ fn sealed(machine: &Machine) -> usize {
 
 /// The organization a command acted in.
 fn acted(machine: &Machine, options: &str) -> Value {
-    machine.run(&format!("agenda appointments list --json {options}")).json()["data"][0]["id"].clone()
+    machine.run(&format!("caoba appointments list --json {options}")).json()["data"][0]["id"].clone()
 }
 
 #[test]
@@ -311,10 +311,10 @@ fn a_new_login_renews_the_old_one_and_follows_the_organizations() {
     assert_eq!((workos.borrow().ended.as_slice(), sealed(&machine)), (&["session_0".to_string()][..], 1));
     // One joined after the login is found by its name, by whoever names it.
     workos.borrow_mut().organizations.push("org_Fifth");
-    let named = ["agenda", "appointments", "list", "--json", "--organization", "Clínica Fifth"];
+    let named = ["caoba", "appointments", "list", "--json", "--organization", "Clínica Fifth"];
     assert_eq!(machine.args(&named).json()["data"][0]["id"], "org_Fifth");
     assert!(names(&machine).contains(&"clinica-fifth".to_string()));
-    let missing = machine.run("agenda appointments list --organization org_Never --json").failure();
+    let missing = machine.run("caoba appointments list --organization org_Never --json").failure();
     assert_eq!(missing["reason"], "organization_not_found");
     // When WorkOS does not say which they are, a login keeps the ones it knew.
     workos.borrow_mut().tells = false;
@@ -354,7 +354,7 @@ fn an_organization_that_asks_for_more_stops_nobody_in_the_others() {
     let (machine, workos) = signing_in();
     workos.borrow_mut().strict = "org_Second";
     assert_eq!(machine.run("login").code, 0);
-    let refused = machine.run("agenda appointments list --profile clinica-second --json").failure();
+    let refused = machine.run("caoba appointments list --profile clinica-second --json").failure();
     assert_eq!(refused["message"], "Clínica Second asks for a sign-in of its own.");
     assert_eq!(refused["next"][0]["command"], "arbol login --organization org_Second");
     assert_eq!(acted(&machine, ""), "org_First");
@@ -378,7 +378,7 @@ fn a_person_whose_login_ended_logs_in_right_there_and_goes_on() {
     };
     expire();
     workos.borrow_mut().refuse = Some("invalid_grant");
-    let list = "agenda appointments list";
+    let list = "caoba appointments list";
     // Looking for an organization asks it once, whatever organizations it reached.
     assert_eq!(
         machine.run(&format!("{list} --organization nobody --json")).reason(),
@@ -414,7 +414,7 @@ fn an_agents_login_leaves_the_current_profile_as_it_was() {
     assert!(second.code == 0 && second.err.contains("clinica-second\n"), "{second:?}");
     assert_eq!(machine.config().current.as_deref(), Some("clinica-first"));
     // The person has several organizations, whichever were used here: the agent names one.
-    assert_eq!(machine.run("agenda appointments list --json").reason(), "missing_organization");
+    assert_eq!(machine.run("caoba appointments list --json").reason(), "missing_organization");
     // A program cannot approve one: it is told what a person runs.
     let failure = machine.run("login --json").failure();
     assert_eq!(
@@ -550,7 +550,7 @@ fn a_variable_holds_an_application_or_a_key_and_saves_nothing() {
         (&who["credential"], &who["clientId"], &who["organization"]["id"], &who["source"]),
         (&json!("machine"), &json!("client_01MACHINE"), &json!("org_First"), &json!("ARBOL_CLIENT_ID"))
     );
-    assert_eq!(machine.run("agenda appointments list --organization org_First --json").code, 2);
+    assert_eq!(machine.run("caoba appointments list --organization org_First --json").code, 2);
     machine.set("ARBOL_API_KEY", "sk_synthetic");
     assert_eq!(machine.run("whoami --json").reason(), "invalid_arguments");
     machine.unset("ARBOL_CLIENT_ID").unset("ARBOL_CLIENT_SECRET");
@@ -621,7 +621,7 @@ fn a_lost_renewal_never_leaves_a_profile_stuck() {
         vault.write("production-login", &Secret { secret: "kept".into(), renewing, ..session() }).unwrap();
     };
     let kept = || vault.read("production-login").unwrap().unwrap();
-    let read = || machine.run("raiz agents list --json");
+    let read = || machine.run("saman agents list --json");
     // Lost once, it is sent again at once.
     workos.borrow_mut().lose = 1;
     expire(false);
@@ -682,13 +682,13 @@ fn a_token_that_is_still_good_needs_nothing_written() {
         fs::create_dir(lock).unwrap();
     }
     for profile in ["clinic", "clinica-first-app"] {
-        let ran = machine.run(&format!("agenda appointments list --profile {profile} --json"));
+        let ran = machine.run(&format!("caoba appointments list --profile {profile} --json"));
         assert_eq!(ran.code, 0, "{ran:?}");
     }
     assert_eq!((locks.len(), workos.borrow().machines, workos.borrow().renewals.len()), (2, 1, 0));
     // One that ended is renewed, and what cannot be written is said by its name.
     machine.vault().write("production-login", &session()).unwrap();
-    let failure = machine.run("agenda appointments list --profile clinic --json").failure();
+    let failure = machine.run("caoba appointments list --profile clinic --json").failure();
     assert!(failure["message"].as_str().unwrap().contains("production-login.lock"), "{failure}");
 }
 

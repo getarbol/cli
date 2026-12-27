@@ -5,7 +5,7 @@ use anstyle::Style;
 use clap::{Arg, ArgAction, ArgMatches, Command};
 use serde_json::{Map, Value, json};
 
-use super::{Expand, HEADING, SERVICES, command, known_path, spelled, split, unknown};
+use super::{Expand, FORMER, HEADING, SERVICES, command, known_path, spelled, split, unknown};
 use crate::{
     api::{
         catalog::{self, Effect, Kind, RELEASE},
@@ -34,7 +34,9 @@ fn about_group(path: &str) -> String {
     match split(path).as_slice() {
         ["integrations", service, ..] => format!("https://docs.getarbol.com/api/{service}/"),
         [service, ..] if SERVICES.iter().any(|(known, _)| known == service) && *service != "integrations" => {
-            format!("https://docs.getarbol.com/api/{service}/")
+            // The reference is the API's, with the names of its routes.
+            let route = FORMER.iter().find(|(now, _)| now == service).map_or(*service, |(_, route)| route);
+            format!("https://docs.getarbol.com/api/{route}/")
         }
         _ => DOCS.into(),
     }
@@ -51,16 +53,16 @@ fn root_help() -> String {
     };
     let examples = [
         ("Find a command by what it does", "arbol help search \"list appointments\""),
-        ("Read a list", "arbol agenda appointments list --limit 10"),
+        ("Read a list", "arbol caoba appointments list --limit 10"),
         (
             "Read a week of it, with the columns you need",
-            "arbol agenda appointments list --since today --until +7d --all --fields id,startsAt,status",
+            "arbol caoba appointments list --since today --until +7d --all --fields id,startsAt,status",
         ),
         (
             "Send a file",
-            "arbol raiz conversations send <CONVERSATION> --text \"Your guide\" --file guide.pdf",
+            "arbol saman conversations send <CONVERSATION> --text \"Your guide\" --file guide.pdf",
         ),
-        ("See a change before it is made", "arbol raiz agents create --input agent.json --dry-run"),
+        ("See a change before it is made", "arbol saman agents create --input agent.json --dry-run"),
     ];
     let sections = [
         ("The Arbol API", rows(&SERVICES)),

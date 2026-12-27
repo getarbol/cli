@@ -13,7 +13,7 @@ use crate::failure::{Failure, Reason};
 pub enum Doing {
     /// A change was sent, and its answer has not arrived.
     Change,
-    /// A package manager is replacing this CLI.
+    /// Homebrew is replacing this CLI.
     Upgrade,
 }
 

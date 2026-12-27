@@ -5,6 +5,7 @@ mod answers;
 mod commands;
 mod login;
 mod requests;
+mod upgrade;
 mod who;
 
 use std::{
@@ -159,6 +160,7 @@ pub struct Machine {
     pub at: Cell<At>,
     pub typed: RefCell<String>,
     pub width: Cell<usize>,
+    pub version: Cell<&'static str>,
     /// What the browser was asked to open, and whether there is one.
     pub opened: Rc<RefCell<Vec<String>>>,
     pub browser: Cell<bool>,
@@ -202,6 +204,7 @@ impl Machine {
             at: Cell::new(At::Script),
             typed: RefCell::default(),
             width: Cell::new(100),
+            version: Cell::new("dev"),
             opened: Rc::default(),
             browser: Cell::new(true),
         }
@@ -256,7 +259,8 @@ impl Machine {
                 opened.borrow_mut().push(url.into());
                 browser
             }),
-            version: "dev".into(),
+            version: self.version.get().into(),
+            program: self.home.path().join("bin/arbol"),
             stdin: RefCell::new(Box::new(Cursor::new(self.typed.take().into_bytes()))),
             stdout: RefCell::new(Box::new(out.clone())),
             stderr: RefCell::new(Box::new(err.clone())),

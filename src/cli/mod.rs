@@ -49,12 +49,15 @@ const COMPLETION: &str = "Print the completion script of a shell\n\n\
 
 /// The API's services, as root help presents them.
 pub const SERVICES: [(&str, &str); 5] = [
-    ("agenda", "Appointments, availability, patients and a clinic's agenda"),
     ("amate", "Consultations, clinical notes, patients and documents"),
+    ("caoba", "The schedule: appointments, availability and patients"),
     ("integrations", "Insurers, registries and other systems"),
     ("manglar", "Clinical data as FHIR, catalogs, questions and SQL"),
-    ("raiz", "Conversations, contacts, agents and campaigns"),
+    ("saman", "Conversations, contacts, agents and campaigns"),
 ];
+
+/// What a product was called before, which its routes in the API keep. It still leads to its commands.
+pub const FORMER: [(&str, &str); 2] = [("caoba", "agenda"), ("saman", "raiz")];
 
 // ------------------------------------------------------------------------------------------------- options
 
@@ -349,7 +352,10 @@ fn operations(parent: Command, prefix: &str, expand: Expand) -> Command {
                 let about = service.unwrap_or_else(|| under(&inner).join(", "));
                 let one = singular(word);
                 let alias = Some(one).filter(|one| one != word && !words.contains(&one.as_str()));
-                operations(group(word.to_string(), about, &name).aliases(alias), &inner, expand)
+                let former =
+                    FORMER.iter().find(|(now, _)| *now == name).map(|(_, former)| former.to_string());
+                let aliases = alias.into_iter().chain(former).collect::<Vec<_>>();
+                operations(group(word.to_string(), about, &name).aliases(aliases), &inner, expand)
             }
         };
         parent.subcommand(command)
@@ -592,7 +598,7 @@ pub fn parse(arguments: &[String], words: &[String]) -> Result<ArgMatches> {
 }
 
 /// The command somebody meant who knows the operation from the API, an SDK or the documentation:
-/// `list-appointments` and `agenda.listAppointments` are `agenda appointments list`.
+/// `list-appointments` and `agenda.listAppointments` are `caoba appointments list`.
 fn by_operation(path: &str, word: &str) -> Option<String> {
     let wanted = kebab(word);
     let entries = catalog::index()
@@ -661,7 +667,7 @@ fn kebab(name: &str) -> String {
     name.chars().flat_map(letter).collect()
 }
 
-/// The command somebody meant who left out its service: `agents list` is `raiz agents list`. An insurer or a
+/// The command somebody meant who left out its service: `agents list` is `saman agents list`. An insurer or a
 /// clinical system may have one of the same name, and the platform's own comes first.
 fn by_ending(words: &[String]) -> Option<String> {
     let one = |word: &str| singular(&word.to_lowercase());

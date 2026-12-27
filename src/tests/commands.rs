@@ -9,7 +9,7 @@ fn every_operation_of_the_api_has_a_command_of_its_own() {
         catalog::index().iter().filter_map(|entry| entry.name.split(' ').next()).collect();
     assert_eq!(
         services.into_iter().collect::<Vec<_>>(),
-        ["agenda", "amate", "integrations", "manglar", "raiz"]
+        ["amate", "caoba", "integrations", "manglar", "saman"]
     );
     let catalog = Machine::new().run("help --all --json").json();
     let commands = catalog["commands"].as_array().unwrap();
@@ -29,8 +29,8 @@ fn every_operation_of_the_api_has_a_command_of_its_own() {
         commands.iter().find(|command| path(command) == name).unwrap_or_else(|| panic!("{name}"))
     };
     for name in [
-        "agenda appointments list",
-        "raiz agents publish",
+        "caoba appointments list",
+        "saman agents publish",
         "manglar sql run",
         "manglar catalogs medicines get",
         "integrations salud-total authorizations lookup",
@@ -43,7 +43,7 @@ fn every_operation_of_the_api_has_a_command_of_its_own() {
     let asks: Vec<String> = others.filter(|command| command["confirmation"].is_string()).map(path).collect();
     assert_eq!(
         asks,
-        ["integrations sura appointments cancel", "raiz campaigns start", "raiz contacts merge"],
+        ["integrations sura appointments cancel", "saman campaigns start", "saman contacts merge"],
     );
     for command in commands {
         // An action is a word of its own, never fused to its resource.
@@ -78,37 +78,54 @@ fn every_operation_of_the_api_has_a_command_of_its_own() {
 fn a_mistake_gets_one_suggestion_and_does_nothing() {
     let machine = Machine::new();
     for (line, suggestion) in [
-        ("agenda appointments lst", "arbol agenda appointments list"),
+        ("caoba appointments lst", "arbol caoba appointments list"),
         // The names of the API and of the SDKs lead to the command.
-        ("agenda list-appointments", "arbol agenda appointments list"),
-        ("agenda.listAppointments", "arbol agenda appointments list"),
-        ("raiz publishAgent", "arbol raiz agents publish"),
+        ("caoba list-appointments", "arbol caoba appointments list"),
+        ("agenda.listAppointments", "arbol caoba appointments list"),
+        ("saman publishAgent", "arbol saman agents publish"),
         ("profles", "arbol profiles"),
         // The service left out, or one of a thing for many.
-        ("agents list", "arbol raiz agents list"),
-        ("appointment list", "arbol agenda appointments list"),
-        ("bulletins", "arbol raiz bulletins"),
+        ("agents list", "arbol saman agents list"),
+        ("appointment list", "arbol caoba appointments list"),
+        ("bulletins", "arbol saman bulletins"),
     ] {
         let ran = machine.run(&format!("{line} --json"));
         let failure = ran.failure();
         assert_eq!((ran.code, &failure["reason"]), (2, &json!("unknown_command")), "{line}");
         assert_eq!(failure["data"]["suggestion"], suggestion, "{line}");
     }
-    let failure = machine.run("agenda appointments list --limt 3 --json").failure();
+    let failure = machine.run("caoba appointments list --limt 3 --json").failure();
     assert_eq!(
         (&failure["reason"], &failure["data"]["suggestion"]),
         (&json!("unknown_option"), &json!("--limit"))
     );
-    let failure = machine.run("agenda appointments get --json").failure();
+    let failure = machine.run("caoba appointments get --json").failure();
     assert_eq!(
         (&failure["reason"], &failure["data"]["missing"]),
         (&json!("missing_input"), &json!(["<appointment>"]))
     );
-    for line in ["help nothing", "agenda nothing --help", "raiz agents nothing"] {
+    for line in ["help nothing", "caoba nothing --help", "saman agents nothing"] {
         assert_eq!(machine.run(&format!("{line} --json")).reason(), "unknown_command", "{line}");
     }
-    let mistyped = machine.run("agenda appointments list --status booked").err;
+    let mistyped = machine.run("caoba appointments list --status booked").err;
     assert!(mistyped.contains("--status must be one of tentative, scheduled"), "{mistyped}");
+}
+
+#[test]
+fn a_product_answers_to_its_former_name() {
+    let machine = Machine::new();
+    for (now, former) in
+        [("caoba appointments list", "agenda appointments list"), ("saman agents", "raiz agents")]
+    {
+        let help = machine.run(&format!("{now} --help")).out;
+        assert!(help.contains(&format!("Usage: arbol {now}")), "{help}");
+        assert_eq!(machine.run(&format!("{former} --help")).out, help);
+    }
+    let sent =
+        |name: &str| machine.run(&format!("{name} agents create --name x --modality voice --dry-run --json"));
+    assert_eq!(sent("raiz").json(), sent("saman").json());
+    // The reference keeps the API's names.
+    assert!(machine.run("caoba --help").out.contains("https://docs.getarbol.com/api/agenda/"));
 }
 
 #[test]
@@ -120,8 +137,8 @@ fn help_needs_nothing_and_wins_over_everything_else() {
     for line in [
         "",
         "help",
-        "agenda",
-        "agenda appointments",
+        "caoba",
+        "caoba appointments",
         "setup",
         "integrations sura",
         "whoami --help",
@@ -132,9 +149,9 @@ fn help_needs_nothing_and_wins_over_everything_else() {
         assert!(!ran.out.contains('\u{1b}'), "{line}");
     }
     // Every way to ask says the same, whatever alias was typed.
-    let help = machine.run("agenda appointments list --help").out;
+    let help = machine.run("caoba appointments list --help").out;
     for line in
-        ["help agenda appointments list", "agenda appointment ls -h", "agenda appointments list --limit 3 -h"]
+        ["help caoba appointments list", "caoba appointment ls -h", "caoba appointments list --limit 3 -h"]
     {
         assert_eq!(machine.run(line).out, help, "{line}");
     }
@@ -142,7 +159,7 @@ fn help_needs_nothing_and_wins_over_everything_else() {
     let help = machine.run("amate arbi documents create --help").out;
     assert!(help.contains("\n  arbol amate arbi documents create --file <FILE>\n"), "{help}");
     for (width, line) in
-        [(40, "agenda appointments list --help"), (80, "raiz agents create --help"), (120, "raiz")]
+        [(40, "caoba appointments list --help"), (80, "saman agents create --help"), (120, "raiz")]
     {
         machine.width.set(width);
         let help = machine.at(At::Terminal).set("NO_COLOR", "1").run(line).out;
@@ -157,8 +174,8 @@ fn help_needs_nothing_and_wins_over_everything_else() {
 #[test]
 fn a_program_reads_help_as_json() {
     let machine = Machine::new();
-    let help = machine.run("raiz agents list --help --json").json();
-    assert_eq!((&help["path"], &help["effect"]), (&json!(["raiz", "agents", "list"]), &json!("read")));
+    let help = machine.run("saman agents list --help --json").json();
+    assert_eq!((&help["path"], &help["effect"]), (&json!(["saman", "agents", "list"]), &json!("read")));
     assert!(help["inputSchema"].is_object());
     let options = help["options"].as_array().unwrap();
     let limit = options.iter().find(|option| option["name"] == "--limit").unwrap();
@@ -172,19 +189,19 @@ fn a_program_reads_help_as_json() {
     let fields = help["resultFields"].as_array().unwrap();
     assert!(fields.contains(&json!("id")) && fields.contains(&json!("settings.closure")), "{fields:?}");
     let next = help["next"][0]["command"].as_str().unwrap();
-    assert_eq!(next, "arbol help raiz agents list --all --json");
+    assert_eq!(next, "arbol help saman agents list --all --json");
     let whole = machine.run(next.strip_prefix("arbol ").unwrap()).json();
     assert_eq!(whole["inputSchema"], help["inputSchema"]);
     assert_eq!(whole["resultSchema"]["$ref"], "#/components/schemas/RaizAgentPage");
     assert!(whole["components"]["schemas"]["RaizAgentPage"].is_object());
     // The list's own --all does not ask for them.
-    assert_eq!(machine.run("raiz agents list --all --help --json").json(), help);
+    assert_eq!(machine.run("saman agents list --all --help --json").json(), help);
     // What the input refers to stays, and so does the schema of an answer without fields to name.
-    let schemas = machine.run("raiz agents create --help --json").json()["components"]["schemas"].clone();
+    let schemas = machine.run("saman agents create --help --json").json()["components"]["schemas"].clone();
     assert!(schemas["RaizAgentSettingsInput"].is_object() && schemas.get("RaizAgent").is_none());
     let types = machine.run("manglar definitions list --help --json").json();
     assert!(types["components"]["schemas"]["ManglarDefinitionList"].is_object() && types["next"].is_null());
-    assert_eq!(machine.run("agenda appointments list --version --json").json()["version"], "dev");
+    assert_eq!(machine.run("caoba appointments list --version --json").json()["version"], "dev");
     assert_eq!(machine.run("-v").out, "dev\n");
 }
 
@@ -197,18 +214,18 @@ fn search_finds_a_command_by_what_it_does_or_by_its_name_in_the_api() {
         let path = found["commands"][0]["path"].as_array().unwrap().iter();
         path.map(|word| word.as_str().unwrap()).collect::<Vec<_>>().join(" ")
     };
-    assert_eq!(first("raiz.publishAgent"), "raiz agents publish");
+    assert_eq!(first("raiz.publishAgent"), "saman agents publish");
     assert_eq!(first("switch profile"), "profiles switch");
     // People ask in the language they work in, and make mistakes.
-    assert_eq!(first("list appointments"), "agenda appointments list");
-    assert_eq!(first("listar citas"), "agenda appointments list");
-    assert_eq!(first("reprogamar una cita"), "agenda appointments reschedule");
-    // The clinic's own agenda before an insurer's, unless the insurer is named.
-    assert_eq!(first("cancelar cita"), "agenda bookings cancel");
+    assert_eq!(first("list appointments"), "caoba appointments list");
+    assert_eq!(first("listar citas"), "caoba appointments list");
+    assert_eq!(first("reprogamar una cita"), "caoba appointments reschedule");
+    // The clinic's own caoba before an insurer's, unless the insurer is named.
+    assert_eq!(first("cancelar cita"), "caoba bookings cancel");
     assert_eq!(first("cancelar cita sura"), "integrations sura appointments cancel");
     // Looking comes first, unless the question asks for a change.
-    assert_eq!(first("whatsapp templates"), "raiz templates list");
-    assert_eq!(first("bloquear un número"), "raiz suppressions create");
+    assert_eq!(first("whatsapp templates"), "saman templates list");
+    assert_eq!(first("bloquear un número"), "saman suppressions create");
     let nothing = machine.run("help search zzzz");
     assert!(
         nothing.code == 0 && nothing.out.is_empty() && nothing.err.contains("No commands match \"zzzz\"")

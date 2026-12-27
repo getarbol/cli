@@ -32,7 +32,7 @@ fn an_api_key_has_its_organization_and_is_never_shown() {
     machine.unset("ARBOL_API_KEY").typing(&format!("{key}\n"));
     assert_eq!(machine.run(&format!("{command} --api-key-stdin")).json()["data"][0]["id"], "demo");
     // A key typed as an option is refused before anything reads it, and is not said again.
-    let refused = machine.args(&["raiz", "agents", "list", &format!("--api-key={key}")]);
+    let refused = machine.args(&["saman", "agents", "list", &format!("--api-key={key}")]);
     assert!(refused.code == 2 && !refused.err.contains(key), "{refused:?}");
 }
 
@@ -78,10 +78,10 @@ fn a_dry_run_shows_the_request_and_sends_nothing() {
     assert!(url("manglar catalogs providers list co reps --active=false").ends_with("?active=false"));
     assert_eq!(machine.run("manglar catalogs providers list co reps --active --no-active --json").code, 2);
     let [one, two] = [1, 2].map(|number| format!("srs_00000000-0000-4000-8000-00000000000{number}"));
-    let agendas = url(&format!("agenda appointments list --resources {one},{two}"));
+    let agendas = url(&format!("caoba appointments list --resources {one},{two}"));
     assert!(agendas.ends_with(&format!("?resourceIds={one}%2C{two}")));
     machine.logged_in("clinic", "A").at(At::Terminal);
-    let shown = machine.run("raiz agents get agt_01m45h8q2rf3t9w6y7z0b1c2d3 --dry-run");
+    let shown = machine.run("saman agents get agt_01m45h8q2rf3t9w6y7z0b1c2d3 --dry-run");
     assert!(shown.err.contains("Nothing was sent") && shown.err.contains("Clinic A"), "{shown:?}");
     assert_eq!(shown.out, format!("GET {API}/v1/raiz/agents/agt_01m45h8q2rf3t9w6y7z0b1c2d3\n"));
 }
@@ -89,48 +89,48 @@ fn a_dry_run_shows_the_request_and_sends_nothing() {
 #[test]
 fn an_input_is_checked_whole_and_its_values_are_never_repeated() {
     let machine = Machine::new();
-    let failure = machine.run("raiz agents list --limit 0 --query privado --status nothing --json");
+    let failure = machine.run("saman agents list --limit 0 --query privado --status nothing --json");
     assert!(!failure.err.contains("privado") && !failure.err.contains("nothing"), "{failure:?}");
     let failure = machine
-        .run("agenda appointments list --direction forward --created-after ayer-privado --since x --json");
+        .run("caoba appointments list --direction forward --created-after ayer-privado --since x --json");
     let failure = failure.failure();
     assert_eq!(failure["reason"], "invalid_arguments");
     assert_eq!(failure["data"]["issues"].as_array().unwrap().len(), 2, "{failure}");
     assert!(!contains(&failure, "privado"));
     let data = json!({ "patientId": "private-value", "slotToken": SLOT }).to_string();
-    let missing = machine.args(&["agenda", "appointments", "create", "--data", &data]);
+    let missing = machine.args(&["caoba", "appointments", "create", "--data", &data]);
     assert!(
         missing.err.contains("--patient-id must be a complete id, which starts with pat_."),
         "{missing:?}"
     );
     assert!(!missing.err.contains("private"), "{missing:?}");
     let broken = machine.save("broken.json", b"{\"name\": private");
-    let failure = machine.run(&format!("agenda appointments create --input {broken} --json")).failure();
+    let failure = machine.run(&format!("caoba appointments create --input {broken} --json")).failure();
     assert_eq!(failure["message"], "--input must hold JSON. It stops being JSON at line 1, column 10.");
-    let unknown = machine.run("agenda appointments list --fields id,nope --json").failure();
+    let unknown = machine.run("caoba appointments list --fields id,nope --json").failure();
     assert!(contains(&unknown["data"]["fields"], "startsAt"));
 }
 
 #[test]
 fn a_name_typed_for_an_id_leads_to_the_list_it_is_in() {
     let machine = Machine::new();
-    let list = "arbol raiz agents list";
+    let list = "arbol saman agents list";
     for (line, wrong, find) in [
-        ("raiz agents get Reception", "<agent> must be a complete id, which starts with agt_.", list),
+        ("saman agents get Reception", "<agent> must be a complete id, which starts with agt_.", list),
         (
-            "raiz conversations list --agent Reception",
+            "saman conversations list --agent Reception",
             "--agent must be a complete id, which starts with agt_.",
             list,
         ),
         (
-            "raiz conversations list --channel Reception --organization org_Other",
+            "saman conversations list --channel Reception --organization org_Other",
             "--channel must be a complete id, which starts with chn_.",
-            "arbol raiz channels list --organization org_Other",
+            "arbol saman channels list --organization org_Other",
         ),
         (
-            "agenda appointments list --resources Reception",
+            "caoba appointments list --resources Reception",
             "--resources (0) must be a complete id, which starts with srs_.",
-            "arbol agenda resources list",
+            "arbol caoba resources list",
         ),
         ("amate consultations create", "--template is required.", "arbol amate templates list"),
     ] {
@@ -141,13 +141,13 @@ fn a_name_typed_for_an_id_leads_to_the_list_it_is_in() {
         assert!(!contains(&failure, "Reception"), "{failure}");
     }
     // A phone number is said as one. Any other pattern stays as it is.
-    let phone = machine.run("raiz suppressions list --phone 3001112233 --json").failure();
+    let phone = machine.run("saman suppressions list --phone 3001112233 --json").failure();
     assert_eq!(
         phone["message"],
         "--phone must be a phone number with its country code, such as +573001112233."
     );
     let prefix =
-        machine.run("raiz suppressions create --phone-prefix 57 --kind phone_prefix --json").failure();
+        machine.run("saman suppressions create --phone-prefix 57 --kind phone_prefix --json").failure();
     assert!(contains(&prefix, "must match ^\\\\+"), "{prefix}");
 }
 
@@ -155,16 +155,16 @@ fn a_name_typed_for_an_id_leads_to_the_list_it_is_in() {
 fn a_program_reads_which_option_is_wrong_and_the_fix_a_person_sees() {
     let machine = Machine::new();
     for (line, option, message) in [
-        ("raiz agents list --limit 0", "--limit", "must be at least 1"),
-        ("raiz agents list --limit abc", "--limit", "must be a whole number"),
-        ("raiz agents list --limit", "--limit", "needs a value"),
-        ("raiz agents list --timeout x", "--timeout", "must be from 1s to 1h, such as 30s or 5m"),
-        ("agenda appointments list --status confimed", "--status", "must be one of tentative, "),
-        ("agenda appointments list --since 24h --until 48h", "--until", "comes before --since, "),
-        ("raiz contacts create --metadata x", "--metadata", "must be KEY=VALUE"),
-        ("raiz contacts create --data []", "--data", "must hold one JSON object"),
-        ("raiz contacts create --data {", "--data", "must hold JSON. It stops being JSON at line 1"),
-        ("raiz mcp-servers create --bearer-token x", "--bearer-token", "is a credential."),
+        ("saman agents list --limit 0", "--limit", "must be at least 1"),
+        ("saman agents list --limit abc", "--limit", "must be a whole number"),
+        ("saman agents list --limit", "--limit", "needs a value"),
+        ("saman agents list --timeout x", "--timeout", "must be from 1s to 1h, such as 30s or 5m"),
+        ("caoba appointments list --status confimed", "--status", "must be one of tentative, "),
+        ("caoba appointments list --since 24h --until 48h", "--until", "comes before --since, "),
+        ("saman contacts create --metadata x", "--metadata", "must be KEY=VALUE"),
+        ("saman contacts create --data []", "--data", "must hold one JSON object"),
+        ("saman contacts create --data {", "--data", "must hold JSON. It stops being JSON at line 1"),
+        ("saman mcp-servers create --bearer-token x", "--bearer-token", "is a credential."),
         ("api /v1/raiz/agents --field x", "--field", "takes <KEY=VALUE>"),
         ("completion nope", "<shell>", "must be one of bash, "),
     ] {
@@ -177,9 +177,9 @@ fn a_program_reads_which_option_is_wrong_and_the_fix_a_person_sees() {
     machine.set("ARBOL_API_KEY", "sk_synthetic").answers(|_| answer(401, &[], ""));
     let header = machine.run("api /v1/raiz/agents --header x --json").failure();
     assert_eq!(header["data"]["issues"][0]["option"], "--header");
-    let refused = machine.run("raiz agents list --json").failure();
+    let refused = machine.run("saman agents list --json").failure();
     assert_eq!(refused["fix"], "Check that it is right, not revoked, and of this environment.");
-    assert!(machine.run("raiz agents list").err.contains(refused["fix"].as_str().unwrap()));
+    assert!(machine.run("saman agents list").err.contains(refused["fix"].as_str().unwrap()));
 }
 
 #[test]
@@ -190,7 +190,7 @@ fn a_dash_reads_a_pipe_once_and_a_credential_only_from_there() {
     assert_eq!(sql["body"]["sql"], "select *\nfrom patients");
     let two = machine.run("manglar sql run --sql - --data - --json").failure();
     assert!(two["message"].as_str().unwrap().contains("--data and --sql"), "{two}");
-    let typed = machine.run("raiz mcp-servers create --bearer-token hunter2 --json");
+    let typed = machine.run("saman mcp-servers create --bearer-token hunter2 --json");
     assert!(
         typed.code == 2 && !typed.err.contains("hunter2") && typed.err.contains("--bearer-token -"),
         "{typed:?}"
@@ -207,18 +207,21 @@ fn json_text_and_keys_are_read_as_windows_powershell_writes_them() {
     for bytes in [bulletin.as_bytes().to_vec(), wide(u16::to_le_bytes), wide(u16::to_be_bytes)] {
         let path = machine.save("bulletin.json", &bytes);
         for input in [format!("--input {path}"), format!("--data @{path}")] {
-            assert_eq!(plan(&machine, &format!("raiz bulletins create {input}"))["body"]["text"], "Atención");
+            assert_eq!(
+                plan(&machine, &format!("saman bulletins create {input}"))["body"]["text"],
+                "Atención"
+            );
         }
     }
     machine.typing(bulletin);
-    assert_eq!(plan(&machine, "raiz bulletins create --input -")["body"]["text"], "Atención");
+    assert_eq!(plan(&machine, "saman bulletins create --input -")["body"]["text"], "Atención");
     machine.typing("\u{feff}select 1\r\n");
     assert_eq!(plan(&machine, "manglar sql run --sql -")["body"]["sql"], "select 1");
-    machine.typing("\u{feff}sk_synthetic_key\r\n").run("agenda appointments list --api-key-stdin");
+    machine.typing("\u{feff}sk_synthetic_key\r\n").run("caoba appointments list --api-key-stdin");
     assert_eq!(machine.sent()[0].headers["authorization"], "Bearer sk_synthetic_key");
     // Half a character is refused, and never replaced by another.
     let broken = machine.save("broken.json", &[&wide(u16::to_le_bytes)[..], &[0]].concat());
-    let failure = machine.run(&format!("raiz bulletins create --input {broken} --json")).failure();
+    let failure = machine.run(&format!("saman bulletins create --input {broken} --json")).failure();
     assert!(contains(&failure["message"], "must hold JSON"), "{failure}");
 }
 
@@ -277,14 +280,14 @@ fn a_file_inside_the_json_is_named_by_its_path() {
     };
     let bytes = "JVBERi0xLjcgc3ludGhldGlj";
     let file = json!({ "data": bytes, "mediaType": "application/pdf", "name": "Guía de ayuno.pdf" });
-    let create = ["raiz", "files", "create", "--title", "Ayuno", "--file", &guide];
+    let create = ["saman", "files", "create", "--title", "Ayuno", "--file", &guide];
     assert_eq!(sent(&create), json!({ "title": "Ayuno", "file": file }));
     // What somebody says of it wins, and the same path goes anywhere in the JSON, in a list too.
     let named = [&create[..], &["--data", r#"{"file":{"name":"ayuno.pdf"}}"#]].concat();
     assert_eq!(sent(&named)["file"]["name"], "ayuno.pdf");
     let deep =
         json!({ "recipients": [{ "address": "+573001234567", "header": { "data": format!("@{guide}") } }] });
-    let campaign = "raiz campaigns update cmp_01m45h8q2rf3t9w6y7z0b1c2d3 --data";
+    let campaign = "saman campaigns update cmp_01m45h8q2rf3t9w6y7z0b1c2d3 --data";
     let campaign: Vec<&str> = campaign.split(' ').collect();
     let header = sent(&[&campaign[..], &[&deep.to_string()]].concat())["recipients"][0]["header"].clone();
     assert_eq!(
@@ -292,7 +295,7 @@ fn a_file_inside_the_json_is_named_by_its_path() {
         json!({ "data": bytes, "mediaType": "application/pdf", "fileName": "Guía de ayuno.pdf" })
     );
     // A message is its parts: a text and a file.
-    let conversation = "raiz conversations send cnv_01m45h8q2rf3t9w6y7z0b1c2d3 --text Adjunto --file";
+    let conversation = "saman conversations send cnv_01m45h8q2rf3t9w6y7z0b1c2d3 --text Adjunto --file";
     let conversation: Vec<&str> = conversation.split(' ').chain([guide.as_str()]).collect();
     let parts = sent(&conversation)["parts"].clone();
     assert_eq!(
@@ -313,10 +316,13 @@ fn a_file_inside_the_json_is_named_by_its_path() {
         (large, "large.pdf is 8.6 MiB, and this takes 8.0 MiB at most."),
     ] {
         let failure =
-            machine.args(&["raiz", "files", "create", "--title", "x", "--file", &path, "--json"]).failure();
+            machine.args(&["saman", "files", "create", "--title", "x", "--file", &path, "--json"]).failure();
         assert_eq!((&failure["reason"], &failure["message"]), (&json!("invalid_arguments"), &json!(message)));
     }
-    assert_eq!(machine.run("raiz files create --title x --json").failure()["message"], "--file is required.");
+    assert_eq!(
+        machine.run("saman files create --title x --json").failure()["message"],
+        "--file is required."
+    );
     assert_eq!(machine.sent().len(), before);
 }
 
@@ -328,7 +334,7 @@ fn what_an_object_holds_has_options_of_its_own() {
         let planned = machine.args(&[arguments, &["--dry-run", "--json"]].concat());
         planned.json()["body"].clone()
     };
-    let join = ["agenda", "waitlist", "join", "--reason", "manual", "--service", SERVICE];
+    let join = ["caoba", "waitlist", "join", "--reason", "manual", "--service", SERVICE];
     let patient = ["--patient-name", "Ana Paz", "--patient-document-number", "123"];
     let joined =
         body(&[&join[..], &patient, &["--data", r#"{"patient":{"documentType":"CC","name":"x"}}"#]].concat());
@@ -345,24 +351,24 @@ fn what_an_object_holds_has_options_of_its_own() {
     let query =
         body(&["manglar", "sql", "run", "--sql", "x", "--parameters", "city=Cali", "--parameters", "age=30"]);
     assert_eq!(query["parameters"], json!({ "city": "Cali", "age": 30 }));
-    let labeled = body(&["raiz", "contacts", "create", "--given-name", "Ana", "--metadata", "age=30"]);
+    let labeled = body(&["saman", "contacts", "create", "--given-name", "Ana", "--metadata", "age=30"]);
     assert_eq!(labeled["metadata"], json!({ "age": "30" }));
     // A list is separated by commas, or JSON when one of its values holds one.
     let start =
-        "raiz conversations send cnv_01m45h8q2rf3t9w6y7z0b1c2d3 --template-name t --template-language es";
+        "saman conversations send cnv_01m45h8q2rf3t9w6y7z0b1c2d3 --template-name t --template-language es";
     for (typed, parameters) in
         [("Marta,9:00", ["Marta", "9:00"]), (r#"["Marta","9:00, a. m."]"#, ["Marta", "9:00, a. m."])]
     {
         let words: Vec<&str> = start.split(' ').chain(["--template-parameters", typed]).collect();
         assert_eq!(body(&words)["template"]["parameters"], json!(parameters));
     }
-    let broken = machine.run("raiz contacts create --metadata nothing --json").failure();
+    let broken = machine.run("saman contacts create --metadata nothing --json").failure();
     assert_eq!(broken["message"], "--metadata must be KEY=VALUE.");
     // What is too deep for options of its own is JSON, typed or in a file.
     let file = machine.save("hours.json", br#"[{"days":["MO"],"from":"08:00","to":"12:00"}]"#);
     for typed in [r#"[{"days":["MO"],"from":"08:00","to":"12:00"}]"#, &format!("@{file}")] {
         let update =
-            ["raiz", "campaigns", "update", "cmp_01m45h8q2rf3t9w6y7z0b1c2d3", "--contact-hours", typed];
+            ["saman", "campaigns", "update", "cmp_01m45h8q2rf3t9w6y7z0b1c2d3", "--contact-hours", typed];
         assert_eq!(body(&update)["contactHours"][0]["from"], "08:00");
     }
     let day = r#"[{"days":["monday"],"from":"08:00","to":"12:00"}]"#;
@@ -375,7 +381,7 @@ fn what_an_object_holds_has_options_of_its_own() {
         day,
     ]);
     assert!(wrong.err.contains("--contact-hours (0.days.0) must be one of MO, TU"), "{wrong:?}");
-    let broken = machine.run("raiz agents create --settings {privado --json").failure();
+    let broken = machine.run("saman agents create --settings {privado --json").failure();
     assert_eq!(broken["message"], "--settings must hold JSON. It stops being JSON at line 1, column 2.");
     // A union takes the options of each of its branches, and is checked as a whole.
     let blocked = body(&[
@@ -390,7 +396,7 @@ fn what_an_object_holds_has_options_of_its_own() {
         "x",
     ]);
     assert_eq!(blocked, json!({ "kind": "country", "countryCode": "CO", "reason": "x" }));
-    let failure = machine.run("raiz suppressions create --kind phone --reason x --json").failure();
+    let failure = machine.run("saman suppressions create --kind phone --reason x --json").failure();
     assert_eq!(failure["message"], "--phone is required.");
 }
 
@@ -398,7 +404,8 @@ fn what_an_object_holds_has_options_of_its_own() {
 fn what_is_wrong_in_a_union_is_said_of_the_branch_that_was_meant() {
     let machine = Machine::new();
     let said = |settings: &str| {
-        let words = ["raiz", "agents", "create", "--name", "x", "--modality", "voice", "--dry-run", "--json"];
+        let words =
+            ["saman", "agents", "create", "--name", "x", "--modality", "voice", "--dry-run", "--json"];
         machine.args(&[&words[..], &["--settings", settings]].concat()).err
     };
     // An object that may also be null is not told to be null.
@@ -416,21 +423,21 @@ fn a_lost_change_says_why_and_where_to_look() {
     let machine = Machine::with(|_| Err(Lost::Unknown("The connection was reset".into())));
     machine.logged_in("clinic", "A");
     let guide = machine.save("guide.pdf", b"%PDF-1.7");
-    let create = ["raiz", "files", "create", "--title", "x", "--file", &guide];
+    let create = ["saman", "files", "create", "--title", "x", "--file", &guide];
     let lost = machine.args(&create);
     assert!(lost.err.contains("Cause           The connection was reset."), "{lost:?}");
-    assert!(lost.err.contains("arbol raiz files list"), "{lost:?}");
+    assert!(lost.err.contains("arbol saman files list"), "{lost:?}");
 }
 
 #[test]
 fn a_value_goes_in_its_option_and_a_field_is_one_the_answer_has() {
     let machine = Machine::new();
-    for (line, option) in [("manglar sql run x", "--sql"), ("raiz contacts import people.csv", "--file")] {
+    for (line, option) in [("manglar sql run x", "--sql"), ("saman contacts import people.csv", "--file")] {
         let failure = machine.run(&format!("{line} --json")).failure();
         assert!(contains(&failure["message"], option), "{failure}");
         assert!(!contains(&failure, "people.csv"), "{failure}");
     }
-    let list = "agenda appointments list --dry-run --json --fields";
+    let list = "caoba appointments list --dry-run --json --fields";
     let unknown = machine.run(&format!("{list} id,patient.nombre")).failure();
     assert_eq!(unknown["message"], "The answer has no field patient.nombre.");
     assert!(contains(&unknown["data"]["fields"], "patient.name"), "{unknown}");
@@ -443,11 +450,11 @@ fn a_command_that_goes_on_keeps_the_times_of_the_first() {
     let machine = Machine::with(move |_| ok(page.clone()));
     machine.logged_in("clinic", "A").set("AI_AGENT", "1");
     for typed in ["--since today --until +7d", "--since=today -u +7d", "-stoday -u+7d"] {
-        let list = machine.run(&format!("agenda appointments list {typed} --limit 1"));
+        let list = machine.run(&format!("caoba appointments list {typed} --limit 1"));
         let (since, until) =
             (machine.sent()[0].query("from").unwrap(), machine.sent()[0].query("to").unwrap());
         let next =
-            format!("arbol agenda appointments list --since={since} --until={until} --limit 1 --next c1");
+            format!("arbol caoba appointments list --since={since} --until={until} --limit 1 --next c1");
         assert!(list.err.contains(&next), "{list:?}");
     }
 }
@@ -465,17 +472,17 @@ fn a_read_is_tried_again_and_a_change_never_is() {
         }
     });
     machine.logged_in("clinic", "A");
-    assert_eq!(machine.run("agenda appointments list --json").code, 0);
+    assert_eq!(machine.run("caoba appointments list --json").code, 0);
     assert_eq!(attempts.get(), 3);
     let change = format!(
-        "agenda appointments change-status {APPOINTMENT} --status confirmed --expected-version 1 --json"
+        "caoba appointments change-status {APPOINTMENT} --status confirmed --expected-version 1 --json"
     );
     for lost in [Lost::Unknown("reset".into()), Lost::TimedOut] {
         machine.answers(move |_| Err(lost.clone()));
         let before = machine.sent().len();
         let failure = machine.run(&change).failure();
         assert_eq!((&failure["reason"], &failure["retryable"]), (&json!("unknown_outcome"), &json!(false)));
-        assert_eq!(failure["next"][0]["command"], format!("arbol agenda appointments get {APPOINTMENT}"));
+        assert_eq!(failure["next"][0]["command"], format!("arbol caoba appointments get {APPOINTMENT}"));
         assert_eq!(machine.sent().len(), before + 1);
     }
     machine.answers(|_| answer(500, &[], ""));
@@ -489,7 +496,7 @@ fn a_read_is_tried_again_and_a_change_never_is() {
     assert_eq!(machine.run(&change).reason(), "invalid_request");
     let mut first = true;
     machine.answers(move |sent| if std::mem::take(&mut first) { halfway(200) } else { whose(sent) });
-    assert_eq!(machine.run("agenda appointments list --json").code, 0);
+    assert_eq!(machine.run("caoba appointments list --json").code, 0);
     machine.answers(|_| answer(429, &[("retry-after", "7")], ""));
     let failure = machine.run(&change).failure();
     assert_eq!(
@@ -516,7 +523,7 @@ fn a_socks_proxy_carries_the_requests() {
 
 #[test]
 fn a_proxy_that_cannot_be_used_is_said_once() {
-    let line = "agenda appointments list --limit 1";
+    let line = "caoba appointments list --limit 1";
     let run = |variables: &[(&str, &str)], line: &str| {
         let tries = Cell::new(0);
         // The first try is lost, so that there are two.
@@ -559,7 +566,7 @@ fn what_the_api_refuses_is_said_in_this_clis_words() {
             "title": "What the API says.\u{1b}[31m", "detail": "private detail",
         });
         machine.answers(move |_| answer(status, &[("x-request-id", "req_fixture")], problem.to_string()));
-        machine.run(&format!("agenda appointments get {APPOINTMENT} --json")).failure()
+        machine.run(&format!("caoba appointments get {APPOINTMENT} --json")).failure()
     };
     for (status, reason) in [
         (400, "invalid_request"),
@@ -582,11 +589,11 @@ fn what_the_api_refuses_is_said_in_this_clis_words() {
         assert!(!contains(&failure, "private detail"));
     }
     assert_eq!(refuse(404)["message"], format!("Couldn't find appointment {APPOINTMENT} in Clinic A."));
-    let shown = machine.run(&format!("agenda appointments get {APPOINTMENT}")).err;
+    let shown = machine.run(&format!("caoba appointments get {APPOINTMENT}")).err;
     assert!(shown.contains("Detail") && shown.contains("Arbol API: What the API says."), "{shown}");
     // A person asks for the permission. A key may have it, and the operation be only for people.
     machine.answers(|_| answer(403, &[], ""));
-    let get = format!("agenda appointments get {APPOINTMENT}");
+    let get = format!("caoba appointments get {APPOINTMENT}");
     assert!(machine.run(&get).err.contains("Ask an administrator of the organization"));
     machine.set("ARBOL_API_KEY", "sk_synthetic");
     assert!(machine.run(&get).err.contains("only a person runs this command"));
@@ -599,12 +606,12 @@ fn a_permission_is_missing_only_when_the_api_says_so() {
     let refuse = |code: &str| {
         let problem = json!({ "status": 403, "code": code, "title": "What the API says." }).to_string();
         machine.answers(move |_| answer(403, &[], problem.clone()));
-        machine.run(&format!("agenda appointments get {APPOINTMENT} --json")).failure()
+        machine.run(&format!("caoba appointments get {APPOINTMENT} --json")).failure()
     };
     assert_eq!(refuse("FORBIDDEN")["data"]["permissions"], json!(["caoba:viewer:read"]));
     let failure = refuse("PROVIDER_ACCESS_DENIED");
     assert_eq!(failure["reason"], "permission_denied");
-    assert_eq!(failure["message"], "The API refused to run arbol agenda appointments get.");
+    assert_eq!(failure["message"], "The API refused to run arbol caoba appointments get.");
     assert_eq!(failure["data"]["remoteMessage"], "What the API says.");
     assert!(failure["data"]["permissions"].is_null(), "{failure}");
 }
@@ -623,7 +630,7 @@ fn a_refused_input_says_which_options_to_correct() {
         ],
     });
     machine.answers(move |_| answer(400, &[], problem.to_string()));
-    let create = &format!("agenda appointments create --title Control --slot-token {SLOT}");
+    let create = &format!("caoba appointments create --title Control --slot-token {SLOT}");
     let failure = machine.run(&format!("{create} --json")).failure();
     assert_eq!(failure["reason"], "invalid_request");
     assert_eq!(
@@ -637,7 +644,7 @@ fn a_refused_input_says_which_options_to_correct() {
             { "field": "/patient/other", "message": "Unexpected property" },
         ])
     );
-    assert_eq!(failure["next"][0]["command"], "arbol agenda appointments create --help");
+    assert_eq!(failure["next"][0]["command"], "arbol caoba appointments create --help");
     assert!(!contains(&failure, "private detail"));
     let shown = machine.run(create).err;
     for (label, message) in [
@@ -655,11 +662,11 @@ fn names_with_commas_are_checked_and_sent_as_the_api_takes_them() {
     let machine = Machine::with(whose);
     machine.logged_in("clinic", "A");
     // One text for some operations, and a list for others.
-    assert_eq!(machine.run("raiz conversations list --channel-type voice,whatsapp --json").code, 0);
+    assert_eq!(machine.run("saman conversations list --channel-type voice,whatsapp --json").code, 0);
     assert_eq!(machine.sent()[0].query("channelType").as_deref(), Some("voice,whatsapp"));
     assert_eq!(machine.run("amate recordings get rec_1 --expand transcript,processing --json").code, 0);
     assert_eq!(machine.sent()[1].query("expand").as_deref(), Some("transcript,processing"));
-    let failure = machine.run("raiz conversations list --channel-type voice,fax --json").failure();
+    let failure = machine.run("saman conversations list --channel-type voice,fax --json").failure();
     assert_eq!(failure["message"], "--channel-type must be one of voice, whatsapp, web.");
     assert_eq!(machine.sent().len(), 2);
 }
@@ -709,7 +716,7 @@ fn an_integration_nobody_connected_says_who_connects_it_and_where() {
     );
     // What else is missing is still what it was, and so is a product's own connection.
     assert_eq!(refuse(404, "NOT_FOUND", ask)["reason"], "not_found");
-    let product = format!("agenda appointments get {APPOINTMENT} --json");
+    let product = format!("caoba appointments get {APPOINTMENT} --json");
     assert_eq!(refuse(404, "CONNECTION_NOT_FOUND", &product)["reason"], "not_found");
 }
 
@@ -831,7 +838,7 @@ fn any_request_can_be_sent_as_it_is() {
     }
     assert_eq!(machine.sent().len(), before);
     let endpoints = machine.run("api list --json").json();
-    let list = json!({ "method": "GET", "path": "/v1/agenda/appointments", "command": "arbol agenda appointments list" });
+    let list = json!({ "method": "GET", "path": "/v1/agenda/appointments", "command": "arbol caoba appointments list" });
     assert!(endpoints["endpoints"].as_array().unwrap().contains(&list));
 }
 
@@ -865,34 +872,34 @@ fn a_day_is_the_organizations_and_its_offset_travels() {
     };
     // The last day of a range is all of it, so one day is asked for as people say it.
     assert_eq!(
-        sent("agenda appointments list --since 2026-12-23 --until 2026-12-23"),
+        sent("caoba appointments list --since 2026-12-23 --until 2026-12-23"),
         ("2026-12-23T00:00:00-05:00".into(), "2026-12-24T00:00:00-05:00".into())
     );
     assert_eq!(
-        sent("agenda appointments list --until 2026-12-23T18:30 --since 2026-12-23").1,
+        sent("caoba appointments list --until 2026-12-23T18:30 --since 2026-12-23").1,
         "2026-12-23T18:30:00-05:00"
     );
     let today = plan(&machine, "integrations visoft appointments list --date today");
     let day = jiff::Timestamp::now().in_tz("America/Bogota").unwrap().date();
     assert!(today["url"].as_str().unwrap().ends_with(&format!("?date={day}")), "{today}");
     // An optional time is read like any other.
-    let bulletin = plan(&machine, "raiz bulletins create --text x --ends-at 2026-12-25");
+    let bulletin = plan(&machine, "saman bulletins create --text x --ends-at 2026-12-25");
     assert_eq!(bulletin["body"]["endsAt"], "2026-12-26T00:00:00-05:00", "what ends on a day takes all of it");
     // Whoever reads the answer sees which days it is of.
     let shown =
-        machine.at(At::Terminal).set("NO_COLOR", "1").run("agenda appointments list --since 2026-12-23").err;
+        machine.at(At::Terminal).set("NO_COLOR", "1").run("caoba appointments list --since 2026-12-23").err;
     assert!(shown.contains("Since           2026-12-23 00:00 -05"), "{shown}");
     machine.at(At::Script);
     // A range with nothing in it is a mistake, not an empty list.
     let before = machine.sent().len();
-    let backwards = machine.run("agenda appointments list --since today --until 7d");
+    let backwards = machine.run("caoba appointments list --since today --until 7d");
     assert!(
         backwards.code == 2 && backwards.err.contains("A time to come has a +, such as +7d."),
         "{backwards:?}"
     );
     assert!(
         machine
-            .run("agenda appointments list --since someday")
+            .run("caoba appointments list --since someday")
             .err
             .contains("--since must be a time, such as")
     );
@@ -906,17 +913,17 @@ fn an_api_key_asks_its_organization_for_its_hours_only_when_it_needs_them() {
         _ => whose(sent),
     });
     machine.set("ARBOL_API_KEY", "sk_synthetic");
-    assert_eq!(machine.run("agenda appointments list --since 24h --json").code, 0);
+    assert_eq!(machine.run("caoba appointments list --since 24h --json").code, 0);
     assert_eq!(machine.sent().len(), 1);
-    assert_eq!(machine.run("agenda appointments list --since 2026-12-23 --json").code, 0);
+    assert_eq!(machine.run("caoba appointments list --since 2026-12-23 --json").code, 0);
     assert_eq!(machine.sent().pop().unwrap().query("from").as_deref(), Some("2026-12-23T00:00:00-05:00"));
     // One that may not read them writes the time whole, and nothing is guessed.
     machine.answers(|_| answer(403, &[], ""));
-    let refused = machine.run("agenda appointments list --since today --json").failure();
+    let refused = machine.run("caoba appointments list --since today --json").failure();
     assert_eq!(refused["reason"], "missing_input");
     assert!(contains(&refused["message"], "--since needs the organization's time zone"), "{refused}");
     // A key that is refused, or an API that does not answer, is what went wrong, and not the day.
-    let today = "agenda appointments list --since today --json";
+    let today = "caoba appointments list --since today --json";
     machine.answers(|_| answer(401, &[], ""));
     assert_eq!(machine.run(today).reason(), "invalid_credential");
     machine.answers(|_| Err(Lost::Unsent("The connection was refused".into())));
@@ -927,7 +934,7 @@ fn an_api_key_asks_its_organization_for_its_hours_only_when_it_needs_them() {
     assert_eq!((&failed["reason"], &failed["retryable"]), (&json!("api_error"), &json!(true)));
     // Nobody signed in is what keeps a day from being known.
     machine.unset("ARBOL_API_KEY");
-    assert_eq!(machine.run("agenda appointments list --since today --json").reason(), "login_required");
+    assert_eq!(machine.run("caoba appointments list --since today --json").reason(), "login_required");
 }
 
 #[test]
@@ -940,7 +947,7 @@ fn a_profile_asks_again_for_the_hours_nobody_could_tell_it() {
         Ok(())
     };
     Config::change(&machine.context(&[]).0, new).unwrap();
-    let today = "agenda appointments list --since today --json";
+    let today = "caoba appointments list --since today --json";
     for (status, reason) in [(401, "login_required"), (429, "rate_limited"), (503, "api_error")] {
         machine.answers(move |_| answer(status, &[], ""));
         assert_eq!(machine.run(today).reason(), reason, "{status}");
@@ -950,7 +957,7 @@ fn a_profile_asks_again_for_the_hours_nobody_could_tell_it() {
         "/v1/raiz/organization" => answer(503, &[], ""),
         _ => whose(sent),
     });
-    assert_eq!(machine.run("agenda appointments list --json").code, 0);
+    assert_eq!(machine.run("caoba appointments list --json").code, 0);
     assert_eq!(machine.run("switch clinic --json").code, 0);
     machine.answers(|sent| match sent.path().as_str() {
         "/v1/raiz/organization" => ok(json!({ "id": "org_A", "timeZone": "America/Bogota" })),
@@ -1012,7 +1019,7 @@ fn a_question_that_gets_no_answer_leaves_nothing_to_check() {
     machine.answers(|_| answer(503, &[], ""));
     assert_eq!(machine.run(lookup).reason(), "api_error");
     // A read says how many times it was tried.
-    let shown = machine.answers(|_| Err(Lost::Unknown("reset".into()))).run("agenda appointments list").err;
+    let shown = machine.answers(|_| Err(Lost::Unknown("reset".into()))).run("caoba appointments list").err;
     assert!(shown.contains("Retries         2"), "{shown}");
 }
 
@@ -1020,20 +1027,20 @@ fn a_question_that_gets_no_answer_leaves_nothing_to_check() {
 fn an_option_known_by_another_name_leads_to_its_own() {
     let machine = Machine::new();
     for (line, suggestion) in [
-        ("agenda appointments list --from today", "--since"),
-        ("agenda appointments list --resource-id x", "--resource"),
-        ("agenda appointments list --resourceId x", "--resource"),
-        ("agenda appointments list --cursor x", "--next"),
-        ("agenda appointments list --format json", "--json"),
-        ("agenda appointments list -o json", "--json"),
-        ("agenda appointments list --org x", "--organization"),
-        ("agenda appointments list --token x", "--api-key-stdin"),
-        ("agenda appointments create --body x", "--data"),
-        ("agenda appointments create --file x", "--input"),
-        ("agenda waitlist join --patient.name x", "--patient-name"),
-        ("raiz agents create --settings.voice x", "--settings"),
-        ("raiz files create --attachment x", "--file"),
-        ("raiz agents get --agent-id x", "arbol raiz agents get <agent>"),
+        ("caoba appointments list --from today", "--since"),
+        ("caoba appointments list --resource-id x", "--resource"),
+        ("caoba appointments list --resourceId x", "--resource"),
+        ("caoba appointments list --cursor x", "--next"),
+        ("caoba appointments list --format json", "--json"),
+        ("caoba appointments list -o json", "--json"),
+        ("caoba appointments list --org x", "--organization"),
+        ("caoba appointments list --token x", "--api-key-stdin"),
+        ("caoba appointments create --body x", "--data"),
+        ("caoba appointments create --file x", "--input"),
+        ("caoba waitlist join --patient.name x", "--patient-name"),
+        ("saman agents create --settings.voice x", "--settings"),
+        ("saman files create --attachment x", "--file"),
+        ("saman agents get --agent-id x", "arbol saman agents get <agent>"),
     ] {
         let failure = machine.run(&format!("{line} --json")).failure();
         assert_eq!(
@@ -1042,16 +1049,16 @@ fn an_option_known_by_another_name_leads_to_its_own() {
             "{line}"
         );
     }
-    let both = machine.run("agenda appointments create --data {} --input x --json").failure();
+    let both = machine.run("caoba appointments create --data {} --input x --json").failure();
     assert_eq!(both["message"], "Can't use --data with --input.");
-    let wait = machine.run("agenda appointments list --timeout soon --json").failure();
+    let wait = machine.run("caoba appointments list --timeout soon --json").failure();
     assert_eq!(wait["message"], "--timeout must be from 1s to 1h, such as 30s or 5m.");
 }
 
 #[test]
 fn a_value_that_starts_with_a_hyphen_goes_after_an_equals_sign() {
     let machine = Machine::new();
-    let send = ["raiz", "conversations", "send", "cnv_01m45h8q2rf3t9w6y7z0b1c2d3", "--dry-run", "--json"];
+    let send = ["saman", "conversations", "send", "cnv_01m45h8q2rf3t9w6y7z0b1c2d3", "--dry-run", "--json"];
     for text in ["-v", "--version", "- Bring your order", "-5"] {
         let failure = machine.args(&[&send[..], &["--text", text]].concat()).failure();
         assert!(contains(&failure["message"], "--text needs a value."), "{text}: {failure}");
@@ -1071,9 +1078,9 @@ fn a_value_that_starts_with_a_hyphen_goes_after_an_equals_sign() {
         let failure = machine.run(&format!("{find} {options} --json")).failure();
         assert!(failure["message"].as_str().unwrap().ends_with(message), "{options}: {failure}");
     }
-    let piped = machine.run("agenda appointments create --input - --bogus --json").failure();
+    let piped = machine.run("caoba appointments create --input - --bogus --json").failure();
     assert!(contains(&piped["message"], "Unknown option --bogus"), "{piped}");
-    for line in ["-v", "agenda appointments list --all -v", "agenda appointments list --limit 5 --version"] {
+    for line in ["-v", "caoba appointments list --all -v", "caoba appointments list --limit 5 --version"] {
         assert_eq!(machine.run(line).out, machine.run("--version").out, "{line}");
     }
 }
@@ -1083,7 +1090,7 @@ fn a_credential_goes_in_by_a_pipe_and_never_comes_out() {
     // An API that repeats what it was given does not make the CLI say it.
     let machine = Machine::with(|_| ok(json!({ "id": "mcp_1", "name": "Mail", "bearerToken": "hunter2" })));
     machine.logged_in("clinic", "A").typing("hunter2\n");
-    let line = "raiz mcp-servers create --name Mail --url https://mcp.example.com --bearer-token - --json";
+    let line = "saman mcp-servers create --name Mail --url https://mcp.example.com --bearer-token - --json";
     let created = machine.run(line);
     assert!(!created.out.contains("hunter2") && !created.err.contains("hunter2"), "{created:?}");
     assert_eq!(created.json()["name"], "Mail");

@@ -1,17 +1,20 @@
-//! `arbol upgrade`: npm's latest release, installed the way this one was.
+//! `arbol upgrade`: the latest release on GitHub, installed the way this one was.
 
 use std::{
-    ffi::OsStr,
     fs,
+    io::{Read, Write},
     path::{Path, PathBuf},
     process::{Command, Stdio},
     time::Duration,
 };
 
-use serde_json::{Value, json};
+use flate2::read::GzDecoder;
+use serde_json::json;
+use sha2::{Digest, Sha256};
+use url::Url;
 
 use crate::{
-    api::http::Request,
+    api::http::{Request, Response},
     failure::{Failure, Next, Reason, Result},
     terminal::{
         context::Context,
@@ -19,12 +22,15 @@ use crate::{
     },
 };
 
-pub const PACKAGE: &str = "@arbol-ai/cli";
-const LATEST: &str = "https://registry.npmjs.org/@arbol-ai/cli/latest";
+const RELEASES: &str = "https://github.com/getarbol/project-arbol-cli/releases";
+const FORMULA: &str = "getarbol/tap/arbol";
+const INSTALL: &str = "https://cli.getarbol.com";
+/// More than GitHub needs to reach a release's file, also after the repository changes its name.
+const REDIRECTS: usize = 5;
 
 type Version = (u64, u64, u64);
 
-/// `major.minor.patch`, checked before it reaches a command line.
+/// `major.minor.patch`, checked before it reaches an address.
 fn version(text: &str) -> Option<Version> {
     let parts: Vec<u64> = text.split('.').map(|part| part.parse().ok()).collect::<Option<_>>()?;
     let plain = text.chars().all(|c| c.is_ascii_digit() || c == '.');
@@ -35,132 +41,163 @@ pub fn is_newer(candidate: &str, current: &str) -> bool {
     version(candidate).zip(version(current)).is_some_and(|(candidate, current)| candidate > current)
 }
 
-fn latest(cx: &Context) -> Result<String> {
-    let request = Request {
-        method: "GET".into(),
-        url: LATEST.into(),
-        headers: vec![("accept".into(), "application/json".into())],
-        body: None,
-        patience: Duration::from_secs(15),
-        download: false,
+/// The release's file for this machine, as scripts/package.ts names it. Windows on ARM runs the x64 program.
+fn archive() -> String {
+    let os = match std::env::consts::OS {
+        "macos" => "darwin",
+        os => os,
     };
-    let unavailable = |cause: String| {
+    let cpu = if cfg!(target_arch = "aarch64") && !cfg!(windows) { "arm64" } else { "x64" };
+    format!("arbol-{os}-{cpu}.tar.gz")
+}
+
+fn unavailable(what: &str, cause: impl std::fmt::Display) -> Box<Failure> {
+    Failure::new(Reason::NetworkError, format!("Couldn't read {what} from GitHub. {cause}."))
+}
+
+/// GitHub's own hosts, where it keeps a release's files.
+fn is_github(url: &Url) -> bool {
+    let host = url.host_str().unwrap_or_default();
+    url.scheme() == "https" && (host == "github.com" || host.ends_with(".githubusercontent.com"))
+}
+
+/// What an address of GitHub answers, and that address, following it wherever GitHub keeps it. It stops before
+/// going to one that `enough` accepts.
+fn get(
+    cx: &Context,
+    what: &str,
+    url: &str,
+    enough: impl Fn(&Url) -> bool,
+) -> Result<(Url, Option<Response>)> {
+    let mut url = Url::parse(url).expect("an address of ours");
+    for _ in 0..REDIRECTS {
+        let request = Request {
+            method: "GET".into(),
+            url: url.to_string(),
+            headers: vec![],
+            body: None,
+            patience: Duration::from_secs(30),
+            download: true,
+        };
+        let response = cx.send(&request, None).map_err(|lost| unavailable(what, lost))?;
+        if response.ok() {
+            return Ok((url, Some(response)));
+        }
+        let next = response.header("location").filter(|_| (300..400).contains(&response.status));
+        let next = next.and_then(|next| url.join(next).ok()).filter(is_github);
+        url = next.ok_or_else(|| unavailable(what, format!("It answered {}", response.status)))?;
+        if enough(&url) {
+            return Ok((url, None));
+        }
+    }
+    Err(unavailable(what, "It redirects too many times"))
+}
+
+/// The latest version: `…/releases/latest` leads to `…/releases/tag/v<version>`.
+fn latest(cx: &Context) -> Result<String> {
+    let what = "the latest release";
+    let tag = |url: &Url| {
+        let tag = url.path().rsplit_once("/releases/tag/v")?.1;
+        version(tag).map(|_| tag.to_string())
+    };
+    let (url, _) = get(cx, what, &format!("{RELEASES}/latest"), |url| tag(url).is_some())?;
+    tag(&url).ok_or_else(|| unavailable(what, "It names no version"))
+}
+
+fn download(cx: &Context, version: &str, file: &str) -> Result<Vec<u8>> {
+    let (_, response) = get(cx, file, &format!("{RELEASES}/download/v{version}/{file}"), |_| false)?;
+    let bytes = response.expect("an answer").bytes();
+    bytes.map_err(|error| unavailable(file, error))
+}
+
+/// The program of a release for this machine, once its archive is the one the release lists.
+fn program(cx: &Context, version: &str) -> Result<Vec<u8>> {
+    let failed = |cause: &str| {
         Failure::new(
-            Reason::NetworkError,
-            format!("Couldn't read the latest release from registry.npmjs.org. {cause}"),
+            Reason::UpgradeFailed,
+            format!("Couldn't upgrade to {version}. {cause} Nothing changed."),
         )
     };
-    let response = cx.send(&request, None).map_err(|lost| unavailable(format!("{lost}.")))?;
-    let status = response.status;
-    let body: Option<Value> = response.bytes().ok().and_then(|bytes| serde_json::from_slice(&bytes).ok());
-    let found =
-        body.as_ref().and_then(|body| body["version"].as_str()).filter(|text| version(text).is_some());
-    found.map(String::from).ok_or_else(|| unavailable(format!("npm answered {status}.")))
+    let file = archive();
+    let sums = String::from_utf8_lossy(&download(cx, version, "SHA256SUMS")?).into_owned();
+    let listed = sums.lines().find_map(|line| line.split_once("  ").filter(|(_, name)| *name == file));
+    let (wanted, _) = listed.ok_or_else(|| failed(&format!("It has no {file}.")))?;
+    let bytes = download(cx, version, &file)?;
+    let sum: String = Sha256::digest(&bytes).iter().map(|byte| format!("{byte:02x}")).collect();
+    if sum != wanted {
+        return Err(failed(&format!("{file} is not the file the release lists in SHA256SUMS.")));
+    }
+    let name = if cfg!(windows) { "arbol.exe" } else { "arbol" };
+    let mut archive = tar::Archive::new(GzDecoder::new(bytes.as_slice()));
+    let mut found = Vec::new();
+    for mut entry in archive.entries().into_iter().flatten().flatten() {
+        if entry.path().is_ok_and(|path| path == Path::new(name)) && entry.read_to_end(&mut found).is_ok() {
+            return Ok(found);
+        }
+    }
+    Err(failed(&format!("{file} holds no program.")))
 }
 
-/// How to replace this copy with another release.
-#[derive(Debug, PartialEq)]
-pub enum Installer {
-    Run { program: &'static str, args: Vec<String>, folder: Option<PathBuf> },
-    Manual(String),
+/// Put a program in the place of this one, which goes on running from the old file. It is whole before it gets the
+/// name, so stopping leaves one or the other.
+fn replace(path: &Path, program: &[u8]) -> std::io::Result<()> {
+    let beside = |name: &str| path.with_file_name(name);
+    let new = beside(".arbol-new");
+    interrupt::partial(Some(new.clone()));
+    let written = fs::File::create(&new).and_then(|mut file| {
+        file.write_all(program)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            file.set_permissions(fs::Permissions::from_mode(0o755))?;
+        }
+        file.sync_all()
+    });
+    let replaced = written.and_then(|()| {
+        if !cfg!(windows) {
+            return fs::rename(&new, path);
+        }
+        // Windows renames a program that runs, and neither replaces nor deletes it: the next upgrade does.
+        let old = beside(".arbol-old.exe");
+        let _ = fs::remove_file(&old);
+        fs::rename(path, &old)?;
+        fs::rename(&new, path).inspect_err(|_| {
+            let _ = fs::rename(&old, path);
+        })
+    });
+    if replaced.is_err() {
+        let _ = fs::remove_file(&new);
+    }
+    interrupt::partial(None);
+    replaced
 }
 
-/// Read from where the launcher lives (`…/node_modules/@arbol-ai/cli/…`): the same package manager replaces
-/// it in the same place, so the `arbol` on the PATH is the one updated. `global` says where npm or pnpm keeps
-/// the copy it installed for the whole machine. npm asks the registry again (`--prefer-online`), because the
-/// list of releases it remembers may be older than this one.
-pub fn installer(
-    launcher: Option<&Path>,
-    version: &str,
-    global: impl Fn(&str) -> Option<PathBuf>,
-) -> Installer {
-    let spec = format!("{PACKAGE}@{version}");
-    let run = |program, args: &[&str], folder| Installer::Run {
-        program,
-        args: args.iter().map(|arg| arg.to_string()).chain([spec.clone()]).collect(),
-        folder,
+/// The `brew` that installed this copy, which lives in its Cellar.
+fn brew(program: &Path) -> Option<PathBuf> {
+    let cellar = program.ancestors().find(|folder| folder.ends_with("Cellar"))?;
+    Some(cellar.parent()?.join("bin/brew"))
+}
+
+fn with_brew(cx: &Context, brew: &Path) -> Result<()> {
+    let typed = format!("brew upgrade {FORMULA}");
+    let failed = |cause: String| {
+        Failure::new(Reason::UpgradeFailed, format!("Couldn't upgrade with Homebrew. {cause}."))
+            .row("Command", &typed)
+            .data("command", json!(typed))
     };
-    let by_hand = || Installer::Manual(format!("Install {spec} the way you installed this one."));
-    let path = launcher.and_then(|path| fs::canonicalize(path).ok()).unwrap_or_default();
-    let parts: Vec<&str> = path.iter().filter_map(|part| part.to_str()).collect();
-    let holds = |wanted: &[&str]| parts.windows(wanted.len()).any(|window| window == wanted);
-    let Some(at) = parts.windows(3).rposition(|window| window == ["node_modules", "@arbol-ai", "cli"]) else {
-        return by_hand();
-    };
-    let package: PathBuf = path.iter().take(at + 3).collect();
-    // In a project, pnpm links the package from `node_modules/.pnpm`.
-    let linked = parts.windows(2).position(|window| window == ["node_modules", ".pnpm"]);
-    let owner: PathBuf = path.iter().take(linked.unwrap_or(at)).collect();
-    if holds(&["_npx"]) {
-        return Installer::Manual(format!("npx runs a cached copy. Run npx {spec} instead."));
+    let mut command = Command::new(brew);
+    command.args(["upgrade", FORMULA]).stdin(Stdio::null());
+    command.stderr(if cx.json() { Stdio::piped() } else { Stdio::inherit() });
+    let output = interrupt::during(Some(Doing::Upgrade), || command.output());
+    let output = output.map_err(|error| failed(error.to_string()))?;
+    if output.status.success() {
+        return Ok(());
     }
-    if holds(&[".bun", "install", "global"]) {
-        return run("bun", &["add", "--global", "--ignore-scripts"], None);
+    let said = String::from_utf8_lossy(&output.stderr).trim().to_string();
+    if !said.is_empty() {
+        cx.tell(&said);
     }
-    let manifest: Option<Value> =
-        fs::read(owner.join("package.json")).ok().and_then(|text| serde_json::from_slice(&text).ok());
-    let asks = |kind| manifest.as_ref().is_some_and(|manifest| manifest[kind].get(PACKAGE).is_some());
-    if asks("dependencies") || asks("devDependencies") {
-        let has = |lock: &str| owner.join(lock).exists();
-        // The root of a workspace is a project like any other here.
-        let (program, args): (_, &[&str]) = if has("bun.lock") || has("bun.lockb") {
-            ("bun", &["add", "--exact", "--ignore-scripts"])
-        } else if has("pnpm-lock.yaml") {
-            ("pnpm", &["add", "--save-exact", "--ignore-scripts", "--ignore-workspace-root-check"])
-        } else if let Ok(lock) = fs::read_to_string(owner.join("yarn.lock")) {
-            match lock.contains("# yarn lockfile v1") {
-                true => ("yarn", &["add", "--exact", "--ignore-scripts", "--ignore-workspace-root-check"]),
-                false => ("yarn", &["add", "--exact", "--mode=skip-build"]),
-            }
-        } else {
-            ("npm", &["install", "--save-exact", "--ignore-scripts", "--prefer-online"])
-        };
-        return run(program, args, Some(owner));
-    }
-    let is_global =
-        |program| global(program).and_then(|copy| fs::canonicalize(copy).ok()).as_ref() == Some(&package);
-    if is_global("npm") {
-        return run("npm", &["install", "--global", "--ignore-scripts", "--prefer-online"], None);
-    }
-    if is_global("pnpm") {
-        return run("pnpm", &["add", "--global", "--ignore-scripts"], None);
-    }
-    by_hand()
-}
-
-/// npm, bun, pnpm or Yarn. On Windows a shell looks for a bare name in the current directory first, which may
-/// be a project somebody else wrote: they start by their path, and their own `.cmd` finds node without looking
-/// there.
-fn program(name: &str) -> Command {
-    if !cfg!(windows) {
-        return Command::new(name);
-    }
-    let found = std::env::var_os("PATH").and_then(|path| on_path(name, &path));
-    let mut command = Command::new(found.unwrap_or_else(|| name.into()));
-    command.env("NoDefaultCurrentDirectoryInExePath", "1");
-    command
-}
-
-/// The first `name.exe` or `name.cmd` in the absolute folders of a PATH.
-fn on_path(name: &str, path: &OsStr) -> Option<PathBuf> {
-    std::env::split_paths(path)
-        .filter(|folder| folder.is_absolute())
-        .flat_map(|folder| ["exe", "cmd"].map(|kind| folder.join(format!("{name}.{kind}"))))
-        .find(|file| file.is_file())
-}
-
-/// Where npm or pnpm keeps the CLI it installed for the whole machine.
-fn global(name: &str) -> Option<PathBuf> {
-    let ask = |args: &[&str]| {
-        let output = program(name).args(args).stderr(Stdio::null()).output().ok()?;
-        output.status.success().then_some(output.stdout)
-    };
-    if name == "pnpm" {
-        let list: Value = serde_json::from_slice(&ask(&["list", "--global", "--json", PACKAGE])?).ok()?;
-        return list[0]["dependencies"][PACKAGE]["path"].as_str().map(PathBuf::from);
-    }
-    let root = String::from_utf8(ask(&["root", "--global"])?).ok()?;
-    Some(Path::new(root.trim()).join(PACKAGE))
+    Err(failed(format!("It ended with {}", output.status)).data("output", json!(said)))
 }
 
 pub fn upgrade(cx: &Context, check: bool) -> Result<()> {
@@ -190,41 +227,22 @@ pub fn upgrade(cx: &Context, check: bool) -> Result<()> {
         }
         return Ok(());
     }
-    let launcher = cx.variable("ARBOL_LAUNCHER").map(Path::new);
-    let (name, args, folder) = match installer(launcher, &latest, global) {
-        Installer::Run { program, args, folder } => (program, args, folder),
-        Installer::Manual(reason) => {
-            let message = format!("Arbol CLI {latest} is available. {reason}");
-            return Err(Failure::new(Reason::UpgradeFailed, message));
+    // The file itself, and not a link to it.
+    let path = fs::canonicalize(&cx.program).unwrap_or_else(|_| cx.program.clone());
+    match brew(&path) {
+        Some(brew) => {
+            cx.tell(&format!("Upgrading to {latest} with Homebrew…"));
+            with_brew(cx, &brew)?;
         }
-    };
-    let typed = format!("{name} {}", args.join(" "));
-    let failed = |cause: String| {
-        Failure::new(Reason::UpgradeFailed, format!("Couldn't upgrade with {name}. {cause}."))
-            .row("Command", &typed)
-            .data("command", json!(typed))
-    };
-    let mut command = program(name);
-    command.args(&args).stdin(Stdio::null()).stderr(if cx.json() {
-        Stdio::piped()
-    } else {
-        Stdio::inherit()
-    });
-    if let Some(folder) = folder {
-        command.current_dir(folder);
-    }
-    cx.tell(&format!("Upgrading to {latest} with {name}…"));
-    let output = interrupt::during(Some(Doing::Upgrade), || command.output());
-    let output = output.map_err(|error| failed(error.to_string()))?;
-    if !output.status.success() {
-        // npm explains on stderr, which a terminal has seen already; pnpm and Yarn 4 on stdout.
-        let said =
-            [output.stderr, output.stdout].map(|text| String::from_utf8_lossy(&text).trim().to_string());
-        let said = said.join("\n").trim().to_string();
-        if !said.is_empty() {
-            cx.tell(&said);
+        None => {
+            cx.tell(&format!("Upgrading to {latest}…"));
+            let program = program(cx, &latest)?;
+            replace(&path, &program).map_err(|error| {
+                let message = format!("Couldn't replace {}: {error}.", path.display());
+                Failure::new(Reason::UpgradeFailed, message)
+                    .row("Fix", format!("Install it again, in a folder of yours: {INSTALL}"))
+            })?;
         }
-        return Err(failed(format!("It ended with {}", output.status)).data("output", json!(said)));
     }
     if cx.json() {
         return cx.print_json(&answer("upgraded"));
@@ -246,91 +264,16 @@ mod tests {
     }
 
     #[test]
-    fn a_program_of_windows_comes_only_from_the_absolute_folders_of_the_path() {
-        let here = tempfile::tempdir_in(".").unwrap();
-        let folder = std::path::absolute(here.path()).unwrap();
-        fs::write(folder.join("npm.cmd"), "").unwrap();
-        let relative = Path::new(folder.file_name().unwrap());
-        assert!(relative.join("npm.cmd").is_file());
-        assert_eq!(on_path("npm", relative.as_os_str()), None);
-        let path = std::env::join_paths([relative, &folder]).unwrap();
-        assert_eq!(on_path("npm", &path), Some(folder.join("npm.cmd")));
-        assert_eq!(on_path("bun", &path), None);
-    }
-
-    #[test]
-    fn the_same_package_manager_updates_it_in_the_same_place() {
-        let home = tempfile::tempdir().unwrap();
-        let install = |folder: &str| {
-            let bin = home.path().join(folder).join("node_modules/@arbol-ai/cli/bin");
-            fs::create_dir_all(&bin).unwrap();
-            fs::write(bin.join("arbol.cjs"), "").unwrap();
-            bin.join("arbol.cjs")
-        };
-        let of = |launcher: &Path, copy: Option<(&str, PathBuf)>| {
-            installer(Some(launcher), "6.1.0", |name| {
-                copy.clone().filter(|(owner, _)| *owner == name).map(|(_, copy)| copy)
-            })
-        };
-        let runs = |installer: Installer| match installer {
-            Installer::Run { program, args, folder } => {
-                (format!("{program} {}", args.join(" ")), folder.is_some())
-            }
-            Installer::Manual(reason) => (reason, false),
-        };
-        let spec = "@arbol-ai/cli@6.1.0";
-        let global = install("lib");
-        let copy = home.path().join("lib/node_modules/@arbol-ai/cli");
-        assert_eq!(
-            runs(of(&global, Some(("npm", copy)))),
-            (format!("npm install --global --ignore-scripts --prefer-online {spec}"), false)
-        );
-        let by_hand = Installer::Manual(format!("Install {spec} the way you installed this one."));
-        assert_eq!(of(&global, None), by_hand);
-        assert_eq!(installer(None, "6.1.0", |_| None), by_hand);
-        assert_eq!(
-            runs(of(&install(".bun/install/global"), None)).0,
-            format!("bun add --global --ignore-scripts {spec}")
-        );
-        let stored = install("pnpm/store/v11/links/@arbol-ai/cli/6.0.0/0a1b");
-        let copy = stored.ancestors().nth(2).unwrap().to_path_buf();
-        assert_eq!(
-            runs(of(&stored, Some(("pnpm", copy)))).0,
-            format!("pnpm add --global --ignore-scripts {spec}")
-        );
-        assert!(runs(of(&install("_npx/abc"), None)).0.contains(&format!("npx {spec}")));
-
-        let project = install("project");
-        let linked = install("project/node_modules/.pnpm/@arbol-ai+cli@6.0.0");
-        let write = |name: &str, text: &str| fs::write(home.path().join("project").join(name), text).unwrap();
-        for kind in ["dependencies", "devDependencies"] {
-            write("package.json", &json!({ kind: { PACKAGE: "6.0.0" } }).to_string());
-            for (lock, text, launcher, command) in [
-                (
-                    "package-lock.json",
-                    "",
-                    &project,
-                    "npm install --save-exact --ignore-scripts --prefer-online",
-                ),
-                ("bun.lock", "", &project, "bun add --exact --ignore-scripts"),
-                (
-                    "pnpm-lock.yaml",
-                    "",
-                    &linked,
-                    "pnpm add --save-exact --ignore-scripts --ignore-workspace-root-check",
-                ),
-                (
-                    "yarn.lock",
-                    "# yarn lockfile v1",
-                    &project,
-                    "yarn add --exact --ignore-scripts --ignore-workspace-root-check",
-                ),
-                ("yarn.lock", "__metadata:", &project, "yarn add --exact --mode=skip-build"),
-            ] {
-                write(lock, text);
-                assert_eq!(runs(of(launcher, None)), (format!("{command} {spec}"), true), "{kind}, {lock}");
-                fs::remove_file(home.path().join("project").join(lock)).unwrap();
-            }
+    fn homebrew_upgrades_what_it_installed() {
+        for (program, wanted) in [
+            ("/opt/homebrew/Cellar/arbol/6.1.0/bin/arbol", Some("/opt/homebrew/bin/brew")),
+            (
+                "/home/linuxbrew/.linuxbrew/Cellar/arbol/6.1.0/bin/arbol",
+                Some("/home/linuxbrew/.linuxbrew/bin/brew"),
+            ),
+            ("/home/ana/.local/bin/arbol", None),
+        ] {
+            assert_eq!(brew(Path::new(program)).as_deref(), wanted.map(Path::new));
         }
     }
 }

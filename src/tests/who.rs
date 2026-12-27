@@ -13,7 +13,7 @@ fn two_clinics() -> Machine {
     machine
 }
 
-const LIST: &str = "agenda appointments list --json";
+const LIST: &str = "caoba appointments list --json";
 
 #[test]
 fn whoami_says_where_every_command_acts_and_why() {
@@ -119,7 +119,7 @@ fn a_profile_or_an_organization_can_be_named_for_one_command() {
     assert_eq!(used(&machine.run(&format!("{LIST} --profile second"))), "B");
     assert_eq!(used(&machine.run(&format!("--organization org_B {LIST}"))), "B");
     assert_eq!(
-        used(&machine.args(&["agenda", "appointments", "list", "--json", "--organization", "Clinic B"])),
+        used(&machine.args(&["caoba", "appointments", "list", "--json", "--organization", "Clinic B"])),
         "B"
     );
     machine.set("ARBOL_ORGANIZATION", "org_B");
@@ -140,9 +140,9 @@ fn a_profile_or_an_organization_can_be_named_for_one_command() {
     // Part of a name, or one with a mistake, leads to the one it may be, and is never used for it.
     for wanted in ["b", "clinik b"] {
         let close =
-            machine.args(&["agenda", "appointments", "list", "--organization", wanted, "--json"]).failure();
+            machine.args(&["caoba", "appointments", "list", "--organization", wanted, "--json"]).failure();
         assert_eq!(close["data"]["suggestion"], "Clinic B", "{close}");
-        let next = "arbol agenda appointments list --organization \"Clinic B\" --json";
+        let next = "arbol caoba appointments list --organization \"Clinic B\" --json";
         assert_eq!(close["next"][0]["command"], next);
     }
     assert_eq!(machine.run(&format!("{LIST} --organization clinic")).reason(), "organization_not_found");
@@ -226,7 +226,7 @@ fn an_agent_with_several_organizations_must_name_one() {
     for agent in ["CLAUDECODE", "CODEX_THREAD_ID", "CURSOR_AGENT", "GEMINI_CLI", "AI_AGENT"] {
         machine.set(agent, "1");
         let before = machine.sent().len();
-        for line in [LIST, "agenda appointments list --dry-run --json", "whoami --json", "logout --json"] {
+        for line in [LIST, "caoba appointments list --dry-run --json", "whoami --json", "logout --json"] {
             let ran = machine.run(line);
             let failure = ran.failure();
             assert_eq!((ran.code, &failure["reason"]), (2, &json!("missing_organization")), "{line}");

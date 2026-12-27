@@ -637,7 +637,7 @@ mod tests {
 
     #[test]
     fn a_page_says_where_the_next_one_starts() {
-        let mut command = catalog::command("agenda appointments list").unwrap();
+        let mut command = catalog::command("caoba appointments list").unwrap();
         let page = |next: Option<&str>| json!({ "data": [{ "id": "a" }], "pageInfo": { "hasNextPage": next.is_some(), "nextCursor": next } });
         assert_eq!(next_start(&command, false, &page(Some("c1"))), (true, Some("c1".into())));
         assert_eq!(next_start(&command, false, &page(None)), (false, None));

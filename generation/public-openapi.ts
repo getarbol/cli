@@ -416,7 +416,7 @@ function inputSchema(
 
 /**
  * The API's words in this CLI's names. A description is written for whoever reads the API, its SDKs or its MCP
- * tools: `agentId` is `--agent` here, and `update_agent`, `updateAgent` or its route is `arbol raiz agents update`.
+ * tools: `agentId` is `--agent` here, and `update_agent`, `updateAgent` or its route is `arbol saman agents update`.
  */
 const translator = (op: Operation, operations: readonly Operation[]) => {
   const own = operations.filter(({ namespace }) => namespace === op.namespace);
@@ -468,7 +468,7 @@ const route = ({ method, path }: Operation) => `${method} ${path}`;
 
 /**
  * The command that lists what an id names: the one its description speaks of by its route, or the service's only list
- * of that name: `agentId` is in `raiz agents list`.
+ * of that name: `agentId` is in `saman agents list`.
  */
 const source = (
   op: Operation,

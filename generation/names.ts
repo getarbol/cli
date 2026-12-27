@@ -3,13 +3,19 @@ import { kebab } from './projection';
 /**
  * How an operation is spelled in the terminal, from its route and its `operationId` alone:
  *
- *   GET  /v1/agenda/appointments/{appointmentId}      agenda.getAppointment      agenda appointments get <appointment>
- *   POST /v1/raiz/agents/{agentId}/publish            raiz.publishAgent          raiz agents publish <agent>
+ *   GET  /v1/agenda/appointments/{appointmentId}      agenda.getAppointment      caoba appointments get <appointment>
+ *   POST /v1/raiz/agents/{agentId}/publish            raiz.publishAgent          saman agents publish <agent>
  *   POST /v1/manglar/sql                              manglar.runSql             manglar sql run
  *
  * The groups are the route's collections, so a command is found where its resource is, and the action is the
  * word the API uses for it: the route's own when it names one, else the first of the `operationId`.
  */
+
+/**
+ * The products whose routes keep the name they had before: Agenda is Caoba, and Raíz is Saman. A product is called here
+ * as people know it, and its former name still leads to it (FORMER, in src/cli/mod.rs).
+ */
+const PRODUCTS: Readonly<Record<string, string>> = { agenda: 'caoba', raiz: 'saman' };
 
 /** The words a route's last segment starts with when it is an action and not a collection. */
 const ACTIONS: ReadonlySet<string> = new Set([
@@ -29,7 +35,7 @@ export const commandOf = (id: string, path: string): string[] => {
   const segments = path.split('/').slice(2 + service.length).filter((segment) => !isParameter(segment));
   const last = segments.at(-1) ?? '';
   const action = ACTIONS.has(firstWord(last)) || last === firstWord(verb) ? last : undefined;
-  return [...service, ...(action ? segments.slice(0, -1) : segments), action ?? firstWord(verb)];
+  return [...service.map((name) => PRODUCTS[name] ?? name), ...(action ? segments.slice(0, -1) : segments), action ?? firstWord(verb)];
 };
 
 /** One of a collection: `agents` is `agent`, `queries` is `query`. */

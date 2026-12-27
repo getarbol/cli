@@ -4,7 +4,7 @@ export type Bump = 'patch' | 'minor' | 'major';
 export const BUMPS: readonly Bump[] = ['patch', 'minor', 'major'];
 
 /**
- * The first version of this program. npm holds lower ones under the same name, so it starts a major of its own.
+ * The first version of this program. What had its name before was another one, with lower versions.
  */
 export const FIRST = '6.0.0';
 
@@ -48,9 +48,4 @@ export function next(published: Iterable<string>, bump: Bump): string {
     case 'patch':
       return `${major}.${minor}.${patch + 1}`;
   }
-}
-
-/** A package's registry document (https://registry.npmjs.org/<name>), as far as a release reads it. */
-export interface Packument {
-  versions?: Record<string, unknown>;
 }

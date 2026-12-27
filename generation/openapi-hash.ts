@@ -21,7 +21,7 @@ function canonical(value: unknown): string {
 
 /**
  * The OpenAPI's content hash: SHA-256 (hex) of its canonical JSON without `info.version`. A release
- * whose document is otherwise the same has the same hash, and @arbol-ai/cli is released only when it
+ * whose document is otherwise the same has the same hash, and the CLI is released only when it
  * changes.
  */
 export function openapiContentSha256(document: unknown): string {
