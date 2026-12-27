@@ -1,0 +1,38 @@
+name: Authors
+
+# Refuses a pull request that names an AI tool as an author or a co-author, in a commit or in its description: a person
+# answers for every change, as CONTRIBUTING.md says. It runs no test and nothing of the pull request.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  authors:
+    name: Check that a person is the author
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+          # Every commit of the pull request, not the last one alone.
+          fetch-depth: 0
+      - name: Read the commits and the description
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          DESCRIPTION: ${{ github.event.pull_request.body }}
+        run: |
+          tools='<(noreply@anthropic\.com|cursoragent@cursor\.com|[^>]*\[bot\]@users\.noreply\.github\.com)>'
+          commits="$(git log --format='%h by %an <%ae>%n%B' "$BASE..$HEAD")"
+          if { grep -iE "^[0-9a-f]+ by .*$tools$" <<< "$commits" | grep -v 'dependabot\[bot\]'
+               grep -iE '^[[:space:]]*(co-authored|assisted|generated)-by[[:space:]]*:' <<< "$commits"$'\n'"$DESCRIPTION"
+             } | grep .; then
+            echo "::error::No AI tool is an author or a co-author. Review each line, then commit it as yourself, without those lines. See \"Changes made with AI\" in CONTRIBUTING.md."
+            exit 1
+          fi
