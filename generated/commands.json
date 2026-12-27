@@ -45970,22 +45970,26 @@
       "$ref": "#/components/schemas/ColmedicaLookupPlansResult"
     }
   },
-  "coomeva authorizations lookup": {
-    "operation": "integrations.coomeva.lookupAuthorizations",
-    "title": "Look up authorizations",
-    "description": "Check whether Coomeva lists authorizations for one document. Use only for an authorized lookup. A listed authorization may be inactive. Never infer eligibility or a denial from this result. Stop on errors.",
-    "method": "POST",
-    "path": "/v1/integrations/coomeva/authorizations/lookup",
+  "coomeva authorizations list": {
+    "operation": "integrations.coomeva.listAuthorizations",
+    "title": "List Coomeva authorizations",
+    "description": "List what Coomeva Medicina Prepagada authorized for a person.\n\nThe answer comes from Coomeva's portal, through the provider account that the organization connected in Nido.\n\n- The answer has the whole list, with no pages: `hasMore` is always false.\n- An empty list is the portal saying that it has no authorizations for that document. It does not say whether the person is covered.\n- `status` says how each one stands, with the portal's own word in `payerStatus`. A listed authorization may be expired or voided, so its being there approves nothing.\n- `services` has what was authorized, by its CUPS code.\n- `AUTHORIZATIONS_UNRESOLVED` leaves it unknown: the list could not be confirmed whole. It never means that there are none.\n- `PORTAL_LOGIN_ERROR`, `LOGIN_FORM_RETURNED` and `SIGN_IN_OUTCOME_UNKNOWN`: do not repeat the call. An administrator checks the account in the portal and in Nido first.\n\nAllow 120 seconds: every call signs in to the portal, which usually takes 10 to 15 and is sometimes slow.",
+    "method": "GET",
+    "path": "/v1/integrations/coomeva/authorizations",
     "pathFields": [],
-    "query": {},
+    "query": {
+      "documentType": "string",
+      "documentNumber": "string",
+      "connectionId": "string"
+    },
     "headers": {},
-    "body": "json",
+    "body": null,
     "download": false,
-    "effect": "write",
+    "effect": "read",
     "question": true,
     "outcome": null,
     "inspect": null,
-    "items": null,
+    "items": "data",
     "after": null,
     "confirmation": null,
     "hidden": false,
@@ -46005,19 +46009,19 @@
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "Member document type in the provider portal.",
+        "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PE: permiso especial de permanencia. SC: salvoconducto. RUT: registro único tributario.",
         "choices": [
-          "BG",
           "CC",
-          "CE",
-          "CN",
-          "NI",
-          "PA",
-          "PE",
-          "PT",
+          "TI",
           "RC",
+          "CN",
+          "CE",
+          "PA",
+          "PPT",
+          "PT",
+          "PE",
           "SC",
-          "TI"
+          "RUT"
         ]
       },
       {
@@ -46026,7 +46030,7 @@
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": "Exact document number, preserving leading zeros."
+        "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most."
       },
       {
         "name": "connectionId",
@@ -46055,69 +46059,32 @@
       "type": "object",
       "properties": {
         "documentType": {
-          "anyOf": [
-            {
-              "type": "string",
-              "const": "BG",
-              "description": "Bebe gestante"
-            },
-            {
-              "type": "string",
-              "const": "CC",
-              "description": "Cédula de Ciudadanía"
-            },
-            {
-              "type": "string",
-              "const": "CE",
-              "description": "Cédula de Extranjería"
-            },
-            {
-              "type": "string",
-              "const": "CN",
-              "description": "NACIDO VIVO"
-            },
-            {
-              "type": "string",
-              "const": "NI",
-              "description": "Nro. Identificacion Tributaria"
-            },
-            {
-              "type": "string",
-              "const": "PA",
-              "description": "Pasaporte"
-            },
-            {
-              "type": "string",
-              "const": "PE",
-              "description": "PERMISO ESPECIAL DE PERMANENCIA"
-            },
-            {
-              "type": "string",
-              "const": "PT",
-              "description": "PERMISO POR PROTECCION TEMPORAL"
-            },
-            {
-              "type": "string",
-              "const": "RC",
-              "description": "Registro Civil de Nacimiento"
-            },
-            {
-              "type": "string",
-              "const": "SC",
-              "description": "SALVOCONDUCTO DE PERMANENCIA"
-            },
-            {
-              "type": "string",
-              "const": "TI",
-              "description": "Tarjeta de Identidad"
-            }
+          "type": "string",
+          "enum": [
+            "CC",
+            "TI",
+            "RC",
+            "CN",
+            "CE",
+            "PA",
+            "PPT",
+            "PT",
+            "PE",
+            "SC",
+            "RUT"
           ],
-          "description": "Member document type in the provider portal."
+          "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PE: permiso especial de permanencia. SC: salvoconducto. RUT: registro único tributario.",
+          "examples": [
+            "CC"
+          ]
         },
         "documentNumber": {
           "type": "string",
-          "description": "Exact document number, preserving leading zeros.",
-          "pattern": "^[A-Za-z0-9-]{1,40}$"
+          "pattern": "^[0-9A-Z]{3,20}$",
+          "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most.",
+          "examples": [
+            "0000000000"
+          ]
         },
         "connectionId": {
           "type": "string",
@@ -46126,14 +46093,14 @@
           "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
         }
       },
-      "additionalProperties": false,
       "required": [
         "documentType",
         "documentNumber"
-      ]
+      ],
+      "additionalProperties": false
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/CoomevaLookupAuthorizationsResult"
+      "$ref": "#/components/schemas/CoomevaAuthorizationList"
     }
   },
   "famisanar affiliations lookup": {

@@ -85300,278 +85300,520 @@
     "additionalProperties": false,
     "description": "plans_found: the patient's plans are listed. validation_required: AXA could not confirm the affiliation; read its messages."
   },
-  "CoomevaLookupAuthorizationsBody": {
-    "type": "object",
-    "required": [
-      "documentType",
-      "documentNumber"
-    ],
-    "properties": {
-      "documentType": {
-        "anyOf": [
+  "CoomevaAuthorizationList": {
+    "examples": [
+      {
+        "object": "list",
+        "data": [
           {
-            "type": "string",
-            "const": "BG",
-            "description": "Bebe gestante"
+            "object": "authorization",
+            "payerName": "Coomeva Medicina Prepagada",
+            "timeZone": "America/Bogota",
+            "checkedAt": "2026-12-01T12:00:00Z",
+            "patient": {
+              "documentType": "CC",
+              "documentNumber": "0000000000"
+            },
+            "id": "900000001",
+            "status": "approved",
+            "payerStatus": "AUTORIZADO",
+            "authorizationNumber": "900000001",
+            "issuedOn": "2026-11-05",
+            "services": [
+              {
+                "serviceCode": "890201",
+                "serviceCodeSystem": "cups",
+                "serviceName": "Consulta Inventada"
+              }
+            ],
+            "details": {
+              "encounterClass": "ambulatory",
+              "payerEncounterClass": "AMBULATORIO",
+              "options": [
+                "Ver detalle"
+              ]
+            }
           },
           {
-            "type": "string",
-            "const": "CC",
-            "description": "Cédula de Ciudadanía"
-          },
-          {
-            "type": "string",
-            "const": "CE",
-            "description": "Cédula de Extranjería"
-          },
-          {
-            "type": "string",
-            "const": "CN",
-            "description": "NACIDO VIVO"
-          },
-          {
-            "type": "string",
-            "const": "NI",
-            "description": "Nro. Identificacion Tributaria"
-          },
-          {
-            "type": "string",
-            "const": "PA",
-            "description": "Pasaporte"
-          },
-          {
-            "type": "string",
-            "const": "PE",
-            "description": "PERMISO ESPECIAL DE PERMANENCIA"
-          },
-          {
-            "type": "string",
-            "const": "PT",
-            "description": "PERMISO POR PROTECCION TEMPORAL"
-          },
-          {
-            "type": "string",
-            "const": "RC",
-            "description": "Registro Civil de Nacimiento"
-          },
-          {
-            "type": "string",
-            "const": "SC",
-            "description": "SALVOCONDUCTO DE PERMANENCIA"
-          },
-          {
-            "type": "string",
-            "const": "TI",
-            "description": "Tarjeta de Identidad"
+            "object": "authorization",
+            "payerName": "Coomeva Medicina Prepagada",
+            "timeZone": "America/Bogota",
+            "checkedAt": "2026-12-01T12:00:00Z",
+            "patient": {
+              "documentType": "CC",
+              "documentNumber": "0000000000"
+            },
+            "id": "02-11-2026_902210",
+            "status": "custom",
+            "payerStatus": "PALABRA INVENTADA",
+            "issuedOn": "2026-11-02",
+            "services": [
+              {
+                "serviceCode": "902210",
+                "serviceCodeSystem": "cups",
+                "serviceName": "Examen Inventado"
+              }
+            ],
+            "details": {
+              "encounterClass": "custom",
+              "payerEncounterClass": "OTRO TIPO"
+            },
+            "blankFields": [
+              "authorizationNumber",
+              "details.options"
+            ]
           }
         ],
-        "description": "Member document type in the provider portal."
+        "hasMore": false
       },
-      "documentNumber": {
-        "type": "string",
-        "description": "Exact document number, preserving leading zeros.",
-        "pattern": "^[A-Za-z0-9-]{1,40}$"
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^[0-9A-Za-z_]{1,64}$",
-        "title": "Account",
-        "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
+      {
+        "object": "list",
+        "data": [],
+        "hasMore": false
       }
-    },
-    "additionalProperties": false
-  },
-  "CoomevaLookupAuthorizationsResult": {
+    ],
     "type": "object",
     "required": [
-      "outcome",
-      "authorizations",
-      "total",
-      "complete",
-      "messages",
-      "checkedAt",
-      "source"
+      "object",
+      "data",
+      "hasMore"
     ],
     "properties": {
-      "outcome": {
-        "description": "Whether the submitted search listed records. This does not establish eligibility or approval.",
+      "object": {
         "type": "string",
-        "enum": [
-          "no_authorizations",
-          "authorizations_found"
-        ]
+        "const": "list",
+        "description": "Always \"list\"."
       },
-      "authorizations": {
+      "data": {
         "type": "array",
+        "maxItems": 1000,
+        "description": "Every authorization that the portal lists, from the highest id to the lowest.",
         "items": {
           "type": "object",
           "required": [
-            "date",
-            "authorizationNumber",
-            "type",
-            "cupsCode",
-            "description",
+            "id",
+            "object",
             "status",
-            "options"
+            "payerName",
+            "services",
+            "timeZone",
+            "checkedAt"
           ],
+          "additionalProperties": false,
+          "description": "What a payer decided on a request for care. What it does not say is not there.",
           "properties": {
-            "date": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Date of the record as the portal writes it (Fecha): day, month and year, such as 05-11-2026 for 5 November. Null when the portal leaves it blank."
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Its id: the number of the authorization, or the one of the request while it has none."
             },
-            "authorizationNumber": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Authorization number (# Autorización). Null when the portal leaves it blank."
-            },
-            "type": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Type of the record (Tipo). Null when the portal leaves it blank."
-            },
-            "cupsCode": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "CUPS code of the service (CUPS). Null when the portal leaves it blank."
-            },
-            "description": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Description of the service (Descripción). Null when the portal leaves it blank."
+            "object": {
+              "type": "string",
+              "const": "authorization",
+              "description": "Always \"authorization\"."
             },
             "status": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "General status in the words of the portal (Estado General). A listed record may be inactive. Null when the portal leaves it blank."
+              "$ref": "#/components/schemas/CoomevaAuthorizationStatus"
             },
-            "options": {
-              "anyOf": [
-                {
+            "payerStatus": {
+              "type": "string",
+              "description": "The status in the payer's own words."
+            },
+            "payerCode": {
+              "type": "string",
+              "description": "The code of the payer in its country, such as EPS010."
+            },
+            "payerName": {
+              "type": "string",
+              "description": "The name of the payer."
+            },
+            "authorizationNumber": {
+              "type": "string",
+              "description": "Its number, once the payer has given one."
+            },
+            "issuedOn": {
+              "$ref": "#/components/schemas/CoomevaDay",
+              "description": "The day the payer issued it."
+            },
+            "expiresOn": {
+              "$ref": "#/components/schemas/CoomevaDay",
+              "description": "The last day it can be used."
+            },
+            "services": {
+              "type": "array",
+              "maxItems": 1000,
+              "description": "The services it is for.",
+              "items": {
+                "$ref": "#/components/schemas/CoomevaAuthorizedService"
+              }
+            },
+            "patient": {
+              "$ref": "#/components/schemas/CoomevaPatientSummary"
+            },
+            "details": {
+              "type": "object",
+              "properties": {
+                "encounterClass": {
+                  "type": "string",
+                  "enum": [
+                    "ambulatory",
+                    "custom"
+                  ],
+                  "description": "The kind of care."
+                },
+                "payerEncounterClass": {
+                  "type": "string",
+                  "description": "The same in the payer's own words."
+                },
+                "options": {
                   "type": "array",
                   "items": {
                     "type": "string"
-                  }
+                  },
+                  "description": "What the portal lets a person do with the authorization, such as the names of its buttons. This service does none of it."
                 },
-                {
-                  "type": "null"
+                "notices": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "What the portal said beside the list, in its own words. The same for every authorization of the list."
                 }
-              ],
-              "description": "What the portal lets a person do with the record (Opciones), such as the names of its buttons. This service does none of it. Null when the portal leaves it blank."
-            }
-          },
-          "additionalProperties": false
-        },
-        "description": "The records the portal lists, one per row and in its order. Empty when it lists none."
-      },
-      "total": {
-        "anyOf": [
-          {
-            "type": "integer",
-            "minimum": 0
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "How many records the portal counts for this search. More than `authorizations` holds means some could not be read. Null when the portal does not say."
-      },
-      "complete": {
-        "type": "boolean",
-        "description": "Whether `authorizations` is confirmed to hold every record of the search: the portal counts as many and shows no warning or error. When false, never present it as the whole list."
-      },
-      "messages": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "required": [
-            "level",
-            "text"
-          ],
-          "properties": {
-            "level": {
-              "description": "How serious the portal says the message is.",
-              "type": "string",
-              "enum": [
-                "info",
-                "warning",
-                "error"
-              ]
+              },
+              "additionalProperties": false,
+              "description": "What only this payer says."
             },
-            "text": {
-              "type": "string",
-              "description": "The message in the words of the portal."
+            "customFields": {
+              "type": "object",
+              "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "blankFields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 1000,
+              "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+            },
+            "timeZone": {
+              "$ref": "#/components/schemas/CoomevaTimeZone",
+              "description": "Where the payer is. An instant is answered in UTC: say its hour in this time zone."
+            },
+            "checkedAt": {
+              "$ref": "#/components/schemas/CoomevaTimestamp",
+              "description": "When the payer said so."
             }
-          },
-          "additionalProperties": false
-        },
-        "description": "Messages the portal showed with the list. Empty when it showed none."
+          }
+        }
       },
-      "checkedAt": {
-        "type": "string",
-        "format": "date-time",
-        "description": "UTC time the lookup began."
-      },
-      "source": {
-        "type": "string",
-        "const": "provider",
-        "description": "Direct observation without caching."
+      "hasMore": {
+        "type": "boolean",
+        "const": false,
+        "description": "Always false: the list is whole."
       }
     },
     "additionalProperties": false
   },
-  "CoomevaInvalidInputProblem": {
-    "description": "The request does not match the published schema.",
+  "CoomevaAuthorizationStatus": {
+    "description": "Where the authorization is, each as the payer says it. requested: asked for (solicitada). filed: received by the payer, with a number of its own (radicada). in_review: under review, and not approved. approved: approved as asked for. partially_approved: approved for less than what was asked for. modified: approved for something else than what was asked for. denied: the payer said no (negada). not_required: the service needs no authorization. by_agreement: under the agreement of the payer with the clinic (por convenio). issued: issued for the person, and not delivered yet (generada). directed: sent to the clinic that will give the care (direccionamiento). processed: the payer finished with it, which does not say that it approved it (tramitado). delivered: delivered, which does not say that the care was given (entregada). valid: within its dates (vigente). available: not used yet (disponible). used: the care was given (atendido). paid: paid, which does not say how much the person paid (pagada). expired: its time is over (vencida). voided: annulled, often because another took its place (anulada). cancelled: cancelled before it was used (cancelada). custom: another word of the payer: read payerStatus. not_reported: the payer shows no status.",
+    "type": "string",
+    "enum": [
+      "requested",
+      "filed",
+      "in_review",
+      "approved",
+      "partially_approved",
+      "modified",
+      "denied",
+      "not_required",
+      "by_agreement",
+      "issued",
+      "directed",
+      "processed",
+      "delivered",
+      "valid",
+      "available",
+      "used",
+      "paid",
+      "expired",
+      "voided",
+      "cancelled",
+      "custom",
+      "not_reported"
+    ]
+  },
+  "CoomevaDay": {
+    "description": "A day, as YYYY-MM-DD.",
     "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/invalid-input",
-        "status": 400,
-        "title": "The request does not match the published schema.",
-        "code": "INVALID_INPUT",
-        "errors": [
-          {
-            "pointer": "/field",
-            "detail": "must be present"
-          }
+      "2026-01-31"
+    ],
+    "type": "string",
+    "format": "date"
+  },
+  "CoomevaAuthorizedService": {
+    "description": "One service of an authorization.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "serviceCode": {
+        "type": "string",
+        "description": "Its code in the list that `serviceCodeSystem` names, safe to compare with one of yours. Not there while nobody has confirmed which it is."
+      },
+      "serviceCodeSystem": {
+        "type": "string",
+        "enum": [
+          "cups",
+          "cpt",
+          "hcpcs"
+        ],
+        "description": "The list of its country that `serviceCode` is of."
+      },
+      "payerServiceCode": {
+        "type": "string",
+        "description": "The payer's own code, as it writes it. It may look like one of the country and be another service."
+      },
+      "serviceName": {
+        "type": "string",
+        "description": "The name of the service."
+      },
+      "quantity": {
+        "type": "number",
+        "description": "How many."
+      },
+      "unit": {
+        "type": "string",
+        "description": "What `quantity` counts, such as `sessions` or `mg`."
+      },
+      "status": {
+        "$ref": "#/components/schemas/CoomevaAuthorizationStatus"
+      },
+      "payerStatus": {
+        "type": "string",
+        "description": "The status of this service in the payer's own words, when it has one of its own."
+      },
+      "details": {
+        "type": "object",
+        "description": "What only this payer says, each by its name.",
+        "additionalProperties": {}
+      },
+      "customFields": {
+        "type": "object",
+        "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "blankFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 1000,
+        "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+      }
+    }
+  },
+  "CoomevaPatientSummary": {
+    "description": "A person as another system names them. What it does not say is not there.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "documentType": {
+        "$ref": "#/components/schemas/CoomevaDocumentType"
+      },
+      "payerDocumentType": {
+        "type": "string",
+        "description": "The type in the payer's own words, when `documentType` is `custom`."
+      },
+      "documentNumber": {
+        "$ref": "#/components/schemas/CoomevaDocumentNumber"
+      },
+      "givenName": {
+        "type": "string",
+        "description": "The first name and the others."
+      },
+      "familyName": {
+        "type": "string",
+        "description": "The family name, one or two."
+      },
+      "fullName": {
+        "type": "string",
+        "description": "The name in one piece, only when the source does not split it."
+      },
+      "birthDate": {
+        "$ref": "#/components/schemas/CoomevaDay",
+        "description": "The date of birth."
+      },
+      "sex": {
+        "$ref": "#/components/schemas/CoomevaSex"
+      },
+      "payerSex": {
+        "type": "string",
+        "description": "The sex in the payer's own words, when `sex` is `custom`."
+      },
+      "phone": {
+        "$ref": "#/components/schemas/CoomevaPhoneNumber",
+        "description": "The phone number, in E.164 format."
+      },
+      "email": {
+        "$ref": "#/components/schemas/CoomevaEmailAddress"
+      },
+      "address": {
+        "$ref": "#/components/schemas/CoomevaPostalAddress",
+        "description": "Where the person lives."
+      },
+      "details": {
+        "type": "object",
+        "description": "What only this payer says, each by its name.",
+        "additionalProperties": {}
+      },
+      "customFields": {
+        "type": "object",
+        "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "blankFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 1000,
+        "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+      }
+    }
+  },
+  "CoomevaDocumentType": {
+    "description": "The type of an identity document. Of Colombia, CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PT: permiso temporal de permanencia. PPT: permiso por protección temporal. PE: permiso especial de permanencia. SC: salvoconducto. CD: carné diplomático. DE: documento extranjero. PC: PEP-TUTOR. RUT: registro único tributario. AS: adulto sin identificar. MS: menor sin identificar. SI: sin identificación. Of payers of Colombia alone, in no list of its Ministry of Health, NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. PD: pasaporte diplomático, which is not the CD. TE: tarjeta de extranjería, which foreign minors had before the CE was also theirs. RM: registro médico, of a doctor. Of the United States, SS: Social Security number. MC: Medicare number (MBI). MA: Medicaid number, of a state. DL: driver’s license, of a state. PRC: permanent resident card. PPN: passport, of any country. custom: another type of the payer: read payerDocumentType.",
+    "type": "string",
+    "enum": [
+      "CC",
+      "TI",
+      "RC",
+      "CN",
+      "CE",
+      "PA",
+      "PT",
+      "PPT",
+      "PE",
+      "SC",
+      "CD",
+      "DE",
+      "PC",
+      "RUT",
+      "AS",
+      "MS",
+      "SI",
+      "NU",
+      "PD",
+      "TE",
+      "RM",
+      "SS",
+      "MC",
+      "MA",
+      "DL",
+      "PRC",
+      "PPN",
+      "custom"
+    ]
+  },
+  "CoomevaDocumentNumber": {
+    "description": "The number of an identity document, with no points, spaces or dashes, and its letters in capitals.",
+    "examples": [
+      "1020304050"
+    ],
+    "type": "string",
+    "pattern": "^[0-9A-Z]{1,20}$"
+  },
+  "CoomevaSex": {
+    "description": "The sex of the record. female: femenino. male: masculino. intersex: indeterminado o intersexual. custom: another word of the payer: read payerSex.",
+    "type": "string",
+    "enum": [
+      "female",
+      "male",
+      "intersex",
+      "custom"
+    ]
+  },
+  "CoomevaPhoneNumber": {
+    "description": "Phone number in E.164 format.",
+    "type": "string",
+    "pattern": "^\\+[1-9][0-9]{1,14}$"
+  },
+  "CoomevaEmailAddress": {
+    "description": "Email address.",
+    "type": "string",
+    "format": "email",
+    "maxLength": 254
+  },
+  "CoomevaPostalAddress": {
+    "type": "object",
+    "properties": {
+      "city": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "The city, town or village."
+      },
+      "countryCode": {
+        "type": "string",
+        "description": "ISO 3166-1 alpha-2.",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "line": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "maxItems": 4,
+        "description": "The street name, number, unit and the like, one line each."
+      },
+      "postalCode": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "The postal code."
+      },
+      "state": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "The state, province or region."
+      },
+      "use": {
+        "description": "Whether it is a home or a work address.",
+        "type": "string",
+        "enum": [
+          "home",
+          "work"
         ]
       }
+    },
+    "additionalProperties": false
+  },
+  "CoomevaTimeZone": {
+    "description": "An IANA time zone name.",
+    "examples": [
+      "America/Bogota"
     ],
+    "type": "string",
+    "maxLength": 64,
+    "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$"
+  },
+  "CoomevaTimestamp": {
+    "description": "An instant in RFC 3339 format.",
+    "examples": [
+      "2026-01-31T15:04:05Z"
+    ],
+    "type": "string",
+    "format": "date-time",
+    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?(?:Z|[+-]\\d{2}:\\d{2})$"
+  },
+  "CoomevaInvalidInputProblem": {
+    "description": "INVALID_INPUT",
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -85580,7 +85822,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
+            "const": "urn:nube:problem:nube:invalid-input"
           },
           "status": {
             "const": 400
@@ -85590,7 +85832,7 @@
           },
           "errors": {
             "type": "array",
-            "maxItems": 10,
+            "maxItems": 100,
             "items": {
               "type": "object",
               "required": [
@@ -85614,23 +85856,38 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:invalid-input",
+        "status": 400,
+        "code": "INVALID_INPUT",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a",
+        "errors": [
+          {
+            "pointer": "/name",
+            "detail": "must be a string"
+          }
+        ]
+      }
     ]
   },
   "CoomevaProblem": {
     "type": "object",
+    "description": "RFC 9457 problem details. Branch on `code`, which says what happened: whoever shows it to people words it.",
     "required": [
       "type",
       "status",
-      "title",
-      "code"
+      "code",
+      "retryable",
+      "requestId"
     ],
     "properties": {
       "type": {
         "type": "string",
-        "format": "uri"
-      },
-      "title": {
-        "type": "string"
+        "format": "uri",
+        "description": "Names the failure by its code."
       },
       "status": {
         "type": "integer",
@@ -85638,27 +85895,22 @@
         "maximum": 599
       },
       "code": {
-        "type": "string"
-      },
-      "detail": {
-        "type": "string"
-      },
-      "instance": {
         "type": "string",
-        "format": "uri-reference"
+        "description": "The failure code, stable across releases."
+      },
+      "retryable": {
+        "type": "boolean",
+        "description": "Whether repeating the same request may succeed."
+      },
+      "requestId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The id `X-Request-Id` repeats, which the service logs carry."
       }
     }
   },
   "CoomevaUnauthorizedProblem": {
-    "description": "A valid access token is required.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/unauthorized",
-        "status": 401,
-        "title": "A valid access token is required.",
-        "code": "UNAUTHORIZED"
-      }
-    ],
+    "description": "UNAUTHORIZED",
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -85667,7 +85919,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
+            "const": "urn:nube:problem:nube:unauthorized"
           },
           "status": {
             "const": 401
@@ -85677,18 +85929,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:unauthorized",
+        "status": 401,
+        "code": "UNAUTHORIZED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "CoomevaForbiddenProblem": {
-    "description": "The token does not authorize this operation.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/forbidden",
-        "status": 403,
-        "title": "The token does not authorize this operation.",
-        "code": "FORBIDDEN"
-      }
-    ],
+    "description": "FORBIDDEN",
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -85697,7 +85950,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
+            "const": "urn:nube:problem:nube:forbidden"
           },
           "status": {
             "const": 403
@@ -85707,18 +85960,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:forbidden",
+        "status": 403,
+        "code": "FORBIDDEN",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "CoomevaConnectionNotFoundProblem": {
-    "description": "The organization has not connected this Coomeva account. An administrator connects it in Nido.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/coomeva/connection-not-found",
-        "status": 404,
-        "title": "The organization has not connected this Coomeva account. An administrator connects it in Nido.",
-        "code": "CONNECTION_NOT_FOUND"
-      }
-    ],
+    "description": "CONNECTION_NOT_FOUND",
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -85727,7 +85981,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/coomeva/connection-not-found"
+            "const": "urn:nube:problem:coomeva:connection-not-found"
           },
           "status": {
             "const": 404
@@ -85737,18 +85991,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:coomeva:connection-not-found",
+        "status": 404,
+        "code": "CONNECTION_NOT_FOUND",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "CoomevaConnectionRequiredProblem": {
-    "description": "The organization has several Coomeva accounts. Choose one with connectionId: GET /v1/integrations lists them.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/coomeva/connection-required",
-        "status": 409,
-        "title": "The organization has several Coomeva accounts. Choose one with connectionId: GET /v1/integrations lists them.",
-        "code": "CONNECTION_REQUIRED"
-      }
-    ],
+    "description": "CONNECTION_REQUIRED",
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -85757,7 +86012,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/coomeva/connection-required"
+            "const": "urn:nube:problem:coomeva:connection-required"
           },
           "status": {
             "const": 409
@@ -85767,78 +86022,19 @@
           }
         }
       }
-    ]
-  },
-  "CoomevaRequestTooLargeProblem": {
-    "description": "The request exceeds the allowed size.",
+    ],
     "examples": [
       {
-        "type": "https://docs.getarbol.com/problems/maximus/request-too-large",
-        "status": 413,
-        "title": "The request exceeds the allowed size.",
-        "code": "REQUEST_TOO_LARGE"
-      }
-    ],
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/CoomevaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/request-too-large"
-          },
-          "status": {
-            "const": 413
-          },
-          "code": {
-            "const": "REQUEST_TOO_LARGE"
-          }
-        }
-      }
-    ]
-  },
-  "CoomevaUnsupportedMediaTypeProblem": {
-    "description": "The request content type is not supported.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/unsupported-media-type",
-        "status": 415,
-        "title": "The request content type is not supported.",
-        "code": "UNSUPPORTED_MEDIA_TYPE"
-      }
-    ],
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/CoomevaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/unsupported-media-type"
-          },
-          "status": {
-            "const": 415
-          },
-          "code": {
-            "const": "UNSUPPORTED_MEDIA_TYPE"
-          }
-        }
+        "type": "urn:nube:problem:coomeva:connection-required",
+        "status": 409,
+        "code": "CONNECTION_REQUIRED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
   "CoomevaLoginFormReturnedProblem": {
-    "description": "Coomeva redirected you to sign in again. Check your credentials and portal notices.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/coomeva/login-form-returned",
-        "status": 422,
-        "title": "Coomeva redirected you to sign in again. Check your credentials and portal notices.",
-        "code": "LOGIN_FORM_RETURNED"
-      }
-    ],
+    "description": "LOGIN_FORM_RETURNED",
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -85847,7 +86043,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/coomeva/login-form-returned"
+            "const": "urn:nube:problem:coomeva:login-form-returned"
           },
           "status": {
             "const": 422
@@ -85857,18 +86053,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:coomeva:login-form-returned",
+        "status": 422,
+        "code": "LOGIN_FORM_RETURNED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "CoomevaRateLimitedProblem": {
-    "description": "The request rate limit was exceeded. Try again later.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/rate-limited",
-        "status": 429,
-        "title": "The request rate limit was exceeded. Try again later.",
-        "code": "RATE_LIMITED"
-      }
-    ],
+    "description": "RATE_LIMITED",
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -85877,7 +86074,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
+            "const": "urn:nube:problem:nube:rate-limited"
           },
           "status": {
             "const": 429
@@ -85887,18 +86084,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:rate-limited",
+        "status": 429,
+        "code": "RATE_LIMITED",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "CoomevaInternalErrorProblem": {
-    "description": "The service could not complete the operation.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/internal-error",
-        "status": 500,
-        "title": "The service could not complete the operation.",
-        "code": "INTERNAL_ERROR"
-      }
-    ],
+    "description": "INTERNAL_ERROR",
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -85907,7 +86105,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
+            "const": "urn:nube:problem:nube:internal-error"
           },
           "status": {
             "const": 500
@@ -85917,18 +86115,18 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:internal-error",
+        "status": 500,
+        "code": "INTERNAL_ERROR",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "CoomevaOutcomeUnknownProblem": {
-    "description": "The operation may have been applied; check its result before repeating it.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/outcome-unknown",
-        "status": 502,
-        "title": "The operation may have been applied; check its result before repeating it.",
-        "code": "OUTCOME_UNKNOWN"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -85937,7 +86135,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
+            "const": "urn:nube:problem:nube:outcome-unknown"
           },
           "status": {
             "const": 502
@@ -85947,18 +86145,18 @@
           }
         }
       }
-    ]
-  },
-  "CoomevaLoginNotVerifiedProblem": {
-    "description": "Coomeva redirected the request before we could verify access to authorizations.",
+    ],
     "examples": [
       {
-        "type": "https://docs.getarbol.com/problems/coomeva/login-not-verified",
+        "type": "urn:nube:problem:nube:outcome-unknown",
         "status": 502,
-        "title": "Coomeva redirected the request before we could verify access to authorizations.",
-        "code": "LOGIN_NOT_VERIFIED"
+        "code": "OUTCOME_UNKNOWN",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
-    ],
+    ]
+  },
+  "CoomevaSignInOutcomeUnknownProblem": {
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -85967,28 +86165,28 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/coomeva/login-not-verified"
+            "const": "urn:nube:problem:coomeva:sign-in-outcome-unknown"
           },
           "status": {
             "const": 502
           },
           "code": {
-            "const": "LOGIN_NOT_VERIFIED"
+            "const": "SIGN_IN_OUTCOME_UNKNOWN"
           }
         }
       }
-    ]
-  },
-  "CoomevaPortalLoginErrorProblem": {
-    "description": "Coomeva reported a sign-in error. No search was sent. Check the provider portal before trying again.",
+    ],
     "examples": [
       {
-        "type": "https://docs.getarbol.com/problems/coomeva/portal-login-error",
+        "type": "urn:nube:problem:coomeva:sign-in-outcome-unknown",
         "status": 502,
-        "title": "Coomeva reported a sign-in error. No search was sent. Check the provider portal before trying again.",
-        "code": "PORTAL_LOGIN_ERROR"
+        "code": "SIGN_IN_OUTCOME_UNKNOWN",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
-    ],
+    ]
+  },
+  "CoomevaProviderProtocolChangedProblem": {
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -85997,28 +86195,28 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/coomeva/portal-login-error"
+            "const": "urn:nube:problem:coomeva:provider-protocol-changed"
           },
           "status": {
             "const": 502
           },
           "code": {
-            "const": "PORTAL_LOGIN_ERROR"
+            "const": "PROVIDER_PROTOCOL_CHANGED"
           }
         }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:coomeva:provider-protocol-changed",
+        "status": 502,
+        "code": "PROVIDER_PROTOCOL_CHANGED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
   "CoomevaAuthorizationsUnresolvedProblem": {
-    "description": "Could not verify the authorization list.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/coomeva/authorizations-unresolved",
-        "status": 502,
-        "title": "Could not verify the authorization list.",
-        "code": "AUTHORIZATIONS_UNRESOLVED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -86027,7 +86225,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/coomeva/authorizations-unresolved"
+            "const": "urn:nube:problem:coomeva:authorizations-unresolved"
           },
           "status": {
             "const": 502
@@ -86037,18 +86235,18 @@
           }
         }
       }
-    ]
-  },
-  "CoomevaUpstreamUnavailableProblem": {
-    "description": "The upstream service could not complete the request.",
+    ],
     "examples": [
       {
-        "type": "https://docs.getarbol.com/problems/maximus/upstream-unavailable",
-        "status": 503,
-        "title": "The upstream service could not complete the request.",
-        "code": "UPSTREAM_UNAVAILABLE"
+        "type": "urn:nube:problem:coomeva:authorizations-unresolved",
+        "status": 502,
+        "code": "AUTHORIZATIONS_UNRESOLVED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
-    ],
+    ]
+  },
+  "CoomevaPortalLoginErrorProblem": {
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -86057,7 +86255,37 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
+            "const": "urn:nube:problem:coomeva:portal-login-error"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "PORTAL_LOGIN_ERROR"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:coomeva:portal-login-error",
+        "status": 502,
+        "code": "PORTAL_LOGIN_ERROR",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "CoomevaUpstreamUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/CoomevaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:nube:upstream-unavailable"
           },
           "status": {
             "const": 503
@@ -86067,18 +86295,18 @@
           }
         }
       }
-    ]
-  },
-  "CoomevaPortalLoginUnavailableProblem": {
-    "description": "Coomeva is currently unavailable. Please try again later.",
+    ],
     "examples": [
       {
-        "type": "https://docs.getarbol.com/problems/coomeva/portal-login-unavailable",
+        "type": "urn:nube:problem:nube:upstream-unavailable",
         "status": 503,
-        "title": "Coomeva is currently unavailable. Please try again later.",
-        "code": "PORTAL_LOGIN_UNAVAILABLE"
+        "code": "UPSTREAM_UNAVAILABLE",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
-    ],
+    ]
+  },
+  "CoomevaSessionExpiredProblem": {
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -86087,88 +86315,29 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/coomeva/portal-login-unavailable"
+            "const": "urn:nube:problem:coomeva:session-expired"
           },
           "status": {
             "const": 503
           },
           "code": {
-            "const": "PORTAL_LOGIN_UNAVAILABLE"
+            "const": "SESSION_EXPIRED"
           }
         }
-      }
-    ]
-  },
-  "CoomevaAccountUnavailableProblem": {
-    "description": "Could not check the connection.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/coomeva/account-unavailable",
-        "status": 503,
-        "title": "Could not check the connection.",
-        "code": "ACCOUNT_UNAVAILABLE"
       }
     ],
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/CoomevaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/coomeva/account-unavailable"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "ACCOUNT_UNAVAILABLE"
-          }
-        }
-      }
-    ]
-  },
-  "CoomevaProviderUnavailableProblem": {
-    "description": "The provider is unavailable.",
     "examples": [
       {
-        "type": "https://docs.getarbol.com/problems/coomeva/provider-unavailable",
+        "type": "urn:nube:problem:coomeva:session-expired",
         "status": 503,
-        "title": "The provider is unavailable.",
-        "code": "PROVIDER_UNAVAILABLE"
-      }
-    ],
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/CoomevaProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/coomeva/provider-unavailable"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "PROVIDER_UNAVAILABLE"
-          }
-        }
+        "code": "SESSION_EXPIRED",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
   "CoomevaUpstreamTimeoutProblem": {
-    "description": "The upstream service did not respond before its deadline.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/upstream-timeout",
-        "status": 504,
-        "title": "The upstream service did not respond before its deadline.",
-        "code": "UPSTREAM_TIMEOUT"
-      }
-    ],
+    "description": "UPSTREAM_TIMEOUT",
     "allOf": [
       {
         "$ref": "#/components/schemas/CoomevaProblem"
@@ -86177,7 +86346,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
+            "const": "urn:nube:problem:nube:upstream-timeout"
           },
           "status": {
             "const": 504
@@ -86186,6 +86355,15 @@
             "const": "UPSTREAM_TIMEOUT"
           }
         }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:upstream-timeout",
+        "status": 504,
+        "code": "UPSTREAM_TIMEOUT",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
