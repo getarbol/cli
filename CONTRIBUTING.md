@@ -75,6 +75,20 @@ And it keeps these rules:
 - Each reason in `src/failure.rs` is a contract. Add one; do not rename one.
 - Tests type a command and read its two streams and its exit code. They use invented data.
 
+## Changes made with AI
+
+No AI tool is an author or a co-author here, and a person reviews every line. Before you ask for a review:
+
+- **Review all of it yourself**: the code, the tests, the documentation, the commit messages and what the issue or the
+  pull request says. Take out what you do not need.
+- **Understand every line.** A reviewer may ask why any of them is there, and you answer, not the tool.
+- **Commit as yourself.** An AI tool is never an author or a co-author: no `Co-authored-by`, `Assisted-by` or
+  `Generated-by` line, for anyone. The Authors check refuses a pull request that has one, or a commit by a tool.
+- **Say why the change matters**, in a short description of your own: who the problem affects, and what you checked.
+
+A maintainer may close, without a review, a pull request that no person reviewed first. Someone who keeps sending them
+may lose access to the project. Mark a draft you have not reviewed yet as one.
+
 ## Pull requests
 
 - Make one change in each, and say what whoever uses the CLI notices.

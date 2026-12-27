@@ -11,6 +11,11 @@ public issues, pull requests and discussions.
 Say which version you use (`arbol --version`), what an attacker can do, and how to reproduce it. Use invented
 data: remove credentials, patients' data and private addresses from examples and logs.
 
+A person answers for a report, as for [any other change](CONTRIBUTING.md#changes-made-with-ai). You may look for a
+vulnerability with an AI tool. Before you send what it found, reproduce it yourself, make sure you can explain each step,
+and say who it affects. An AI tool is never credited as the reporter or as an author of the fix, and we may close, without
+an answer, a report that no person reviewed.
+
 We will acknowledge the report, keep you informed, and credit you in the advisory if you wish. Fixes ship as a
 new release of the current major version.
 

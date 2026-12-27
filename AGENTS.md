@@ -17,6 +17,20 @@ the CLI keeps.
    from `reason` and `next`, so a failure must say what went wrong and how to go on.
 5. **Run `bun run verify:with-tests`**, and say in the pull request what ran and what did not.
 
+## A person answers for every change
+
+- **A person reviews all of it before anybody else is asked to**: the code, the tests, the documentation, the commit
+  messages and the description. Until then the pull request is a draft and says that it is waiting for that review. Never
+  tick the checklist's review for them, nor write that they did it.
+- **They can explain every line.** Leave out what you could not explain to them, and keep a change small enough to read.
+- **No AI tool is an author or a co-author.** Never add `Co-authored-by`, `Assisted-by` or `Generated-by`, nor name
+  yourself or another tool in a commit or a description. The Authors check refuses it. It reads commits and runs no test,
+  so it also runs when only documents change.
+- **It says why it matters**: who meets the problem, and what it costs them. One that nobody has met is said to be so.
+- **A short summary comes first**, best in the person's own words.
+
+[Changes made with AI](CONTRIBUTING.md#changes-made-with-ai) says the same to people.
+
 ## Rules
 
 - Never edit `generated/`, and never write a command for an operation of the API by hand.
@@ -28,7 +42,7 @@ the CLI keeps.
 - Ask before you add a limit or a refusal, telemetry, or a request to a host the CLI does not call today.
 - Do not change a version, or start the Generate or Publish workflow, unless a person asks you to.
 - Keep the conditions of the workflows: a draft, a title that starts with `WIP`, a `wip` label and a change of documents
-  alone start no checks, and no check is required to merge.
+  alone start no checks but Authors, and no check is required to merge.
 - If you find a vulnerability, tell the person you work for and follow [SECURITY.md](SECURITY.md). Do not describe it in
   a commit, an issue or a pull request.
 
