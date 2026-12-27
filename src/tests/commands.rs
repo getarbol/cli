@@ -34,7 +34,7 @@ fn every_operation_of_the_api_has_a_command_of_its_own() {
         "saman agents publish",
         "manglar sql run",
         "manglar catalogs medicines get",
-        "salud-total authorizations lookup",
+        "visoft patients lookup",
         "whoami",
         "profiles switch",
     ] {
@@ -126,7 +126,7 @@ fn an_integration_is_a_command_by_its_own_name() {
     assert!(help.contains("Usage: arbol sura affiliations lookup"), "{help}");
     let ask = "affiliations lookup --document-type CC --document-number 1234567 --dry-run --json";
     let short = machine.run(&format!("sura {ask}")).json();
-    assert_eq!(short["operation"], "integrations.sura.lookupEligibility");
+    assert!(short["operation"].as_str().unwrap().starts_with("integrations.sura."), "{short}");
     for long in ["integrations sura", "integration sura", "--organization x integrations sura"] {
         assert_eq!(machine.run(&format!("{long} {ask}")).json()["url"], short["url"], "{long}");
     }

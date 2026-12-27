@@ -104,6 +104,7 @@ With `--json`, a failure is one JSON line on stderr, and stdout is empty. Read `
 | `not_found`                                 | Check the id and the organization                                      |
 | `integration_not_connected`                 | Tell the person: an administrator connects it (again) at `data.url`    |
 | `rate_limited`, `timeout`, `network_error`  | Wait `retryAfter` seconds and repeat it only if `retryable` is true    |
+| `api_error`                                 | The same. With `retryable` false, tell the person `data.code`          |
 | `unknown_outcome`                           | Do what `next` says; never repeat it blindly                           |
 
 Exit codes: `0` done, `1` it failed, `2` the command must change first, `130` a person stopped it.

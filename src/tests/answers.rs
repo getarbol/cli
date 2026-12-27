@@ -120,11 +120,11 @@ fn an_answer_without_its_list_is_never_an_empty_one() {
     }
     machine.answers(|_| answer(200, &[], ""));
     assert_eq!(machine.run("saman organization get --json").reason(), "invalid_response");
-    // An insurer may ask something back instead of giving its list.
-    let asked = json!({ "status": "needs_choice", "field": "service", "choices": [] });
+    // An insurer may say something else instead of giving its list.
+    let asked = json!({ "ok": true, "found": false, "documentType": "CC", "documentNumber": "000000" });
     machine.answers(move |_| ok(asked.clone()));
-    let line = "salud-total authorizations lookup --document-type CC --document-number 000000 --day 2026-01-02 --json";
-    assert_eq!(machine.run(line).json()["status"], "needs_choice");
+    let line = "sura appointments lookup --document-type CC --document-number 000000 --json";
+    assert_eq!(machine.run(line).json()["found"], false);
 }
 
 #[test]
@@ -222,7 +222,7 @@ fn a_change_gives_a_receipt_to_a_person_and_its_id_to_a_script() {
     machine.answers(|_| ok(json!({ "id": APPOINTMENT, "status": "confirmed" })));
     // A question is not a change, even when it is a POST.
     machine.at(At::Script).answers(|_| ok(json!({ "success": true, "data": { "status": "active" } })));
-    let line = "adres affiliations lookup --document-type CC --document-number 1";
+    let line = "visoft patients lookup --document-number 1234567";
     assert_eq!(machine.run(&format!("{line} --json")).json(), json!({ "status": "active" }));
     assert_eq!(machine.run(line).out, "Status          active\n");
     // Work the API only accepted is not said to be done.
@@ -298,7 +298,8 @@ fn a_campaign_and_a_cancellation_need_a_person_too() {
     let campaign = "cmp_01m45h8q2rf3t9w6y7z0b1c2d3";
     let commands = [
         format!("saman campaigns start {campaign}"),
-        "sura appointments cancel --document-type CC --document-number 00000".into(),
+        "sura appointments cancel --document-type CC --document-number 00000 --starts-at 2030-01-02T08:00:00-05:00"
+            .into(),
     ];
     for command in &commands {
         let ran = machine.run(&format!("{command} --json"));

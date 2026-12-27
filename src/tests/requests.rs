@@ -695,6 +695,7 @@ fn an_integration_nobody_connected_says_who_connects_it_and_where() {
         (422, "LOGIN_FORM_RETURNED"),
         (409, "PASSWORD_CHANGE_REQUIRED"),
         (502, "PORTAL_CREDENTIALS_REJECTED"),
+        (422, "PROVIDER_ACCOUNT_INACTIVE"),
         (409, "REAUTHENTICATION_REQUIRED"),
     ] {
         let failure = refuse(status, code, ask);
@@ -743,7 +744,29 @@ fn an_account_the_insurer_refused_is_asked_once() {
 }
 
 #[test]
+fn a_failure_that_says_not_to_repeat_it_is_asked_once() {
+    let machine = Machine::new();
+    machine.logged_in("clinic", "A");
+    let ask = "sanitas affiliations lookup --document-type CC --document-number 1234567 --json";
+    // A sign-in whose answer was lost: another one may lock the account of the insurer.
+    for (retryable, sent) in [(false, 1), (true, 3)] {
+        let problem = json!({ "status": 502, "code": "SIGN_IN_OUTCOME_UNKNOWN", "retryable": retryable });
+        machine.answers(move |_| answer(502, &[], problem.to_string()));
+        let before = machine.sent().len();
+        let failure = machine.run(ask).failure();
+        assert_eq!(
+            (&failure["reason"], &failure["retryable"], machine.sent().len() - before),
+            (&json!("api_error"), &json!(retryable), sent)
+        );
+    }
+}
+
+#[test]
 fn with_several_accounts_of_an_insurer_somebody_chooses_one() {
+    // A lookup sends it in the address, or in the body when it is a POST.
+    let account_of = |sent: &Sent| {
+        sent.query("connectionId").or_else(|| sent.json()["connectionId"].as_str().map(String::from))
+    };
     let account = |id: &str, name: &str| json!({ "id": id, "name": name, "ready": true });
     let serve = |agenda: Value| {
         let sura = json!([account("res_north", "Sede Norte"), account("res_south", "Sede Sur")]);
@@ -751,9 +774,9 @@ fn with_several_accounts_of_an_insurer_somebody_chooses_one() {
             { "id": "sura", "name": "SURA", "accounts": sura },
             { "id": "sura-agenda", "name": "SURA Agenda", "accounts": agenda },
         ] });
-        move |sent: &Sent| match sent.json()["connectionId"].as_str() {
+        move |sent: &Sent| match account_of(sent).as_deref() {
             _ if sent.path() == "/v1/integrations" => ok(integrations.clone()),
-            Some("res_north" | "res_south") => ok(sent.json()),
+            Some(id @ ("res_north" | "res_south")) => ok(json!({ "connectionId": id })),
             Some(_) => answer(404, &[], json!({ "code": "CONNECTION_NOT_FOUND" }).to_string()),
             None => {
                 answer(409, &[], json!({ "code": "CONNECTION_REQUIRED", "title": "Several." }).to_string())
@@ -796,10 +819,7 @@ fn with_several_accounts_of_an_insurer_somebody_chooses_one() {
     machine.at(At::Terminal).set("ARBOL_ACCESSIBLE", "1").typing("2\n");
     let ran = machine.run(ask);
     if is_listed {
-        assert_eq!(
-            (ran.code, machine.sent().pop().unwrap().json()["connectionId"].as_str()),
-            (0, Some("res_south"))
-        );
+        assert_eq!((ran.code, account_of(machine.sent().last().unwrap()).as_deref()), (0, Some("res_south")));
         for said in
             ["Which account of SURA?", "1. Sede Norte", &format!("arbol {ask} --connection res_south")]
         {
@@ -1013,7 +1033,7 @@ fn a_change_to_repeat_is_quoted_so_that_a_shell_sends_the_same_words() {
 fn a_question_that_gets_no_answer_leaves_nothing_to_check() {
     let machine = Machine::with(|_| Err(Lost::Unknown("reset".into())));
     machine.logged_in("clinic", "A");
-    let lookup = "adres affiliations lookup --document-type CC --document-number 1 --json";
+    let lookup = "visoft patients lookup --document-number 1234567 --json";
     let failure = machine.run(lookup).failure();
     assert_eq!((&failure["reason"], &failure["retryable"]), (&json!("network_error"), &json!(true)));
     // It is a POST, so nothing sends it again on its own.
