@@ -233,3 +233,5 @@ Report a vulnerability [in private](SECURITY.md). To change the CLI, read [CONTR
 ## License
 
 [Apache 2.0](LICENSE). Each download also carries the licenses of what the program is built from.
+The names and logos of Arbol and its products, in `site/public/brand/`, are its trademarks and are not under that
+license.
