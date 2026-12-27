@@ -18091,7 +18091,7 @@
   "integrations famisanar affiliations lookup": {
     "operation": "integrations.famisanar.lookupAffiliation",
     "title": "Look up a Famisanar affiliation",
-    "description": "Check whether a person is affiliated to EPS Famisanar, and with which status, by identity document.\n\nThe answer comes from the Famisanar portal, through the IPS account that the organization connected in Nido.\n\n- `affiliation_reported`: `active` says whether the affiliation is active, and `affiliationStatus` keeps the portal’s own words.\n- `not_found_or_invalid`: the portal said twice that it has no valid record for that type and number. Confirm both with the person before you say that they are not affiliated.\n- An error leaves the affiliation unknown. It never means that the person is not affiliated.\n\nBy default, an answer from the last seven days returns at once. Send `--max-age-days 0` to ask the portal now, which usually takes about two seconds. Allow 60 seconds, because the service sometimes has to sign in again first, or to answer many other people. An active affiliation does not authorize a health service.",
+    "description": "Check whether a person is affiliated to EPS Famisanar, and with which status, by identity document.\n\nThe answer comes from the Famisanar portal, through the IPS account that the organization connected in Nido.\n\n- `status` says how the person stands, and `payerStatus` keeps the portal’s own word. Only `active` and `job_protected` say that they are covered today.\n- `custom`: a word that nobody has mapped. Read `payerStatus`, and do not take it for active or inactive.\n- `not_found`: the portal said twice that it has no valid record for that type and number. It says the same when the document is wrong, so confirm both with the person before you say that they are not affiliated.\n- An error leaves the affiliation unknown. It never means that the person is not affiliated.\n\nBy default, an answer from the last seven days returns at once. Send `--max-age-days 0` to ask the portal now, which usually takes about two seconds. Allow 60 seconds, because the service sometimes has to sign in again first, or to answer many other people. An active affiliation does not authorize a health service.",
     "method": "GET",
     "path": "/v1/integrations/famisanar/affiliations/lookup",
     "pathFields": [],
@@ -18127,24 +18127,24 @@
         "at": "/documentType",
         "flag": "document-type",
         "kind": "string",
-        "required": false,
-        "description": "Type of the identity document: CC cédula de ciudadanía, TI tarjeta de identidad, RC registro civil, CE cédula de extranjería, PT permiso por protección temporal, PE permiso especial de permanencia, CN certificado de nacido vivo, CD carné diplomático, SC salvoconducto. Only the Famisanar portal uses ME, NT, PC and PS.",
+        "required": true,
+        "description": "Type of the identity document: CC cédula de ciudadanía, TI tarjeta de identidad, RC registro civil, CN certificado de nacido vivo, CE cédula de extranjería, PPT permiso por protección temporal (also PT, as the portal writes it), PE permiso especial de permanencia, PC PEP-TUTOR, SC salvoconducto, CD carné diplomático, RUT the NIT. ME and PS are of the Famisanar portal alone.",
         "choices": [
           "CC",
-          "CD",
-          "CE",
-          "CN",
-          "ME",
-          "NT",
-          "PC",
-          "PE",
-          "PS",
-          "PT",
+          "TI",
           "RC",
+          "CN",
+          "CE",
+          "PPT",
+          "PT",
+          "PE",
+          "PC",
           "SC",
-          "TI"
-        ],
-        "default": "CC"
+          "CD",
+          "RUT",
+          "ME",
+          "PS"
+        ]
       },
       {
         "name": "documentNumber",
@@ -18152,7 +18152,7 @@
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": "Number of the identity document, without dots, spaces or hyphens."
+        "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most."
       },
       {
         "name": "maxAgeDays",
@@ -18179,6 +18179,9 @@
     "needs": [
       [
         {
+          "flag": "document-type"
+        },
+        {
           "flag": "document-number"
         }
       ]
@@ -18187,29 +18190,29 @@
       "type": "object",
       "properties": {
         "documentType": {
-          "default": "CC",
-          "description": "Type of the identity document: CC cédula de ciudadanía, TI tarjeta de identidad, RC registro civil, CE cédula de extranjería, PT permiso por protección temporal, PE permiso especial de permanencia, CN certificado de nacido vivo, CD carné diplomático, SC salvoconducto. Only the Famisanar portal uses ME, NT, PC and PS.",
           "type": "string",
           "enum": [
             "CC",
-            "CD",
-            "CE",
-            "CN",
-            "ME",
-            "NT",
-            "PC",
-            "PE",
-            "PS",
-            "PT",
+            "TI",
             "RC",
+            "CN",
+            "CE",
+            "PPT",
+            "PT",
+            "PE",
+            "PC",
             "SC",
-            "TI"
-          ]
+            "CD",
+            "RUT",
+            "ME",
+            "PS"
+          ],
+          "description": "Type of the identity document: CC cédula de ciudadanía, TI tarjeta de identidad, RC registro civil, CN certificado de nacido vivo, CE cédula de extranjería, PPT permiso por protección temporal (also PT, as the portal writes it), PE permiso especial de permanencia, PC PEP-TUTOR, SC salvoconducto, CD carné diplomático, RUT the NIT. ME and PS are of the Famisanar portal alone."
         },
         "documentNumber": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9]{1,25}$",
-          "description": "Number of the identity document, without dots, spaces or hyphens.",
+          "pattern": "^[0-9A-Z]{3,20}$",
+          "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most.",
           "examples": [
             "1020304050"
           ]
@@ -18229,6 +18232,7 @@
         }
       },
       "required": [
+        "documentType",
         "documentNumber"
       ],
       "additionalProperties": false

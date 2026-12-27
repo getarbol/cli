@@ -55502,556 +55502,712 @@
     ]
   },
   "FamisanarLookupAffiliationResult": {
-    "anyOf": [
+    "type": "object",
+    "required": [
+      "object",
+      "status",
+      "payerName",
+      "timeZone",
+      "checkedAt"
+    ],
+    "additionalProperties": false,
+    "description": "Whether a payer covers a person. What it does not say is not there.",
+    "examples": [
       {
-        "type": "object",
-        "required": [
-          "outcome",
-          "affiliationStatus",
-          "active",
-          "kind",
-          "category",
-          "primaryProvider",
-          "specialAgreement",
-          "exemption",
-          "complementaryPlan",
-          "member",
-          "reportedFields",
-          "reportedTables",
-          "source",
-          "checkedAt"
-        ],
-        "properties": {
-          "outcome": {
-            "type": "string",
-            "const": "affiliation_reported",
-            "description": "The portal shows an affiliation for this document."
-          },
-          "affiliationStatus": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120,
-            "description": "The status in the portal’s own words.",
-            "examples": [
-              "ACTIVO"
-            ]
-          },
-          "active": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
+        "object": "affiliation",
+        "payerCode": "EPS017",
+        "payerName": "EPS Famisanar",
+        "timeZone": "America/Bogota",
+        "checkedAt": "2026-12-26T15:00:00Z",
+        "status": "active",
+        "payerStatus": "ACTIVO",
+        "affiliateType": "contributor",
+        "payerAffiliateType": "COTIZANTE",
+        "category": "A",
+        "primaryProviderName": "IPS de Prueba",
+        "patient": {
+          "documentType": "CC",
+          "documentNumber": "0000000000",
+          "givenName": "Ana Maria",
+          "familyName": "Rojas de la Cruz",
+          "birthDate": "1985-03-21",
+          "sex": "female",
+          "phone": "+573000000000",
+          "address": {
+            "line": [
+              "Calle 1 # 2-3"
             ],
-            "description": "Whether the affiliation is active. Null when the status does not settle it: read affiliationStatus then.",
-            "examples": [
-              true
-            ]
-          },
-          "kind": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 1000
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Tipo Afiliado, in the portal’s own words. Null when the portal leaves it blank.",
-            "examples": [
-              "COTIZANTE"
-            ]
-          },
-          "category": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 1000
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Categoría Afiliado, in the portal’s own words. Null when the portal leaves it blank.",
-            "examples": [
-              "A"
-            ]
-          },
-          "primaryProvider": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 1000
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "IPS Primaria: the clinic assigned to the person. Null when the portal leaves it blank."
-          },
-          "specialAgreement": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 1000
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Convenio Especial. Null when the portal leaves it blank."
-          },
-          "exemption": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 1000
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Causal Exoneración, in the portal’s own words. For an exempt person, reportedTables has the reason of each exemption.",
-            "examples": [
-              "EXENTO",
-              "NINGUNA"
-            ]
-          },
-          "complementaryPlan": {
-            "anyOf": [
-              {
-                "type": "object",
-                "required": [
-                  "name",
-                  "status",
-                  "kind",
-                  "startDate"
-                ],
-                "properties": {
-                  "name": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 1000
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Nombre Plan Complementario."
-                  },
-                  "status": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 1000
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Its own status, in the portal’s own words. It does not change `active`."
-                  },
-                  "kind": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 1000
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Tipo Afiliado in this plan."
-                  },
-                  "startDate": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 1000
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Fecha Inicio Vigencia, in the portal’s own format."
-                  }
-                },
-                "additionalProperties": false
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The complementary plan (PAC) that the person has besides the obligatory one, or null when the report shows none."
-          },
-          "member": {
-            "type": "object",
-            "required": [
-              "documentType",
-              "documentNumber",
-              "fullName",
-              "givenNames",
-              "surnames",
-              "birthDate",
-              "age",
-              "sex",
-              "address",
-              "city",
-              "stateProvince",
-              "phone",
-              "contributedWeeks",
-              "queriedAt"
-            ],
-            "properties": {
-              "documentType": {
-                "type": "string",
-                "description": "Type of the identity document of the report."
-              },
-              "documentNumber": {
-                "type": "string",
-                "description": "Number of the identity document of the report."
-              },
-              "fullName": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1000
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Nombres and Apellidos together."
-              },
-              "givenNames": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1000
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Nombres."
-              },
-              "surnames": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1000
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Apellidos."
-              },
-              "birthDate": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1000
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Fecha Nacimiento, in the portal’s own format."
-              },
-              "age": {
-                "anyOf": [
-                  {
-                    "type": "integer",
-                    "minimum": 0
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Edad, in completed years. Null also when the portal writes more than a number: read reportedFields."
-              },
-              "sex": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1000
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Sexo, in the portal’s own words."
-              },
-              "address": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1000
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Dirección Residencia."
-              },
-              "city": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1000
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Municipio."
-              },
-              "stateProvince": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1000
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Departamento."
-              },
-              "phone": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1000
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Teléfono."
-              },
-              "contributedWeeks": {
-                "anyOf": [
-                  {
-                    "type": "integer",
-                    "minimum": 0
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Semanas Cotizadas. Null also when the portal writes more than a number: read reportedFields."
-              },
-              "queriedAt": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1000
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Fecha/Hora Consulta, in the portal’s own format."
-              }
-            },
-            "additionalProperties": false,
-            "description": "Personal data of the person. A field is null when the portal leaves it blank."
-          },
-          "reportedFields": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": [
-                "section",
-                "label",
-                "value"
-              ],
-              "properties": {
-                "section": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 1000
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "description": "Title of the part of the report with this field.",
-                  "examples": [
-                    "Estado Afiliación POS"
-                  ]
-                },
-                "label": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 1000
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "description": "Name of the field in the portal. Null for a text that has none.",
-                  "examples": [
-                    "IPS Primaria"
-                  ]
-                },
-                "value": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 1000
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "description": "What the portal shows. Null when it leaves the field blank."
-                }
-              },
-              "additionalProperties": false
-            },
-            "maxItems": 500,
-            "description": "Every field of the portal’s report, in its order and in its own words. It includes the ones that also have a name of their own in this answer, and any that the portal adds."
-          },
-          "reportedTables": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": [
-                "columns",
-                "rows"
-              ],
-              "properties": {
-                "columns": {
-                  "type": "array",
-                  "items": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 1000
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Title of the column. Null when it has none."
-                  },
-                  "maxItems": 100,
-                  "description": "The titles of the columns, in order."
-                },
-                "rows": {
-                  "type": "array",
-                  "items": {
-                    "type": "array",
-                    "items": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 1000
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "Text of the cell. Null when it is blank."
-                    },
-                    "maxItems": 100
-                  },
-                  "maxItems": 1000,
-                  "description": "One list for each row, with one text for each column."
-                }
-              },
-              "additionalProperties": false
-            },
-            "maxItems": 50,
-            "description": "Every table of the portal’s report. It shows one for an exempt person, with the diagnosis and the service of each exemption. Empty when it shows none."
-          },
-          "source": {
-            "description": "provider: this request asked the portal. cache: a previous answer that is recent enough.",
-            "type": "string",
-            "enum": [
-              "provider",
-              "cache"
-            ]
-          },
-          "checkedAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the portal gave this answer, also for one that comes from the cache."
+            "city": "Soacha",
+            "state": "Cundinamarca"
           }
         },
-        "additionalProperties": false
+        "details": {
+          "contributedWeeks": 120,
+          "age": 41,
+          "exemption": "NINGUNA",
+          "portalCheckedAt": "2026-12-26T15:00:05Z",
+          "source": "provider"
+        },
+        "blankFields": [
+          "details.specialAgreement"
+        ]
       },
       {
-        "type": "object",
-        "required": [
-          "outcome",
-          "active",
-          "source",
-          "checkedAt"
+        "object": "affiliation",
+        "payerCode": "EPS017",
+        "payerName": "EPS Famisanar",
+        "timeZone": "America/Bogota",
+        "checkedAt": "2026-12-26T15:00:00Z",
+        "status": "active",
+        "payerStatus": "ACTIVO",
+        "affiliateType": "beneficiary",
+        "payerAffiliateType": "BENEFICIARIO",
+        "category": "SISBEN-1",
+        "primaryProviderName": "IPS de Prueba",
+        "patient": {
+          "documentType": "CC",
+          "documentNumber": "0000000000",
+          "givenName": "Ana Maria",
+          "familyName": "Rojas de la Cruz",
+          "birthDate": "1985-03-21",
+          "sex": "female",
+          "phone": "+573000000000",
+          "address": {
+            "line": [
+              "Calle 1 # 2-3"
+            ],
+            "city": "Soacha",
+            "state": "Cundinamarca"
+          }
+        },
+        "details": {
+          "contributedWeeks": 120,
+          "age": 41,
+          "exemption": "EXENTO",
+          "portalCheckedAt": "2026-12-26T15:00:05Z",
+          "source": "provider",
+          "exemptions": [
+            {
+              "reason": "SUBSIDIADO SISBEN 1",
+              "type": "AMBOS",
+              "blankFields": [
+                "diagnosisCode",
+                "diagnosisName",
+                "payerServiceCode",
+                "serviceName",
+                "note"
+              ]
+            }
+          ]
+        },
+        "blankFields": [
+          "details.specialAgreement"
+        ]
+      },
+      {
+        "object": "affiliation",
+        "payerCode": "EPS017",
+        "payerName": "EPS Famisanar",
+        "timeZone": "America/Bogota",
+        "checkedAt": "2026-12-26T15:00:00Z",
+        "status": "active",
+        "payerStatus": "ACTIVO",
+        "affiliateType": "contributor",
+        "payerAffiliateType": "COTIZANTE",
+        "category": "A",
+        "primaryProviderName": "IPS de Prueba",
+        "patient": {
+          "documentType": "CC",
+          "documentNumber": "0000000000",
+          "givenName": "Ana Maria",
+          "familyName": "Rojas de la Cruz",
+          "birthDate": "1985-03-21",
+          "sex": "female",
+          "phone": "+573000000000",
+          "address": {
+            "line": [
+              "Calle 1 # 2-3"
+            ],
+            "city": "Soacha",
+            "state": "Cundinamarca"
+          }
+        },
+        "details": {
+          "contributedWeeks": 120,
+          "age": 41,
+          "exemption": "NINGUNA",
+          "portalCheckedAt": "2026-12-26T15:00:05Z",
+          "source": "provider",
+          "complementaryPlan": {
+            "name": "PLAN DE PRUEBA",
+            "status": "cancelled",
+            "payerStatus": "CANCELADO",
+            "affiliateType": "beneficiary",
+            "payerAffiliateType": "BENEFICIARIO",
+            "validFrom": "2020-06-05",
+            "seniorityMonths": 41,
+            "blankFields": [
+              "recognizedMonths"
+            ]
+          }
+        },
+        "blankFields": [
+          "details.specialAgreement"
+        ]
+      },
+      {
+        "object": "affiliation",
+        "payerCode": "EPS017",
+        "payerName": "EPS Famisanar",
+        "timeZone": "America/Bogota",
+        "checkedAt": "2026-12-26T15:00:00Z",
+        "status": "custom",
+        "payerStatus": "ACTIVO POR VERIFICAR",
+        "affiliateType": "contributor",
+        "payerAffiliateType": "COTIZANTE",
+        "category": "A",
+        "primaryProviderName": "IPS de Prueba",
+        "patient": {
+          "documentType": "CC",
+          "documentNumber": "0000000000",
+          "givenName": "Ana Maria",
+          "familyName": "Rojas de la Cruz",
+          "birthDate": "1985-03-21",
+          "sex": "female",
+          "phone": "+573000000000",
+          "address": {
+            "line": [
+              "Calle 1 # 2-3"
+            ],
+            "city": "Soacha",
+            "state": "Cundinamarca"
+          }
+        },
+        "details": {
+          "contributedWeeks": 120,
+          "age": 41,
+          "exemption": "NINGUNA",
+          "portalCheckedAt": "2026-12-26T15:00:05Z",
+          "source": "provider"
+        },
+        "blankFields": [
+          "details.specialAgreement"
         ],
+        "customFields": {
+          "Zona de Atención": "NORTE"
+        }
+      },
+      {
+        "object": "affiliation",
+        "payerCode": "EPS017",
+        "payerName": "EPS Famisanar",
+        "timeZone": "America/Bogota",
+        "checkedAt": "2026-12-26T15:00:00Z",
+        "status": "not_found",
+        "details": {
+          "source": "provider"
+        }
+      }
+    ],
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "affiliation",
+        "description": "Always \"affiliation\"."
+      },
+      "status": {
+        "$ref": "#/components/schemas/FamisanarAffiliationStatus"
+      },
+      "payerStatus": {
+        "type": "string",
+        "description": "The status in the payer's own words."
+      },
+      "payerCode": {
+        "type": "string",
+        "description": "The code of the payer in its country, such as EPS010."
+      },
+      "payerName": {
+        "type": "string",
+        "description": "The name of the payer."
+      },
+      "regime": {
+        "$ref": "#/components/schemas/FamisanarHealthRegime"
+      },
+      "payerRegime": {
+        "type": "string",
+        "description": "The regime in the payer's own words."
+      },
+      "affiliateType": {
+        "$ref": "#/components/schemas/FamisanarAffiliateType"
+      },
+      "payerAffiliateType": {
+        "type": "string",
+        "description": "What the person is, in the payer's own words."
+      },
+      "category": {
+        "type": "string",
+        "description": "The category that sets what the person pays, such as A."
+      },
+      "plan": {
+        "type": "string",
+        "description": "The plan."
+      },
+      "contractNumber": {
+        "type": "string",
+        "description": "The number of the contract."
+      },
+      "primaryProviderName": {
+        "type": "string",
+        "description": "Where the person goes first for care."
+      },
+      "validFrom": {
+        "$ref": "#/components/schemas/FamisanarDay",
+        "description": "The first day it is in force."
+      },
+      "validTo": {
+        "$ref": "#/components/schemas/FamisanarDay",
+        "description": "The last day it is in force. Some payers write 2999-12-31 for one with no end."
+      },
+      "patient": {
+        "$ref": "#/components/schemas/FamisanarPatientSummary"
+      },
+      "details": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "What only this payer says.",
         "properties": {
-          "outcome": {
-            "type": "string",
-            "const": "not_found_or_invalid",
-            "description": "The portal has no valid record for this type and number. It gives the same notice when the document is wrong, so confirm it with the person."
+          "contributedWeeks": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Weeks the person has paid for."
           },
-          "active": {
-            "type": "null",
-            "description": "Always null, because a missing record does not settle it."
+          "age": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "In completed years."
+          },
+          "seniorityMonths": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Meses Antigüedad, EPS: the months of the person in the EPS."
+          },
+          "recognizedMonths": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Meses Antigüedad, Convalidación: the months that count from before."
+          },
+          "specialAgreement": {
+            "type": "string",
+            "description": "The agreement the person is in."
+          },
+          "exemption": {
+            "type": "string",
+            "description": "Whether the person is exempt: EXENTO or NINGUNA. `exemptions` has the reasons."
+          },
+          "exemptions": {
+            "type": "array",
+            "maxItems": 50000,
+            "description": "The reasons why the person is exempt, which can have their diagnosis and service: health data, never to be told to whoever calls or writes.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "reason": {
+                  "type": "string",
+                  "description": "Why the person is exempt, in the words of the portal."
+                },
+                "type": {
+                  "type": "string",
+                  "description": "The type of the exemption, in the word of the portal, such as AMBOS."
+                },
+                "diagnosisCode": {
+                  "type": "string",
+                  "description": "The code of the diagnosis that the person is exempt for."
+                },
+                "diagnosisName": {
+                  "type": "string",
+                  "description": "The name of that diagnosis."
+                },
+                "payerServiceCode": {
+                  "type": "string",
+                  "description": "The code of the service that the person is exempt for, as the portal writes it. Nobody has confirmed that it is of CUPS."
+                },
+                "serviceName": {
+                  "type": "string",
+                  "description": "The name of that service."
+                },
+                "note": {
+                  "type": "string",
+                  "description": "What the portal adds."
+                },
+                "customFields": {
+                  "type": "object",
+                  "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "blankFields": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 1000,
+                  "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+                }
+              }
+            }
+          },
+          "complementaryPlan": {
+            "type": "object",
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false,
+            "description": "The complementary plan (PAC) that the person has besides the obligatory one. Its status does not change the one of the affiliation.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The name of the plan."
+              },
+              "status": {
+                "$ref": "#/components/schemas/FamisanarAffiliationStatus"
+              },
+              "payerStatus": {
+                "type": "string",
+                "description": "The status in the payer's own words."
+              },
+              "affiliateType": {
+                "$ref": "#/components/schemas/FamisanarAffiliateType"
+              },
+              "payerAffiliateType": {
+                "type": "string",
+                "description": "What the person is, in the payer's own words."
+              },
+              "validFrom": {
+                "$ref": "#/components/schemas/FamisanarDay",
+                "description": "The first day it is in force."
+              },
+              "seniorityMonths": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Meses Antigüedad, EPS: the months of the person in the EPS."
+              },
+              "recognizedMonths": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Meses Antigüedad, Convalidación: the months that count from before."
+              },
+              "customFields": {
+                "type": "object",
+                "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "blankFields": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+              }
+            }
+          },
+          "notices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "description": "What the portal shows with no title."
+          },
+          "portalCheckedAt": {
+            "$ref": "#/components/schemas/FamisanarTimestamp",
+            "description": "When the portal says that it was asked."
           },
           "source": {
-            "description": "provider: this request asked the portal. cache: a previous answer that is recent enough.",
             "type": "string",
             "enum": [
               "provider",
               "cache"
-            ]
-          },
-          "checkedAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the portal gave this answer, also for one that comes from the cache."
+            ],
+            "description": "provider: this request asked the portal. cache: a previous answer that is recent enough, of the time in `checkedAt`."
           }
+        }
+      },
+      "customFields": {
+        "type": "object",
+        "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "blankFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
         },
-        "additionalProperties": false
+        "maxItems": 1000,
+        "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+      },
+      "timeZone": {
+        "$ref": "#/components/schemas/FamisanarTimeZone",
+        "description": "Where the payer is. An instant is answered in UTC: say its hour in this time zone."
+      },
+      "checkedAt": {
+        "$ref": "#/components/schemas/FamisanarTimestamp",
+        "description": "When the payer said so."
       }
+    }
+  },
+  "FamisanarAffiliationStatus": {
+    "description": "How the person stands with the payer. Only active and job_protected say that it covers them today. active: covered today. job_protected: covered for a time after the job ended (protección laboral). suspended: suspended, with no reason given. suspended_for_payment: suspended because a payment is late (mora). suspended_for_documents: suspended because a document is missing. inactive: not covered, with no reason given. withdrawn: no longer enrolled with this payer (retirado). disenrolled: taken off by the payer (desafiliado). transferred: moved to another payer (trasladado). multi_enrolled: with more than one payer at once (multiafiliado). cancelled: the enrollment was cancelled. deceased: the person died. not_found: this payer has nobody with that document, which says nothing of another payer. custom: another word of the payer: read payerStatus. not_reported: the payer shows no status.",
+    "type": "string",
+    "enum": [
+      "active",
+      "job_protected",
+      "suspended",
+      "suspended_for_payment",
+      "suspended_for_documents",
+      "inactive",
+      "withdrawn",
+      "disenrolled",
+      "transferred",
+      "multi_enrolled",
+      "cancelled",
+      "deceased",
+      "not_found",
+      "custom",
+      "not_reported"
     ]
   },
+  "FamisanarHealthRegime": {
+    "description": "The regime of Colombia's health system. contributory: who works or can pay (contributivo). subsidized: who cannot pay (subsidiado). special: a special regime (especial). exception: a regime of exception (excepción). voluntary: a voluntary plan, such as prepaid medicine. custom: another word of the payer: read payerRegime.",
+    "type": "string",
+    "enum": [
+      "contributory",
+      "subsidized",
+      "special",
+      "exception",
+      "voluntary",
+      "custom"
+    ]
+  },
+  "FamisanarAffiliateType": {
+    "description": "What the person is in the affiliation. contributor: pays for the coverage (cotizante). head_of_household: heads a subsidized household (cabeza de familia). subscriber: holds the contract or the policy (titular). beneficiary: covered through another person (beneficiario). additional: added by a contributor who pays for them (adicional). custom: another word of the payer: read payerAffiliateType.",
+    "type": "string",
+    "enum": [
+      "contributor",
+      "head_of_household",
+      "subscriber",
+      "beneficiary",
+      "additional",
+      "custom"
+    ]
+  },
+  "FamisanarDay": {
+    "description": "A day, as YYYY-MM-DD.",
+    "examples": [
+      "2026-01-31"
+    ],
+    "type": "string",
+    "format": "date"
+  },
+  "FamisanarPatientSummary": {
+    "description": "A person as another system names them. What it does not say is not there.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "documentType": {
+        "$ref": "#/components/schemas/FamisanarDocumentType"
+      },
+      "payerDocumentType": {
+        "type": "string",
+        "description": "The type in the payer's own words, when `documentType` is `custom`."
+      },
+      "documentNumber": {
+        "$ref": "#/components/schemas/FamisanarDocumentNumber"
+      },
+      "givenName": {
+        "type": "string",
+        "description": "The first name and the others."
+      },
+      "familyName": {
+        "type": "string",
+        "description": "The family name, one or two."
+      },
+      "fullName": {
+        "type": "string",
+        "description": "The name in one piece, only when the source does not split it."
+      },
+      "birthDate": {
+        "$ref": "#/components/schemas/FamisanarDay",
+        "description": "The date of birth."
+      },
+      "sex": {
+        "$ref": "#/components/schemas/FamisanarSex"
+      },
+      "payerSex": {
+        "type": "string",
+        "description": "The sex in the payer's own words, when `sex` is `custom`."
+      },
+      "phone": {
+        "$ref": "#/components/schemas/FamisanarPhoneNumber",
+        "description": "The phone number, in E.164 format."
+      },
+      "email": {
+        "$ref": "#/components/schemas/FamisanarEmailAddress"
+      },
+      "address": {
+        "$ref": "#/components/schemas/FamisanarPostalAddress",
+        "description": "Where the person lives."
+      },
+      "details": {
+        "type": "object",
+        "description": "What only this payer says, each by its name.",
+        "additionalProperties": {}
+      },
+      "customFields": {
+        "type": "object",
+        "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "blankFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 1000,
+        "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+      }
+    }
+  },
+  "FamisanarDocumentType": {
+    "description": "The type of an identity document. Of Colombia, CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PT: permiso temporal de permanencia. PPT: permiso por protección temporal. PE: permiso especial de permanencia. SC: salvoconducto. CD: carné diplomático. DE: documento extranjero. PC: PEP-TUTOR. RUT: registro único tributario. AS: adulto sin identificar. MS: menor sin identificar. SI: sin identificación. Of the United States, SS: Social Security number. MC: Medicare number (MBI). MA: Medicaid number, of a state. DL: driver’s license, of a state. PRC: permanent resident card. PPN: passport, of any country. custom: another type of the payer: read payerDocumentType.",
+    "type": "string",
+    "enum": [
+      "CC",
+      "TI",
+      "RC",
+      "CN",
+      "CE",
+      "PA",
+      "PT",
+      "PPT",
+      "PE",
+      "SC",
+      "CD",
+      "DE",
+      "PC",
+      "RUT",
+      "AS",
+      "MS",
+      "SI",
+      "SS",
+      "MC",
+      "MA",
+      "DL",
+      "PRC",
+      "PPN",
+      "custom"
+    ]
+  },
+  "FamisanarDocumentNumber": {
+    "description": "The number of an identity document, with no points, spaces or dashes, and its letters in capitals.",
+    "examples": [
+      "1020304050"
+    ],
+    "type": "string",
+    "pattern": "^[0-9A-Z]{1,20}$"
+  },
+  "FamisanarSex": {
+    "description": "The sex of the record. female: femenino. male: masculino. intersex: indeterminado o intersexual. custom: another word of the payer: read payerSex.",
+    "type": "string",
+    "enum": [
+      "female",
+      "male",
+      "intersex",
+      "custom"
+    ]
+  },
+  "FamisanarPhoneNumber": {
+    "description": "Phone number in E.164 format.",
+    "type": "string",
+    "pattern": "^\\+[1-9][0-9]{1,14}$"
+  },
+  "FamisanarEmailAddress": {
+    "description": "Email address.",
+    "type": "string",
+    "format": "email",
+    "maxLength": 254
+  },
+  "FamisanarPostalAddress": {
+    "type": "object",
+    "properties": {
+      "city": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "The city, town or village."
+      },
+      "countryCode": {
+        "type": "string",
+        "description": "ISO 3166-1 alpha-2.",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "line": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "maxItems": 4,
+        "description": "The street name, number, unit and the like, one line each."
+      },
+      "postalCode": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "The postal code."
+      },
+      "state": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "The state, province or region."
+      },
+      "use": {
+        "description": "Whether it is a home or a work address.",
+        "type": "string",
+        "enum": [
+          "home",
+          "work"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "FamisanarTimestamp": {
+    "description": "An instant in RFC 3339 format.",
+    "examples": [
+      "2026-01-31T15:04:05Z"
+    ],
+    "type": "string",
+    "format": "date-time",
+    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?(?:Z|[+-]\\d{2}:\\d{2})$"
+  },
+  "FamisanarTimeZone": {
+    "description": "An IANA time zone name.",
+    "examples": [
+      "America/Bogota"
+    ],
+    "type": "string",
+    "maxLength": 64,
+    "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$"
+  },
   "FamisanarInvalidInputProblem": {
-    "description": "The request does not match the published schema.",
+    "description": "INVALID_INPUT",
     "allOf": [
       {
         "$ref": "#/components/schemas/FamisanarProblem"
@@ -56098,11 +56254,10 @@
   },
   "FamisanarProblem": {
     "type": "object",
-    "description": "RFC 9457 problem details. Branch on `code`; show `title` to people; `detail` tells a developer what to do next.",
+    "description": "RFC 9457 problem details. Branch on `code`, which says what happened: whoever shows it to people words it.",
     "required": [
       "type",
       "status",
-      "title",
       "code",
       "retryable",
       "requestId"
@@ -56111,11 +56266,7 @@
       "type": {
         "type": "string",
         "format": "uri",
-        "description": "Names the failure, whatever language `title` is in."
-      },
-      "title": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
+        "description": "Names the failure by its code."
       },
       "status": {
         "type": "integer",
@@ -56125,10 +56276,6 @@
       "code": {
         "type": "string",
         "description": "The failure code, stable across releases."
-      },
-      "detail": {
-        "type": "string",
-        "description": "What a developer does next about this occurrence."
       },
       "retryable": {
         "type": "boolean",
@@ -56142,7 +56289,7 @@
     }
   },
   "FamisanarUnauthorizedProblem": {
-    "description": "A valid access token is required.",
+    "description": "UNAUTHORIZED",
     "allOf": [
       {
         "$ref": "#/components/schemas/FamisanarProblem"
@@ -56205,29 +56352,8 @@
       }
     ]
   },
-  "FamisanarCredentialsRejectedProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/FamisanarProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "urn:nube:problem:famisanar:credentials-rejected"
-          },
-          "status": {
-            "const": 403
-          },
-          "code": {
-            "const": "CREDENTIALS_REJECTED"
-          }
-        }
-      }
-    ]
-  },
   "FamisanarConnectionNotFoundProblem": {
-    "description": "The organization has not connected this Famisanar account. An administrator connects it in Nido.",
+    "description": "CONNECTION_NOT_FOUND",
     "allOf": [
       {
         "$ref": "#/components/schemas/FamisanarProblem"
@@ -56311,6 +56437,28 @@
       }
     ]
   },
+  "FamisanarCredentialsRejectedProblem": {
+    "description": "CREDENTIALS_REJECTED",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/FamisanarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:famisanar:credentials-rejected"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "CREDENTIALS_REJECTED"
+          }
+        }
+      }
+    ]
+  },
   "FamisanarRateLimitedProblem": {
     "allOf": [
       {
@@ -56354,7 +56502,7 @@
     ]
   },
   "FamisanarInternalErrorProblem": {
-    "description": "The service could not complete the operation.",
+    "description": "INTERNAL_ERROR",
     "allOf": [
       {
         "$ref": "#/components/schemas/FamisanarProblem"
@@ -56376,7 +56524,6 @@
     ]
   },
   "FamisanarOutcomeUnknownProblem": {
-    "description": "The operation may have been applied; check its result before repeating it.",
     "allOf": [
       {
         "$ref": "#/components/schemas/FamisanarProblem"
@@ -56439,48 +56586,6 @@
       }
     ]
   },
-  "FamisanarProviderNotConfiguredProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/FamisanarProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "urn:nube:problem:famisanar:provider-not-configured"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "PROVIDER_NOT_CONFIGURED"
-          }
-        }
-      }
-    ]
-  },
-  "FamisanarProviderUnavailableProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/FamisanarProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "urn:nube:problem:famisanar:provider-unavailable"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "PROVIDER_UNAVAILABLE"
-          }
-        }
-      }
-    ]
-  },
   "FamisanarSessionExpiredProblem": {
     "allOf": [
       {
@@ -56503,7 +56608,7 @@
     ]
   },
   "FamisanarUpstreamTimeoutProblem": {
-    "description": "The upstream service did not respond before its deadline.",
+    "description": "UPSTREAM_TIMEOUT",
     "allOf": [
       {
         "$ref": "#/components/schemas/FamisanarProblem"
