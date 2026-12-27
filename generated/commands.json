@@ -46734,22 +46734,28 @@
       "$ref": "#/components/schemas/IntegrationsIntegrationList"
     }
   },
-  "medplus authorizations lookup": {
-    "operation": "integrations.medplus.lookupAuthorizations",
-    "title": "List MedPlus authorization requests by patient",
-    "description": "Enter the patient’s ID to list your provider’s requests for the last 60 days, including today in Colombia. Both dates are optional and inclusive. Use the reported status for each request. A listing alone does not establish approval or coverage.",
-    "method": "POST",
-    "path": "/v1/integrations/medplus/authorizations/lookup",
+  "medplus authorizations list": {
+    "operation": "integrations.medplus.listAuthorizations",
+    "title": "List MedPlus authorizations",
+    "description": "List what the clinic asked MedPlus to authorize for a person, by their citizenship ID (CC).\n\nThe answer comes from the MedPlus portal, through the IPS account that the organization connected in Nido. It has the requests of the last 60 days, today included, unless `issuedOn` says otherwise: `--since` is the first day and `--until` the last. It has all of them at once, with no pages, and `hasMore` is always false.\n\n- `status` says how the request stands, and `payerStatus` keeps the portal’s own word. `processed` (TRAMITADO) says that MedPlus finished with it, never that it approved it or that the person is covered.\n- `custom`: a word that nobody has mapped. Read `payerStatus`.\n- `include=document` opens the PDF of each authorization: what it authorizes in `services`, its last day in `expiresOn`, and a link to it that works for five minutes. A request without a PDF has no `services`. It opens them all, one by one, and gives all or fails, so ask for fewer days when there are many.\n- `include=usage` brings the same and asks whether each service was used, in the `status` of the service. Only `available` says that it was not. `custom` and `not_reported` leave it unknown.\n- An empty list is the portal saying that there are none for that person between those days. It never means that something was denied.\n- An error leaves it unknown. It never means that there are none.\n- `SIGN_IN_OUTCOME_UNKNOWN` and `CONNECTION_REVIEW_REQUIRED`: do not repeat the call. An administrator checks the account in Nido first.\n\nAllow 60 seconds. One call at a time uses an account.",
+    "method": "GET",
+    "path": "/v1/integrations/medplus/authorizations",
     "pathFields": [],
-    "query": {},
+    "query": {
+      "documentType": "string",
+      "documentNumber": "string",
+      "issuedOn": "deepObject",
+      "include": "list",
+      "connectionId": "string"
+    },
     "headers": {},
-    "body": "json",
+    "body": null,
     "download": false,
-    "effect": "write",
+    "effect": "read",
     "question": true,
     "outcome": null,
     "inspect": null,
-    "items": "authorizations",
+    "items": "data",
     "after": null,
     "confirmation": null,
     "hidden": false,
@@ -46764,16 +46770,14 @@
     },
     "fields": [
       {
-        "name": "expand",
-        "at": "/expand",
-        "flag": "expand",
-        "kind": "list",
-        "required": false,
-        "description": "Use [\"pdf\"] to retrieve and privately store the available PDF and list its services. Add \"usage\" alongside \"pdf\" to check reported use. Omit or use false to skip downloads and storage.",
-        "of": "string",
+        "name": "documentType",
+        "at": "/documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The type of the identity document. CC: cédula de ciudadanía.",
         "choices": [
-          "pdf",
-          "usage"
+          "CC"
         ]
       },
       {
@@ -46782,25 +46786,56 @@
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": "Enter 5 to 12 digits as text. Keep leading zeros and omit spaces and punctuation."
+        "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most."
       },
       {
-        "name": "startDate",
-        "at": "/startDate",
+        "name": "issuedOn.gt",
+        "at": "/issuedOn/gt",
+        "flag": "issued-on-gt",
+        "kind": "string",
+        "required": false,
+        "description": "Issued on: only what is above this value.",
+        "format": "date"
+      },
+      {
+        "name": "issuedOn.gte",
+        "at": "/issuedOn/gte",
         "flag": "since",
         "kind": "string",
         "required": false,
-        "description": "First day to include (YYYY-MM-DD). Defaults to 59 days before the end date for a 60-day search.",
+        "description": "Issued on: only what is this value or above it.",
         "format": "date"
       },
       {
-        "name": "endDate",
-        "at": "/endDate",
+        "name": "issuedOn.lt",
+        "at": "/issuedOn/lt",
+        "flag": "issued-on-lt",
+        "kind": "string",
+        "required": false,
+        "description": "Issued on: only what is below this value.",
+        "format": "date"
+      },
+      {
+        "name": "issuedOn.lte",
+        "at": "/issuedOn/lte",
         "flag": "until",
         "kind": "string",
         "required": false,
-        "description": "Last day to include (YYYY-MM-DD). Defaults to today in Colombia. Must be on or after the start date.",
+        "description": "Issued on: only what is this value or below it.",
         "format": "date"
+      },
+      {
+        "name": "include",
+        "at": "/include",
+        "flag": "include",
+        "kind": "list",
+        "required": false,
+        "description": "`document` opens the PDF of each authorization, for its services, its last day and a link to it. `usage` also asks whether each service was used, which needs the PDF, so it brings it too. Without it, neither is asked for.",
+        "of": "string",
+        "choices": [
+          "document",
+          "usage"
+        ]
       },
       {
         "name": "connectionId",
@@ -46818,6 +46853,10 @@
     "needs": [
       [
         {
+          "flag": "document-type",
+          "value": "CC"
+        },
+        {
           "flag": "document-number"
         }
       ]
@@ -46825,49 +46864,57 @@
     "inputSchema": {
       "type": "object",
       "properties": {
-        "expand": {
-          "title": "Include PDF and check service use",
-          "default": false,
-          "description": "Use [\"pdf\"] to retrieve and privately store the available PDF and list its services. Add \"usage\" alongside \"pdf\" to check reported use. Omit or use false to skip downloads and storage.",
-          "anyOf": [
-            {
-              "type": "boolean",
-              "enum": [
-                false
-              ]
-            },
-            {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "pdf",
-                  "usage"
-                ]
-              },
-              "minItems": 1,
-              "maxItems": 2,
-              "uniqueItems": true
-            }
-          ]
+        "documentType": {
+          "type": "string",
+          "enum": [
+            "CC"
+          ],
+          "description": "The type of the identity document. CC: cédula de ciudadanía."
         },
         "documentNumber": {
           "type": "string",
-          "title": "Patient citizenship ID (CC)",
-          "pattern": "^[0-9]{5,12}$",
-          "description": "Enter 5 to 12 digits as text. Keep leading zeros and omit spaces and punctuation."
+          "pattern": "^[0-9A-Z]{3,20}$",
+          "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most.",
+          "examples": [
+            "0000000000"
+          ]
         },
-        "startDate": {
-          "type": "string",
-          "title": "Start date",
-          "format": "date",
-          "description": "First day to include (YYYY-MM-DD). Defaults to 59 days before the end date for a 60-day search."
+        "issuedOn": {
+          "type": "object",
+          "properties": {
+            "gt": {
+              "$ref": "#/components/schemas/MedplusDay",
+              "description": "Only what is above this value."
+            },
+            "gte": {
+              "$ref": "#/components/schemas/MedplusDay",
+              "description": "Only what is this value or above it."
+            },
+            "lt": {
+              "$ref": "#/components/schemas/MedplusDay",
+              "description": "Only what is below this value."
+            },
+            "lte": {
+              "$ref": "#/components/schemas/MedplusDay",
+              "description": "Only what is this value or below it."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The days to list, by when the request was registered: `gte` is the first one and `lte` the last. Without a last day it is today in Colombia, and without a first one, 59 days before the last."
         },
-        "endDate": {
-          "type": "string",
-          "title": "End date",
-          "format": "date",
-          "description": "Last day to include (YYYY-MM-DD). Defaults to today in Colombia. Must be on or after the start date."
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "document",
+              "usage"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "description": "`document` opens the PDF of each authorization, for its services, its last day and a link to it. `usage` also asks whether each service was used, which needs the PDF, so it brings it too. Without it, neither is asked for."
         },
         "connectionId": {
           "type": "string",
@@ -46876,13 +46923,14 @@
           "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
         }
       },
-      "additionalProperties": false,
       "required": [
+        "documentType",
         "documentNumber"
-      ]
+      ],
+      "additionalProperties": false
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/MedplusLookupAuthorizationsResult"
+      "$ref": "#/components/schemas/MedplusAuthorizationList"
     }
   },
   "nueva-eps affiliations lookup": {
