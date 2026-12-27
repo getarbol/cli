@@ -46078,7 +46078,7 @@
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "Type of the identity document: CC cédula de ciudadanía, TI tarjeta de identidad, RC registro civil, CN certificado de nacido vivo, CE cédula de extranjería, PPT permiso por protección temporal (also PT, as the portal writes it), PE permiso especial de permanencia, PC PEP-TUTOR, SC salvoconducto, CD carné diplomático, RUT the NIT. ME and PS are of the Famisanar portal alone.",
+        "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PE: permiso especial de permanencia. PC: PEP-TUTOR. SC: salvoconducto. CD: carné diplomático. RUT: registro único tributario.",
         "choices": [
           "CC",
           "TI",
@@ -46091,9 +46091,7 @@
           "PC",
           "SC",
           "CD",
-          "RUT",
-          "ME",
-          "PS"
+          "RUT"
         ]
       },
       {
@@ -46153,11 +46151,9 @@
             "PC",
             "SC",
             "CD",
-            "RUT",
-            "ME",
-            "PS"
+            "RUT"
           ],
-          "description": "Type of the identity document: CC cédula de ciudadanía, TI tarjeta de identidad, RC registro civil, CN certificado de nacido vivo, CE cédula de extranjería, PPT permiso por protección temporal (also PT, as the portal writes it), PE permiso especial de permanencia, PC PEP-TUTOR, SC salvoconducto, CD carné diplomático, RUT the NIT. ME and PS are of the Famisanar portal alone."
+          "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PE: permiso especial de permanencia. PC: PEP-TUTOR. SC: salvoconducto. CD: carné diplomático. RUT: registro único tributario."
         },
         "documentNumber": {
           "type": "string",

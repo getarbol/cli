@@ -89717,7 +89717,7 @@
     }
   },
   "FamisanarDocumentType": {
-    "description": "The type of an identity document. Of Colombia, CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PT: permiso temporal de permanencia. PPT: permiso por protección temporal. PE: permiso especial de permanencia. SC: salvoconducto. CD: carné diplomático. DE: documento extranjero. PC: PEP-TUTOR. RUT: registro único tributario. AS: adulto sin identificar. MS: menor sin identificar. SI: sin identificación. Of the United States, SS: Social Security number. MC: Medicare number (MBI). MA: Medicaid number, of a state. DL: driver’s license, of a state. PRC: permanent resident card. PPN: passport, of any country. custom: another type of the payer: read payerDocumentType.",
+    "description": "The type of an identity document. Of Colombia, CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PT: permiso temporal de permanencia. PPT: permiso por protección temporal. PE: permiso especial de permanencia. SC: salvoconducto. CD: carné diplomático. DE: documento extranjero. PC: PEP-TUTOR. RUT: registro único tributario. AS: adulto sin identificar. MS: menor sin identificar. SI: sin identificación. Of payers of Colombia alone, in no list of its Ministry of Health, NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. PD: pasaporte diplomático, which is not the CD. TE: tarjeta de extranjería, which foreign minors had before the CE was also theirs. RM: registro médico, of a doctor. Of the United States, SS: Social Security number. MC: Medicare number (MBI). MA: Medicaid number, of a state. DL: driver’s license, of a state. PRC: permanent resident card. PPN: passport, of any country. custom: another type of the payer: read payerDocumentType.",
     "type": "string",
     "enum": [
       "CC",
@@ -89737,6 +89737,10 @@
       "AS",
       "MS",
       "SI",
+      "NU",
+      "PD",
+      "TE",
+      "RM",
       "SS",
       "MC",
       "MA",
@@ -89880,6 +89884,21 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:invalid-input",
+        "status": 400,
+        "code": "INVALID_INPUT",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a",
+        "errors": [
+          {
+            "pointer": "/name",
+            "detail": "must be a string"
+          }
+        ]
+      }
     ]
   },
   "FamisanarProblem": {
@@ -89938,6 +89957,15 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:unauthorized",
+        "status": 401,
+        "code": "UNAUTHORIZED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "FamisanarForbiddenProblem": {
@@ -89959,6 +89987,15 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:forbidden",
+        "status": 403,
+        "code": "FORBIDDEN",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "FamisanarProviderAccessDeniedProblem": {
@@ -89979,6 +90016,15 @@
             "const": "PROVIDER_ACCESS_DENIED"
           }
         }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:famisanar:provider-access-denied",
+        "status": 403,
+        "code": "PROVIDER_ACCESS_DENIED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
@@ -90002,6 +90048,15 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:famisanar:connection-not-found",
+        "status": 404,
+        "code": "CONNECTION_NOT_FOUND",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "FamisanarConnectionRequiredProblem": {
@@ -90022,6 +90077,15 @@
             "const": "CONNECTION_REQUIRED"
           }
         }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:famisanar:connection-required",
+        "status": 409,
+        "code": "CONNECTION_REQUIRED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
@@ -90044,6 +90108,15 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:famisanar:connection-busy",
+        "status": 409,
+        "code": "CONNECTION_BUSY",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "FamisanarSelectionRequiredProblem": {
@@ -90064,6 +90137,15 @@
             "const": "SELECTION_REQUIRED"
           }
         }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:famisanar:selection-required",
+        "status": 409,
+        "code": "SELECTION_REQUIRED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
@@ -90087,6 +90169,15 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:famisanar:credentials-rejected",
+        "status": 422,
+        "code": "CREDENTIALS_REJECTED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "FamisanarRateLimitedProblem": {
@@ -90108,6 +90199,15 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:rate-limited",
+        "status": 429,
+        "code": "RATE_LIMITED",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "FamisanarLoginCoolingDownProblem": {
@@ -90128,6 +90228,15 @@
             "const": "LOGIN_COOLING_DOWN"
           }
         }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:famisanar:login-cooling-down",
+        "status": 429,
+        "code": "LOGIN_COOLING_DOWN",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
@@ -90151,6 +90260,15 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:internal-error",
+        "status": 500,
+        "code": "INTERNAL_ERROR",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "FamisanarOutcomeUnknownProblem": {
@@ -90171,6 +90289,15 @@
             "const": "OUTCOME_UNKNOWN"
           }
         }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:outcome-unknown",
+        "status": 502,
+        "code": "OUTCOME_UNKNOWN",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
@@ -90193,6 +90320,15 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:famisanar:affiliation-unresolved",
+        "status": 502,
+        "code": "AFFILIATION_UNRESOLVED",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "FamisanarUpstreamUnavailableProblem": {
@@ -90213,6 +90349,15 @@
             "const": "UPSTREAM_UNAVAILABLE"
           }
         }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:upstream-unavailable",
+        "status": 503,
+        "code": "UPSTREAM_UNAVAILABLE",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
@@ -90235,6 +90380,15 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:famisanar:session-expired",
+        "status": 503,
+        "code": "SESSION_EXPIRED",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "FamisanarUpstreamTimeoutProblem": {
@@ -90256,6 +90410,15 @@
             "const": "UPSTREAM_TIMEOUT"
           }
         }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:upstream-timeout",
+        "status": 504,
+        "code": "UPSTREAM_TIMEOUT",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
