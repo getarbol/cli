@@ -93,12 +93,20 @@ fn read_text(cx: &Context) -> Result<String> {
     Ok(text.strip_suffix("\r\n").or(text.strip_suffix('\n')).unwrap_or(&text).to_string())
 }
 
+/// What is said of anything else in an option that takes a time.
+const NO_TIME: &str = "must be a time, such as 2026-12-23T08:00:00-05:00, today or +7d";
+
 /// A time as the API takes it, from any way people type one.
 fn moment(field: &Field, value: Value, zone: Option<&TimeZone>) -> Result<Value> {
-    let format = field.format.as_deref().filter(|format| ["date", "date-time"].contains(format));
+    let format = field.format.as_deref().filter(|format| time::FORMATS.contains(format));
     let (Some(format), Some(text)) = (format, value.as_str()) else { return Ok(value) };
     let whole_day = time::is_end(field.own_name(), &field.flag);
-    time::read(text, format, whole_day, zone, Timestamp::now()).map(|time| json!(time)).ok_or_else(|| {
+    let time = time::read(text, format, whole_day, zone, Timestamp::now());
+    // Its schema is only a text, so nothing else would say it.
+    if format == "moment" && time.as_ref().is_some_and(|time| !time::is_moment(time)) {
+        return Err(Failure::wrong(&format!("--{}", field.flag), NO_TIME));
+    }
+    time.map(|time| json!(time)).ok_or_else(|| {
         let exact = if format == "date" { "2026-12-23" } else { "2026-12-23T00:00:00-05:00" };
         let message =
             format!("--{} needs the organization's time zone, which is not known here.", field.flag);
@@ -112,7 +120,7 @@ fn moment(field: &Field, value: Value, zone: Option<&TimeZone>) -> Result<Value>
 /// Whether a time was typed that only the organization's time zone places.
 pub fn needs_zone(command: &Command, matches: &ArgMatches) -> bool {
     command.fields.iter().any(|field| {
-        let format = field.format.as_deref().filter(|format| ["date", "date-time"].contains(format));
+        let format = field.format.as_deref().filter(|format| time::FORMATS.contains(format));
         let typed = cli::text(matches, &field_id(&field.name));
         let read = |format, typed: String| time::read(&typed, format, false, None, Timestamp::now());
         format.zip(typed).is_some_and(|(format, typed)| read(format, typed).is_none())
@@ -376,7 +384,7 @@ fn issues(error: &jsonschema::ValidationError) -> Vec<Issue> {
         ValidationErrorKind::MinItems { limit } => one(format!("must have at least {limit} items")),
         ValidationErrorKind::Pattern { pattern } => one(pattern_words(pattern)),
         ValidationErrorKind::Format { format } => one(match format.as_str() {
-            "date-time" => "must be a time, such as 2026-12-23T08:00:00-05:00, today or +7d".into(),
+            "date-time" => NO_TIME.into(),
             "date" => "must be a day, such as 2026-12-23, today or +7d".into(),
             format => format!("must be a valid {format}"),
         }),

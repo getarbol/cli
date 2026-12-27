@@ -157,7 +157,7 @@ fn hint(field: &Field) -> String {
         (Kind::Map, _) => "KEY=VALUE".into(),
         (Kind::Json, _) => "JSON".into(),
         (Kind::Integer | Kind::Number, _) => "NUMBER".into(),
-        (_, Some("date-time")) => "TIME".into(),
+        (_, Some("date-time" | "moment")) => "TIME".into(),
         (_, Some("date")) => "DATE".into(),
         _ => match field.flag.as_str() {
             "next" => "CURSOR".into(),
@@ -658,12 +658,15 @@ const SYNONYMS: [(&str, &[&str]); 15] = [
 /// The option somebody meant who knows a field by its name in the API (`--agent-id`, `--agentId`), or an
 /// option by its name in another CLI. For what the command takes as an argument, the way to write it.
 fn meant(path: &str, typed: &str) -> Option<String> {
-    let name = kebab(typed.trim_start_matches('-'));
+    // `--startedAt[gte]` is the bound `startedAt.gte`.
+    let name = kebab(typed.trim_start_matches('-')).replace('[', ".").replace(']', "");
     if let Some(command) = catalog::command(path) {
         // `--patient.name` is `--patient-name`, and `--settings.voice` is somewhere in `--settings`.
         let holder = name.split('.').next().unwrap_or_default();
         let mut fields = command.fields.iter();
-        let field = fields.find(|field| kebab(&field.name) == name).or_else(|| {
+        let is_named =
+            |field: &&Field| [kebab(&field.name), kebab(&field.name).replace('.', "-")].contains(&name);
+        let field = fields.find(is_named).or_else(|| {
             command.fields.iter().find(|field| name.contains('.') && kebab(&field.name) == holder)
         });
         if let Some(field) = field {
@@ -752,7 +755,9 @@ fn refused(error: &clap::Error, words: &[String]) -> Box<Failure> {
         Some(ContextValue::Strings(texts)) => texts.clone(),
         _ => vec![],
     };
-    let option = |text: &String| text.split([' ', '=', '[']).next().unwrap_or(text).to_string();
+    // A usage writes `--all[=<BOOLEAN>]`.
+    let option =
+        |text: &String| text.split([' ', '=']).next().unwrap_or(text).trim_end_matches('[').to_string();
     let (path, _) = known_path(words);
     let name = ["arbol"].into_iter().chain(split(&path)).collect::<Vec<_>>().join(" ");
     let help = Next::new("See what it takes", split(&path).into_iter().chain(["--help"]));

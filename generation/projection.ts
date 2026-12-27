@@ -1,8 +1,9 @@
 /**
  * How a schema travels as a command-line flag or in a query string, the same rule the Arbol services
- * and the API apply, so the CLI parses a flag the way the service reads the field.
+ * and the API apply, so the CLI parses a flag the way the service reads the field. A list is comma separated, and a
+ * `deepObject` says each of its properties apart: `startedAt[gte]=2026-12-20`.
  */
-export type QueryKind = 'string' | 'integer' | 'number' | 'boolean' | 'list';
+export type QueryKind = 'string' | 'integer' | 'number' | 'boolean' | 'list' | 'deepObject';
 /** Resolves a local `$ref` (`#/components/schemas/<name>`) of a bundled document. */
 export type SchemaResolver = (reference: string) => unknown;
 
@@ -26,8 +27,8 @@ function resolved(schema: unknown, resolve: SchemaResolver | undefined): unknown
 }
 
 /**
- * How one input field travels in a query string, or null when it cannot: objects and nested lists
- * do not. Lists are comma separated; a `null` alternative is not expressible and is ignored.
+ * How one input field travels in a query string, or null when its schema does not say it: objects and nested
+ * lists do not. Lists are comma separated; a `null` alternative is not expressible and is ignored.
  */
 export function queryKind(schema: unknown, resolve?: SchemaResolver): QueryKind | null {
   const value = resolved(schema, resolve);

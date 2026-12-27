@@ -37,7 +37,7 @@ export interface Operation {
   path: string;
   /** The input fields carried in the path, in its order, and what each argument is called: `<agent>`. */
   pathFields: { name: string; label: string; description: string; from?: string[] }[];
-  /** The input fields sent in the query string, each with its representation; a list is comma separated. */
+  /** The input fields sent in the query string, each with its representation (generation/projection.ts). */
   query: Record<string, QueryKind>;
   /** The input fields sent as headers, by the header's name. */
   headers: Record<string, string>;
@@ -114,6 +114,13 @@ function scalarKind(
     return name && !recursive(name) ? components[name] : undefined;
   });
 }
+
+/** Whether an object has only properties that a query can say one by one: `startedAt[gte]=2026-12-20`. */
+const holdsScalars = (schema: JsonObject, components: JsonObject, recursive: (name: string) => boolean): boolean => {
+  const held = Object.values(object(schema.properties) ? schema.properties : {});
+  const kinds = held.map((property) => scalarKind(property, components, recursive));
+  return kinds.length > 0 && kinds.every((kind) => kind !== null && kind !== 'list');
+};
 
 /**
  * The `data` of a success envelope (`{ success, data, error, metadata }`), through a component
@@ -229,6 +236,8 @@ interface Parameter {
   wire: string;
   in: 'path' | 'query' | 'header';
   required: boolean;
+  /** How OpenAPI says that it is written: `deepObject`, for an object in the query. */
+  style: unknown;
   schema: JsonObject;
 }
 
@@ -287,6 +296,7 @@ function operationParameters(
         wire: parameter.name,
         in: parameter.in as Parameter['in'],
         required: parameter.required === true,
+        style: parameter.style,
         schema,
       });
     }
@@ -416,7 +426,8 @@ function inputSchema(
 
 /**
  * The API's words in this CLI's names. A description is written for whoever reads the API, its SDKs or its MCP
- * tools: `agentId` is `--agent` here, and `update_agent`, `updateAgent` or its route is `arbol saman agents update`.
+ * tools: `agentId` is `--agent` here, `startedAt[gte]` is `--since`, and `update_agent`, `updateAgent` or its route is
+ * `arbol saman agents update`.
  */
 const translator = (op: Operation, operations: readonly Operation[]) => {
   const own = operations.filter(({ namespace }) => namespace === op.namespace);
@@ -448,6 +459,7 @@ const translator = (op: Operation, operations: readonly Operation[]) => {
       // The CLI encodes a file by itself.
       .replaceAll(sendsFile ? /^Base64(?:-encoded)? |,? (?:in|as) (?:standard )?base64\b|\bbase64(?: (?=file)|, )/g : /(?!)/g, '')
       .replaceAll(/`([A-Z]+ \/[^`\s]+)`/g, (all, spoken: string) => (routes.has(spoken) ? `\`arbol ${routes.get(spoken)}\`` : all))
+      .replaceAll(/\b([a-z][A-Za-z]*)\[([a-z]+)\]/g, (all, name: string, held: string) => options.get(`${name}.${held}`) ?? all)
       .replaceAll(ends, (name) => options.get(name) ?? name)
       .replaceAll(/(?<!kind )(`?)\b([a-z][A-Za-z0-9]*(?:_[a-z0-9]+)*)\b\1(?!\w|\.\w|: ?null\b)/g, (all, tick: string, word: string) => {
         const name = word.replaceAll(/_([a-z0-9])/g, (_all, letter: string) => letter.toUpperCase());
@@ -595,8 +607,9 @@ export function preparePublicOpenApi(openapi: unknown): {
         const query = Object.fromEntries(
           parameters
             .filter((parameter) => parameter.in === 'query')
-            .map(({ name, schema }) => {
-              const kind = scalarKind(schema, schemas, recursive);
+            .map(({ name, style, schema }) => {
+              const kind = scalarKind(schema, schemas, recursive) ??
+                (style === 'deepObject' && holdsScalars(schema, schemas, recursive) ? 'deepObject' : null);
               if (!kind) {
                 throw new Unsupported(`${id}: query parameter ${name} has no query representation`);
               }

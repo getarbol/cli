@@ -26,7 +26,7 @@ export interface InputField {
   shape?: string;
   required: boolean;
   description: string;
-  /** `date-time`, `date`, `email`…, when its schema says so. */
+  /** `date-time`, `date`, `email`…, when its schema says so, and `moment` for what may be a day or an instant. */
   format?: string;
   /** A credential: read from a pipe, never typed in the command. */
   secret?: boolean;
@@ -91,11 +91,16 @@ const scalarOf = (ways: readonly JsonObject[]): Scalar | undefined => {
   return known ? (types.every((type) => type === types[0]) ? (types[0] as Scalar) : 'any') : undefined;
 };
 
-/** What a text holds, by its `format` or, when it has none, by a pattern that only a calendar day matches. */
+/**
+ * What a text holds, by its `format` or, when it has none, by a pattern that only a calendar day matches, or by its
+ * examples when they are a day and an instant: it takes either, and that is a `moment`.
+ */
 const formatOf = (way: JsonObject): string | undefined => {
   const matches = (text: string) => typeof way.pattern === 'string' && new RegExp(way.pattern).test(text);
   const isDay = matches('2026-12-23') && !matches('2026-12') && !matches('20261223');
-  return typeof way.format === 'string' ? way.format : isDay ? 'date' : undefined;
+  const examples = Array.isArray(way.examples) ? way.examples.map(String) : [];
+  const isMoment = [/^\d{4}-\d\d-\d\d$/, /^\d{4}-\d\d-\d\dT/].every((form) => examples.some((example) => form.test(example)));
+  return typeof way.format === 'string' ? way.format : isDay ? 'date' : isMoment ? 'moment' : undefined;
 };
 
 const described = (schema: unknown): string =>
@@ -112,7 +117,7 @@ const isTime = (schema: JsonObject, schemas: JsonObject): boolean => {
   const [way, ...others] = waysOf(schema, schemas);
   return (
     way?.type === 'string' && !others.length &&
-    (['date', 'date-time'].includes(formatOf(way) ?? '') || /\b(?:date|day|instant|month)\b/i.test(described(schema)))
+    (['date', 'date-time', 'moment'].includes(formatOf(way) ?? '') || /\b(?:date|day|instant|month)\b/i.test(described(schema)))
   );
 };
 
@@ -128,6 +133,19 @@ const propertiesOf = (branches: readonly JsonObject[]): Property[] => {
       required: branches.every((branch) => Array.isArray(branch.required) && branch.required.includes(name)),
     };
   });
+};
+
+/**
+ * The bounds of a range, such as `startedAt`. Those that count what they name are, in a question about one range of
+ * time, the two options every question about a range of time has.
+ */
+const BOUNDS: Readonly<Record<string, string | null>> = { gt: null, gte: 'since', lt: null, lte: 'until' };
+
+/** The bounds an object has when it is a range, and none when it is anything else. */
+const boundsOf = (schema: JsonObject, schemas: JsonObject): Property[] => {
+  const ways = waysOf(schema, schemas);
+  const held = ways.length === 1 ? propertiesOf(ways) : [];
+  return held.every(({ name }) => name in BOUNDS) ? held : [];
 };
 
 // ------------------------------------------------------------------------------------------------------ files
@@ -274,9 +292,15 @@ const fieldsAt = (path: string[], flag: string, prefix: string, property: Proper
   const owner = `${spoken(path.at(-1) ?? '')}${/s$/.test(path.at(-1) ?? '') ? "'" : "'s"}`;
   const named = ({ name }: InputField) => `The ${owner} ${spoken(name.split('.').at(-1) ?? '')}.`;
   const untold = options.flat().filter((option) => !option.description);
+  // A bound that speaks of `this value` says of what: `Started at: only what is this value or above it.`
+  const range = spoken(path.at(-1) ?? '').replace(/^./, (letter) => letter.toUpperCase());
+  const told = ({ name, description: said }: InputField) =>
+    (name.split('.').at(-1) ?? '') in BOUNDS && /\bthis value\b/.test(said) ? `${range}: ${said.replace(/^./, (letter) => letter.toLowerCase())}` : said;
   return options.every((found) => found.length)
-    ? options.flat().map((option) => (untold.includes(option)
-        ? { ...option, description: sentences(named(option), option === untold[0] ? whole : '') } : option))
+    ? options.flat().map((option) => ({
+        ...option,
+        description: untold.includes(option) ? sentences(named(option), option === untold[0] ? whole : '') : told(option),
+      }))
     : [];
 };
 
@@ -302,7 +326,8 @@ const partsAt = (path: string[], property: Property, ways: readonly JsonObject[]
 
 /**
  * Every option of a command's input, and what it cannot do without: one list for each branch of a union. `given`
- * are the fields its arguments fill, and a `question` is asked of a range of time with the same two options.
+ * are the fields its arguments fill, and a `question` is asked of a range of time with the same two options, also when
+ * the range is one field: `--since` is `startedAt[gte]`, and its other bounds keep their name, `--started-at-lt`.
  */
 export const optionsFor = (
   command: readonly string[],
@@ -318,6 +343,15 @@ export const optionsFor = (
   const times = question ? properties.filter(({ schema }) => isTime(schema, schemas)) : [];
   const flags = optionsOf(command, properties.map(({ name }) => name), times.map(({ name }) => name));
   const own = [...flags.values()];
+  const ranges = question ? properties.filter(({ schema }) => {
+    const bounds = boundsOf(schema, schemas);
+    return bounds.length > 0 && bounds.every((bound) => isTime(bound.schema, schemas));
+  }) : [];
+  const range = ranges.length === 1 && !own.includes('since') && !own.includes('until') ? ranges[0].name : undefined;
+  const flagOf = ({ name, flag }: InputField): string => {
+    const [holder, bound = ''] = name.split('.');
+    return (holder === range && BOUNDS[bound]) || flag;
+  };
   const allAt = ({ name, schema, required }: Property): InputField[] => {
     const flag = flags.get(name) ?? '';
     const found = fieldsAt([name], flag, kebab(name), { name, schema, required }, schemas);
@@ -329,7 +363,8 @@ export const optionsFor = (
   const optionsAt = (property: Property) =>
     allAt(property).map((field) => (field.name === property.name && takesNull(property.schema, schemas) ? { ...field, nullable: true } : field)).map((field) =>
       // A field keeps its name before a file that an object of the same words holds: `templateHeader`, `template.header`.
-      field.kind === 'file' && field.name.includes('.') && own.includes(field.flag) ? { ...field, flag: `${field.flag}-file` } : field);
+      field.kind === 'file' && field.name.includes('.') && own.includes(field.flag) ? { ...field, flag: `${field.flag}-file` }
+        : { ...field, flag: flagOf(field) });
   const fields = properties.flatMap(optionsAt);
   const twice = fields.find(({ flag }, at) => fields.findIndex((other) => other.flag === flag) !== at);
   if (twice) {

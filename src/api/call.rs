@@ -112,10 +112,16 @@ fn address(api: &str, command: &Command, input: &Input) -> Result<String> {
     }
     let mut url =
         url::Url::parse(&format!("{api}{path}")).explain(Reason::Failed, "Couldn't build the address")?;
-    let query: Vec<(&String, String)> = command
-        .query
-        .keys()
-        .filter_map(|field| Some((field, parameter(input.get(field).filter(|value| !value.is_null())?))))
+    let query = command.query.keys().filter_map(|field| input.get_key_value(field));
+    let query: Vec<(String, String)> = query
+        .filter(|(_, value)| !value.is_null())
+        .flat_map(|(field, value)| match value {
+            // An object says each thing it holds apart: `startedAt[gte]=2026-12-20`.
+            Value::Object(held) => {
+                held.iter().map(|(name, value)| (format!("{field}[{name}]"), parameter(value))).collect()
+            }
+            value => vec![(field.clone(), parameter(value))],
+        })
         .collect();
     if !query.is_empty() {
         url.query_pairs_mut().extend_pairs(query);
@@ -563,4 +569,30 @@ pub fn inspection(command: &Command, input: &Input, answer: &Value) -> Option<Ne
     });
     let ids: Vec<String> = ids.collect::<Option<_>>()?;
     Some(Next::new("Check it", inspect.command.iter().chain(&ids).chain(&inspect.options)))
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::{Map, Value, json};
+
+    use super::address;
+    use crate::api::catalog;
+
+    /// No published operation takes a range yet: `issuedOn` arrives with the insurers' authorizations.
+    #[test]
+    fn a_range_goes_in_the_address_with_a_name_for_each_bound() {
+        let mut command = catalog::command("caoba appointments list").unwrap();
+        command.query = Map::from_iter([("issuedOn".into(), json!("deepObject"))]);
+        let asked = |range: Value| {
+            let input = Map::from_iter([("issuedOn".into(), range)]);
+            let url =
+                url::Url::parse(&address("https://api.example.test", &command, &input).unwrap()).unwrap();
+            url.query_pairs().map(|(name, value)| format!("{name}={value}")).collect::<Vec<_>>()
+        };
+        assert_eq!(
+            asked(json!({ "gte": "2026-12-20", "lte": "2026-12-26" })),
+            ["issuedOn[gte]=2026-12-20", "issuedOn[lte]=2026-12-26"]
+        );
+        assert_eq!(asked(json!({ "gt": 3 })), ["issuedOn[gt]=3"]);
+    }
 }
