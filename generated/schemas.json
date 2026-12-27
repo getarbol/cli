@@ -209,7 +209,6 @@
     "additionalProperties": false
   },
   "AgendaAgeNotEligibleProblem": {
-    "description": "The patient's age on that day is outside this service's age rule.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -655,7 +654,6 @@
     "additionalProperties": false
   },
   "AgendaAppointmentClosedProblem": {
-    "description": "A cancelled appointment cannot be edited.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -768,7 +766,6 @@
     "additionalProperties": false
   },
   "AgendaAppointmentInCareProblem": {
-    "description": "The appointment is being attended, or was. Whoever attends has to cancel its encounter first.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -833,7 +830,8 @@
           {
             "type": "string",
             "format": "email",
-            "maxLength": 254
+            "maxLength": 254,
+            "description": "Email address."
           },
           {
             "type": "null"
@@ -857,24 +855,25 @@
       },
       "fields": {
         "type": "object",
-        "patternProperties": {
-          "^(?!(?:constructor|prototype)$)[a-z][a-z0-9_]{0,39}$": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              },
-              {
-                "type": "boolean"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
         "default": {},
-        "description": "Custom patient values keyed by the organization's configured field keys; values retain their declared string, number or boolean type."
+        "description": "Custom patient values keyed by the organization's configured field keys; values retain their declared string, number or boolean type.",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^(?!(?:constructor|prototype)$)[a-z][a-z0-9_]{0,39}$"
+        },
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        }
       },
       "notes": {
         "anyOf": [
@@ -960,7 +959,8 @@
           {
             "type": "string",
             "format": "email",
-            "maxLength": 254
+            "maxLength": 254,
+            "description": "Email address."
           },
           {
             "type": "null"
@@ -984,24 +984,25 @@
       },
       "fields": {
         "type": "object",
-        "patternProperties": {
-          "^(?!(?:constructor|prototype)$)[a-z][a-z0-9_]{0,39}$": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              },
-              {
-                "type": "boolean"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
         "default": {},
-        "description": "Custom patient values keyed by the organization's configured field keys; values retain their declared string, number or boolean type."
+        "description": "Custom patient values keyed by the organization's configured field keys; values retain their declared string, number or boolean type.",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^(?!(?:constructor|prototype)$)[a-z][a-z0-9_]{0,39}$"
+        },
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        }
       },
       "notes": {
         "anyOf": [
@@ -1080,7 +1081,6 @@
     "additionalProperties": false
   },
   "AgendaAppointmentNotConfirmableProblem": {
-    "description": "Only an open future appointment can be confirmed.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -1102,7 +1102,6 @@
     ]
   },
   "AgendaAppointmentNotMovableProblem": {
-    "description": "A closed appointment cannot be moved.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -1190,7 +1189,6 @@
     "additionalProperties": false
   },
   "AgendaAppointmentVersionMismatchProblem": {
-    "description": "The appointment changed after it was loaded.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -1212,7 +1210,6 @@
     ]
   },
   "AgendaBirthDateRequiredProblem": {
-    "description": "This service has an age rule: the patient's date of birth is required.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -1998,6 +1995,7 @@
       "updatedAt",
       "version"
     ],
+    "additionalProperties": false,
     "properties": {
       "addressLine": {
         "anyOf": [
@@ -2116,22 +2114,20 @@
       },
       "fields": {
         "type": "object",
-        "patternProperties": {
-          "^.*$": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "number"
-              },
-              {
-                "type": "boolean"
-              }
-            ]
-          }
-        },
-        "description": "Answers to the clinic's own fields, by their key."
+        "description": "Answers to the clinic's own fields, by their key.",
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        }
       },
       "gender": {
         "anyOf": [
@@ -2182,8 +2178,7 @@
         "type": "number",
         "description": "It grows with each change."
       }
-    },
-    "additionalProperties": false
+    }
   },
   "AgendaChangedPatientList": {
     "type": "object",
@@ -2192,6 +2187,7 @@
       "data",
       "hasMore"
     ],
+    "additionalProperties": false,
     "properties": {
       "object": {
         "type": "string",
@@ -2200,20 +2196,18 @@
       },
       "data": {
         "type": "array",
+        "description": "The items of this page, in the list’s order.",
         "items": {
           "$ref": "#/components/schemas/AgendaChangedPatient"
-        },
-        "description": "The items of this page, in the list’s order."
+        }
       },
       "hasMore": {
         "type": "boolean",
         "description": "Whether more items lie beyond this page."
       }
-    },
-    "additionalProperties": false
+    }
   },
   "AgendaCodeCatalogUnavailableProblem": {
-    "description": "This catalog of codes has not been read yet. Retry later.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -2446,15 +2440,16 @@
       },
       "details": {
         "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-          }
-        },
-        "additionalProperties": false,
         "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
-        "default": {}
+        "default": {},
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^.{1,200}$"
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+        }
       },
       "name": {
         "type": "string",
@@ -2622,15 +2617,16 @@
       },
       "details": {
         "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-          }
-        },
-        "additionalProperties": false,
         "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
-        "default": {}
+        "default": {},
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^.{1,200}$"
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+        }
       },
       "name": {
         "type": "string",
@@ -2893,15 +2889,16 @@
       },
       "details": {
         "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-          }
-        },
-        "additionalProperties": false,
         "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
-        "default": {}
+        "default": {},
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^.{1,200}$"
+        },
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+        }
       },
       "name": {
         "type": "string",
@@ -3132,7 +3129,6 @@
     "additionalProperties": false
   },
   "AgendaCupsCodeNotFoundProblem": {
-    "description": "cupsCode is not a CUPS code in force. Correct it, or send null to leave the service without one.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -3173,7 +3169,6 @@
     "additionalProperties": false
   },
   "AgendaDurationChangeOffProblem": {
-    "description": "This service does not allow changing appointment duration.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -3195,7 +3190,7 @@
     ]
   },
   "AgendaExternalIdTakenProblem": {
-    "description": "That system already uses this identifier for another record.",
+    "description": "EXTERNAL_ID_TAKEN",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -3307,7 +3302,6 @@
     "additionalProperties": false
   },
   "AgendaFeatureNotEnabledProblem": {
-    "description": "The organization does not have this feature enabled.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -3338,7 +3332,6 @@
     ]
   },
   "AgendaFileContentMismatchProblem": {
-    "description": "The uploaded content does not match its declared file type.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -3410,7 +3403,7 @@
     "additionalProperties": false
   },
   "AgendaForbiddenProblem": {
-    "description": "The token does not authorize this operation.",
+    "description": "FORBIDDEN",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -4069,7 +4062,6 @@
     "additionalProperties": false
   },
   "AgendaHoldNotActiveProblem": {
-    "description": "The hold is no longer active.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -4091,7 +4083,7 @@
     ]
   },
   "AgendaInternalErrorProblem": {
-    "description": "The service could not complete the operation.",
+    "description": "INTERNAL_ERROR",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -4113,7 +4105,6 @@
     ]
   },
   "AgendaInvalidAppointmentIntakeProblem": {
-    "description": "Correct the indicated patient or intake fields before booking.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -4159,7 +4150,7 @@
     ]
   },
   "AgendaInvalidAvailabilityWindowProblem": {
-    "description": "Availability windows must be positive and at most 31 days.",
+    "description": "INVALID_AVAILABILITY_WINDOW",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -4181,7 +4172,6 @@
     ]
   },
   "AgendaInvalidHoldPayloadProblem": {
-    "description": "The held slot is malformed.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -4203,7 +4193,7 @@
     ]
   },
   "AgendaInvalidInputProblem": {
-    "description": "The request does not match the published schema.",
+    "description": "INVALID_INPUT",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -4249,7 +4239,6 @@
     ]
   },
   "AgendaInvalidPatientFieldsProblem": {
-    "description": "Correct the indicated patient fields before saving.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -4295,7 +4284,6 @@
     ]
   },
   "AgendaInvalidSlotTokenProblem": {
-    "description": "Request a fresh available slot before booking.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -4317,7 +4305,6 @@
     ]
   },
   "AgendaInvalidWindowProblem": {
-    "description": "Provide a positive time window within the supported range.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -4383,6 +4370,7 @@
       "appointments",
       "found"
     ],
+    "additionalProperties": false,
     "properties": {
       "appointments": {
         "type": "array",
@@ -4497,6 +4485,8 @@
           "noShow",
           "total"
         ],
+        "additionalProperties": false,
+        "description": "Current patient record and appointment summary within the verified organization.",
         "properties": {
           "addressLine": {
             "anyOf": [
@@ -4603,22 +4593,20 @@
           },
           "fields": {
             "type": "object",
-            "patternProperties": {
-              "^.*$": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "boolean"
-                  }
-                ]
-              }
-            },
-            "description": "Custom patient values keyed by the organization's configured field keys; values retain their declared string, number or boolean type."
+            "description": "Custom patient values keyed by the organization's configured field keys; values retain their declared string, number or boolean type.",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
           },
           "gender": {
             "anyOf": [
@@ -4703,9 +4691,7 @@
             "type": "number",
             "description": "Number of this patient's nondeleted appointments across all statuses."
           }
-        },
-        "additionalProperties": false,
-        "description": "Current patient record and appointment summary within the verified organization."
+        }
       },
       "patients": {
         "type": "array",
@@ -4754,8 +4740,7 @@
         "maxItems": 5000,
         "description": "Candidate patients when an exact document number matches multiple document types; omitted after unique identification."
       }
-    },
-    "additionalProperties": false
+    }
   },
   "AgendaListOpenSurveysResult": {
     "type": "object",
@@ -4972,14 +4957,15 @@
       },
       "details": {
         "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-          }
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^.{1,200}$"
         },
-        "additionalProperties": false,
-        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+        }
       },
       "id": {
         "type": "string",
@@ -5151,14 +5137,15 @@
       },
       "details": {
         "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-          }
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^.{1,200}$"
         },
-        "additionalProperties": false,
-        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+        }
       },
       "durationMinutes": {
         "type": "integer",
@@ -5306,7 +5293,7 @@
     "additionalProperties": false
   },
   "AgendaOfferingVersionMismatchProblem": {
-    "description": "The offering changed after it was loaded.",
+    "description": "OFFERING_VERSION_MISMATCH",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -5426,7 +5413,7 @@
     "additionalProperties": false
   },
   "AgendaOutcomeUnknownProblem": {
-    "description": "The operation may have been applied; check its result before repeating it.",
+    "description": "OUTCOME_UNKNOWN",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -5619,7 +5606,6 @@
     "additionalProperties": false
   },
   "AgendaPatientAccessLockedProblem": {
-    "description": "Too many attempts to identify this patient. Try again later, or let the organization team help them.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -5641,7 +5627,6 @@
     ]
   },
   "AgendaPatientDocumentTakenProblem": {
-    "description": "Another patient has that document.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -5703,7 +5688,6 @@
     "additionalProperties": false
   },
   "AgendaPatientNotVerifiedProblem": {
-    "description": "This needs a verified patient. Verify them with verifyPatient, or register them, and pass the patientToken it returns.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -5725,7 +5709,6 @@
     ]
   },
   "AgendaPatientRegistrationClosedProblem": {
-    "description": "The organization has not published the privacy notice a new patient must accept. Its team registers them.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -5890,7 +5873,6 @@
     "additionalProperties": false
   },
   "AgendaPayerStaffOnlyProblem": {
-    "description": "This payer requires booking by the organization team. Add the patient to the waitlist for review.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -5912,7 +5894,7 @@
     ]
   },
   "AgendaPortalNotReadyProblem": {
-    "description": "The organization has not chosen the address of its page for patients.",
+    "description": "PORTAL_NOT_READY",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -5934,7 +5916,6 @@
     ]
   },
   "AgendaPrivacyNoticeChangedProblem": {
-    "description": "The privacy notice changed. Read the current one to the patient and ask again.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -5957,11 +5938,10 @@
   },
   "AgendaProblem": {
     "type": "object",
-    "description": "RFC 9457 problem details. Branch on `code`; show `title` to people; `detail` tells a developer what to do next.",
+    "description": "RFC 9457 problem details. Branch on `code`, which says what happened: whoever shows it to people words it.",
     "required": [
       "type",
       "status",
-      "title",
       "code",
       "retryable",
       "requestId"
@@ -5970,11 +5950,7 @@
       "type": {
         "type": "string",
         "format": "uri",
-        "description": "Names the failure, whatever language `title` is in."
-      },
-      "title": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
+        "description": "Names the failure by its code."
       },
       "status": {
         "type": "integer",
@@ -5984,10 +5960,6 @@
       "code": {
         "type": "string",
         "description": "The failure code, stable across releases."
-      },
-      "detail": {
-        "type": "string",
-        "description": "What a developer does next about this occurrence."
       },
       "retryable": {
         "type": "boolean",
@@ -6001,7 +5973,7 @@
     }
   },
   "AgendaRateLimitedProblem": {
-    "description": "The request rate limit was exceeded. Try again later.",
+    "description": "RATE_LIMITED",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -6023,7 +5995,7 @@
     ]
   },
   "AgendaRecordNotFoundProblem": {
-    "description": "The requested record does not exist.",
+    "description": "RECORD_NOT_FOUND",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -6073,7 +6045,8 @@
           {
             "type": "string",
             "format": "email",
-            "maxLength": 254
+            "maxLength": 254,
+            "description": "Email address."
           },
           {
             "type": "null"
@@ -6428,7 +6401,7 @@
     "additionalProperties": false
   },
   "AgendaRequestTooLargeProblem": {
-    "description": "The request exceeds the allowed size.",
+    "description": "REQUEST_TOO_LARGE",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -6545,14 +6518,15 @@
       },
       "details": {
         "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-          }
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^.{1,200}$"
         },
-        "additionalProperties": false,
-        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+        }
       },
       "id": {
         "type": "string",
@@ -6627,7 +6601,6 @@
     "additionalProperties": false
   },
   "AgendaResourceCapacityExceededProblem": {
-    "description": "The selected time is no longer available.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -6677,7 +6650,7 @@
     "additionalProperties": false
   },
   "AgendaResourceVersionMismatchProblem": {
-    "description": "The resource changed after it was loaded.",
+    "description": "RESOURCE_VERSION_MISMATCH",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -6760,7 +6733,6 @@
     "additionalProperties": false
   },
   "AgendaScheduleChangedProblem": {
-    "description": "The selected time no longer matches the current schedule.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -6782,7 +6754,6 @@
     ]
   },
   "AgendaScheduleRuleAgendaMismatchProblem": {
-    "description": "The schedule rule belongs to another agenda.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -6804,7 +6775,6 @@
     ]
   },
   "AgendaScheduleRuleInvalidProblem": {
-    "description": "With this change the rule would not be valid. A weekly rule needs weekdays and no date, a date_override needs a date, and time_off or block needs one of the two. The rule ends after it starts, and effectiveTo is not before effectiveFrom.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -6973,7 +6943,6 @@
     "additionalProperties": false
   },
   "AgendaScheduleRuleVersionMismatchProblem": {
-    "description": "The schedule rule changed after it was loaded.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -6995,7 +6964,7 @@
     ]
   },
   "AgendaScheduleRulesChangedProblem": {
-    "description": "The schedule changed after it was loaded.",
+    "description": "SCHEDULE_RULES_CHANGED",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -7040,13 +7009,14 @@
       },
       {
         "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue"
-          }
+        "maxProperties": 500,
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^.{1,200}$"
         },
-        "additionalProperties": false,
-        "maxProperties": 500
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AgendaSchedulingJsonValue"
+        }
       }
     ]
   },
@@ -7302,14 +7272,15 @@
       },
       "details": {
         "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-          }
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^.{1,200}$"
         },
-        "additionalProperties": false,
-        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+        }
       },
       "id": {
         "type": "string",
@@ -7352,7 +7323,6 @@
     "additionalProperties": false
   },
   "AgendaServiceCapacityExceededProblem": {
-    "description": "This service already has as many appointments as it can run at once at that time.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -7374,7 +7344,6 @@
     ]
   },
   "AgendaServiceChangedProblem": {
-    "description": "The new slot belongs to another service.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -7424,7 +7393,7 @@
     "additionalProperties": false
   },
   "AgendaServiceVersionMismatchProblem": {
-    "description": "The service changed after it was loaded.",
+    "description": "SERVICE_VERSION_MISMATCH",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -7501,7 +7470,7 @@
     "additionalProperties": false
   },
   "AgendaSlotOfferClosedProblem": {
-    "description": "The offer was already answered, withdrawn or ran out.",
+    "description": "SLOT_OFFER_CLOSED",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -7551,7 +7520,6 @@
     "additionalProperties": false
   },
   "AgendaSlotRequiredProblem": {
-    "description": "A hold or slot token is required.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -7573,7 +7541,6 @@
     ]
   },
   "AgendaStudyLengthNotOfferedProblem": {
-    "description": "Select one of the study lengths this agenda offers.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -7595,7 +7562,6 @@
     ]
   },
   "AgendaSurveyAnswersInvalidProblem": {
-    "description": "An answer is missing, or is none of those of its question.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -7617,7 +7583,6 @@
     ]
   },
   "AgendaSurveyClosedProblem": {
-    "description": "It was already answered, or can no longer be.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -7639,7 +7604,6 @@
     ]
   },
   "AgendaSurveyVersionMismatchProblem": {
-    "description": "The survey changed after it was loaded.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -7666,14 +7630,19 @@
       "patients",
       "source"
     ],
+    "additionalProperties": false,
     "properties": {
       "patients": {
         "type": "array",
+        "description": "Patients of the other system, each with what it knows of them.",
+        "maxItems": 100,
+        "minItems": 1,
         "items": {
           "type": "object",
           "required": [
             "externalId"
           ],
+          "additionalProperties": false,
           "properties": {
             "addressLine": {
               "anyOf": [
@@ -7768,24 +7737,22 @@
             },
             "fields": {
               "type": "object",
-              "patternProperties": {
-                "^.*$": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "maxLength": 500
-                    },
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "boolean"
-                    }
-                  ]
-                }
-              },
               "description": "Answers to the clinic's own fields, by their key. One in words is read as its field asks.",
-              "maxProperties": 60
+              "maxProperties": 60,
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              }
             },
             "gender": {
               "anyOf": [
@@ -7830,23 +7797,17 @@
               "type": "string",
               "description": "What the other system calls the patient."
             }
-          },
-          "additionalProperties": false
-        },
-        "description": "Patients of the other system, each with what it knows of them.",
-        "maxItems": 100,
-        "minItems": 1
+          }
+        }
       },
       "source": {
         "type": "string",
         "description": "The other system, by a short name that never changes, such as \"his\" or \"clinic-website\".",
         "pattern": "^[a-z0-9][a-z0-9._-]{0,59}$"
       }
-    },
-    "additionalProperties": false
+    }
   },
   "AgendaTooManyAppointmentsProblem": {
-    "description": "This patient already has as many upcoming appointments as they may book by themselves. The organization team books the next one.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -7868,7 +7829,7 @@
     ]
   },
   "AgendaTooManyFilesProblem": {
-    "description": "This patient already sent as many files as they may in a day.",
+    "description": "TOO_MANY_FILES",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -7890,7 +7851,7 @@
     ]
   },
   "AgendaUnauthorizedProblem": {
-    "description": "A valid access token is required.",
+    "description": "UNAUTHORIZED",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -7912,7 +7873,6 @@
     ]
   },
   "AgendaUnsupportedFileTypeProblem": {
-    "description": "Select a supported attachment file type.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -7934,7 +7894,7 @@
     ]
   },
   "AgendaUnsupportedMediaTypeProblem": {
-    "description": "The request content type is not supported.",
+    "description": "UNSUPPORTED_MEDIA_TYPE",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -8038,14 +7998,15 @@
       },
       "details": {
         "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-          }
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^.{1,200}$"
         },
-        "additionalProperties": false,
-        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+        }
       },
       "name": {
         "type": "string",
@@ -8159,14 +8120,15 @@
       },
       "details": {
         "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-          }
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^.{1,200}$"
         },
-        "additionalProperties": false,
-        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+        }
       },
       "name": {
         "type": "string",
@@ -8430,14 +8392,15 @@
       },
       "details": {
         "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-          }
+        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^.{1,200}$"
         },
-        "additionalProperties": false,
-        "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+        }
       },
       "name": {
         "type": "string",
@@ -8611,7 +8574,7 @@
     "additionalProperties": false
   },
   "AgendaUpstreamTimeoutProblem": {
-    "description": "The upstream service did not respond before its deadline.",
+    "description": "UPSTREAM_TIMEOUT",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -8633,7 +8596,7 @@
     ]
   },
   "AgendaUpstreamUnavailableProblem": {
-    "description": "The upstream service could not complete the request.",
+    "description": "UPSTREAM_UNAVAILABLE",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -8927,14 +8890,15 @@
       },
       "preferences": {
         "type": "object",
-        "patternProperties": {
-          "^.{1,200}$": {
-            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-          }
+        "description": "Patient availability preferences retained with the waiting-list entry.",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^.{1,200}$"
         },
-        "additionalProperties": false,
-        "description": "Patient availability preferences retained with the waiting-list entry."
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+        }
       },
       "priority": {
         "description": "Whether the waiting-list entry requests normal handling or an urgent appointment.",
@@ -9029,7 +8993,7 @@
     "additionalProperties": false
   },
   "AgendaWaitlistEntryVersionMismatchProblem": {
-    "description": "The waitlist entry changed; reload before saving.",
+    "description": "WAITLIST_ENTRY_VERSION_MISMATCH",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -9051,7 +9015,6 @@
     ]
   },
   "AgendaWaitlistResourceAmbiguousProblem": {
-    "description": "More than one active agenda matches resourceName for this service. Read the bookable offerings and provide the complete requested professional name or its agendas[].id. No waiting-list entry was changed.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -9073,7 +9036,6 @@
     ]
   },
   "AgendaWaitlistResourceUnavailableProblem": {
-    "description": "The requested professional is not an active agenda for this service. Use resourceName for the requested professional or copy agendas[].id from the bookable offerings, never the offering id. If both are supplied, they must agree. No waiting-list entry was changed. Correct the reference with the same consent. If a verified provider professional is absent from Agenda, omit resourceName, clear resourceId and explicitly restrict the manual request to that professional in note.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -9095,7 +9057,6 @@
     ]
   },
   "AgendaWaitlistServiceUnavailableProblem": {
-    "description": "Correct serviceId using serviceId from the bookable offerings. Search a short service term such as neurología, then inspect the matching service name. Never invent an ID. No waiting-list entry was changed; correct this field and retry with the same consent.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AgendaProblem"
@@ -9500,6 +9461,7 @@
       "handout",
       "summarizing",
       "documents",
+      "encounterId",
       "updatedAt"
     ],
     "properties": {
@@ -9650,6 +9612,17 @@
         },
         "maxItems": 20,
         "description": "The files attached to it, in the order they were attached; the note is written with them too."
+      },
+      "encounterId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The visit of the clinic’s own system it was recorded in, where its note is reviewed and signed; null for any other."
       },
       "updatedAt": {
         "type": "string",
@@ -9936,6 +9909,177 @@
         "maxLength": 40,
         "pattern": "^[A-Za-z0-9_-]+$",
         "description": "The recording id, `rec_` and 32 hexadecimal digits."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateCreateEmbedSessionBody": {
+    "type": "object",
+    "required": [
+      "userId",
+      "encounter"
+    ],
+    "properties": {
+      "userId": {
+        "type": "string",
+        "pattern": "^user_[A-Za-z0-9]{1,64}$",
+        "description": "The WorkOS id of the doctor who attends the visit."
+      },
+      "siteId": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "The site of Amate where it happens. Only needed for a doctor who works at several."
+      },
+      "siteName": {
+        "type": "string",
+        "maxLength": 200,
+        "description": "What the clinic’s own system calls the site, which tells which of several it is without its id."
+      },
+      "encounter": {
+        "type": "object",
+        "required": [
+          "encounterId",
+          "patient",
+          "template",
+          "background"
+        ],
+        "properties": {
+          "encounterId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "The visit, by its id in the clinic’s own system."
+          },
+          "patient": {
+            "type": "object",
+            "required": [
+              "givenName",
+              "familyName",
+              "documentType",
+              "documentNumber",
+              "birthDate",
+              "sex"
+            ],
+            "properties": {
+              "givenName": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Given names, or null."
+              },
+              "familyName": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Family names, or null."
+              },
+              "documentType": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The type of their document, as Amate writes it, or null."
+              },
+              "documentNumber": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The number of their document, or null."
+              },
+              "birthDate": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Their date of birth, `YYYY-MM-DD`, or null."
+              },
+              "sex": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "`female` or `male`, or null."
+              }
+            },
+            "description": "Who the visit is with.",
+            "additionalProperties": false
+          },
+          "template": {
+            "type": "object",
+            "required": [
+              "id",
+              "language",
+              "name",
+              "sections"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "The id of the form."
+              },
+              "language": {
+                "type": "string",
+                "maxLength": 35,
+                "description": "The language of the note, such as `es-CO`."
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "What the form is called."
+              },
+              "sections": {
+                "type": "array",
+                "items": {},
+                "maxItems": 100,
+                "description": "Its sections, written as those of a template of Amate."
+              }
+            },
+            "description": "The form of the note, which the draft comes back in.",
+            "additionalProperties": false
+          },
+          "background": {
+            "type": "string",
+            "maxLength": 100000,
+            "description": "What was known of the patient before, to be read beside what is said. Amate keeps its first 20000 characters."
+          }
+        },
+        "description": "The visit that is recorded.",
+        "additionalProperties": false
       }
     },
     "additionalProperties": false
@@ -10460,6 +10604,189 @@
     "type": "string",
     "format": "email",
     "maxLength": 254
+  },
+  "AmateEmbedDoctorNotAllowedProblem": {
+    "description": "This person cannot record consultations in Amate. Whoever manages the clinic can give them access.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AmateProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/amate/embed-doctor-not-allowed"
+          },
+          "status": {
+            "const": 403
+          },
+          "code": {
+            "const": "EMBED_DOCTOR_NOT_ALLOWED"
+          }
+        }
+      }
+    ]
+  },
+  "AmateEmbedDraft": {
+    "type": "object",
+    "required": [
+      "externalId",
+      "fieldValues",
+      "diagnoses",
+      "orders"
+    ],
+    "properties": {
+      "externalId": {
+        "type": "string",
+        "description": "The consultation of Amate it comes from."
+      },
+      "fieldValues": {
+        "type": "object",
+        "patternProperties": {
+          "^.*$": {}
+        },
+        "description": "What each section of the form says, by its key. One with nothing said is left out."
+      },
+      "diagnoses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "code",
+            "name"
+          ],
+          "properties": {
+            "code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Its code, or null when it was only said."
+            },
+            "name": {
+              "type": "string",
+              "description": "Its name in the catalog, or as it was said."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "The diagnoses the doctor named, the main one first."
+      },
+      "orders": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "kind",
+            "code",
+            "name"
+          ],
+          "properties": {
+            "kind": {
+              "description": "What was ordered.",
+              "type": "string",
+              "enum": [
+                "service",
+                "medicine"
+              ]
+            },
+            "code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Its code, or null when it was only said."
+            },
+            "name": {
+              "type": "string",
+              "description": "Its name in the catalog, or as it was said."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "What the doctor said they would order. Nothing of it is ordered."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateEmbedDraftAnswer": {
+    "type": "object",
+    "required": [
+      "draft"
+    ],
+    "properties": {
+      "draft": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AmateEmbedDraft"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The draft, or null while there is none: nothing was recorded, or its note is being written."
+      }
+    },
+    "additionalProperties": false
+  },
+  "AmateEmbedFormInvalidProblem": {
+    "description": "Amate cannot write a note in this form.",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AmateProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/amate/embed-form-invalid"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "EMBED_FORM_INVALID"
+          }
+        }
+      }
+    ]
+  },
+  "AmateEmbedSession": {
+    "type": "object",
+    "required": [
+      "publishableKey",
+      "clientSecret",
+      "consultationId",
+      "expiresAt"
+    ],
+    "properties": {
+      "publishableKey": {
+        "type": "string",
+        "description": "The clinic’s public key, which the page gives to `Amate()`."
+      },
+      "clientSecret": {
+        "type": "string",
+        "description": "What lets one page record this visit. Give it to nobody but the doctor’s page."
+      },
+      "consultationId": {
+        "type": "string",
+        "description": "The consultation of Amate the visit is recorded in."
+      },
+      "expiresAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the secret stops working."
+      }
+    },
+    "additionalProperties": false
   },
   "AmateEmpty": {
     "type": "object",
@@ -16120,7 +16447,8 @@
       "active",
       "parentCode",
       "kind",
-      "version"
+      "version",
+      "observedAt"
     ],
     "properties": {
       "code": {
@@ -16151,7 +16479,11 @@
       },
       "version": {
         "type": "string",
-        "description": "The release it comes from, as its publisher names it."
+        "description": "The release it comes from, as its publisher names it. SISPRO names every one the same: observedAt tells them apart."
+      },
+      "observedAt": {
+        "type": "string",
+        "description": "Since when Manglar sees this release as the latest, in UTC. It is the same in every entry and changes only with the content."
       }
     },
     "additionalProperties": false
@@ -17995,6 +18327,34 @@
         }
       }
     ]
+  },
+  "ManglarLookupRdaSummariesBody": {
+    "type": "object",
+    "required": [
+      "source",
+      "recordIds"
+    ],
+    "properties": {
+      "source": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,31}$",
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      "recordIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[^\\u0000-\\u001F]+$",
+          "description": "The source's own id of the summary."
+        },
+        "minItems": 1,
+        "maxItems": 50,
+        "uniqueItems": true
+      }
+    },
+    "additionalProperties": false
   },
   "ManglarMapCodesBody": {
     "type": "object",
@@ -20544,6 +20904,381 @@
       }
     ]
   },
+  "ManglarRdaLookup": {
+    "type": "object",
+    "required": [
+      "summaries"
+    ],
+    "properties": {
+      "summaries": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarRdaSummary"
+        },
+        "maxItems": 50
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRdaSummary": {
+    "type": "object",
+    "required": [
+      "object",
+      "id",
+      "recordId",
+      "version",
+      "status",
+      "problems"
+    ],
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "rda_summary"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$",
+        "description": "The opaque id getRdaSummary takes."
+      },
+      "recordId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[^\\u0000-\\u001F]+$",
+        "description": "The source's own id of the summary."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The `version` of the body this was read from; 0 without one."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "ready",
+          "incomplete",
+          "not_reportable"
+        ]
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "field",
+            "reason",
+            "blocking"
+          ],
+          "properties": {
+            "field": {
+              "type": "string",
+              "enum": [
+                "schemaVersion",
+                "organization.taxId",
+                "organization.legalName",
+                "organization.providerKind",
+                "site.siteCode",
+                "site.siteName",
+                "site.providerCode",
+                "site.address",
+                "site.municipalityCode",
+                "site.municipalityName",
+                "patient.documentType",
+                "patient.documentNumber",
+                "patient.firstGivenName",
+                "patient.firstFamilyName",
+                "patient.birthDate",
+                "patient.sex",
+                "patient.genderIdentity",
+                "patient.nationalityCode",
+                "patient.ethnicGroup",
+                "patient.disability",
+                "patient.countryCode",
+                "patient.municipalityCode",
+                "patient.municipalityName",
+                "patient.residenceZone",
+                "payer",
+                "payer.payerName",
+                "payer.eapbCode",
+                "practitioner.documentType",
+                "practitioner.documentNumber",
+                "practitioner.firstGivenName",
+                "practitioner.firstFamilyName",
+                "practitioner.licenseNumber",
+                "practitioner.specialtyCode",
+                "encounter.encounterId",
+                "encounter.startedAt",
+                "encounter.endedAt",
+                "encounter.modality",
+                "encounter.serviceGroup",
+                "encounter.careSetting",
+                "encounter.externalCauseCode",
+                "encounter.purposeCode",
+                "encounter.cupsCode",
+                "encounter.cupsName",
+                "encounter.serviceCode",
+                "note.signedAt",
+                "diagnoses",
+                "diagnoses.name",
+                "diagnoses.certainty",
+                "orders.prescription",
+                "orders.service_order",
+                "orders.sick_leave",
+                "addenda",
+                "supportDocument"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "missing",
+                "invalid",
+                "unknown",
+                "future",
+                "conflict",
+                "undeclared",
+                "document_only",
+                "unsupported"
+              ]
+            },
+            "blocking": {
+              "type": "boolean",
+              "description": "Whether it stops the documents."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRdaSummaryDetail": {
+    "type": "object",
+    "required": [
+      "object",
+      "id",
+      "recordId",
+      "version",
+      "status",
+      "problems",
+      "consultation",
+      "patient"
+    ],
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "rda_summary"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$",
+        "description": "The opaque id getRdaSummary takes."
+      },
+      "recordId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[^\\u0000-\\u001F]+$",
+        "description": "The source's own id of the summary."
+      },
+      "version": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The `version` of the body this was read from; 0 without one."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "ready",
+          "incomplete",
+          "not_reportable"
+        ]
+      },
+      "problems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "field",
+            "reason",
+            "blocking"
+          ],
+          "properties": {
+            "field": {
+              "type": "string",
+              "enum": [
+                "schemaVersion",
+                "organization.taxId",
+                "organization.legalName",
+                "organization.providerKind",
+                "site.siteCode",
+                "site.siteName",
+                "site.providerCode",
+                "site.address",
+                "site.municipalityCode",
+                "site.municipalityName",
+                "patient.documentType",
+                "patient.documentNumber",
+                "patient.firstGivenName",
+                "patient.firstFamilyName",
+                "patient.birthDate",
+                "patient.sex",
+                "patient.genderIdentity",
+                "patient.nationalityCode",
+                "patient.ethnicGroup",
+                "patient.disability",
+                "patient.countryCode",
+                "patient.municipalityCode",
+                "patient.municipalityName",
+                "patient.residenceZone",
+                "payer",
+                "payer.payerName",
+                "payer.eapbCode",
+                "practitioner.documentType",
+                "practitioner.documentNumber",
+                "practitioner.firstGivenName",
+                "practitioner.firstFamilyName",
+                "practitioner.licenseNumber",
+                "practitioner.specialtyCode",
+                "encounter.encounterId",
+                "encounter.startedAt",
+                "encounter.endedAt",
+                "encounter.modality",
+                "encounter.serviceGroup",
+                "encounter.careSetting",
+                "encounter.externalCauseCode",
+                "encounter.purposeCode",
+                "encounter.cupsCode",
+                "encounter.cupsName",
+                "encounter.serviceCode",
+                "note.signedAt",
+                "diagnoses",
+                "diagnoses.name",
+                "diagnoses.certainty",
+                "orders.prescription",
+                "orders.service_order",
+                "orders.sick_leave",
+                "addenda",
+                "supportDocument"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "missing",
+                "invalid",
+                "unknown",
+                "future",
+                "conflict",
+                "undeclared",
+                "document_only",
+                "unsupported"
+              ]
+            },
+            "blocking": {
+              "type": "boolean",
+              "description": "Whether it stops the documents."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "consultation": {
+        "anyOf": [
+          {
+            "type": "object",
+            "patternProperties": {
+              "^.*$": {}
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The RDA of the consultation, a FHIR R4 Bundle ready to download; null while something blocks it."
+      },
+      "patient": {
+        "anyOf": [
+          {
+            "type": "object",
+            "patternProperties": {
+              "^.*$": {}
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The RDA of the patient, which goes with every attention."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRdaSummaryNotFoundProblem": {
+    "description": "The organization has no attention with this id: the system that sent it may have deleted it.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/manglar/rda-summary-not-found",
+        "status": 404,
+        "title": "The organization has no attention with this id: the system that sent it may have deleted it.",
+        "code": "RDA_SUMMARY_NOT_FOUND"
+      }
+    ],
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/rda-summary-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "RDA_SUMMARY_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarReadRipsFilesBody": {
+    "type": "object",
+    "required": [
+      "files"
+    ],
+    "properties": {
+      "files": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "contentBase64"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[^\\u0000-\\u001F]*\\.(?:[jJ][sS][oO][nN]|[tT][xX][tT])$",
+              "maxLength": 500,
+              "description": "Its name, with its folders. The TXT of one folder are one set, and the whole set goes in one request."
+            },
+            "contentBase64": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+              "description": "Its bytes, in base64: a TXT may not be UTF-8."
+            }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 500
+      }
+    },
+    "additionalProperties": false
+  },
   "ManglarRecordEntry": {
     "type": "object",
     "required": [
@@ -21008,6 +21743,36 @@
       }
     ]
   },
+  "ManglarRipsFileInvalidProblem": {
+    "description": "A file did not arrive whole: its content is not valid base64.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/manglar/rips-file-invalid",
+        "status": 400,
+        "title": "A file did not arrive whole: its content is not valid base64.",
+        "code": "RIPS_FILE_INVALID"
+      }
+    ],
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/rips-file-invalid"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "RIPS_FILE_INVALID"
+          }
+        }
+      }
+    ]
+  },
   "ManglarRipsInvalidProblem": {
     "description": "Check the RIPS transaction, service lists and numeric precision. Send exact JSON text for large numeric identifiers.",
     "examples": [
@@ -21037,6 +21802,634 @@
         }
       }
     ]
+  },
+  "ManglarRipsInvoiceDetail": {
+    "type": "object",
+    "required": [
+      "object",
+      "id",
+      "invoiceNumber",
+      "taxId",
+      "payerNames",
+      "chargeCount",
+      "patientCount",
+      "totalMinor",
+      "currency",
+      "firstServiceAt",
+      "lastServiceAt",
+      "changedAt",
+      "status",
+      "problemCount",
+      "affectedChargeCount",
+      "affectedCharges",
+      "rips"
+    ],
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "rips_invoice"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$",
+        "description": "The opaque id of the invoice, or of the charges of one month that have no invoice yet."
+      },
+      "invoiceNumber": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Its number; null for the charges that have no invoice yet."
+      },
+      "taxId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The tax id of who bills, without its check digit."
+      },
+      "payerNames": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 2,
+        "description": "Who pays: up to two, and none when the patient does. Its code or its id when it came without a name."
+      },
+      "chargeCount": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "patientCount": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "totalMinor": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The sum of its charges in the minor unit of `currency`; null while one has no price or the currencies differ."
+      },
+      "currency": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "firstServiceAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "lastServiceAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "changedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the last of its charges arrived, was sent again, changed or left. A file downloaded before may be out of date."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "ready",
+          "incomplete"
+        ]
+      },
+      "problemCount": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "affectedChargeCount": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many charges have something to look at."
+      },
+      "affectedCharges": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "source",
+            "chargeId",
+            "startedAt",
+            "cupsCode",
+            "cupsName",
+            "patientDocumentType",
+            "patientDocumentNumber",
+            "problems"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "description": "The system that sent the charge, where it is corrected."
+            },
+            "chargeId": {
+              "type": "string"
+            },
+            "startedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cupsCode": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cupsName": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "patientDocumentType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "patientDocumentNumber": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "problems": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "field",
+                  "reason",
+                  "blocking"
+                ],
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "enum": [
+                      "schemaVersion",
+                      "status",
+                      "invoiceNumber",
+                      "organization.taxId",
+                      "site.siteCode",
+                      "patient.documentType",
+                      "patient.documentNumber",
+                      "patient.birthDate",
+                      "patient.sex",
+                      "patient.birthCountryCode",
+                      "patient.countryCode",
+                      "patient.municipalityCode",
+                      "patient.residenceZone",
+                      "patient.coverageKind",
+                      "payer",
+                      "practitioner.documentType",
+                      "practitioner.documentNumber",
+                      "encounter.startedAt",
+                      "encounter.sickLeaveIssued",
+                      "encounter.trafficAccidentReport",
+                      "service.cupsCode",
+                      "service.serviceCode",
+                      "service.serviceGroup",
+                      "service.modality",
+                      "service.purposeCode",
+                      "service.externalCauseCode",
+                      "service.admissionRouteCode",
+                      "service.authorizationNumber",
+                      "diagnoses",
+                      "diagnoses.certainty",
+                      "currency",
+                      "priceMinor",
+                      "copayMinor",
+                      "moderatorFeeMinor",
+                      "patientInvoiceNumber"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "missing",
+                      "invalid",
+                      "unknown",
+                      "future",
+                      "before_birth",
+                      "conflict",
+                      "not_allowed",
+                      "not_whole",
+                      "unsupported"
+                    ]
+                  },
+                  "blocking": {
+                    "type": "boolean",
+                    "description": "Whether it stops the file; otherwise it is worth a look."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "maxItems": 200,
+        "description": "Those charges, what blocks first; `affectedChargeCount` counts all."
+      },
+      "rips": {
+        "anyOf": [
+          {
+            "type": "object",
+            "patternProperties": {
+              "^.*$": {}
+            }
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The RIPS transaction, ready to download as JSON; null while something blocks it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRipsInvoiceList": {
+    "type": "object",
+    "required": [
+      "object",
+      "data",
+      "hasMore"
+    ],
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "list"
+      },
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ManglarRipsInvoiceSummary"
+        }
+      },
+      "hasMore": {
+        "type": "boolean",
+        "description": "Whether there are more in the direction that was asked."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRipsInvoiceNotFoundProblem": {
+    "description": "The organization has no invoice with this id: its charges may have been cancelled or moved to another one.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/manglar/rips-invoice-not-found",
+        "status": 404,
+        "title": "The organization has no invoice with this id: its charges may have been cancelled or moved to another one.",
+        "code": "RIPS_INVOICE_NOT_FOUND"
+      }
+    ],
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ManglarProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/manglar/rips-invoice-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "RIPS_INVOICE_NOT_FOUND"
+          }
+        }
+      }
+    ]
+  },
+  "ManglarRipsInvoiceSummary": {
+    "type": "object",
+    "required": [
+      "object",
+      "id",
+      "invoiceNumber",
+      "taxId",
+      "payerNames",
+      "chargeCount",
+      "patientCount",
+      "totalMinor",
+      "currency",
+      "firstServiceAt",
+      "lastServiceAt",
+      "changedAt",
+      "status",
+      "problemCount"
+    ],
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "rips_invoice"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$",
+        "description": "The opaque id of the invoice, or of the charges of one month that have no invoice yet."
+      },
+      "invoiceNumber": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Its number; null for the charges that have no invoice yet."
+      },
+      "taxId": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The tax id of who bills, without its check digit."
+      },
+      "payerNames": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 2,
+        "description": "Who pays: up to two, and none when the patient does. Its code or its id when it came without a name."
+      },
+      "chargeCount": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "patientCount": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "totalMinor": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "The sum of its charges in the minor unit of `currency`; null while one has no price or the currencies differ."
+      },
+      "currency": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "firstServiceAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "lastServiceAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "changedAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "When the last of its charges arrived, was sent again, changed or left. A file downloaded before may be out of date."
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "ready",
+          "incomplete",
+          "unchecked"
+        ]
+      },
+      "problemCount": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "What blocks its RIPS, counted by charge and field: 0 when ready. Null when unchecked, an invoice too large to review in a list; getRipsInvoice reviews it."
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRipsMonth": {
+    "type": "object",
+    "required": [
+      "object",
+      "id",
+      "readyCount",
+      "incompleteCount",
+      "uncheckedCount",
+      "uninvoicedChargeCount",
+      "causes"
+    ],
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "rips_month"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$",
+        "description": "A month of Bogotá, YYYY-MM."
+      },
+      "readyCount": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "incompleteCount": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "uncheckedCount": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The invoices past the first 5000 charges, which are not reviewed here."
+      },
+      "uninvoicedChargeCount": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The charges that have no invoice yet; they are in no other count here."
+      },
+      "causes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "field",
+            "reason",
+            "blocking",
+            "affectedCount",
+            "subjectCount",
+            "subjects"
+          ],
+          "properties": {
+            "field": {
+              "type": "string",
+              "enum": [
+                "schemaVersion",
+                "status",
+                "invoiceNumber",
+                "organization.taxId",
+                "site.siteCode",
+                "patient.documentType",
+                "patient.documentNumber",
+                "patient.birthDate",
+                "patient.sex",
+                "patient.birthCountryCode",
+                "patient.countryCode",
+                "patient.municipalityCode",
+                "patient.residenceZone",
+                "patient.coverageKind",
+                "payer",
+                "practitioner.documentType",
+                "practitioner.documentNumber",
+                "encounter.startedAt",
+                "encounter.sickLeaveIssued",
+                "encounter.trafficAccidentReport",
+                "service.cupsCode",
+                "service.serviceCode",
+                "service.serviceGroup",
+                "service.modality",
+                "service.purposeCode",
+                "service.externalCauseCode",
+                "service.admissionRouteCode",
+                "service.authorizationNumber",
+                "diagnoses",
+                "diagnoses.certainty",
+                "currency",
+                "priceMinor",
+                "copayMinor",
+                "moderatorFeeMinor",
+                "patientInvoiceNumber"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "missing",
+                "invalid",
+                "unknown",
+                "future",
+                "before_birth",
+                "conflict",
+                "not_allowed",
+                "not_whole",
+                "unsupported"
+              ]
+            },
+            "blocking": {
+              "type": "boolean",
+              "description": "Whether it stops the file; otherwise it is worth a look."
+            },
+            "affectedCount": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How many invoices have it."
+            },
+            "subjectCount": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "In how many places it is corrected."
+            },
+            "subjects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "source",
+                  "affectedCount"
+                ],
+                "properties": {
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The site, professional, patient or visit that has it, as its source names it."
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "The system that sent it, where it is corrected."
+                  },
+                  "affectedCount": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "maxItems": 50,
+              "description": "Those places, what affects more first."
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Each cause once: what blocks first, and among those what affects more."
+      }
+    },
+    "additionalProperties": false
   },
   "ManglarRipsNotFoundProblem": {
     "description": "No complete RIPS transaction with that id is available for this source.",
@@ -21161,6 +22554,146 @@
       "unmatched": {
         "type": "integer",
         "minimum": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "ManglarRipsReading": {
+    "type": "object",
+    "required": [
+      "invoices",
+      "refused",
+      "besideCount"
+    ],
+    "properties": {
+      "invoices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "fileName",
+            "invoiceKey",
+            "issuerTaxId",
+            "invoiceNumber",
+            "noteType",
+            "noteNumber",
+            "firstServiceOn",
+            "lastServiceOn",
+            "status",
+            "txt3374"
+          ],
+          "properties": {
+            "fileName": {
+              "type": "string",
+              "description": "The file it came in, without its folders."
+            },
+            "invoiceKey": {
+              "type": "string",
+              "description": "Who issued it and its invoice or note. Two with the same one are versions of it: only one is stored."
+            },
+            "issuerTaxId": {
+              "type": "string"
+            },
+            "invoiceNumber": {
+              "type": "string",
+              "description": "Empty in a note without an invoice."
+            },
+            "noteType": {
+              "type": "string"
+            },
+            "noteNumber": {
+              "type": "string"
+            },
+            "firstServiceOn": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lastServiceOn": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "ready",
+                "already",
+                "exists"
+              ]
+            },
+            "txt3374": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "patternProperties": {
+                    "^.*$": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Its own lines of the TXT, as uploadRips takes them. Null in a JSON, which is uploaded as its exact text."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "refused": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "fileName",
+            "reason"
+          ],
+          "properties": {
+            "fileName": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "empty",
+                "encoding",
+                "json",
+                "format",
+                "invoice",
+                "users",
+                "large",
+                "txt-control",
+                "txt-invoice",
+                "txt-rows",
+                "txt-user",
+                "txt-services"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "besideCount": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "The files that travel beside a RIPS and are not one: the Ministry's answers."
       }
     },
     "additionalProperties": false

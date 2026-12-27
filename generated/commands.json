@@ -737,7 +737,7 @@
   "agenda bookings book": {
     "operation": "agenda.bookAgentAppointment",
     "title": "Book appointment",
-    "description": "Book one slot only after the person explicitly confirms it. Pass the exact --slot-token returned by `arbol agenda booking-slots find`, the patient's name, --patient-document-number and --patient-document-type (one of the organization's documentTypes codes; the first one when omitted), and the intake the organization requires (call `arbol agenda booking-requirements get` first). When the service has an age rule (eligibility in `arbol agenda booking-offerings search`), ask the patient's date of birth and pass --patient-birth-date; never infer age from a name or document type. The booking also creates or updates the patient's record. It answers with guidance to tell the patient and slip: a link, valid for an hour, to the appointment's printable slip PDF (with the service's indications) to send them as a file.",
+    "description": "Book one slot only after the person explicitly confirms it. Pass the exact --slot-token returned by `arbol agenda booking-slots find`, the patient's name, --patient-document-number and --patient-document-type (one of the organization's documentTypes codes; the first one when omitted), and the intake the organization requires (call `arbol agenda booking-requirements get` first). When the service has an age rule (eligibility in `arbol agenda booking-offerings search`), ask the patient's date of birth and pass --patient-birth-date; never infer age from a name or document type. The booking also creates or updates the patient's record. It answers with guidance to tell the patient and slip: a link, valid for an hour, to the appointment's printable slip PDF (with the service's indications) to send them as a file. INVALID_SLOT_TOKEN, SCHEDULE_CHANGED, RESOURCE_CAPACITY_EXCEEDED and SERVICE_CAPACITY_EXCEEDED mean that the time is no longer free: nothing was booked, so offer a fresh one. PAYER_STAFF_ONLY means that the team books for this payer: put the patient on the waiting list with reason 'payer_review'. TOO_MANY_APPOINTMENTS means that the team books their next one.",
     "method": "POST",
     "path": "/v1/agenda/bookings",
     "pathFields": [],
@@ -1912,15 +1912,16 @@
         },
         "details": {
           "type": "object",
-          "patternProperties": {
-            "^.{1,200}$": {
-              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-            }
-          },
-          "additionalProperties": false,
           "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
-          "default": {}
+          "default": {},
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^.{1,200}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
         },
         "name": {
           "type": "string",
@@ -2274,15 +2275,16 @@
         },
         "details": {
           "type": "object",
-          "patternProperties": {
-            "^.{1,200}$": {
-              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-            }
-          },
-          "additionalProperties": false,
           "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
-          "default": {}
+          "default": {},
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^.{1,200}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
         },
         "name": {
           "type": "string",
@@ -2683,15 +2685,16 @@
         },
         "details": {
           "type": "object",
-          "patternProperties": {
-            "^.{1,200}$": {
-              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-            }
-          },
-          "additionalProperties": false,
           "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
-          "default": {}
+          "default": {},
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^.{1,200}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
         },
         "name": {
           "type": "string",
@@ -6672,7 +6675,7 @@
   "agenda patient-access registration register": {
     "operation": "agenda.registerPatient",
     "title": "Register a new patient",
-    "description": "Register somebody who comes for the first time, with their full name, document, date of birth and contact phone as they give them. First show them the privacyNotice of `arbol agenda patient-access portal get` and ask whether they accept it; call this only after a clear yes, with its --privacy-notice-version. It answers with a patientToken, as `arbol agenda patient-access verification verify` does. PATIENT_DOCUMENT_TAKEN means the document cannot be registered again: hand the person to the team, without saying anything about another record.",
+    "description": "Register somebody who comes for the first time, with their full name, document, date of birth and contact phone as they give them. First show them the privacyNotice of `arbol agenda patient-access portal get` and ask whether they accept it; call this only after a clear yes, with its --privacy-notice-version. It answers with a patientToken, as `arbol agenda patient-access verification verify` does. PRIVACY_NOTICE_CHANGED means that they have to accept the current notice, so read it again. After PATIENT_REGISTRATION_CLOSED or PATIENT_ACCESS_LOCKED hand them to the team. PATIENT_DOCUMENT_TAKEN means the document cannot be registered again: hand the person to the team, without saying anything about another record.",
     "method": "POST",
     "path": "/v1/agenda/patient-access/registration",
     "pathFields": [],
@@ -6831,7 +6834,8 @@
             {
               "type": "string",
               "format": "email",
-              "maxLength": 254
+              "maxLength": 254,
+              "description": "Email address."
             },
             {
               "type": "null"
@@ -7099,7 +7103,7 @@
   "agenda bookings reschedule": {
     "operation": "agenda.rescheduleAgentAppointment",
     "title": "Reschedule an appointment",
-    "description": "Move one appointment to a new time after the person confirms it. First find the new time with `arbol agenda booking-slots find` or `arbol agenda nearest-booking-slots find` for the same service (another professional or room of that service is fine), then pass that --slot-token and the appointment as <appointment>. A slot of another service is refused: the appointment keeps its service.",
+    "description": "Move one appointment to a new time after the person confirms it. First find the new time with `arbol agenda booking-slots find` or `arbol agenda nearest-booking-slots find` for the same service (another professional or room of that service is fine), then pass that --slot-token and the appointment as <appointment>. A slot of another service is refused: the appointment keeps its service. INVALID_SLOT_TOKEN, SCHEDULE_CHANGED, RESOURCE_CAPACITY_EXCEEDED and SERVICE_CAPACITY_EXCEEDED mean that the time is no longer free: nothing was moved, so offer a fresh one. PAYER_STAFF_ONLY means that the team moves it for this payer.",
     "method": "POST",
     "path": "/v1/agenda/bookings/{appointmentId}/reschedule",
     "pathFields": [
@@ -8344,14 +8348,19 @@
     ],
     "inputSchema": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "patients": {
           "type": "array",
+          "description": "Patients of the other system, each with what it knows of them.",
+          "maxItems": 100,
+          "minItems": 1,
           "items": {
             "type": "object",
             "required": [
               "externalId"
             ],
+            "additionalProperties": false,
             "properties": {
               "addressLine": {
                 "anyOf": [
@@ -8446,24 +8455,22 @@
               },
               "fields": {
                 "type": "object",
-                "patternProperties": {
-                  "^.*$": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "maxLength": 500
-                      },
-                      {
-                        "type": "number"
-                      },
-                      {
-                        "type": "boolean"
-                      }
-                    ]
-                  }
-                },
                 "description": "Answers to the clinic's own fields, by their key. One in words is read as its field asks.",
-                "maxProperties": 60
+                "maxProperties": 60,
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 500
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                }
               },
               "gender": {
                 "anyOf": [
@@ -8508,12 +8515,8 @@
                 "type": "string",
                 "description": "What the other system calls the patient."
               }
-            },
-            "additionalProperties": false
-          },
-          "description": "Patients of the other system, each with what it knows of them.",
-          "maxItems": 100,
-          "minItems": 1
+            }
+          }
         },
         "source": {
           "type": "string",
@@ -8521,7 +8524,6 @@
           "pattern": "^[a-z0-9][a-z0-9._-]{0,59}$"
         }
       },
-      "additionalProperties": false,
       "required": [
         "patients",
         "source"
@@ -8881,14 +8883,15 @@
         },
         "details": {
           "type": "object",
-          "patternProperties": {
-            "^.{1,200}$": {
-              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-            }
+          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^.{1,200}$"
           },
-          "additionalProperties": false,
-          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+          "additionalProperties": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
         },
         "name": {
           "type": "string",
@@ -9159,14 +9162,15 @@
         },
         "details": {
           "type": "object",
-          "patternProperties": {
-            "^.{1,200}$": {
-              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-            }
+          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^.{1,200}$"
           },
-          "additionalProperties": false,
-          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+          "additionalProperties": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
         },
         "name": {
           "type": "string",
@@ -9604,14 +9608,15 @@
         },
         "details": {
           "type": "object",
-          "patternProperties": {
-            "^.{1,200}$": {
-              "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
-              "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
-            }
+          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings.",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^.{1,200}$"
           },
-          "additionalProperties": false,
-          "description": "Bounded JSON configuration owned by this catalog record, including supported domain settings."
+          "additionalProperties": {
+            "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+            "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
+          }
         },
         "name": {
           "type": "string",
@@ -10051,7 +10056,7 @@
   "agenda patient-access verification verify": {
     "operation": "agenda.verifyPatient",
     "title": "Verify who a patient is",
-    "description": "Before booking, listing, moving, confirming or cancelling anything of a patient, ask their document type, document number and date of birth, and verify them here. Never fill one in from memory, a profile name or another conversation. When isVerified is true, pass the patientToken in every call for that patient; it reaches that patient alone and lasts half an hour, so verify again when it stops working. When isVerified is false, say only that the data do not match, never which one failed nor whether the document is registered; let them correct it once or twice, offer to register them if it is their first time, and otherwise hand them to the team. After PATIENT_ACCESS_LOCKED hand them to the team.",
+    "description": "Before booking, listing, moving, confirming or cancelling anything of a patient, ask their document type, document number and date of birth, and verify them here. Never fill one in from memory, a profile name or another conversation. When isVerified is true, pass the patientToken in every call for that patient; it reaches that patient alone and lasts half an hour, so verify again when a call answers PATIENT_NOT_VERIFIED. When isVerified is false, say only that the data do not match, never which one failed nor whether the document is registered; let them correct it once or twice, offer to register them if it is their first time, and otherwise hand them to the team. After PATIENT_ACCESS_LOCKED hand them to the team.",
     "method": "POST",
     "path": "/v1/agenda/patient-access/verification",
     "pathFields": [],
@@ -10742,6 +10747,259 @@
     },
     "resultSchema": {
       "$ref": "#/components/schemas/AmateCreateConsultationRecordingResult"
+    }
+  },
+  "amate embed sessions create": {
+    "operation": "amate.createEmbedSession",
+    "title": "Let a page record a visit",
+    "description": "Call it from your server with your secret key, never from a page. It starts the consultation of a visit, or goes on with the one it has, and answers a secret that lets one page record it for ten minutes. Ask again when it ends. The doctor must be an active member of the organization who may write clinical records.",
+    "method": "POST",
+    "path": "/v1/amate/embed/sessions",
+    "pathFields": [],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": false,
+    "outcome": "created",
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "amate:embed:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "userId",
+        "at": "/userId",
+        "flag": "user",
+        "kind": "string",
+        "required": true,
+        "description": "The WorkOS id of the doctor who attends the visit."
+      },
+      {
+        "name": "siteId",
+        "at": "/siteId",
+        "flag": "site",
+        "kind": "string",
+        "required": false,
+        "description": "The site of Amate where it happens. Only needed for a doctor who works at several.",
+        "from": [
+          "amate",
+          "sites",
+          "list"
+        ]
+      },
+      {
+        "name": "siteName",
+        "at": "/siteName",
+        "flag": "site-name",
+        "kind": "string",
+        "required": false,
+        "description": "What the clinic’s own system calls the site, which tells which of several it is without its id."
+      },
+      {
+        "name": "encounter",
+        "at": "/encounter",
+        "flag": "encounter",
+        "kind": "json",
+        "shape": "{encounterId, patient: {givenName, familyName, documentType, documentNumber, birthDate, sex}, template: {id, language, name, sections: []}, background}",
+        "required": true,
+        "description": "The visit that is recorded."
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "user"
+        },
+        {
+          "flag": "encounter"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^user_[A-Za-z0-9]{1,64}$",
+          "description": "The WorkOS id of the doctor who attends the visit."
+        },
+        "siteId": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "The site of Amate where it happens. Only needed for a doctor who works at several."
+        },
+        "siteName": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "What the clinic’s own system calls the site, which tells which of several it is without its id."
+        },
+        "encounter": {
+          "type": "object",
+          "required": [
+            "encounterId",
+            "patient",
+            "template",
+            "background"
+          ],
+          "properties": {
+            "encounterId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "description": "The visit, by its id in the clinic’s own system."
+            },
+            "patient": {
+              "type": "object",
+              "required": [
+                "givenName",
+                "familyName",
+                "documentType",
+                "documentNumber",
+                "birthDate",
+                "sex"
+              ],
+              "properties": {
+                "givenName": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Given names, or null."
+                },
+                "familyName": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Family names, or null."
+                },
+                "documentType": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The type of their document, as Amate writes it, or null."
+                },
+                "documentNumber": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The number of their document, or null."
+                },
+                "birthDate": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Their date of birth, `YYYY-MM-DD`, or null."
+                },
+                "sex": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "`female` or `male`, or null."
+                }
+              },
+              "description": "Who the visit is with.",
+              "additionalProperties": false
+            },
+            "template": {
+              "type": "object",
+              "required": [
+                "id",
+                "language",
+                "name",
+                "sections"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The id of the form."
+                },
+                "language": {
+                  "type": "string",
+                  "maxLength": 35,
+                  "description": "The language of the note, such as `es-CO`."
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "description": "What the form is called."
+                },
+                "sections": {
+                  "type": "array",
+                  "items": {},
+                  "maxItems": 100,
+                  "description": "Its sections, written as those of a template of Amate."
+                }
+              },
+              "description": "The form of the note, which the draft comes back in.",
+              "additionalProperties": false
+            },
+            "background": {
+              "type": "string",
+              "maxLength": 100000,
+              "description": "What was known of the patient before, to be read beside what is said. Amate keeps its first 20000 characters."
+            }
+          },
+          "description": "The visit that is recorded.",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "userId",
+        "encounter"
+      ]
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AmateEmbedSession"
     }
   },
   "amate patients create": {
@@ -12880,6 +13138,83 @@
       "additionalProperties": false
     },
     "resultSchema": null
+  },
+  "amate embed encounters draft": {
+    "operation": "amate.getEmbedDraft",
+    "title": "Get the draft of a visit",
+    "description": "Read the draft of the note of a visit your page recorded, in the form you sent, from your server and with your secret key. It is null until the note is written. It is a draft: whoever attends reviews it and signs it in your system.",
+    "method": "GET",
+    "path": "/v1/amate/embed/encounters/{encounterId}/draft",
+    "pathFields": [
+      {
+        "name": "encounterId",
+        "label": "encounter",
+        "description": "The visit, by its id in the clinic’s own system."
+      }
+    ],
+    "query": {
+      "userId": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "amate:embed:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "userId",
+        "at": "/userId",
+        "flag": "user",
+        "kind": "string",
+        "required": true,
+        "description": "The WorkOS id of the doctor who attends the visit."
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "user"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "encounterId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "description": "The visit, by its id in the clinic’s own system."
+        },
+        "userId": {
+          "type": "string",
+          "pattern": "^user_[A-Za-z0-9]{1,64}$",
+          "description": "The WorkOS id of the doctor who attends the visit."
+        }
+      },
+      "required": [
+        "encounterId",
+        "userId"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/AmateEmbedDraftAnswer"
+    }
   },
   "amate organization get": {
     "operation": "amate.getOrganization",
@@ -32144,9 +32479,7 @@
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
-      "scopes": [
-        "manglar:patients:read"
-      ],
+      "scopes": [],
       "scopeMatch": "any"
     },
     "fields": [
@@ -32940,6 +33273,180 @@
       "$ref": "#/components/schemas/ManglarProviderSiteDetail"
     }
   },
+  "manglar rda summaries get": {
+    "operation": "manglar.getRdaSummary",
+    "title": "Get the RDA of an attention",
+    "description": "Read one attention, by the id `arbol manglar rda summaries lookup` answers: what it lacks or says wrong and, when nothing blocks them, its two FHIR documents (Resolución 1888 de 2025, guide 1.0.3): the RDA of the consultation and the patient's. They are built again from the latest version on every call, and nothing is stored or sent. It is corrected in the system that sent it.",
+    "method": "GET",
+    "path": "/v1/manglar/rda/summaries/{summaryId}",
+    "pathFields": [
+      {
+        "name": "summaryId",
+        "label": "summary",
+        "description": "The opaque id `arbol manglar rda summaries get` takes."
+      }
+    ],
+    "query": {},
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:sql:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "summaryId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "The opaque id getRdaSummary takes."
+        }
+      },
+      "required": [
+        "summaryId"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/ManglarRdaSummaryDetail"
+    }
+  },
+  "manglar rips invoices get": {
+    "operation": "manglar.getRipsInvoice",
+    "title": "Get an invoice to report",
+    "description": "Read one invoice of `arbol manglar rips invoices list`: what its charges lack or say wrong, and its RIPS (Resolución 948 de 2026) when nothing blocks it. It is built again from the latest charges on every call and nothing is stored or sent. A charge is corrected in the system that sent it.",
+    "method": "GET",
+    "path": "/v1/manglar/rips/invoices/{invoiceId}",
+    "pathFields": [
+      {
+        "name": "invoiceId",
+        "label": "invoice",
+        "description": "The opaque id of the invoice, or of the charges of one month that have no invoice yet.",
+        "from": [
+          "manglar",
+          "rips",
+          "invoices",
+          "list"
+        ]
+      }
+    ],
+    "query": {},
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:sql:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "invoiceId": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "The opaque id of the invoice, or of the charges of one month that have no invoice yet."
+        }
+      },
+      "required": [
+        "invoiceId"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/ManglarRipsInvoiceDetail"
+    }
+  },
+  "manglar rips months get": {
+    "operation": "manglar.getRipsMonth",
+    "title": "Get the RIPS of a month",
+    "description": "Read the invoices of a month whose charges the organization's systems sent: how many have their RIPS ready, and what the others lack, each cause once with where it is corrected. `arbol manglar rips invoices list` lists them one by one.",
+    "method": "GET",
+    "path": "/v1/manglar/rips/months/{month}",
+    "pathFields": [
+      {
+        "name": "month",
+        "label": "month",
+        "description": "A month of Bogotá, YYYY-MM."
+      }
+    ],
+    "query": {},
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:sql:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "month": {
+          "type": "string",
+          "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$",
+          "description": "A month of Bogotá, YYYY-MM."
+        }
+      },
+      "required": [
+        "month"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/ManglarRipsMonth"
+    }
+  },
   "manglar rips uploads get": {
     "operation": "manglar.getRipsUpload",
     "title": "Get a RIPS upload",
@@ -32975,9 +33482,7 @@
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": false,
-      "scopes": [
-        "manglar:inbox:write"
-      ],
+      "scopes": [],
       "scopeMatch": "any"
     },
     "fields": [],
@@ -33984,9 +34489,7 @@
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
-      "scopes": [
-        "manglar:patients:read"
-      ],
+      "scopes": [],
       "scopeMatch": "any"
     },
     "fields": [
@@ -34233,9 +34736,7 @@
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": true,
-      "scopes": [
-        "manglar:patients:read"
-      ],
+      "scopes": [],
       "scopeMatch": "any"
     },
     "fields": [
@@ -35437,6 +35938,121 @@
       "$ref": "#/components/schemas/ManglarSiteRestrictionPage"
     }
   },
+  "manglar rips invoices list": {
+    "operation": "manglar.listRipsInvoices",
+    "title": "List invoices to report",
+    "description": "List the invoices whose charges the organization's systems sent as originals of record type `charge`, and whether each one's RIPS is ready. Charges without an invoice number come first, together by issuer and month. For more, pass the last id as --next; to go back, the first as --previous.",
+    "method": "GET",
+    "path": "/v1/manglar/rips/invoices",
+    "pathFields": [],
+    "query": {
+      "month": "string",
+      "q": "string",
+      "limit": "integer",
+      "startingAfter": "string",
+      "endingBefore": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": "data",
+    "after": "startingAfter",
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:sql:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "month",
+        "at": "/month",
+        "flag": "month",
+        "kind": "string",
+        "required": false,
+        "description": "Only the invoices with a service in this month of Bogotá, YYYY-MM. Any month when absent."
+      },
+      {
+        "name": "q",
+        "at": "/q",
+        "flag": "query",
+        "kind": "string",
+        "required": false,
+        "description": "Part of an invoice number; spaces, dots and dashes ignored."
+      },
+      {
+        "name": "limit",
+        "at": "/limit",
+        "flag": "limit",
+        "kind": "integer",
+        "required": false,
+        "description": "10 when absent."
+      },
+      {
+        "name": "startingAfter",
+        "at": "/startingAfter",
+        "flag": "next",
+        "kind": "string",
+        "required": false,
+        "description": "The opaque id of the invoice, or of the charges of one month that have no invoice yet."
+      },
+      {
+        "name": "endingBefore",
+        "at": "/endingBefore",
+        "flag": "previous",
+        "kind": "string",
+        "required": false,
+        "description": "The opaque id of the invoice, or of the charges of one month that have no invoice yet."
+      }
+    ],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "month": {
+          "type": "string",
+          "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])$",
+          "description": "Only the invoices with a service in this month of Bogotá, YYYY-MM. Any month when absent."
+        },
+        "q": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Part of an invoice number; spaces, dots and dashes ignored."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "10 when absent."
+        },
+        "startingAfter": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "The opaque id of the invoice, or of the charges of one month that have no invoice yet."
+        },
+        "endingBefore": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "The opaque id of the invoice, or of the charges of one month that have no invoice yet."
+        }
+      },
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/ManglarRipsInvoiceList"
+    }
+  },
   "manglar rips uploads list": {
     "operation": "manglar.listRipsUploads",
     "title": "List RIPS uploads",
@@ -35467,9 +36083,7 @@
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": false,
-      "scopes": [
-        "manglar:inbox:write"
-      ],
+      "scopes": [],
       "scopeMatch": "any"
     },
     "fields": [
@@ -36021,6 +36635,95 @@
       "$ref": "#/components/schemas/ManglarValueSetList"
     }
   },
+  "manglar rda summaries lookup": {
+    "operation": "manglar.lookupRdaSummaries",
+    "title": "Look up the RDA of the attentions a system sent",
+    "description": "Read, for each original of record type `care_summary` a system sent, whether its Resumen Digital de Atención is ready and what it lacks or says wrong. One that is left out has not been loaded yet, or its source deleted it. It is corrected in the system that sent it, and nothing is sent to the Ministry.",
+    "method": "POST",
+    "path": "/v1/manglar/rda/summaries/lookup",
+    "pathFields": [],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": "summaries",
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "manglar:sql:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "source",
+        "at": "/source",
+        "flag": "source",
+        "kind": "string",
+        "required": true,
+        "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+      },
+      {
+        "name": "recordIds",
+        "at": "/recordIds",
+        "flag": "records",
+        "kind": "list",
+        "required": true,
+        "description": "",
+        "of": "string"
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "source"
+        },
+        {
+          "flag": "records"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,31}$",
+          "description": "The organization's name for the system this data comes from: lowercase, the same on every batch from that system. It is part of every record's id, so keep it stable."
+        },
+        "recordIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[^\\u0000-\\u001F]+$",
+            "description": "The source's own id of the summary."
+          },
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "recordIds"
+      ]
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/ManglarRdaLookup"
+    }
+  },
   "manglar statements make": {
     "operation": "manglar.makeStatement",
     "title": "State who is in or out of a cohort",
@@ -36323,6 +37026,89 @@
     },
     "resultSchema": {
       "$ref": "#/components/schemas/ManglarCodeTranslations"
+    }
+  },
+  "manglar rips uploads read": {
+    "operation": "manglar.readRipsFiles",
+    "title": "Read RIPS files",
+    "description": "Read the JSON or 3374 TXT files a person is about to upload, and store nothing. Answers each invoice with its days and whether Manglar can store it (ready), has this same file (already) or has another version of it (exists), and each other file with why it cannot be uploaded. A ZIP is opened by whoever sends it.",
+    "method": "POST",
+    "path": "/v1/manglar/rips/uploads/read",
+    "pathFields": [],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": false,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": false,
+      "scopes": [],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "files",
+        "at": "/files",
+        "flag": "files",
+        "kind": "json",
+        "shape": "[{name, contentBase64}]",
+        "required": true,
+        "description": ""
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "files"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "contentBase64"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u001F]*\\.(?:[jJ][sS][oO][nN]|[tT][xX][tT])$",
+                "maxLength": 500,
+                "description": "Its name, with its folders. The TXT of one folder are one set, and the whole set goes in one request."
+              },
+              "contentBase64": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "description": "Its bytes, in base64: a TXT may not be UTF-8."
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 500
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "files"
+      ]
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/ManglarRipsReading"
     }
   },
   "manglar decisions code-maps record": {
@@ -39497,9 +40283,7 @@
     "authorization": {
       "allowUserSession": true,
       "allowApiKey": false,
-      "scopes": [
-        "manglar:inbox:write"
-      ],
+      "scopes": [],
       "scopeMatch": "any"
     },
     "fields": [
