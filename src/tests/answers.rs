@@ -288,7 +288,7 @@ fn a_deletion_needs_a_person_who_sees_what_goes() {
 }
 
 #[test]
-fn a_campaign_a_merge_and_a_cancellation_need_a_person_too() {
+fn a_campaign_and_a_cancellation_need_a_person_too() {
     let machine = Machine::with(|sent| match sent.method.as_str() {
         "GET" => ok(json!({ "id": "x", "name": "Control de diciembre" })),
         _ => ok(json!({ "id": "x" })),
@@ -296,10 +296,8 @@ fn a_campaign_a_merge_and_a_cancellation_need_a_person_too() {
     machine.logged_in("clinic", "A");
     let changes = |machine: &Machine| machine.sent().iter().filter(|sent| sent.method != "GET").count();
     let campaign = "cmp_01m45h8q2rf3t9w6y7z0b1c2d3";
-    let contact = |last: u8| format!("cnt_01m45h8q2rf3t9w6y7z0b1c2d{last}");
     let commands = [
         format!("saman campaigns start {campaign}"),
-        format!("saman contacts merge {} --merged-contacts {} --reason manual", contact(1), contact(2)),
         "sura appointments cancel --document-type CC --document-number 00000".into(),
     ];
     for command in &commands {
@@ -310,11 +308,6 @@ fn a_campaign_a_merge_and_a_cancellation_need_a_person_too() {
     let effects = &start["data"]["effects"];
     assert!(effects["summary"].as_str().unwrap().starts_with("Start reaching people"), "{effects}");
     assert_eq!(effects["resource"]["name"], "Control de diciembre");
-    let merge = machine.run(&format!("{} --json", commands[1])).failure();
-    assert!(
-        merge["data"]["effects"]["summary"].as_str().unwrap().ends_with("This cannot be undone."),
-        "{merge}"
-    );
     // The same request through `api` asks too, with a query or not, and what is ordinary does not.
     let request = format!("api /v1/raiz/campaigns/{campaign}/start");
     for line in [format!("{request} -X POST"), format!("{request}?x=1 -X post -F a=1")] {
@@ -331,7 +324,7 @@ fn a_campaign_a_merge_and_a_cancellation_need_a_person_too() {
     }
     assert_eq!(machine.run(&format!("{request} -X POST --yes")).code, 0);
     assert_eq!(machine.run("api /v1/raiz/campaigns -X POST -F name=x").code, 0);
-    assert_eq!(changes(&machine), 5);
+    assert_eq!(changes(&machine), 4);
 }
 
 #[test]

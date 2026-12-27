@@ -70,7 +70,7 @@ arbol whoami
 - When a command takes one of several shapes, the examples of its help show what each one needs.
 - A change answers with `outcome` (`created`, `updated`…) and, in `next`, the command that shows the result. Run
   it to check.
-- A deletion, the `cancel` of an appointment, `saman contacts merge` and `saman campaigns start` fail with
+- A deletion, the `cancel` of an appointment and `saman campaigns start` fail with
   `confirmation_required` and show what they would do. Tell the person, and add `--yes` only after they approve that
   one, even when they asked for it at first. Other changes run at once, also those that call or write to somebody.
 - Never repeat a change that failed with `unknown_outcome`: it may have been made. Run what `next` says: it

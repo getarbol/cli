@@ -152,7 +152,7 @@ fn a_name_typed_for_an_id_leads_to_the_list_it_is_in() {
 fn a_program_reads_which_option_is_wrong_and_the_fix_a_person_sees() {
     let machine = Machine::new();
     for (line, option, message) in [
-        ("saman agents list --limit 0", "--limit", "must be at least 1"),
+        ("caoba appointments list --limit 0", "--limit", "must be at least 1"),
         ("saman agents list --limit abc", "--limit", "must be a whole number"),
         ("saman agents list --limit", "--limit", "needs a value"),
         ("saman agents list --timeout x", "--timeout", "must be from 1s to 1h, such as 30s or 5m"),
@@ -161,7 +161,11 @@ fn a_program_reads_which_option_is_wrong_and_the_fix_a_person_sees() {
         ("saman contacts create --metadata x", "--metadata", "must be KEY=VALUE"),
         ("saman contacts create --data []", "--data", "must hold one JSON object"),
         ("saman contacts create --data {", "--data", "must hold JSON. It stops being JSON at line 1"),
-        ("saman mcp-servers create --bearer-token x", "--bearer-token", "is a credential."),
+        (
+            "saman integrations create --authentication {\"type\":\"bearer\",\"token\":\"x\"}",
+            "--authentication",
+            "is a credential.",
+        ),
         ("api /v1/raiz/agents --field x", "--field", "takes <KEY=VALUE>"),
         ("completion nope", "<shell>", "must be one of bash, "),
     ] {
@@ -187,9 +191,10 @@ fn a_dash_reads_a_pipe_once_and_a_credential_only_from_there() {
     assert_eq!(sql["body"]["sql"], "select *\nfrom patients");
     let two = machine.run("manglar sql run --sql - --data - --json").failure();
     assert!(two["message"].as_str().unwrap().contains("--data and --sql"), "{two}");
-    let typed = machine.run("saman mcp-servers create --bearer-token hunter2 --json");
+    let typed = machine
+        .run("saman integrations create --authentication {\"type\":\"bearer\",\"token\":\"hunter2\"} --json");
     assert!(
-        typed.code == 2 && !typed.err.contains("hunter2") && typed.err.contains("--bearer-token -"),
+        typed.code == 2 && !typed.err.contains("hunter2") && typed.err.contains("--authentication -"),
         "{typed:?}"
     );
     let nobody = machine.at(At::Terminal).run("manglar sql run --sql - --dry-run --json").failure();
@@ -429,7 +434,7 @@ fn a_lost_change_says_why_and_where_to_look() {
 #[test]
 fn a_value_goes_in_its_option_and_a_field_is_one_the_answer_has() {
     let machine = Machine::new();
-    for (line, option) in [("manglar sql run x", "--sql"), ("saman contacts import people.csv", "--file")] {
+    for (line, option) in [("manglar sql run x", "--sql"), ("saman files create people.csv", "--file")] {
         let failure = machine.run(&format!("{line} --json")).failure();
         assert!(contains(&failure["message"], option), "{failure}");
         assert!(!contains(&failure, "people.csv"), "{failure}");
@@ -846,7 +851,7 @@ fn debug_says_the_route_of_a_request_and_not_the_ids_in_it() {
     for (line, said) in [
         ("amate patients get CC-00000", "GET uva.getarbol.com/v1/amate/patients/{patientId}"),
         ("api /v1/amate/patients/CC-00000?q=CC-00000", "GET uva.getarbol.com/v1/amate/patients/{patientId}"),
-        ("api /v1/raiz/contacts/count", "GET uva.getarbol.com/v1/raiz/contacts/count"),
+        ("api /v1/raiz/knowledge/search", "GET uva.getarbol.com/v1/raiz/knowledge/search"),
         // No operation has it, so nothing tells an id from a name.
         ("api /v1/unknown/CC-00000", "GET uva.getarbol.com"),
     ] {
@@ -1085,14 +1090,23 @@ fn a_value_that_starts_with_a_hyphen_goes_after_an_equals_sign() {
 #[test]
 fn a_credential_goes_in_by_a_pipe_and_never_comes_out() {
     // An API that repeats what it was given does not make the CLI say it.
-    let machine = Machine::with(|_| ok(json!({ "id": "mcp_1", "name": "Mail", "bearerToken": "hunter2" })));
-    machine.logged_in("clinic", "A").typing("hunter2\n");
-    let line = "saman mcp-servers create --name Mail --url https://mcp.example.com --bearer-token - --json";
+    let given = json!({ "type": "bearer", "token": "hunter2" });
+    let answered = json!({ "id": "mcp_1", "name": "Mail", "authentication": given.clone() });
+    let machine = Machine::with(move |_| ok(answered.clone()));
+    machine.logged_in("clinic", "A").typing(&given.to_string());
+    let line =
+        "saman integrations create --name Mail --url https://mcp.example.com --authentication - --json";
     let created = machine.run(line);
     assert!(!created.out.contains("hunter2") && !created.err.contains("hunter2"), "{created:?}");
     assert_eq!(created.json()["name"], "Mail");
-    assert_eq!(machine.sent()[0].json()["bearerToken"], "hunter2");
-    machine.typing("hunter2\n");
+    assert_eq!(machine.sent()[0].json()["authentication"], given);
+    machine.typing(&given.to_string());
     let planned = machine.run(&format!("{line} --dry-run"));
     assert!(!planned.out.contains("hunter2") && planned.json()["body"]["name"] == "Mail", "{planned:?}");
+    // Nor does it say one that it refuses.
+    for wrong in ["{\"type\":\"bearer\",\"token\":\"hunter2", "{\"type\":\"bearer\",\"token\":\"hunter2 x\"}"]
+    {
+        let refused = machine.typing(wrong).run(line);
+        assert!(refused.code == 2 && !refused.err.contains("hunter2"), "{refused:?}");
+    }
 }
