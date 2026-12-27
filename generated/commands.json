@@ -51844,16 +51844,21 @@
   },
   "pijaos-salud affiliations lookup": {
     "operation": "integrations.pijaos-salud.lookupAffiliation",
-    "title": "Look up affiliation",
-    "description": "Read the affiliation status for one document through the organization’s active Pijaos Salud connection. An unconfirmed identity leaves affiliation unknown.",
-    "method": "POST",
+    "title": "Look up a Pijaos Salud affiliation",
+    "description": "Check whether a person is affiliated to Pijaos Salud EPSI, and with which status, by identity document.\n\nThe answer comes from GemaNet, the portal of Pijaos Salud, through the IPS account that the organization connected in Nido.\n\n- `status` says how the person stands, and `payerStatus` keeps the portal’s own words. Only `active` and `job_protected` say that they are covered today.\n- `custom`: words that nobody has mapped. Read `payerStatus`, and do not take it for active or inactive.\n- `not_found`: the portal says that nobody has that type and number. It says the same when the document is wrong, so confirm both with the person before you say that they are not affiliated.\n- An error leaves the affiliation unknown. It never means that the person is not affiliated.\n\nBy default, an answer from the last seven days returns at once. Send `--max-age-days 0` to ask the portal now. An active affiliation does not authorize a health service, nor confirm that the clinic has a contract with Pijaos Salud.",
+    "method": "GET",
     "path": "/v1/integrations/pijaos-salud/affiliations/lookup",
     "pathFields": [],
-    "query": {},
+    "query": {
+      "documentType": "string",
+      "documentNumber": "string",
+      "maxAgeDays": "integer",
+      "connectionId": "string"
+    },
     "headers": {},
-    "body": "json",
+    "body": null,
     "download": false,
-    "effect": "write",
+    "effect": "read",
     "question": true,
     "outcome": null,
     "inspect": null,
@@ -51877,33 +51882,24 @@
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "Document type accepted by Pijaos Salud.",
+        "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PE: permiso especial de permanencia. SC: salvoconducto. CD: carné diplomático. DE: documento extranjero. AS: adulto sin identificar. MS: menor sin identificar. RUT: registro único tributario.",
         "choices": [
-          "NI",
           "CC",
-          "MS",
-          "RC",
           "TI",
+          "RC",
+          "CN",
           "CE",
           "PA",
-          "AS",
-          "CD",
-          "CN",
-          "SC",
-          "PE",
+          "PPT",
           "PT",
+          "PE",
+          "SC",
+          "CD",
           "DE",
-          "OT"
+          "AS",
+          "MS",
+          "RUT"
         ]
-      },
-      {
-        "name": "maxAgeDays",
-        "at": "/maxAgeDays",
-        "flag": "max-age-days",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum age in days of a result from this IPS connection. Zero contacts the provider and refreshes the saved result.",
-        "default": 7
       },
       {
         "name": "documentNumber",
@@ -51911,7 +51907,16 @@
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": "Document number exactly as issued."
+        "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most."
+      },
+      {
+        "name": "maxAgeDays",
+        "at": "/maxAgeDays",
+        "flag": "max-age-days",
+        "kind": "integer",
+        "required": false,
+        "description": "How old the answer can be, in days. An answer that is recent enough returns at once. Send 0 to always ask the portal.",
+        "default": 7
       },
       {
         "name": "connectionId",
@@ -51940,50 +51945,59 @@
       "type": "object",
       "properties": {
         "documentType": {
-          "description": "Document type accepted by Pijaos Salud.",
           "type": "string",
           "enum": [
-            "NI",
             "CC",
-            "MS",
-            "RC",
             "TI",
+            "RC",
+            "CN",
             "CE",
             "PA",
-            "AS",
-            "CD",
-            "CN",
-            "SC",
-            "PE",
+            "PPT",
             "PT",
+            "PE",
+            "SC",
+            "CD",
             "DE",
-            "OT"
+            "AS",
+            "MS",
+            "RUT"
+          ],
+          "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PE: permiso especial de permanencia. SC: salvoconducto. CD: carné diplomático. DE: documento extranjero. AS: adulto sin identificar. MS: menor sin identificar. RUT: registro único tributario.",
+          "examples": [
+            "CC"
+          ]
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9A-Z]{3,20}$",
+          "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most.",
+          "examples": [
+            "0000000000"
           ]
         },
         "maxAgeDays": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 30,
+          "maximum": 7,
           "default": 7,
-          "description": "Maximum age in days of a result from this IPS connection. Zero contacts the provider and refreshes the saved result."
-        },
-        "documentNumber": {
-          "type": "string",
-          "description": "Document number exactly as issued.",
-          "pattern": "^[A-Za-z0-9-]{1,40}$"
+          "description": "How old the answer can be, in days. An answer that is recent enough returns at once. Send 0 to always ask the portal."
         },
         "connectionId": {
           "type": "string",
           "pattern": "^[0-9A-Za-z_]{1,64}$",
           "title": "Account",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several.",
+          "examples": [
+            "authz_resource_01EXAMPLE"
+          ]
         }
       },
-      "additionalProperties": false,
       "required": [
         "documentType",
         "documentNumber"
-      ]
+      ],
+      "additionalProperties": false
     },
     "resultSchema": {
       "$ref": "#/components/schemas/PijaosSaludLookupAffiliationResult"
@@ -52083,18 +52097,212 @@
       "description": "A matching source document does not authenticate the bearer. A judicial statement describes pending matters as of its observation time."
     }
   },
+  "salud-total authorizations list": {
+    "operation": "integrations.salud-total.listAuthorizations",
+    "title": "List Salud Total authorizations",
+    "description": "List what Salud Total EPS authorized at one site of the IPS: for every person between two days, or for one person on one day.\n\nThe answer comes from the Salud Total portal, through the IPS account that the organization connected in Nido.\n\n- For every person send both ends of `issuedOn`, `gte` and `lte`, at most 30 days apart. For one person send `--document-type` CC, `--document-number` and one day, the same in both ends.\n- The list comes whole. For every person ask for one day at a time, since a site can have many: `TOO_MANY_AUTHORIZATIONS` says that the days have more than one answer can hold.\n- `SELECTION_REQUIRED` lists the branches or the sites of the IPS: ask which one, and repeat the call with its id in the field that it names.\n- `status` is Nube's code and `payerStatus` the portal's own word. With `custom`, say the word as it is. A request or a filing is not an approval.\n- `services` has every service of the authorization. `payerServiceCode` is the portal's code: nobody has confirmed that it is a CUPS.\n- An empty list is the portal saying that there are none for that site and those days. `MEMBER_NOT_FOUND` says that it has nobody with that document, and any other error leaves it unknown.\n- `checkedAt` says when the portal answered, up to an hour ago.",
+    "method": "GET",
+    "path": "/v1/integrations/salud-total/authorizations",
+    "pathFields": [],
+    "query": {
+      "issuedOn": "deepObject",
+      "documentType": "string",
+      "documentNumber": "string",
+      "branchId": "integer",
+      "siteId": "integer",
+      "connectionId": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": "data",
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "salud-total:authorizations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "issuedOn.gt",
+        "at": "/issuedOn/gt",
+        "flag": "issued-on-gt",
+        "kind": "string",
+        "required": false,
+        "description": "Issued on: only what is above this value.",
+        "format": "date"
+      },
+      {
+        "name": "issuedOn.gte",
+        "at": "/issuedOn/gte",
+        "flag": "since",
+        "kind": "string",
+        "required": false,
+        "description": "Issued on: only what is this value or above it.",
+        "format": "date"
+      },
+      {
+        "name": "issuedOn.lt",
+        "at": "/issuedOn/lt",
+        "flag": "issued-on-lt",
+        "kind": "string",
+        "required": false,
+        "description": "Issued on: only what is below this value.",
+        "format": "date"
+      },
+      {
+        "name": "issuedOn.lte",
+        "at": "/issuedOn/lte",
+        "flag": "until",
+        "kind": "string",
+        "required": false,
+        "description": "Issued on: only what is this value or below it.",
+        "format": "date"
+      },
+      {
+        "name": "documentType",
+        "at": "/documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": false,
+        "description": "The type of the identity document. CC: cédula de ciudadanía, the only one that this service looks up.",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "at": "/documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": false,
+        "description": "The number of the document, with no points, spaces or dashes."
+      },
+      {
+        "name": "branchId",
+        "at": "/branchId",
+        "flag": "branch",
+        "kind": "integer",
+        "required": false,
+        "description": "The branch of the IPS. Needed only when it has several: `SELECTION_REQUIRED` lists them."
+      },
+      {
+        "name": "siteId",
+        "at": "/siteId",
+        "flag": "site",
+        "kind": "integer",
+        "required": false,
+        "description": "The site of the branch. Needed only when it has several: `SELECTION_REQUIRED` lists them."
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
+        "from": [
+          "integrations",
+          "list"
+        ]
+      }
+    ],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "issuedOn": {
+          "type": "object",
+          "properties": {
+            "gt": {
+              "$ref": "#/components/schemas/SaludTotalDay",
+              "description": "Only what is above this value."
+            },
+            "gte": {
+              "$ref": "#/components/schemas/SaludTotalDay",
+              "description": "Only what is this value or above it."
+            },
+            "lt": {
+              "$ref": "#/components/schemas/SaludTotalDay",
+              "description": "Only what is below this value."
+            },
+            "lte": {
+              "$ref": "#/components/schemas/SaludTotalDay",
+              "description": "Only what is this value or below it."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The days that they were issued, with both ends: at most 30 days apart. With a document it is one day, the same in both, because the portal looks a person up one day at a time."
+        },
+        "documentType": {
+          "type": "string",
+          "const": "CC",
+          "description": "The type of the identity document. CC: cédula de ciudadanía, the only one that this service looks up."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9]{6,15}$",
+          "examples": [
+            "1020304050"
+          ],
+          "description": "The number of the document, with no points, spaces or dashes."
+        },
+        "branchId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "The branch of the IPS. Needed only when it has several: `SELECTION_REQUIRED` lists them."
+        },
+        "siteId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "The site of the branch. Needed only when it has several: `SELECTION_REQUIRED` lists them."
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z_]{1,64}$",
+          "title": "Account",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
+        }
+      },
+      "required": [
+        "issuedOn"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/SaludTotalAuthorizationList"
+    }
+  },
   "salud-total affiliations lookup": {
     "operation": "integrations.salud-total.lookupAffiliation",
-    "title": "Look up one member’s IPS affiliation",
-    "description": "Consult affiliation for one exact CC document using an active tenant connection. Returns only the provider status for a unique match. Confirmed matches and explicit absence notices are reused for up to eight hours. No match and ambiguity are distinct from outages. This read does not authorize treatment.",
-    "method": "POST",
+    "title": "Look up a Salud Total affiliation",
+    "description": "Find whether Salud Total EPS covers a person, by their citizenship ID (CC), with what the portal shows of them.\n\nThe answer comes from the Salud Total portal, through the IPS account that the organization connected in Nido.\n\n- Only `active` and `job_protected` in `status` mean that the person is covered today. `payerStatus` is the portal's own word: with `custom`, say it as it is and do not take it for active or inactive.\n- `not_found` is the portal saying that it has nobody with that document. Confirm the document before you say that the person is not affiliated.\n- An error leaves the affiliation unknown. It never means that the person is not affiliated.\n- `details.withdrawalDate` and `details.withdrawnMark` do not say that the affiliation ended: only `status` does.\n- `checkedAt` says when the portal answered, up to 8 hours ago when `details.source` is `cache`.\n\nAn affiliation neither authorizes a service nor confirms that the clinic has a contract with Salud Total.",
+    "method": "GET",
     "path": "/v1/integrations/salud-total/affiliations/lookup",
     "pathFields": [],
-    "query": {},
+    "query": {
+      "documentType": "string",
+      "documentNumber": "string",
+      "connectionId": "string"
+    },
     "headers": {},
-    "body": "json",
+    "body": null,
     "download": false,
-    "effect": "write",
+    "effect": "read",
     "question": true,
     "outcome": null,
     "inspect": null,
@@ -52113,24 +52321,12 @@
     },
     "fields": [
       {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      },
-      {
         "name": "documentType",
         "at": "/documentType",
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "Colombian citizenship card.",
+        "description": "The type of the identity document. CC: cédula de ciudadanía, the only one that this service looks up.",
         "choices": [
           "CC"
         ]
@@ -52141,7 +52337,19 @@
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": "Exact authorized member document. Send it only in the request body."
+        "description": "The number of the document, with no points, spaces or dashes."
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
+        "from": [
+          "integrations",
+          "list"
+        ]
       }
     ],
     "needs": [
@@ -52158,335 +52366,59 @@
     "inputSchema": {
       "type": "object",
       "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z_]{1,64}$",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
-        },
         "documentType": {
           "type": "string",
           "const": "CC",
-          "description": "Colombian citizenship card."
+          "description": "The type of the identity document. CC: cédula de ciudadanía, the only one that this service looks up."
         },
         "documentNumber": {
           "type": "string",
           "pattern": "^[0-9]{6,15}$",
-          "writeOnly": true,
-          "description": "Exact authorized member document. Send it only in the request body."
+          "examples": [
+            "1020304050"
+          ],
+          "description": "The number of the document, with no points, spaces or dashes."
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z_]{1,64}$",
+          "title": "Account",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
         }
       },
-      "additionalProperties": false,
       "required": [
         "documentType",
         "documentNumber"
-      ]
+      ],
+      "additionalProperties": false
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/SaludTotalAffiliationLookup"
-    }
-  },
-  "salud-total authorizations lookup": {
-    "operation": "integrations.salud-total.lookupAuthorizations",
-    "title": "Consult and store authorizations from the IPS report",
-    "description": "Pass from/to and a permitted site to query the IPS report without a member filter, store each authorization and return one page with its number, provider status, validity and document state. The source permits at most 30 days. Location choices are returned when needed. The legacy member/day input still returns a count. Completed counts and report pages can be reused for one hour. Reused pages have source stored and retain the original observedAt. A provider status is preserved verbatim; a filing number is not approval.",
-    "method": "POST",
-    "path": "/v1/integrations/salud-total/authorizations/lookup",
-    "pathFields": [],
-    "query": {},
-    "headers": {},
-    "body": "json",
-    "download": false,
-    "effect": "write",
-    "question": true,
-    "outcome": null,
-    "inspect": null,
-    "items": "data",
-    "after": "cursor",
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "salud-total:authorizations:read"
-      ],
-      "scopeMatch": "any"
-    },
-    "fields": [
-      {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      },
-      {
-        "name": "branchId",
-        "at": "/branchId",
-        "flag": "branch",
-        "kind": "integer",
-        "required": false,
-        "description": "Permitted IPS branch selected from offered choices."
-      },
-      {
-        "name": "siteId",
-        "at": "/siteId",
-        "flag": "site",
-        "kind": "integer",
-        "required": false,
-        "description": "Permitted site in the selected IPS branch."
-      },
-      {
-        "name": "choiceCursor",
-        "at": "/choiceCursor",
-        "flag": "choice-cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
-      },
-      {
-        "name": "documentType",
-        "at": "/documentType",
-        "flag": "document-type",
-        "kind": "string",
-        "required": false,
-        "description": "Colombian citizenship card.",
-        "choices": [
-          "CC"
-        ]
-      },
-      {
-        "name": "documentNumber",
-        "at": "/documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": false,
-        "description": "Exact authorized member document. Send it only in the request body. Only with --document-type CC."
-      },
-      {
-        "name": "day",
-        "at": "/day",
-        "flag": "day",
-        "kind": "string",
-        "required": false,
-        "description": "A local calendar date in YYYY-MM-DD format. Only with --document-type CC.",
-        "format": "date"
-      },
-      {
-        "name": "from",
-        "at": "/from",
-        "flag": "since",
-        "kind": "string",
-        "required": false,
-        "description": "A local calendar date in YYYY-MM-DD format.",
-        "format": "date"
-      },
-      {
-        "name": "to",
-        "at": "/to",
-        "flag": "until",
-        "kind": "string",
-        "required": false,
-        "description": "A local calendar date in YYYY-MM-DD format. Only with --since.",
-        "format": "date"
-      },
-      {
-        "name": "cursor",
-        "at": "/cursor",
-        "flag": "next",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page. Only with --since."
-      },
-      {
-        "name": "direction",
-        "at": "/direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor. Only with --since.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "at": "/limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor. Only with --since.",
-        "default": 25
-      }
-    ],
-    "needs": [
-      [
-        {
-          "flag": "document-type",
-          "value": "CC"
-        },
-        {
-          "flag": "document-number"
-        },
-        {
-          "flag": "day"
-        }
-      ],
-      [
-        {
-          "flag": "since"
-        },
-        {
-          "flag": "until"
-        }
-      ]
-    ],
-    "inputSchema": {
-      "anyOf": [
-        {
-          "type": "object",
-          "properties": {
-            "connectionId": {
-              "type": "string",
-              "pattern": "^[0-9A-Za-z_]{1,64}$",
-              "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
-            },
-            "branchId": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 2147483647,
-              "description": "Permitted IPS branch selected from offered choices."
-            },
-            "siteId": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 2147483647,
-              "description": "Permitted site in the selected IPS branch."
-            },
-            "choiceCursor": {
-              "type": "string",
-              "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
-              "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
-            },
-            "documentType": {
-              "type": "string",
-              "const": "CC",
-              "description": "Colombian citizenship card."
-            },
-            "documentNumber": {
-              "type": "string",
-              "pattern": "^[0-9]{6,15}$",
-              "writeOnly": true,
-              "description": "Exact authorized member document. Send it only in the request body."
-            },
-            "day": {
-              "type": "string",
-              "format": "date",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-              "description": "A local calendar date in YYYY-MM-DD format."
-            }
-          },
-          "additionalProperties": false,
-          "required": [
-            "documentType",
-            "documentNumber",
-            "day"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "connectionId": {
-              "type": "string",
-              "pattern": "^[0-9A-Za-z_]{1,64}$",
-              "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
-            },
-            "from": {
-              "type": "string",
-              "format": "date",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-              "description": "A local calendar date in YYYY-MM-DD format."
-            },
-            "to": {
-              "type": "string",
-              "format": "date",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-              "description": "A local calendar date in YYYY-MM-DD format."
-            },
-            "branchId": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 2147483647,
-              "description": "Permitted IPS branch selected from offered choices."
-            },
-            "siteId": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 2147483647,
-              "description": "Permitted site in the selected IPS branch."
-            },
-            "choiceCursor": {
-              "type": "string",
-              "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
-              "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
-            },
-            "cursor": {
-              "type": "string",
-              "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-            },
-            "direction": {
-              "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-              "default": "forward",
-              "type": "string",
-              "enum": [
-                "forward",
-                "backward"
-              ]
-            },
-            "limit": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-              "default": 25
-            }
-          },
-          "additionalProperties": false,
-          "required": [
-            "from",
-            "to"
-          ]
-        }
-      ]
-    },
-    "resultSchema": {
-      "$ref": "#/components/schemas/SaludTotalLookupAuthorizationsResult"
+      "$ref": "#/components/schemas/SaludTotalLookupAffiliationResult"
     }
   },
   "salud-total filings lookup": {
     "operation": "integrations.salud-total.lookupFilings",
-    "title": "Look up filing records for one member and day",
-    "description": "Availability of requests for the matched member and IPS on one calendar day. The provider filing search is institution-wide after site admission. Returns a count or location_required with permitted choices. Start without --branch or --site. For location_required, repeat with the chosen ID in field, or pass nextChoiceCursor as --choice-cursor for more choices.",
-    "method": "POST",
+    "title": "Look up the Salud Total filings of a person",
+    "description": "List the requests (solicitudes) that were filed at Salud Total EPS for a person on one day, by their citizenship ID (CC).\n\nThe answer comes from the Salud Total portal, through the IPS account that the organization connected in Nido.\n\n- A filing is not an authorization: `payerStatus` is the portal's own word for how the request goes, and `response` what Salud Total answered.\n- It lists the filings of the whole IPS. The portal still asks for a site first: `SELECTION_REQUIRED` lists the branches or the sites, and any of them gives the same filings.\n- An empty list is the portal saying that there are none that day. `MEMBER_NOT_FOUND` says that it has nobody with that document, and any other error leaves it unknown.",
+    "method": "GET",
     "path": "/v1/integrations/salud-total/filings/lookup",
     "pathFields": [],
-    "query": {},
+    "query": {
+      "documentType": "string",
+      "documentNumber": "string",
+      "day": "string",
+      "branchId": "integer",
+      "siteId": "integer",
+      "connectionId": "string"
+    },
     "headers": {},
-    "body": "json",
+    "body": null,
     "download": false,
-    "effect": "write",
+    "effect": "read",
     "question": true,
     "outcome": null,
     "inspect": null,
-    "items": null,
+    "items": "data",
     "after": null,
     "confirmation": null,
     "hidden": false,
@@ -52501,48 +52433,12 @@
     },
     "fields": [
       {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      },
-      {
-        "name": "branchId",
-        "at": "/branchId",
-        "flag": "branch",
-        "kind": "integer",
-        "required": false,
-        "description": "Permitted IPS branch selected from offered choices."
-      },
-      {
-        "name": "siteId",
-        "at": "/siteId",
-        "flag": "site",
-        "kind": "integer",
-        "required": false,
-        "description": "Permitted site in the selected IPS branch."
-      },
-      {
-        "name": "choiceCursor",
-        "at": "/choiceCursor",
-        "flag": "choice-cursor",
-        "kind": "string",
-        "required": false,
-        "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
-      },
-      {
         "name": "documentType",
         "at": "/documentType",
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "Colombian citizenship card.",
+        "description": "The type of the identity document. CC: cédula de ciudadanía, the only one that this service looks up.",
         "choices": [
           "CC"
         ]
@@ -52553,7 +52449,7 @@
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": "Exact authorized member document. Send it only in the request body."
+        "description": "The number of the document, with no points, spaces or dashes."
       },
       {
         "name": "day",
@@ -52561,8 +52457,36 @@
         "flag": "day",
         "kind": "string",
         "required": true,
-        "description": "A local calendar date in YYYY-MM-DD format.",
+        "description": "The day of the filings.",
         "format": "date"
+      },
+      {
+        "name": "branchId",
+        "at": "/branchId",
+        "flag": "branch",
+        "kind": "integer",
+        "required": false,
+        "description": "The branch of the IPS. Needed only when it has several: `SELECTION_REQUIRED` lists them."
+      },
+      {
+        "name": "siteId",
+        "at": "/siteId",
+        "flag": "site",
+        "kind": "integer",
+        "required": false,
+        "description": "The site of the branch. Needed only when it has several: `SELECTION_REQUIRED` lists them."
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
+        "from": [
+          "integrations",
+          "list"
+        ]
       }
     ],
     "needs": [
@@ -52582,73 +52506,73 @@
     "inputSchema": {
       "type": "object",
       "properties": {
-        "connectionId": {
+        "documentType": {
           "type": "string",
-          "pattern": "^[0-9A-Za-z_]{1,64}$",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
+          "const": "CC",
+          "description": "The type of the identity document. CC: cédula de ciudadanía, the only one that this service looks up."
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9]{6,15}$",
+          "examples": [
+            "1020304050"
+          ],
+          "description": "The number of the document, with no points, spaces or dashes."
+        },
+        "day": {
+          "$ref": "#/components/schemas/SaludTotalDay",
+          "description": "The day of the filings."
         },
         "branchId": {
           "type": "integer",
           "minimum": 1,
           "maximum": 2147483647,
-          "description": "Permitted IPS branch selected from offered choices."
+          "description": "The branch of the IPS. Needed only when it has several: `SELECTION_REQUIRED` lists them."
         },
         "siteId": {
           "type": "integer",
           "minimum": 1,
           "maximum": 2147483647,
-          "description": "Permitted site in the selected IPS branch."
+          "description": "The site of the branch. Needed only when it has several: `SELECTION_REQUIRED` lists them."
         },
-        "choiceCursor": {
+        "connectionId": {
           "type": "string",
-          "pattern": "^(branchId|siteId):[0-9]{1,10}:[1-9][0-9]{0,9}$",
-          "description": "Continuation returned by a location_required result. Repeat the same lookup to get more choices."
-        },
-        "documentType": {
-          "type": "string",
-          "const": "CC",
-          "description": "Colombian citizenship card."
-        },
-        "documentNumber": {
-          "type": "string",
-          "pattern": "^[0-9]{6,15}$",
-          "writeOnly": true,
-          "description": "Exact authorized member document. Send it only in the request body."
-        },
-        "day": {
-          "type": "string",
-          "format": "date",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-          "description": "A local calendar date in YYYY-MM-DD format."
+          "pattern": "^[0-9A-Za-z_]{1,64}$",
+          "title": "Account",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
         }
       },
-      "additionalProperties": false,
       "required": [
         "documentType",
         "documentNumber",
         "day"
-      ]
+      ],
+      "additionalProperties": false
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/SaludTotalRecordAvailability"
+      "$ref": "#/components/schemas/SaludTotalFilingList"
     }
   },
   "salud-total invoices lookup": {
     "operation": "integrations.salud-total.lookupInvoice",
-    "title": "Look up an exact IPS invoice reference",
-    "description": "Look up one exact invoice prefix and number in the active billing connection’s institution. Returns the number of matching rows. Outside the provider’s live reporting hours, REPORTING_WINDOW_CLOSED means to resume during the institution’s reporting window in Bogotá. Payment or rejection requires separate evidence.",
-    "method": "POST",
+    "title": "Look up an invoice of the IPS at Salud Total",
+    "description": "Find how an invoice of the IPS goes at Salud Total EPS, by its exact prefix and number: its filing, its amounts and its payment.\n\nThe answer comes from the Salud Total portal, through the billing login of the IPS account that the organization connected in Nido.\n\n- An empty list is the portal saying that its report has no invoice with that prefix and number.\n- Every amount ends in `Minor` and is in cents of a Colombian peso: 490000 is $4,900.\n- Say that it was paid only when `paid` is true or `paidOn` is there. An objection (glosa) is not in this report.\n- `REPORTING_WINDOW_CLOSED` says at what hours the portal answers. Repeat the call then.",
+    "method": "GET",
     "path": "/v1/integrations/salud-total/invoices/lookup",
     "pathFields": [],
-    "query": {},
+    "query": {
+      "prefix": "string",
+      "invoiceNumber": "string",
+      "connectionId": "string"
+    },
     "headers": {},
-    "body": "json",
+    "body": null,
     "download": false,
-    "effect": "write",
+    "effect": "read",
     "question": true,
     "outcome": null,
     "inspect": null,
-    "items": "records",
+    "items": "data",
     "after": null,
     "confirmation": null,
     "hidden": false,
@@ -52663,6 +52587,22 @@
     },
     "fields": [
       {
+        "name": "prefix",
+        "at": "/prefix",
+        "flag": "prefix",
+        "kind": "string",
+        "required": true,
+        "description": "The prefix of the invoice, as the IPS issued it."
+      },
+      {
+        "name": "invoiceNumber",
+        "at": "/invoiceNumber",
+        "flag": "invoice-number",
+        "kind": "string",
+        "required": true,
+        "description": "The number of the invoice, with any zeros it starts with."
+      },
+      {
         "name": "connectionId",
         "at": "/connectionId",
         "flag": "connection",
@@ -52673,22 +52613,6 @@
           "integrations",
           "list"
         ]
-      },
-      {
-        "name": "prefix",
-        "at": "/prefix",
-        "flag": "prefix",
-        "kind": "string",
-        "required": true,
-        "description": "Invoice prefix as issued by the IPS."
-      },
-      {
-        "name": "invoiceNumber",
-        "at": "/invoiceNumber",
-        "flag": "invoice-number",
-        "kind": "string",
-        "required": true,
-        "description": "Exact invoice digits including any leading zeros."
       }
     ],
     "needs": [
@@ -52704,44 +52628,45 @@
     "inputSchema": {
       "type": "object",
       "properties": {
-        "connectionId": {
-          "type": "string",
-          "pattern": "^[0-9A-Za-z_]{1,64}$",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
-        },
         "prefix": {
           "type": "string",
-          "description": "Invoice prefix as issued by the IPS.",
+          "description": "The prefix of the invoice, as the IPS issued it.",
           "pattern": "^[a-zA-Z0-9_-]{1,15}$"
         },
         "invoiceNumber": {
           "type": "string",
-          "description": "Exact invoice digits including any leading zeros.",
+          "description": "The number of the invoice, with any zeros it starts with.",
           "pattern": "^[0-9]{1,18}$"
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z_]{1,64}$",
+          "title": "Account",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
         }
       },
-      "additionalProperties": false,
       "required": [
         "prefix",
         "invoiceNumber"
-      ]
+      ],
+      "additionalProperties": false
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/SaludTotalInvoiceLookupResult"
+      "$ref": "#/components/schemas/SaludTotalInvoiceList"
     }
   },
   "sanitas affiliations lookup": {
     "operation": "integrations.sanitas.lookupAffiliation",
-    "title": "Look up affiliation",
-    "description": "Use a scoped organization API key, a signed-in user or M2M to read one member contract from the organization’s connected Sanitas account. Personal API keys are refused. Confirmed affiliation results and explicit absence notices are reused for up to eight hours. When the provider lists no contract for the document in the company, outcome noContract and active null leave coverage unknown. Confirm the document and company with the person. PATIENT_UNRESOLVED means it listed several contracts and none was chosen. The session is kept alive through the day, and one renewal is admitted only on expiry. This does not authorize care.",
+    "title": "Look up a Sanitas affiliation",
+    "description": "Check whether a person has a contract with EPS Sanitas, Colsanitas or Medisanitas, and with which status, by identity document.\n\nThe answer comes from the portal of Sanitas, through the account that the organization connected in Nido. It is about one company alone: `company` says which, and EPS Sanitas is the one when it is left out.\n\n- `status` says how the person stands, and `payerStatus` keeps the portal’s own word. Only `active` and `job_protected` say that they are covered today.\n- `custom`: a word that nobody has mapped. Read `payerStatus`, and do not take it for active or inactive.\n- `not_found`: the portal says that the person has no contract with that company. Confirm the document and the company with the person before you say that they are not affiliated.\n- `not_reported`: the portal gave no status. It listed several contracts, which are in `details.contracts`, or it said something else, which is in `details.notices`. The affiliation is unknown.\n- An error leaves the affiliation unknown. It never means that the person is not affiliated.\n\nA known answer is used again for up to eight hours, and `checkedAt` says when the portal gave it. An active affiliation does not authorize a health service, nor confirm that the clinic is in the network of the contract.",
     "method": "GET",
     "path": "/v1/integrations/sanitas/affiliations/lookup",
     "pathFields": [],
     "query": {
-      "providerId": "string",
       "documentType": "string",
       "documentNumber": "string",
       "company": "string",
+      "providerId": "string",
       "maxAgeDays": "integer",
       "connectionId": "string"
     },
@@ -52767,36 +52692,29 @@
     },
     "fields": [
       {
-        "name": "providerId",
-        "at": "/providerId",
-        "flag": "provider",
-        "kind": "string",
-        "required": false,
-        "description": "An exact provider context id from the new authorization, required when the source has no selected default."
-      },
-      {
         "name": "documentType",
         "at": "/documentType",
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "The identity document type used in the validator.",
+        "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PE: permiso especial de permanencia. SC: salvoconducto. CD: carné diplomático. RUT: registro único tributario. NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. PD: pasaporte diplomático, which is not the CD. AS: adulto sin identificar. MS: menor sin identificar.",
         "choices": [
-          "AS",
           "CC",
-          "CD",
-          "CE",
-          "CN",
-          "MS",
-          "NI",
-          "NU",
-          "PA",
-          "PD",
-          "PE",
-          "PT",
+          "TI",
           "RC",
+          "CN",
+          "CE",
+          "PA",
+          "PPT",
+          "PT",
+          "PE",
           "SC",
-          "TI"
+          "CD",
+          "RUT",
+          "NU",
+          "PD",
+          "AS",
+          "MS"
         ]
       },
       {
@@ -52805,7 +52723,7 @@
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": "The document number, including leading zeros."
+        "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most."
       },
       {
         "name": "company",
@@ -52813,12 +52731,21 @@
         "flag": "company",
         "kind": "string",
         "required": false,
-        "description": "The exact insurer. Defaults to sanitas when omitted.",
+        "description": "Which of the three companies to ask. sanitas: EPS Sanitas. colsanitas and medisanitas: the prepaid ones. Each answers for itself alone.",
         "choices": [
           "sanitas",
           "colsanitas",
           "medisanitas"
-        ]
+        ],
+        "default": "sanitas"
+      },
+      {
+        "name": "providerId",
+        "at": "/providerId",
+        "flag": "provider",
+        "kind": "string",
+        "required": false,
+        "description": "The clinic to ask as, by its number in the portal. Needed only when the account has several and none is chosen there."
       },
       {
         "name": "maxAgeDays",
@@ -52826,7 +52753,7 @@
         "flag": "max-age-days",
         "kind": "integer",
         "required": false,
-        "description": "Maximum age in days, additionally capped at eight hours. Zero requires a live provider read.",
+        "description": "How old an answer that is used again may be, in days, and never more than eight hours. 0 always asks the portal.",
         "default": 7
       },
       {
@@ -52855,51 +52782,60 @@
     "inputSchema": {
       "type": "object",
       "properties": {
-        "providerId": {
-          "type": "string",
-          "pattern": "^[1-9][0-9]{0,8}$",
-          "description": "An exact provider context id from the new authorization, required when the source has no selected default."
-        },
         "documentType": {
+          "type": "string",
           "enum": [
-            "AS",
             "CC",
-            "CD",
-            "CE",
-            "CN",
-            "MS",
-            "NI",
-            "NU",
-            "PA",
-            "PD",
-            "PE",
-            "PT",
+            "TI",
             "RC",
+            "CN",
+            "CE",
+            "PA",
+            "PPT",
+            "PT",
+            "PE",
             "SC",
-            "TI"
+            "CD",
+            "RUT",
+            "NU",
+            "PD",
+            "AS",
+            "MS"
           ],
-          "description": "The identity document type used in the validator."
+          "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PE: permiso especial de permanencia. SC: salvoconducto. CD: carné diplomático. RUT: registro único tributario. NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. PD: pasaporte diplomático, which is not the CD. AS: adulto sin identificar. MS: menor sin identificar.",
+          "examples": [
+            "CC"
+          ]
         },
         "documentNumber": {
           "type": "string",
-          "description": "The document number, including leading zeros.",
-          "pattern": "^[A-Za-z0-9]{1,25}$"
+          "pattern": "^[0-9A-Z]{3,20}$",
+          "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most.",
+          "examples": [
+            "0000000000"
+          ]
         },
         "company": {
-          "description": "The exact insurer. Defaults to sanitas when omitted.",
           "type": "string",
           "enum": [
             "sanitas",
             "colsanitas",
             "medisanitas"
-          ]
+          ],
+          "default": "sanitas",
+          "description": "Which of the three companies to ask. sanitas: EPS Sanitas. colsanitas and medisanitas: the prepaid ones. Each answers for itself alone."
+        },
+        "providerId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,8}$",
+          "description": "The clinic to ask as, by its number in the portal. Needed only when the account has several and none is chosen there."
         },
         "maxAgeDays": {
           "type": "integer",
           "minimum": 0,
           "maximum": 7,
           "default": 7,
-          "description": "Maximum age in days, additionally capped at eight hours. Zero requires a live provider read."
+          "description": "How old an answer that is used again may be, in days, and never more than eight hours. 0 always asks the portal."
         },
         "connectionId": {
           "type": "string",
