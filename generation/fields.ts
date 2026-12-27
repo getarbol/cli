@@ -196,7 +196,7 @@ const sentences = (...texts: string[]): string => texts.filter(Boolean).map((tex
 const isSecret = (path: readonly string[], ways: readonly JsonObject[]): boolean => {
   const [leaf, parent = ''] = path.toReversed();
   return (
-    ways.some((way) => way.format === 'password') || /password|secret$|bearerToken/i.test(leaf) ||
+    ways.some((way) => way.format === 'password') || /password|secret$|bearerToken|^authentication$/i.test(leaf) ||
     (leaf === 'value' && /key|secret|token/i.test(parent))
   );
 };
@@ -323,7 +323,8 @@ export const optionsFor = (
     const found = fieldsAt([name], flag, kebab(name), { name, schema, required }, schemas);
     const description = descriptionOf(schema, schemas);
     const shape = shapeOf(schema, schemas);
-    return found.length ? found : [{ name, at: `/${name}`, flag, kind: 'json', shape, required, description }];
+    const secret = isSecret([name], waysOf(schema, schemas)) ? { secret: true } : {};
+    return found.length ? found : [{ name, at: `/${name}`, flag, kind: 'json', shape, required, description, ...secret }];
   };
   const optionsAt = (property: Property) =>
     allAt(property).map((field) => (field.name === property.name && takesNull(property.schema, schemas) ? { ...field, nullable: true } : field)).map((field) =>

@@ -325,6 +325,7 @@ describe("the options of an input", () => {
         patientId: text, days: { type: "array", items: { type: "integer" } }, value: { anyOf: [text, { type: "number" }] },
         labels: { type: "object", patternProperties: { ".*": text } }, rules: { type: "array", items: body({ id: text }) },
         settings: body({ a: text, deep: body({ b: body({ c: text }) }) }), apiKey: body({ header: text, value: text }),
+        authentication: { anyOf: [body({ type: text }), body({ type: text, clientSecret: text })] },
       }, ["patient", "rules"]),
     );
     expect(Object.fromEntries(Object.values(fields).map(({ flag, kind, at }) => [flag, [kind, at]]))).toEqual({
@@ -332,13 +333,15 @@ describe("the options of an input", () => {
       "patient-id": ["string", "/patientId"], days: ["list", "/days"], value: ["any", "/value"], labels: ["map", "/labels"],
       "api-key-header": ["string", "/apiKey/header"], "api-key-value": ["string", "/apiKey/value"],
       // What is deeper is JSON, and says what it looks like.
-      rules: ["json", "/rules"], settings: ["json", "/settings"],
+      rules: ["json", "/rules"], settings: ["json", "/settings"], authentication: ["json", "/authentication"],
     });
     expect([fields.rules.shape, fields.settings.shape]).toEqual(["[{id?}]", "{a?, deep?: {b?: {c?}}}"]);
     expect(fields["patient-name"]).toMatchObject({ required: true, description: "The patient's name. Whose it is." });
     expect(fields["patient-document-type"]).toMatchObject({ required: false, description: "Its kind." });
     expect([fields.days.of, fields.labels.of]).toEqual(["integer", "string"]);
     expect([fields["api-key-value"].secret, fields["api-key-header"].secret]).toEqual([true, undefined]);
+    // How something is called is a credential, whole.
+    expect([fields.authentication.secret, fields.settings.secret]).toEqual([true, undefined]);
     expect(needs).toEqual([[{ flag: "patient-name" }, { flag: "rules" }]]);
   });
   test("a text that lists names with commas is a list of them", () => {
