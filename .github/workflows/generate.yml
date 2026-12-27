@@ -127,5 +127,3 @@ jobs:
     with:
       ref: ${{ needs.generate.outputs.commit }}
       bump: minor
-    secrets:
-      ARBOL_BOT_PRIVATE_KEY: ${{ secrets.ARBOL_BOT_PRIVATE_KEY }}

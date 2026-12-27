@@ -14,12 +14,6 @@ On macOS or Linux:
 curl -fsSL https://cli.getarbol.com/install.sh | sh
 ```
 
-Or with [Homebrew](https://brew.sh):
-
-```bash
-brew install getarbol/tap/arbol
-```
-
 On Windows, in PowerShell:
 
 ```powershell
@@ -49,15 +43,15 @@ gh attestation verify arbol-darwin-arm64.tar.gz --repo getarbol/project-arbol-cl
 
 ## Find a command
 
-| Service        | What it does                                               | Before  |
-| -------------- | ---------------------------------------------------------- | ------- |
-| `caoba`        | Appointments, availability and patients                    | Agenda  |
-| `saman`        | Conversations, agents, contacts and campaigns              | Raíz    |
-| `amate`        | Consultations and their clinical notes                     | Folium  |
-| `manglar`      | Clinical data, catalogs and SQL                            |         |
-| `integrations` | Insurers, registries and other systems of the clinic       |         |
+| Service        | What it does                                               |
+| -------------- | ---------------------------------------------------------- |
+| `caoba`        | Appointments, availability and patients                    |
+| `saman`        | Conversations, agents, contacts and campaigns              |
+| `amate`        | Consultations and their clinical notes                     |
+| `manglar`      | Clinical data, catalogs and SQL                            |
+| `integrations` | Insurers, registries and other systems of the clinic       |
 
-`arbol agenda` and `arbol raiz` still work. The API keeps those two names in its paths and in its operations.
+In the paths and operations of the API, Caoba is `agenda` and Saman is `raiz`.
 
 Commands read `arbol <service> <resource> <action>`. They are generated from the API's
 [OpenAPI](https://uva.getarbol.com/openapi.json), so every operation has one:

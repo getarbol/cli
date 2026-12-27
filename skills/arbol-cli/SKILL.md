@@ -1,6 +1,6 @@
 ---
 name: arbol-cli
-description: Use the Arbol API from a terminal with the arbol command - find the right command among hundreds, act in the right organization, read lists, queries and resources, send and save files, make changes safely, and recover from every failure. Use it whenever a task reads or changes data in Arbol (Saman, formerly Raíz: conversations, agents, contacts and campaigns; Caoba, formerly Agenda: appointments and patients; Amate consultations; Manglar clinical data, catalogs and SQL; insurers and clinical systems under integrations) and a shell is available.
+description: Use the Arbol API from a terminal with the arbol command - find the right command among hundreds, act in the right organization, read lists, queries and resources, send and save files, make changes safely, and recover from every failure. Use it whenever a task reads or changes data in Arbol (Saman conversations, agents, contacts and campaigns; Caoba appointments and patients; Amate consultations; Manglar clinical data, catalogs and SQL; insurers and clinical systems under integrations) and a shell is available.
 ---
 
 # The arbol command
@@ -22,7 +22,7 @@ curl -fsSL https://cli.getarbol.com/install.sh | sh
 arbol whoami
 ```
 
-- Or `brew install getarbol/tap/arbol`, or in PowerShell `irm https://cli.getarbol.com/install.ps1 | iex`.
+- In PowerShell: `irm https://cli.getarbol.com/install.ps1 | iex`.
 
 - `arbol whoami` says who commands act as. When nobody is logged in, ask the person to run `arbol login`: they approve
   it once in their browser, and it reaches every organization they belong to.

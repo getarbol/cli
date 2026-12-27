@@ -56,8 +56,8 @@ pub const SERVICES: [(&str, &str); 5] = [
     ("saman", "Conversations, contacts, agents and campaigns"),
 ];
 
-/// What a product was called before, which its routes in the API keep. It still leads to its commands.
-pub const FORMER: [(&str, &str); 2] = [("caoba", "agenda"), ("saman", "raiz")];
+/// The products whose routes in the API have another name.
+pub const ROUTES: [(&str, &str); 2] = [("caoba", "agenda"), ("saman", "raiz")];
 
 // ------------------------------------------------------------------------------------------------- options
 
@@ -352,10 +352,7 @@ fn operations(parent: Command, prefix: &str, expand: Expand) -> Command {
                 let about = service.unwrap_or_else(|| under(&inner).join(", "));
                 let one = singular(word);
                 let alias = Some(one).filter(|one| one != word && !words.contains(&one.as_str()));
-                let former =
-                    FORMER.iter().find(|(now, _)| *now == name).map(|(_, former)| former.to_string());
-                let aliases = alias.into_iter().chain(former).collect::<Vec<_>>();
-                operations(group(word.to_string(), about, &name).aliases(aliases), &inner, expand)
+                operations(group(word.to_string(), about, &name).aliases(alias), &inner, expand)
             }
         };
         parent.subcommand(command)

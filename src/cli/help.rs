@@ -5,7 +5,7 @@ use anstyle::Style;
 use clap::{Arg, ArgAction, ArgMatches, Command};
 use serde_json::{Map, Value, json};
 
-use super::{Expand, FORMER, HEADING, SERVICES, command, known_path, spelled, split, unknown};
+use super::{Expand, HEADING, ROUTES, SERVICES, command, known_path, spelled, split, unknown};
 use crate::{
     api::{
         catalog::{self, Effect, Kind, RELEASE},
@@ -35,7 +35,7 @@ fn about_group(path: &str) -> String {
         ["integrations", service, ..] => format!("https://docs.getarbol.com/api/{service}/"),
         [service, ..] if SERVICES.iter().any(|(known, _)| known == service) && *service != "integrations" => {
             // The reference is the API's, with the names of its routes.
-            let route = FORMER.iter().find(|(now, _)| now == service).map_or(*service, |(_, route)| route);
+            let route = ROUTES.iter().find(|(name, _)| name == service).map_or(*service, |(_, route)| route);
             format!("https://docs.getarbol.com/api/{route}/")
         }
         _ => DOCS.into(),

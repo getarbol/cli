@@ -1,10 +1,9 @@
-//! `arbol upgrade`: the latest release on GitHub, installed the way this one was.
+//! `arbol upgrade`: the latest release on GitHub, put in the place of this one.
 
 use std::{
     fs,
     io::{Read, Write},
-    path::{Path, PathBuf},
-    process::{Command, Stdio},
+    path::Path,
     time::Duration,
 };
 
@@ -16,14 +15,10 @@ use url::Url;
 use crate::{
     api::http::{Request, Response},
     failure::{Failure, Next, Reason, Result},
-    terminal::{
-        context::Context,
-        interrupt::{self, Doing},
-    },
+    terminal::{context::Context, interrupt},
 };
 
 const RELEASES: &str = "https://github.com/getarbol/project-arbol-cli/releases";
-const FORMULA: &str = "getarbol/tap/arbol";
 const INSTALL: &str = "https://cli.getarbol.com";
 /// More than GitHub needs to reach a release's file, also after the repository changes its name.
 const REDIRECTS: usize = 5;
@@ -172,34 +167,6 @@ fn replace(path: &Path, program: &[u8]) -> std::io::Result<()> {
     replaced
 }
 
-/// The `brew` that installed this copy, which lives in its Cellar.
-fn brew(program: &Path) -> Option<PathBuf> {
-    let cellar = program.ancestors().find(|folder| folder.ends_with("Cellar"))?;
-    Some(cellar.parent()?.join("bin/brew"))
-}
-
-fn with_brew(cx: &Context, brew: &Path) -> Result<()> {
-    let typed = format!("brew upgrade {FORMULA}");
-    let failed = |cause: String| {
-        Failure::new(Reason::UpgradeFailed, format!("Couldn't upgrade with Homebrew. {cause}."))
-            .row("Command", &typed)
-            .data("command", json!(typed))
-    };
-    let mut command = Command::new(brew);
-    command.args(["upgrade", FORMULA]).stdin(Stdio::null());
-    command.stderr(if cx.json() { Stdio::piped() } else { Stdio::inherit() });
-    let output = interrupt::during(Some(Doing::Upgrade), || command.output());
-    let output = output.map_err(|error| failed(error.to_string()))?;
-    if output.status.success() {
-        return Ok(());
-    }
-    let said = String::from_utf8_lossy(&output.stderr).trim().to_string();
-    if !said.is_empty() {
-        cx.tell(&said);
-    }
-    Err(failed(format!("It ended with {}", output.status)).data("output", json!(said)))
-}
-
 pub fn upgrade(cx: &Context, check: bool) -> Result<()> {
     let current = &cx.version;
     if current == "dev" {
@@ -229,21 +196,13 @@ pub fn upgrade(cx: &Context, check: bool) -> Result<()> {
     }
     // The file itself, and not a link to it.
     let path = fs::canonicalize(&cx.program).unwrap_or_else(|_| cx.program.clone());
-    match brew(&path) {
-        Some(brew) => {
-            cx.tell(&format!("Upgrading to {latest} with Homebrew…"));
-            with_brew(cx, &brew)?;
-        }
-        None => {
-            cx.tell(&format!("Upgrading to {latest}…"));
-            let program = program(cx, &latest)?;
-            replace(&path, &program).map_err(|error| {
-                let message = format!("Couldn't replace {}: {error}.", path.display());
-                Failure::new(Reason::UpgradeFailed, message)
-                    .row("Fix", format!("Install it again, in a folder of yours: {INSTALL}"))
-            })?;
-        }
-    }
+    cx.tell(&format!("Upgrading to {latest}…"));
+    let program = program(cx, &latest)?;
+    replace(&path, &program).map_err(|error| {
+        let message = format!("Couldn't replace {}: {error}.", path.display());
+        Failure::new(Reason::UpgradeFailed, message)
+            .row("Fix", format!("Install it again, in a folder of yours: {INSTALL}"))
+    })?;
     if cx.json() {
         return cx.print_json(&answer("upgraded"));
     }
@@ -261,19 +220,5 @@ mod tests {
         assert!(is_newer("6.10.0", "6.9.3") && is_newer("7.0.0", "6.99.99"));
         assert!(!is_newer("6.1.0", "6.1.0") && !is_newer("6.1.0", "6.2.0"));
         assert!(!is_newer("6.1.0; rm -rf /", "1.0.0") && !is_newer("7.0.0-rc.1", "6.0.0"));
-    }
-
-    #[test]
-    fn homebrew_upgrades_what_it_installed() {
-        for (program, wanted) in [
-            ("/opt/homebrew/Cellar/arbol/6.1.0/bin/arbol", Some("/opt/homebrew/bin/brew")),
-            (
-                "/home/linuxbrew/.linuxbrew/Cellar/arbol/6.1.0/bin/arbol",
-                Some("/home/linuxbrew/.linuxbrew/bin/brew"),
-            ),
-            ("/home/ana/.local/bin/arbol", None),
-        ] {
-            assert_eq!(brew(Path::new(program)).as_deref(), wanted.map(Path::new));
-        }
     }
 }

@@ -112,20 +112,13 @@ fn a_mistake_gets_one_suggestion_and_does_nothing() {
 }
 
 #[test]
-fn a_product_answers_to_its_former_name() {
+fn a_product_has_one_name_and_its_reference_keeps_the_apis() {
     let machine = Machine::new();
-    for (now, former) in
-        [("caoba appointments list", "agenda appointments list"), ("saman agents", "raiz agents")]
-    {
+    for (now, route) in [("caoba", "agenda"), ("saman", "raiz")] {
         let help = machine.run(&format!("{now} --help")).out;
-        assert!(help.contains(&format!("Usage: arbol {now}")), "{help}");
-        assert_eq!(machine.run(&format!("{former} --help")).out, help);
+        assert!(help.contains(&format!("https://docs.getarbol.com/api/{route}/")), "{help}");
+        assert_eq!(machine.run(&format!("{route} --json")).reason(), "unknown_command");
     }
-    let sent =
-        |name: &str| machine.run(&format!("{name} agents create --name x --modality voice --dry-run --json"));
-    assert_eq!(sent("raiz").json(), sent("saman").json());
-    // The reference keeps the API's names.
-    assert!(machine.run("caoba --help").out.contains("https://docs.getarbol.com/api/agenda/"));
 }
 
 #[test]
@@ -159,7 +152,7 @@ fn help_needs_nothing_and_wins_over_everything_else() {
     let help = machine.run("amate arbi documents create --help").out;
     assert!(help.contains("\n  arbol amate arbi documents create --file <FILE>\n"), "{help}");
     for (width, line) in
-        [(40, "caoba appointments list --help"), (80, "saman agents create --help"), (120, "raiz")]
+        [(40, "caoba appointments list --help"), (80, "saman agents create --help"), (120, "saman")]
     {
         machine.width.set(width);
         let help = machine.at(At::Terminal).set("NO_COLOR", "1").run(line).out;

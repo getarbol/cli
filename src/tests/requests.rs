@@ -373,7 +373,7 @@ fn what_an_object_holds_has_options_of_its_own() {
     }
     let day = r#"[{"days":["monday"],"from":"08:00","to":"12:00"}]"#;
     let wrong = machine.args(&[
-        "raiz",
+        "saman",
         "campaigns",
         "update",
         "cmp_01m45h8q2rf3t9w6y7z0b1c2d3",
@@ -385,7 +385,7 @@ fn what_an_object_holds_has_options_of_its_own() {
     assert_eq!(broken["message"], "--settings must hold JSON. It stops being JSON at line 1, column 2.");
     // A union takes the options of each of its branches, and is checked as a whole.
     let blocked = body(&[
-        "raiz",
+        "saman",
         "suppressions",
         "create",
         "--kind",

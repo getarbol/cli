@@ -13,8 +13,6 @@ use crate::failure::{Failure, Reason};
 pub enum Doing {
     /// A change was sent, and its answer has not arrived.
     Change,
-    /// Homebrew is replacing this CLI.
-    Upgrade,
 }
 
 static DOING: Mutex<Option<Doing>> = Mutex::new(None);
@@ -47,9 +45,6 @@ pub fn stopped(doing: Option<Doing>) -> Box<Failure> {
             "Stopped waiting. Can't confirm whether the change was made. Check before you repeat it.",
         )
         .data("remote", json!("unknown")),
-        Some(Doing::Upgrade) => {
-            Failure::new(Reason::Canceled, "Stopped. The upgrade may be half done. Run arbol upgrade again.")
-        }
     }
 }
 

@@ -61,7 +61,7 @@ It follows Vercel's [CLI Design Guidelines](https://vercel.com/design/cli), with
 - An action keeps the API's word, so that a capability has one name in the API, its SDKs and here: `get`, and not
   `inspect`; `lookup`, and not `search`.
 - A service has its product's name, which can differ from the API's: `caoba` is `agenda` there, and `saman` is `raiz`.
-  `generation/names.ts` says which, and the API's name still works.
+  `generation/names.ts` says which.
 - `--json` is the API's own answer, and not one wrapped under the resource's name.
 - A time in a pipe is in the organization's offset, and not in UTC: whoever reads it says an hour to a patient.
 
@@ -88,9 +88,9 @@ And it keeps these rules:
 A pull request changes no version. When the API changes, a workflow generates its commands and publishes the next minor
 version, with every change of the CLI merged until then. To send one out before, a maintainer runs the Publish workflow.
 
-Publish builds every platform, uploads the programs and their `SHA256SUMS` to a GitHub Release, signs where they were
-built, and writes the formula in `getarbol/homebrew-tap`. The installers and `arbol upgrade` read that release, so there
-is nothing else to publish. `site/` is deployed by Cloudflare when it changes on `main`.
+Publish builds every platform, uploads the programs and their `SHA256SUMS` to a GitHub Release, and signs where they
+were built. The installers and `arbol upgrade` read that release, so there is nothing else to publish. `site/` is
+deployed by Cloudflare when it changes on `main`.
 
 The repository uses packages of npm to generate and to test, such as Cloudflare Forge. None of them is in the program,
 and the CLI is not published there.

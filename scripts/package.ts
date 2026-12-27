@@ -2,13 +2,12 @@ import { execFileSync } from 'node:child_process';
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 
-import { formula } from './formula';
 import { sha256 } from '../generation/json';
 
 /**
  * The files of a GitHub release, in dist/release: an archive per platform with its program, which
- * `bun run build:platforms` left in target/, and SHA256SUMS, which lists them. install.sh, install.ps1, Homebrew and
- * `arbol upgrade` (src/commands/upgrade.rs) all download these. dist/arbol.rb is the Homebrew formula of the release.
+ * `bun run build:platforms` left in target/, and SHA256SUMS, which lists them. install.sh, install.ps1 and
+ * `arbol upgrade` (src/commands/upgrade.rs) all download these.
  */
 export const PLATFORMS = [
   { name: 'darwin-arm64', target: 'aarch64-apple-darwin' },
@@ -54,7 +53,7 @@ const pack = (folder: string, archive: string, files: readonly string[]) => {
   execFileSync('tar', [...same, '--use-compress-program=gzip -9n', '-cf', archive, '-C', folder, ...files]);
 };
 
-export const packageRelease = async (version: string) => {
+export const packageRelease = async () => {
   await rm(dist, { recursive: true, force: true });
   await mkdir(join(dist, 'release'), { recursive: true });
   const sums = new Map<string, string>();
@@ -72,7 +71,6 @@ export const packageRelease = async (version: string) => {
   }
   const lines = [...sums].map(([archive, sum]) => `${sum}  ${archive}\n`);
   await writeFile(join(dist, 'release/SHA256SUMS'), lines.join(''));
-  await writeFile(join(dist, 'arbol.rb'), formula(version, sums));
   await rm(join(dist, 'work'), { recursive: true });
 };
 
@@ -81,6 +79,6 @@ if (import.meta.main) {
   if (!version || extra || !/^\d+\.\d+\.\d+$/.test(version)) {
     throw new Error('Usage: bun scripts/package.ts <version>');
   }
-  await packageRelease(version);
+  await packageRelease();
   console.log(`dist/release holds Arbol CLI ${version} for ${PLATFORMS.length} platforms`);
 }

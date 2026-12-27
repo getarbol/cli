@@ -13,7 +13,7 @@ import { kebab } from './projection';
 
 /**
  * The products whose routes keep the name they had before: Agenda is Caoba, and Raíz is Saman. A product is called here
- * as people know it, and its former name still leads to it (FORMER, in src/cli/mod.rs).
+ * as people know it. ROUTES, in src/cli/mod.rs, is the way back.
  */
 const PRODUCTS: Readonly<Record<string, string>> = { agenda: 'caoba', raiz: 'saman' };
 
