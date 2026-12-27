@@ -1,6 +1,6 @@
 [package]
 name = "arbol"
-# The published version is npm's (@arbol-ai/cli), set in the build by ARBOL_CLI_VERSION.
+# The published version is its GitHub release's, set in the build by ARBOL_CLI_VERSION.
 version = "0.0.0"
 edition = "2024"
 rust-version = "1.97"
@@ -28,6 +28,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
 sha2 = "0.10"
 strsim = "0.11"
+tar = { version = "0.4", default-features = false }
 terminal_size = "0.4"
 unicode-width = "0.2"
 ureq = { version = "3", features = ["socks-proxy"] }

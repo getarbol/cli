@@ -1,8 +1,8 @@
 name: Generate
 
-# Releases @arbol-ai/cli when the content of https://uva.getarbol.com/openapi.json changed: its SHA-256
+# Releases the CLI when the content of https://uva.getarbol.com/openapi.json changed: its SHA-256
 # without info.version (generation/openapi-hash.ts), compared with openapiContentSha256 in main's
-# generated/generation.json. If main is current but npm's latest @arbol-ai/cli was generated from other content,
+# generated/generation.json. If main is current but the latest release was generated from other content,
 # a release failed after its commit: the run publishes main as it is. Otherwise it stops: no commit, no publish,
 # whatever started it. A release regenerates generated/ and, when verify passes, commits to main and publishes the
 # CLI with its minor raised (Publish, `bump: minor`).
@@ -37,6 +37,8 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          # The tag of the latest release, and what it was generated from.
+          fetch-depth: 0
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
@@ -55,9 +57,10 @@ jobs:
           served="$(jq -r .info.version openapi.json)"
           current="$(bun scripts/openapi-hash.ts openapi.json)"
           recorded="$(jq -r '.openapiContentSha256 // ""' generated/generation.json)"
-          published="$(npm view --prefer-online @arbol-ai/cli arbol.openapi.sha256)"
+          latest="v$(bun scripts/release.ts latest)"
+          published="$(git show "$latest:generated/generation.json" | jq -r '.openapiContentSha256 // ""')"
           if [ "$current" = "$recorded" ] && [ "$published" != "$recorded" ]; then
-            echo "::notice::The latest CLI on npm was generated from OpenAPI content ${published:-not recorded}, and main from $recorded: publishing main."
+            echo "::notice::$latest was generated from OpenAPI content ${published:-not recorded}, and main from $recorded: publishing main."
             echo "unpublished=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
             echo "changed=false" >> "$GITHUB_OUTPUT"
           elif [ "$current" = "$recorded" ]; then
@@ -116,12 +119,13 @@ jobs:
     needs: generate
     if: needs.generate.outputs.commit != ''
     permissions:
-      # Publish creates the version's tag and GitHub release.
+      # Publish creates the version's tag and GitHub release, and signs where its files were built.
       contents: write
       id-token: write
+      attestations: write
     uses: ./.github/workflows/publish.yml
     with:
       ref: ${{ needs.generate.outputs.commit }}
       bump: minor
     secrets:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      ARBOL_BOT_PRIVATE_KEY: ${{ secrets.ARBOL_BOT_PRIVATE_KEY }}

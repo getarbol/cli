@@ -8,23 +8,56 @@ and AI agents. You need an account in an organization that uses Arbol.
 [Documentación](https://docs.getarbol.com/developers/cli/) ·
 [API reference](https://docs.getarbol.com/api/)
 
+On macOS or Linux:
+
 ```bash
-npm install --global @arbol-ai/cli
+curl -fsSL https://cli.getarbol.com/install.sh | sh
 ```
+
+Or with [Homebrew](https://brew.sh):
+
+```bash
+brew install getarbol/tap/arbol
+```
+
+On Windows, in PowerShell:
+
+```powershell
+irm https://cli.getarbol.com/install.ps1 | iex
+```
+
+Then log in, and run a first command:
 
 ```bash
 arbol login
 ```
 
 ```bash
-arbol agenda appointments list --limit 10
+arbol caoba appointments list --limit 10
 ```
 
-It runs on macOS, Linux and Windows. npm needs Node.js 18 or later to install it; the program itself is one
-native binary. The [notes of each release](https://github.com/getarbol/project-arbol-cli/releases) list the
-commands and options it added and removed.
+It is one native binary, and needs nothing else. `arbol upgrade` brings the latest version. The
+[notes of each release](https://github.com/getarbol/project-arbol-cli/releases) list the commands and options it added
+and removed.
+
+Every installer downloads the program from those releases and checks it against their `SHA256SUMS`. A release is built
+on GitHub from this repository, and you can check that yourself:
+
+```bash
+gh attestation verify arbol-darwin-arm64.tar.gz --repo getarbol/project-arbol-cli
+```
 
 ## Find a command
+
+| Service        | What it does                                               | Before  |
+| -------------- | ---------------------------------------------------------- | ------- |
+| `caoba`        | Appointments, availability and patients                    | Agenda  |
+| `saman`        | Conversations, agents, contacts and campaigns              | Raíz    |
+| `amate`        | Consultations and their clinical notes                     | Folium  |
+| `manglar`      | Clinical data, catalogs and SQL                            |         |
+| `integrations` | Insurers, registries and other systems of the clinic       |         |
+
+`arbol agenda` and `arbol raiz` still work. The API keeps those two names in its paths and in its operations.
 
 Commands read `arbol <service> <resource> <action>`. They are generated from the API's
 [OpenAPI](https://uva.getarbol.com/openapi.json), so every operation has one:
@@ -34,11 +67,11 @@ arbol help search "list appointments"
 ```
 
 ```bash
-arbol agenda
+arbol caoba
 ```
 
 ```bash
-arbol agenda appointments list --help
+arbol caoba appointments list --help
 ```
 
 Search understands English and Spanish, and the name of an operation in the API leads to its command too:
@@ -107,7 +140,7 @@ arbol login --environment staging
 ## Read and change
 
 ```bash
-arbol agenda appointments list --since today --until +7d --all
+arbol caoba appointments list --since today --until +7d --all
 ```
 
 - A terminal shows tables that fit it. A pipe gets the same columns every time, separated by tabs, with every
@@ -128,11 +161,11 @@ arbol agenda appointments list --since today --until +7d --all
 ### Files
 
 ```bash
-arbol raiz files create --title "Fasting guide" --file guide.pdf
+arbol saman files create --title "Fasting guide" --file guide.pdf
 ```
 
 ```bash
-arbol raiz conversations send <CONVERSATION> --text "Here is your guide" --file guide.pdf
+arbol saman conversations send <CONVERSATION> --text "Here is your guide" --file guide.pdf
 ```
 
 A file is its path. The CLI reads its type and its name, encodes it when the API asks for it, and checks that the API
@@ -192,11 +225,11 @@ them. The skill says so. Tell an agent that works without the skill.
 ## Privacy
 
 - Logins are encrypted files, under a key that the macOS Keychain, Secret Service or Windows keeps.
-- The CLI collects nothing. It talks to the environment you use, to WorkOS to sign in, and to npm when you upgrade.
+- The CLI collects nothing. It talks to the environment you use, to WorkOS to sign in, and to GitHub when you upgrade.
 - `--debug` shows methods, routes, times and request ids: never a value, a body or a credential.
 
 Report a vulnerability [in private](SECURITY.md). To change the CLI, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[Apache 2.0](LICENSE). The package of each platform's program also carries the licenses of what it is built from.
+[Apache 2.0](LICENSE). Each download also carries the licenses of what the program is built from.

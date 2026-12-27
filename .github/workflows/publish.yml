@@ -1,18 +1,18 @@
 name: Publish
 
-# Publishes @arbol-ai/cli on npm, with one package per platform
-# (@arbol-ai/cli-linux-x64, …) that holds its program. Each is built on a Linux runner of its own
-# (scripts/build-platforms.ts), and all share one semver, set from the highest version on npm (scripts/release.ts):
-# `bump` raises its patch, minor or major, and the first is 6.0.0. The published
-# package.json also records the OpenAPI the commands were generated from, as
-# `"arbol": { "openapi": { "release", "sha256" } }`, and `arbol --version --json` prints both versions.
-# It authenticates with the organization's NPM_TOKEN secret, which must be able to create packages of
-# @arbol-ai. Generate calls it with `bump: minor` after it pushes a release commit, with that commit as `ref`.
-# Only the job `publish` receives that token, and it runs nothing that was built or installed here. If a job fails,
-# "Re-run failed jobs" goes on from there, with the same version and the same programs.
-# For CLI-only changes, manually publish main's head with `bump` (patch by default).
-# After npm has the version, its commit gets the tag v<version> and a GitHub release, whose notes list the commands
-# and options that changed since the previous tag (scripts/release-notes.ts) and the pull requests merged.
+# Publishes a version of the CLI: its GitHub release, with an archive per platform and SHA256SUMS (scripts/package.ts),
+# and then its Homebrew formula in getarbol/homebrew-tap (scripts/formula.ts). install.sh, install.ps1 and
+# `arbol upgrade` download the latest GitHub release, so they need nothing else. Each program is built on a Linux runner
+# of its own (scripts/build-platforms.ts), and GitHub signs which commit and run built it
+# (`gh attestation verify <archive> --repo getarbol/project-arbol-cli`).
+#
+# `bump` raises the patch, minor or major of the highest version tag (scripts/release.ts). Generate calls it with
+# `bump: minor` after it pushes a release commit, with that commit as `ref`. For CLI-only changes, manually publish main's
+# head with `bump` (patch by default). The release's notes list the commands and options that changed since the previous
+# tag (scripts/release-notes.ts) and the pull requests merged.
+#
+# The formula is pushed with an installation token of the organization's GitHub App (Arbol Bot), which must be installed on
+# getarbol/homebrew-tap. If a job fails, "Re-run failed jobs" goes on from there, with the same version and programs.
 on:
   workflow_dispatch:
     inputs:
@@ -36,7 +36,7 @@ on:
         type: string
         default: patch
     secrets:
-      NPM_TOKEN:
+      ARBOL_BOT_PRIVATE_KEY:
         required: true
 
 permissions: {}
@@ -59,22 +59,27 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.ref || github.sha }}
+          # Every version tag.
+          fetch-depth: 0
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.5
+      - name: Check that anybody can download a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true ] || exit 0
+          echo "::error::This repository is private, so nobody could install the release. Make it public first."
+          exit 1
       - name: Version
         id: version
         env:
           BUMP: ${{ inputs.bump || 'patch' }}
         run: |
           version="$(bun scripts/release.ts next "$BUMP")"
-          if npm view "@arbol-ai/cli@$version" version > /dev/null 2>&1; then
-            echo "::error::@arbol-ai/cli@$version is already published"
-            exit 1
-          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Publishing @arbol-ai/cli@$version ($BUMP)"
+          echo "Publishing Arbol CLI $version ($BUMP)"
 
   check:
     needs: version
@@ -103,7 +108,7 @@ jobs:
       # The others finish when one fails, so running it again builds only that one.
       fail-fast: false
       matrix:
-        platform: [darwin-arm64, darwin-x64, linux-arm64, linux-x64, win32-x64]
+        platform: [darwin-arm64, darwin-x64, linux-arm64, linux-x64, windows-x64]
     env:
       ARBOL_CLI_VERSION: ${{ needs.version.outputs.version }}
     steps:
@@ -149,93 +154,39 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.5
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: 24
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: program-*
           path: target
           merge-multiple: true
-      # An artifact forgets that a file can run. npm's own archive, made below, remembers it.
+      # An artifact forgets that a file can run. The archives, made below, remember it.
       - run: chmod +x target/*/release/arbol
       - run: bun run package "$ARBOL_CLI_VERSION"
-      - run: mkdir packages && npm pack --ignore-scripts --pack-destination packages ./dist/npm/*
       - name: Try the packed CLI
         run: |
-          mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try"
-          npm init --yes > /dev/null
-          npm install --ignore-scripts --omit=optional "$GITHUB_WORKSPACE/packages/arbol-ai-cli-$ARBOL_CLI_VERSION.tgz"
-          npm install --ignore-scripts --no-save "$GITHUB_WORKSPACE/packages/arbol-ai-cli-linux-x64-$ARBOL_CLI_VERSION.tgz"
-          test "$(npx --no-install arbol --version)" = "$ARBOL_CLI_VERSION"
-          npx --no-install arbol agenda appointments list --dry-run --json | jq -e '.outcome == "planned"'
+          (cd dist/release && sha256sum --check SHA256SUMS)
+          mkdir "$RUNNER_TEMP/try"
+          tar -xzf dist/release/arbol-linux-x64.tar.gz -C "$RUNNER_TEMP/try"
+          test "$("$RUNNER_TEMP/try/arbol" --version)" = "$ARBOL_CLI_VERSION"
+          "$RUNNER_TEMP/try/arbol" caoba appointments list --dry-run --json | jq -e '.outcome == "planned"'
+          ruby -c dist/arbol.rb
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: packages
-          path: packages
+          name: release
+          path: dist
           if-no-files-found: error
           retention-days: 7
 
-  publish:
+  release:
     needs: [version, check, package]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      # Signs where the packages were built, once the repository is public.
-      id-token: write
-    env:
-      ARBOL_CLI_VERSION: ${{ needs.version.outputs.version }}
-    steps:
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: 24
-          registry-url: https://registry.npmjs.org
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: packages
-          path: packages
-      - name: Publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          echo "Publishing as npm user $(npm whoami)"
-          # npm shows which commit and run built a package, and takes that proof only from a public repository.
-          if curl -fsS -o /dev/null "https://api.github.com/repos/$GITHUB_REPOSITORY"; then
-            export NPM_CONFIG_PROVENANCE=true
-          fi
-          shown() {
-            [ "$(npm view --prefer-online "$1@$ARBOL_CLI_VERSION" version 2> /dev/null)" = "$ARBOL_CLI_VERSION" ]
-          }
-          name() { tar -xzOf "$1" package/package.json | jq -r .name; }
-          # npm shows a package minutes after it takes it, in any order.
-          publish() {
-            for package in "$@"; do
-              # A run that failed halfway goes on where it stopped.
-              if shown "$(name "$package")"; then
-                echo "$package is already published"
-              else
-                npm publish --ignore-scripts "./$package"
-              fi
-            done
-            for package in "$@"; do
-              until shown "$(name "$package")"; do
-                echo "Waiting for npm to show $package"
-                sleep 10
-              done
-            done
-          }
-          # @arbol-ai/cli goes after npm shows its programs: installed before, it has none, and npm says nothing.
-          publish packages/arbol-ai-cli-*-"$ARBOL_CLI_VERSION".tgz
-          # Generate compares with what npm shows, so this ends when npm shows this release.
-          publish "packages/arbol-ai-cli-$ARBOL_CLI_VERSION.tgz"
-
-  notes:
-    needs: [version, publish]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       # Creates the tag and the release.
       contents: write
+      # Signs where its files were built.
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -246,7 +197,14 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.5
-      - name: Release notes
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/release/*.tar.gz
+      - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ needs.version.outputs.version }}
@@ -259,5 +217,36 @@ jobs:
           fi
           git show "$previous:generated/commands.json" > "$RUNNER_TEMP/previous.json"
           bun scripts/release-notes.ts "$RUNNER_TEMP/previous.json" generated/commands.json > "$RUNNER_TEMP/notes.md"
-          gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "$TAG" \
+          # With files, gh publishes it once all of them are there: nobody downloads half a release.
+          gh release create "$TAG" dist/release/* --target "$(git rev-parse HEAD)" --title "$TAG" \
             --notes-file "$RUNNER_TEMP/notes.md" --generate-notes --notes-start-tag "$previous"
+
+  homebrew:
+    needs: [version, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      ARBOL_CLI_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist
+      - name: GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          app-id: ${{ vars.ARBOL_BOT_APP_ID }}
+          private-key: ${{ secrets.ARBOL_BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: homebrew-tap
+          permission-contents: write
+      - name: Update the formula
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          FORMULA: repos/${{ github.repository_owner }}/homebrew-tap/contents/Formula/arbol.rb
+        run: |
+          current="$(gh api "$FORMULA" --jq .sha 2> /dev/null || true)"
+          gh api --method PUT "$FORMULA" -f message="arbol $ARBOL_CLI_VERSION" \
+            -f content="$(base64 --wrap=0 dist/arbol.rb)" ${current:+-f sha="$current"} --jq .commit.html_url

@@ -2,27 +2,25 @@ import { execFileSync } from 'node:child_process';
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 
+import { formula } from './formula';
+import { sha256 } from '../generation/json';
+
 /**
- * The npm packages of a release, in dist/npm: one per platform with its program, which
- * `bun run build:platforms` left in target/, and @arbol-ai/cli, whose launcher (npm/arbol.cjs) runs the one npm
- * installed. Each asks for exactly its own version, so a program never runs under another release's launcher.
+ * The files of a GitHub release, in dist/release: an archive per platform with its program, which
+ * `bun run build:platforms` left in target/, and SHA256SUMS, which lists them. install.sh, install.ps1, Homebrew and
+ * `arbol upgrade` (src/commands/upgrade.rs) all download these. dist/arbol.rb is the Homebrew formula of the release.
  */
 export const PLATFORMS = [
-  { name: 'darwin-arm64', target: 'aarch64-apple-darwin', os: 'darwin', cpu: ['arm64'] },
-  { name: 'darwin-x64', target: 'x86_64-apple-darwin', os: 'darwin', cpu: ['x64'] },
-  { name: 'linux-arm64', target: 'aarch64-unknown-linux-musl', os: 'linux', cpu: ['arm64'] },
-  { name: 'linux-x64', target: 'x86_64-unknown-linux-musl', os: 'linux', cpu: ['x64'] },
+  { name: 'darwin-arm64', target: 'aarch64-apple-darwin' },
+  { name: 'darwin-x64', target: 'x86_64-apple-darwin' },
+  { name: 'linux-arm64', target: 'aarch64-unknown-linux-musl' },
+  { name: 'linux-x64', target: 'x86_64-unknown-linux-musl' },
   // Windows on ARM runs it too.
-  { name: 'win32-x64', target: 'x86_64-pc-windows-gnu', os: 'win32', cpu: ['x64', 'arm64'] },
+  { name: 'windows-x64', target: 'x86_64-pc-windows-gnu' },
 ] as const;
 
 const root = resolve(import.meta.dir, '..');
-const out = join(root, 'dist/npm');
-
-const write = async (folder: string, manifest: object) => {
-  await writeFile(join(folder, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-  await copyFile(join(root, 'LICENSE'), join(folder, 'LICENSE'));
-};
+const dist = join(root, 'dist');
 
 const cargo = (...args: string[]) =>
   execFileSync('cargo', args, { cwd: root, encoding: 'utf-8', maxBuffer: 1 << 28 });
@@ -50,51 +48,32 @@ const licenses = async (target: string): Promise<string> => {
   return `${['The Arbol CLI is built with:', ...blocks].join(`\n\n${'-'.repeat(80)}\n\n`)}\n`;
 };
 
+/** An archive with the same bytes whenever it is made of the same files. */
+const pack = (folder: string, archive: string, files: readonly string[]) => {
+  const same = ['--sort=name', '--owner=0', '--group=0', '--numeric-owner', '--mtime=@0'];
+  execFileSync('tar', [...same, '--use-compress-program=gzip -9n', '-cf', archive, '-C', folder, ...files]);
+};
+
 export const packageRelease = async (version: string) => {
-  const { release, openapiContentSha256 } = JSON.parse(
-    await readFile(join(root, 'generated/generation.json'), 'utf-8')
-  ) as { release: string; openapiContentSha256: string };
-  const shared = {
-    version,
-    license: 'Apache-2.0',
-    homepage: 'https://docs.getarbol.com/en/developers/cli/',
-    repository: { type: 'git', url: 'git+https://github.com/getarbol/project-arbol-cli.git' },
-    bugs: 'https://github.com/getarbol/project-arbol-cli/issues',
-    engines: { node: '>=18' },
-    publishConfig: { access: 'public' },
-  };
-  await rm(out, { recursive: true, force: true });
-  for (const { name, target, os, cpu } of PLATFORMS) {
-    const folder = join(out, `cli-${name}`);
-    const program = os === 'win32' ? 'arbol.exe' : 'arbol';
-    await mkdir(join(folder, 'bin'), { recursive: true });
-    // Its mode travels with it: npm publishes the program executable.
-    await copyFile(join(root, 'target', target, 'release', program), join(folder, 'bin', program));
-    await write(folder, {
-      name: `@arbol-ai/cli-${name}`,
-      description: `The Arbol CLI's program for ${name}, which @arbol-ai/cli runs.`,
-      ...shared,
-      os: [os],
-      cpu,
-      files: ['bin', 'LICENSE', 'THIRD-PARTY-LICENSES.txt'],
-    });
+  await rm(dist, { recursive: true, force: true });
+  await mkdir(join(dist, 'release'), { recursive: true });
+  const sums = new Map<string, string>();
+  for (const { name, target } of PLATFORMS) {
+    const folder = join(dist, 'work', name);
+    const program = name.startsWith('windows') ? 'arbol.exe' : 'arbol';
+    await mkdir(folder, { recursive: true });
+    // Its mode travels with it.
+    await copyFile(join(root, 'target', target, 'release', program), join(folder, program));
+    await copyFile(join(root, 'LICENSE'), join(folder, 'LICENSE'));
     await writeFile(join(folder, 'THIRD-PARTY-LICENSES.txt'), await licenses(target));
+    const archive = `arbol-${name}.tar.gz`;
+    pack(folder, join(dist, 'release', archive), [program, 'LICENSE', 'THIRD-PARTY-LICENSES.txt']);
+    sums.set(archive, sha256(await readFile(join(dist, 'release', archive))));
   }
-  const folder = join(out, 'cli');
-  await mkdir(join(folder, 'bin'), { recursive: true });
-  await copyFile(join(root, 'npm/arbol.cjs'), join(folder, 'bin/arbol.cjs'));
-  await copyFile(join(root, 'README.md'), join(folder, 'README.md'));
-  await write(folder, {
-    name: '@arbol-ai/cli',
-    description: 'The Arbol API from your terminal, a script or an agent, with commands generated from its OpenAPI.',
-    keywords: ['arbol', 'cli', 'api', 'openapi'],
-    ...shared,
-    bin: { arbol: 'bin/arbol.cjs' },
-    files: ['bin', 'README.md', 'LICENSE'],
-    optionalDependencies: Object.fromEntries(PLATFORMS.map(({ name }) => [`@arbol-ai/cli-${name}`, version])),
-    // The API its commands were generated from.
-    arbol: { openapi: { release, sha256: openapiContentSha256 } },
-  });
+  const lines = [...sums].map(([archive, sum]) => `${sum}  ${archive}\n`);
+  await writeFile(join(dist, 'release/SHA256SUMS'), lines.join(''));
+  await writeFile(join(dist, 'arbol.rb'), formula(version, sums));
+  await rm(join(dist, 'work'), { recursive: true });
 };
 
 if (import.meta.main) {
@@ -103,5 +82,5 @@ if (import.meta.main) {
     throw new Error('Usage: bun scripts/package.ts <version>');
   }
   await packageRelease(version);
-  console.log(`dist/npm holds @arbol-ai/cli@${version} and its ${PLATFORMS.length} platforms`);
+  console.log(`dist/release holds Arbol CLI ${version} for ${PLATFORMS.length} platforms`);
 }

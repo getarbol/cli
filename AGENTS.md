@@ -26,7 +26,7 @@ the CLI keeps.
 - Never write a patient's data, a credential, or the name of a customer, a person, a private repository or an internal
   host in code, tests, commits or pull requests. Invent them: `Clínica Sur`, `ana@example.com`, document `1234567`.
 - Ask before you add a limit or a refusal, telemetry, or a request to a host the CLI does not call today.
-- Do not change a version, publish to npm, or start the Generate or Publish workflow, unless a person asks you to.
+- Do not change a version, or start the Generate or Publish workflow, unless a person asks you to.
 - Keep the conditions of the workflows: a draft, a title that starts with `WIP`, a `wip` label and a change of documents
   alone start no checks, and no check is required to merge.
 - If you find a vulnerability, tell the person you work for and follow [SECURITY.md](SECURITY.md). Do not describe it in

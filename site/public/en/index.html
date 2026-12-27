@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arbol CLI: Arbol in your terminal</title>
+  <meta name="description" content="Install the Arbol CLI: appointments, conversations, consultations and clinical data from your terminal, a script or an AI agent. Open source.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Arbol CLI: Arbol in your terminal">
+  <meta property="og:description" content="Install the Arbol CLI: appointments, conversations, consultations and clinical data from your terminal, a script or an AI agent. Open source.">
+  <meta property="og:url" content="https://cli.getarbol.com/en/">
+  <link rel="canonical" href="https://cli.getarbol.com/en/">
+  <link rel="alternate" hreflang="es" href="https://cli.getarbol.com/">
+  <link rel="alternate" hreflang="en" href="https://cli.getarbol.com/en/">
+  <link rel="icon" href="/brand/arbol-icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap top">
+    <a href="https://www.getarbol.com">
+      <picture>
+        <source srcset="/brand/arbol-logo-ink.svg" media="(prefers-reduced-motion: reduce)">
+        <img src="/brand/arbol-logo-animated-ink.svg" alt="Arbol" width="102" height="32">
+      </picture>
+    </a>
+    <nav>
+      <a href="https://docs.getarbol.com/en/developers/cli/">Documentation</a>
+      <a href="https://github.com/getarbol/project-arbol-cli">GitHub</a>
+      <a href="/" lang="es" hreflang="es">Español</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero">
+      <h1>Arbol in your <span class="mark">terminal</span></h1>
+      <p class="lede">Your organization’s appointments, conversations, consultations and clinical data, one command away. For people, scripts and AI agents.</p>
+      <ul class="install">
+        <li>
+          <h3>macOS and Linux</h3>
+          <code>curl -fsSL https://cli.getarbol.com/install.sh | sh</code>
+          <button class="copy" type="button" data-done="Copied" aria-label="Copy: macOS and Linux" hidden>Copy</button>
+        </li>
+        <li>
+          <h3>Homebrew</h3>
+          <code>brew install getarbol/tap/arbol</code>
+          <button class="copy" type="button" data-done="Copied" aria-label="Copy: Homebrew" hidden>Copy</button>
+        </li>
+        <li>
+          <h3>Windows, in PowerShell</h3>
+          <code>irm https://cli.getarbol.com/install.ps1 | iex</code>
+          <button class="copy" type="button" data-done="Copied" aria-label="Copy: Windows, in PowerShell" hidden>Copy</button>
+        </li>
+      </ul>
+      <p class="note">It is one program and needs nothing else. It comes from the <a href="https://github.com/getarbol/project-arbol-cli/releases">GitHub releases</a> and is verified before it is installed. You can read <a href="/install.sh">install.sh</a> and <a href="/install.ps1">install.ps1</a> before you run them.</p>
+    </section>
+
+    <section class="band">
+      <div class="wrap split">
+        <div>
+          <h2>Ask, and get back to work</h2>
+          <p class="lede">Log in once with <code>arbol login</code> and reach every organization you belong to. A terminal shows tables; a script gets the same columns every time, or the API’s own JSON.</p>
+        </div>
+        <figure class="terminal">
+          <figcaption>Example with invented data</figcaption>
+          <pre tabindex="0" aria-label="Example of the terminal: today’s appointments, and the search for a command"><b>$</b> arbol caoba appointments list --since today \
+    --fields startsAt,patient.name,status
+
+<i>  Organization    Clínica Sur</i>
+
+<i>  Starts At         Patient Name  Status</i>
+  2026-12-28 08:00  Ana Ruiz      confirmed
+  2026-12-28 08:40  Luis Mora     scheduled
+  2026-12-28 09:20  Eva Gil       scheduled
+
+<b>$</b> arbol help search "list appointments"
+
+  arbol caoba appointments list          <i>List appointments</i>
+  arbol caoba appointments changes list  <i>List changed appointments</i></pre>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <h2>The whole platform, one command per operation</h2>
+      <ul class="family">
+        <li>
+          <img src="/brand/caoba-icon.svg" alt="" width="44" height="44" loading="lazy">
+          <h3>Caoba<small>Formerly Agenda</small></h3>
+          <p>Appointments, availability and patients.</p>
+          <code>arbol caoba appointments list</code>
+        </li>
+        <li>
+          <img src="/brand/saman-icon.svg" alt="" width="44" height="44" loading="lazy">
+          <h3>Saman<small>Formerly Raíz</small></h3>
+          <p>Conversations, agents, contacts and campaigns.</p>
+          <code>arbol saman conversations list</code>
+        </li>
+        <li>
+          <img src="/brand/amate-icon.svg" alt="" width="44" height="44" loading="lazy">
+          <h3>Amate<small>Formerly Folium</small></h3>
+          <p>Consultations and their clinical notes.</p>
+          <code>arbol amate consultations list</code>
+        </li>
+        <li>
+          <img src="/brand/manglar-icon.svg" alt="" width="44" height="44" loading="lazy">
+          <h3>Manglar</h3>
+          <p>Clinical data, catalogs and SQL.</p>
+          <code>arbol manglar sql run</code>
+        </li>
+        <li>
+          <img src="/brand/arbol-icon.svg" alt="" width="44" height="44" loading="lazy">
+          <h3>Integrations</h3>
+          <p>Insurers, registries and the clinic’s other systems.</p>
+          <code>arbol integrations list</code>
+        </li>
+      </ul>
+      <p class="note">The former names still work: <code>arbol agenda</code> and <code>arbol raiz</code>.</p>
+    </section>
+
+    <section class="band agents">
+      <div class="wrap split">
+        <div>
+          <h2>Your agents know how to use it too</h2>
+          <p class="lede">One command teaches them to find what they need, to name the organization, and to ask you before they delete or cancel.</p>
+        </div>
+        <ul class="install">
+        <li>
+          <h3>In your project</h3>
+          <code>arbol setup skills</code>
+          <button class="copy" type="button" data-done="Copied" aria-label="Copy: In your project" hidden>Copy</button>
+        </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <h2>Open, and careful with data</h2>
+      <dl class="facts">
+        <div>
+          <dt>Open source</dt>
+          <dd class="plain">Apache 2.0. Read it, change it and propose on <a href="https://github.com/getarbol/project-arbol-cli">GitHub</a>. Every program is signed with where it was built.</dd>
+        </div>
+        <div>
+          <dt>Your login, encrypted</dt>
+          <dd class="plain">It is kept under a key that your system’s keychain holds. The CLI collects nothing of what you do.</dd>
+        </div>
+        <div>
+          <dt>Look first, then change</dt>
+          <dd class="plain"><code>--dry-run</code> shows what would be sent. What deletes or cancels asks before.</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Arbol. Open source, Apache 2.0.</span>
+      <nav>
+        <a href="https://www.getarbol.com">getarbol.com</a>
+        <a href="https://github.com/getarbol/project-arbol-cli/blob/main/SECURITY.md">Security</a>
+        <a href="https://github.com/getarbol/project-arbol-cli/blob/main/LICENSE">License</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

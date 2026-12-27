@@ -1,6 +1,6 @@
 ---
 name: arbol-cli
-description: Use the Arbol API from a terminal with the arbol command - find the right command among hundreds, act in the right organization, read lists, queries and resources, send and save files, make changes safely, and recover from every failure. Use it whenever a task reads or changes data in Arbol (Raíz conversations, agents, contacts and campaigns; Agenda appointments and patients; Amate consultations; Manglar clinical data, catalogs and SQL; insurers and clinical systems under integrations) and a shell is available.
+description: Use the Arbol API from a terminal with the arbol command - find the right command among hundreds, act in the right organization, read lists, queries and resources, send and save files, make changes safely, and recover from every failure. Use it whenever a task reads or changes data in Arbol (Saman, formerly Raíz: conversations, agents, contacts and campaigns; Caoba, formerly Agenda: appointments and patients; Amate consultations; Manglar clinical data, catalogs and SQL; insurers and clinical systems under integrations) and a shell is available.
 ---
 
 # The arbol command
@@ -10,17 +10,19 @@ description: Use the Arbol API from a terminal with the arbol command - find the
 Commands read `arbol <service> <resource> <action> [arguments] [options]`:
 
 ```bash
-arbol agenda appointments list --since today --until +7d --all
-arbol raiz agents get agt_01m45h8q2rf3t9w6y7z0b1c2d3 --json
+arbol caoba appointments list --since today --until +7d --all
+arbol saman agents get agt_01m45h8q2rf3t9w6y7z0b1c2d3 --json
 arbol manglar sql run --sql "SELECT count(*) FROM core.patients"
 ```
 
 ## Install and log in
 
 ```bash
-npm install --global @arbol-ai/cli
+curl -fsSL https://cli.getarbol.com/install.sh | sh
 arbol whoami
 ```
+
+- Or `brew install getarbol/tap/arbol`, or in PowerShell `irm https://cli.getarbol.com/install.ps1 | iex`.
 
 - `arbol whoami` says who commands act as. When nobody is logged in, ask the person to run `arbol login`: they approve
   it once in their browser, and it reaches every organization they belong to.
@@ -35,6 +37,7 @@ arbol whoami
    mean, ask them. Never guess: another organization is another clinic.
 2. **Find the command.** `arbol help search "<what it does>"` answers in English and in Spanish. `arbol <service>`
    lists what a service has. Names from the API work too: `arbol help search agenda.listAppointments`.
+   Caoba is `agenda` in the API, and Saman is `raiz`: paths, operations and permissions keep those names.
 3. **Read what it takes.** `arbol <command> --help` says it, with the command that lists each id it asks for.
    That is enough for most commands. Add `--json` for the schema of the input, to build a deep one. The schemas of the
    answer are longer: `arbol help <command> --all --json` adds them.
@@ -63,7 +66,7 @@ arbol whoami
 - When a command takes one of several shapes, the examples of its help show what each one needs.
 - A change answers with `outcome` (`created`, `updated`…) and, in `next`, the command that shows the result. Run
   it to check.
-- A deletion, the `cancel` of an appointment, `raiz contacts merge` and `raiz campaigns start` fail with
+- A deletion, the `cancel` of an appointment, `saman contacts merge` and `saman campaigns start` fail with
   `confirmation_required` and show what they would do. Tell the person, and add `--yes` only after they approve that
   one, even when they asked for it at first. Other changes run at once, also those that call or write to somebody.
 - Never repeat a change that failed with `unknown_outcome`: it may have been made. Run what `next` says: it
@@ -71,9 +74,9 @@ arbol whoami
 
 ## Files
 
-- Give the path: `arbol raiz files create --title "Guide" --file guide.pdf`. Never encode a file yourself. Its type and
+- Give the path: `arbol saman files create --title "Guide" --file guide.pdf`. Never encode a file yourself. Its type and
   name are read from it, and what the API does not take is refused before anything is sent.
-- A message takes both: `arbol raiz conversations send <id> --text "Your guide" --file guide.pdf`.
+- A message takes both: `arbol saman conversations send <id> --text "Your guide" --file guide.pdf`.
 - Deep in a JSON input, `"@guide.pdf"` where its bytes go is that file.
 - `--output <file>` saves what a command downloads, and `--output <folder>` under its own name.
 
