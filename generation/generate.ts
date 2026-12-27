@@ -69,6 +69,17 @@ export function typingSchema(schema: unknown): unknown {
 }
 
 /**
+ * An operation's parameters as Forge types them. It refuses `deepObject`, the style of a range such as
+ * `startedAt[gte]=2026-12-20`, so it reads that one as any other object. Only typing sees this: the CLI sends each as
+ * its own operation says.
+ */
+const typingParameters = (parameters: unknown): unknown =>
+  Array.isArray(parameters)
+    ? parameters.map((parameter: unknown) =>
+        object(parameter) && parameter.style === 'deepObject' ? { ...parameter, style: undefined } : parameter)
+    : parameters;
+
+/**
  * The one document Forge models: the public OpenAPI's operations (`x-arbol-surface: rest`), every schema
  * a client types, and the hidden carrier of what belongs to the whole document (`document`).
  */
@@ -91,7 +102,9 @@ export function generationDocument(
       if (!op) {
         continue;
       }
-      next[method] = { ...raw, 'x-arbol-surface': 'rest', 'x-arbol-operation': op };
+      next[method] = {
+        ...raw, parameters: typingParameters(raw.parameters), 'x-arbol-surface': 'rest', 'x-arbol-operation': op,
+      };
     }
     paths[path] = next;
   }

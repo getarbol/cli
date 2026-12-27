@@ -13,7 +13,7 @@ import type { Forge, Group, Json, Method } from '@cloudflare/forge/plugin';
 
 import type { InputField, Need } from '../fields';
 
-export type QueryKind = 'string' | 'integer' | 'number' | 'boolean' | 'list';
+export type QueryKind = 'string' | 'integer' | 'number' | 'boolean' | 'list' | 'deepObject';
 
 /** A published operation, as `generation/public-openapi.ts` prepares it from standard OpenAPI. */
 export interface Operation {

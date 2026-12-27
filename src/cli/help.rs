@@ -167,7 +167,7 @@ fn notes(name: &str, api: &catalog::Command, width: usize) -> String {
         holds_files.then(|| "In it, \"@<FILE>\" where the API takes a file's bytes is that file.".into()),
         api.fields
             .iter()
-            .any(|field| matches!(field.format.as_deref(), Some("date" | "date-time")))
+            .any(|field| matches!(field.format.as_deref(), Some("date" | "date-time" | "moment")))
             .then(|| format!("{}.", time::FORMS)),
         api.fields.iter().any(|field| field.kind == Kind::List).then(|| {
             "A list is separated by commas, or JSON when a value holds one: '[\"a, b\",\"c\"]'.".into()

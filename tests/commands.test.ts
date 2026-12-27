@@ -370,6 +370,42 @@ describe("the options of an input", () => {
     expect(fields.photo).toMatchObject({ kind: "file", at: "/parts/-/data", item: { type: "photo" } });
     expect(needs).toEqual([[{ flag: "text" }]]);
   });
+  test("a range is an option for each of its bounds, and the time a question is about is always the same two", () => {
+    const moment = (description: string) => ({ ...text, description, examples: ["2026-12-23", "2026-12-23T08:00:00Z"] });
+    const range = (bound: (description: string) => object) => ({
+      type: "object",
+      properties: {
+        gt: bound("Only what is above this value."), gte: bound("Only what is this value or above it."),
+        lt: bound("Only what is below this value."), lte: bound("Only what is this value or below it."),
+      },
+      additionalProperties: false,
+    });
+    const asked = (ranges: Record<string, unknown>) => {
+      const document: any = release("sura");
+      const get = document.paths["/v1/integrations/sura/things"].get;
+      get.description = "The things of the days from `issuedOn[gte]`.";
+      get.parameters = Object.entries(ranges).map(([name, schema]) => ({
+        name, in: "query", style: "deepObject", explode: true, schema,
+      }));
+      return preparePublicOpenApi(document).operations[0];
+    };
+    const count = range((description) => ({ type: "integer", description }));
+    const { fields, query, description } = asked({ issuedOn: range(moment), thingCount: count });
+    expect(description).toBe("The things of the days from `--since`.");
+    expect(query).toEqual({ issuedOn: "deepObject", thingCount: "deepObject" });
+    expect(fields.map(({ flag, at, kind, format }) => [flag, at, kind, format])).toEqual([
+      ["issued-on-gt", "/issuedOn/gt", "string", "moment"], ["since", "/issuedOn/gte", "string", "moment"],
+      ["issued-on-lt", "/issuedOn/lt", "string", "moment"], ["until", "/issuedOn/lte", "string", "moment"],
+      ["thing-count-gt", "/thingCount/gt", "integer", undefined], ["thing-count-gte", "/thingCount/gte", "integer", undefined],
+      ["thing-count-lt", "/thingCount/lt", "integer", undefined], ["thing-count-lte", "/thingCount/lte", "integer", undefined],
+    ]);
+    expect(fields[1].description).toBe("Issued on: only what is this value or above it.");
+    // With two ranges of time nobody could tell which one those would be of.
+    const flags = asked({ issuedOn: range(moment), endedAt: range(moment) }).fields.map(({ flag }) => flag);
+    expect(flags).not.toContain("since");
+    // An object that a query cannot say one by one has no command.
+    expect(() => asked({ issuedOn: { type: "object", properties: { gte: body({ day: text }) } } })).toThrow("no operation");
+  });
   test("a union offers the options of every branch, and says which ask for which", () => {
     const kind = (name: string) => ({ type: "string", const: name });
     const { fields, needs } = optionsOfBody({
