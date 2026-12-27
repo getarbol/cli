@@ -72618,68 +72618,6 @@
       }
     ]
   },
-  "SanitasLookupAffiliationBody": {
-    "type": "object",
-    "required": [
-      "documentType",
-      "documentNumber"
-    ],
-    "properties": {
-      "providerId": {
-        "type": "string",
-        "pattern": "^[1-9][0-9]{0,8}$",
-        "description": "An exact provider context id from the new authorization, required when the source has no selected default."
-      },
-      "documentType": {
-        "enum": [
-          "AS",
-          "CC",
-          "CD",
-          "CE",
-          "CN",
-          "MS",
-          "NI",
-          "NU",
-          "PA",
-          "PD",
-          "PE",
-          "PT",
-          "RC",
-          "SC",
-          "TI"
-        ],
-        "description": "The identity document type used in the validator."
-      },
-      "documentNumber": {
-        "type": "string",
-        "description": "The document number, including leading zeros.",
-        "pattern": "^[A-Za-z0-9]{1,25}$"
-      },
-      "company": {
-        "description": "The exact insurer. Defaults to sanitas when omitted.",
-        "type": "string",
-        "enum": [
-          "sanitas",
-          "colsanitas",
-          "medisanitas"
-        ]
-      },
-      "maxAgeDays": {
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 7,
-        "default": 7,
-        "description": "Maximum age in days, additionally capped at eight hours. Zero requires a live provider read."
-      },
-      "connectionId": {
-        "type": "string",
-        "pattern": "^[0-9A-Za-z_]{1,64}$",
-        "title": "Account",
-        "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
-      }
-    },
-    "additionalProperties": false
-  },
   "SanitasLookupAffiliationResult": {
     "anyOf": [
       {
@@ -73434,20 +73372,6 @@
   },
   "SanitasInvalidInputProblem": {
     "description": "The request does not match the published schema.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/invalid-input",
-        "status": 400,
-        "title": "The request does not match the published schema.",
-        "code": "INVALID_INPUT",
-        "errors": [
-          {
-            "pointer": "/field",
-            "detail": "must be present"
-          }
-        ]
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73456,7 +73380,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
+            "const": "urn:nube:problem:nube:invalid-input"
           },
           "status": {
             "const": 400
@@ -73466,7 +73390,7 @@
           },
           "errors": {
             "type": "array",
-            "maxItems": 10,
+            "maxItems": 100,
             "items": {
               "type": "object",
               "required": [
@@ -73494,19 +73418,24 @@
   },
   "SanitasProblem": {
     "type": "object",
+    "description": "RFC 9457 problem details. Branch on `code`; show `title` to people; `detail` tells a developer what to do next.",
     "required": [
       "type",
       "status",
       "title",
-      "code"
+      "code",
+      "retryable",
+      "requestId"
     ],
     "properties": {
       "type": {
         "type": "string",
-        "format": "uri"
+        "format": "uri",
+        "description": "Names the failure, whatever language `title` is in."
       },
       "title": {
-        "type": "string"
+        "type": "string",
+        "description": "What went wrong, for people; it never contains input values."
       },
       "status": {
         "type": "integer",
@@ -73514,27 +73443,26 @@
         "maximum": 599
       },
       "code": {
-        "type": "string"
+        "type": "string",
+        "description": "The failure code, stable across releases."
       },
       "detail": {
-        "type": "string"
-      },
-      "instance": {
         "type": "string",
-        "format": "uri-reference"
+        "description": "What a developer does next about this occurrence."
+      },
+      "retryable": {
+        "type": "boolean",
+        "description": "Whether repeating the same request may succeed."
+      },
+      "requestId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The id `X-Request-Id` repeats, which the service logs carry."
       }
     }
   },
   "SanitasUnauthorizedProblem": {
     "description": "A valid access token is required.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/unauthorized",
-        "status": 401,
-        "title": "A valid access token is required.",
-        "code": "UNAUTHORIZED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73543,7 +73471,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
+            "const": "urn:nube:problem:nube:unauthorized"
           },
           "status": {
             "const": 401
@@ -73557,14 +73485,6 @@
   },
   "SanitasForbiddenProblem": {
     "description": "The token does not authorize this operation.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/forbidden",
-        "status": 403,
-        "title": "The token does not authorize this operation.",
-        "code": "FORBIDDEN"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73573,7 +73493,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
+            "const": "urn:nube:problem:nube:forbidden"
           },
           "status": {
             "const": 403
@@ -73587,14 +73507,6 @@
   },
   "SanitasConnectionNotFoundProblem": {
     "description": "The organization has not connected this Sanitas account. An administrator connects it in Nido.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/sanitas/connection-not-found",
-        "status": 404,
-        "title": "The organization has not connected this Sanitas account. An administrator connects it in Nido.",
-        "code": "CONNECTION_NOT_FOUND"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73603,7 +73515,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/sanitas/connection-not-found"
+            "const": "urn:nube:problem:sanitas:connection-not-found"
           },
           "status": {
             "const": 404
@@ -73616,15 +73528,6 @@
     ]
   },
   "SanitasConnectionRequiredProblem": {
-    "description": "The organization has several Sanitas accounts. Choose one with connectionId: GET /v1/integrations lists them.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/sanitas/connection-required",
-        "status": 409,
-        "title": "The organization has several Sanitas accounts. Choose one with connectionId: GET /v1/integrations lists them.",
-        "code": "CONNECTION_REQUIRED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73633,7 +73536,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/sanitas/connection-required"
+            "const": "urn:nube:problem:sanitas:connection-required"
           },
           "status": {
             "const": 409
@@ -73646,15 +73549,6 @@
     ]
   },
   "SanitasProviderContextRequiredProblem": {
-    "description": "Select one of this connection’s provider contexts before querying affiliation.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/sanitas/provider-context-required",
-        "status": 409,
-        "title": "Select one of this connection’s provider contexts before querying affiliation.",
-        "code": "PROVIDER_CONTEXT_REQUIRED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73663,7 +73557,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/sanitas/provider-context-required"
+            "const": "urn:nube:problem:sanitas:provider-context-required"
           },
           "status": {
             "const": 409
@@ -73677,14 +73571,6 @@
   },
   "SanitasProviderSessionExpiredProblem": {
     "description": "The provider session requires verification.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/sanitas/provider-session-expired",
-        "status": 409,
-        "title": "The provider session requires verification.",
-        "code": "PROVIDER_SESSION_EXPIRED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73693,7 +73579,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/sanitas/provider-session-expired"
+            "const": "urn:nube:problem:sanitas:provider-session-expired"
           },
           "status": {
             "const": 409
@@ -73706,15 +73592,6 @@
     ]
   },
   "SanitasPatientUnresolvedProblem": {
-    "description": "The provider listed several contracts for this document in this company and none was chosen. Coverage is unknown.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/sanitas/patient-unresolved",
-        "status": 409,
-        "title": "The provider listed several contracts for this document in this company and none was chosen. Coverage is unknown.",
-        "code": "PATIENT_UNRESOLVED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73723,7 +73600,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/sanitas/patient-unresolved"
+            "const": "urn:nube:problem:sanitas:patient-unresolved"
           },
           "status": {
             "const": 409
@@ -73735,76 +73612,8 @@
       }
     ]
   },
-  "SanitasRequestTooLargeProblem": {
-    "description": "The request exceeds the allowed size.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/request-too-large",
-        "status": 413,
-        "title": "The request exceeds the allowed size.",
-        "code": "REQUEST_TOO_LARGE"
-      }
-    ],
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/SanitasProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/request-too-large"
-          },
-          "status": {
-            "const": 413
-          },
-          "code": {
-            "const": "REQUEST_TOO_LARGE"
-          }
-        }
-      }
-    ]
-  },
-  "SanitasUnsupportedMediaTypeProblem": {
-    "description": "The request content type is not supported.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/unsupported-media-type",
-        "status": 415,
-        "title": "The request content type is not supported.",
-        "code": "UNSUPPORTED_MEDIA_TYPE"
-      }
-    ],
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/SanitasProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/unsupported-media-type"
-          },
-          "status": {
-            "const": 415
-          },
-          "code": {
-            "const": "UNSUPPORTED_MEDIA_TYPE"
-          }
-        }
-      }
-    ]
-  },
   "SanitasCredentialsRejectedProblem": {
     "description": "The provider refused these credentials.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/sanitas/credentials-rejected",
-        "status": 422,
-        "title": "The provider refused these credentials.",
-        "code": "CREDENTIALS_REJECTED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73813,7 +73622,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/sanitas/credentials-rejected"
+            "const": "urn:nube:problem:sanitas:credentials-rejected"
           },
           "status": {
             "const": 422
@@ -73826,15 +73635,6 @@
     ]
   },
   "SanitasRateLimitedProblem": {
-    "description": "The request rate limit was exceeded. Try again later.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/rate-limited",
-        "status": 429,
-        "title": "The request rate limit was exceeded. Try again later.",
-        "code": "RATE_LIMITED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73843,7 +73643,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
+            "const": "urn:nube:problem:nube:rate-limited"
           },
           "status": {
             "const": 429
@@ -73856,15 +73656,6 @@
     ]
   },
   "SanitasLoginCoolingDownProblem": {
-    "description": "Provider authentication is temporarily paused.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/sanitas/login-cooling-down",
-        "status": 429,
-        "title": "Provider authentication is temporarily paused.",
-        "code": "LOGIN_COOLING_DOWN"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73873,7 +73664,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/sanitas/login-cooling-down"
+            "const": "urn:nube:problem:sanitas:login-cooling-down"
           },
           "status": {
             "const": 429
@@ -73887,14 +73678,6 @@
   },
   "SanitasInternalErrorProblem": {
     "description": "The service could not complete the operation.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/internal-error",
-        "status": 500,
-        "title": "The service could not complete the operation.",
-        "code": "INTERNAL_ERROR"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73903,7 +73686,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
+            "const": "urn:nube:problem:nube:internal-error"
           },
           "status": {
             "const": 500
@@ -73916,15 +73699,6 @@
     ]
   },
   "SanitasOutcomeUnknownProblem": {
-    "description": "The operation may have been applied; check its result before repeating it.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/outcome-unknown",
-        "status": 502,
-        "title": "The operation may have been applied; check its result before repeating it.",
-        "code": "OUTCOME_UNKNOWN"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73933,7 +73707,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
+            "const": "urn:nube:problem:nube:outcome-unknown"
           },
           "status": {
             "const": 502
@@ -73946,15 +73720,6 @@
     ]
   },
   "SanitasProviderProtocolChangedProblem": {
-    "description": "The provider response could not be verified.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/sanitas/provider-protocol-changed",
-        "status": 502,
-        "title": "The provider response could not be verified.",
-        "code": "PROVIDER_PROTOCOL_CHANGED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73963,7 +73728,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/sanitas/provider-protocol-changed"
+            "const": "urn:nube:problem:sanitas:provider-protocol-changed"
           },
           "status": {
             "const": 502
@@ -73976,15 +73741,6 @@
     ]
   },
   "SanitasUpstreamUnavailableProblem": {
-    "description": "The upstream service could not complete the request.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/upstream-unavailable",
-        "status": 503,
-        "title": "The upstream service could not complete the request.",
-        "code": "UPSTREAM_UNAVAILABLE"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -73993,7 +73749,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
+            "const": "urn:nube:problem:nube:upstream-unavailable"
           },
           "status": {
             "const": 503
@@ -74006,15 +73762,6 @@
     ]
   },
   "SanitasProviderUnavailableProblem": {
-    "description": "The provider is temporarily unavailable. Coverage is unknown.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/sanitas/provider-unavailable",
-        "status": 503,
-        "title": "The provider is temporarily unavailable. Coverage is unknown.",
-        "code": "PROVIDER_UNAVAILABLE"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -74023,7 +73770,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/sanitas/provider-unavailable"
+            "const": "urn:nube:problem:sanitas:provider-unavailable"
           },
           "status": {
             "const": 503
@@ -74036,15 +73783,6 @@
     ]
   },
   "SanitasProviderAccessDeniedProblem": {
-    "description": "Sanitas denied the validator request. Coverage is unknown.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/sanitas/provider-access-denied",
-        "status": 503,
-        "title": "Sanitas denied the validator request. Coverage is unknown.",
-        "code": "PROVIDER_ACCESS_DENIED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -74053,7 +73791,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/sanitas/provider-access-denied"
+            "const": "urn:nube:problem:sanitas:provider-access-denied"
           },
           "status": {
             "const": 503
@@ -74066,15 +73804,6 @@
     ]
   },
   "SanitasProviderChallengeRequiredProblem": {
-    "description": "The provider requires an interactive challenge. Coverage is unknown.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/sanitas/provider-challenge-required",
-        "status": 503,
-        "title": "The provider requires an interactive challenge. Coverage is unknown.",
-        "code": "PROVIDER_CHALLENGE_REQUIRED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -74083,7 +73812,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/sanitas/provider-challenge-required"
+            "const": "urn:nube:problem:sanitas:provider-challenge-required"
           },
           "status": {
             "const": 503
@@ -74097,14 +73826,6 @@
   },
   "SanitasUpstreamTimeoutProblem": {
     "description": "The upstream service did not respond before its deadline.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/upstream-timeout",
-        "status": 504,
-        "title": "The upstream service did not respond before its deadline.",
-        "code": "UPSTREAM_TIMEOUT"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -74113,7 +73834,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
+            "const": "urn:nube:problem:nube:upstream-timeout"
           },
           "status": {
             "const": 504

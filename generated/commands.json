@@ -25103,14 +25103,21 @@
     "operation": "integrations.sanitas.lookupAffiliation",
     "title": "Look up affiliation",
     "description": "Use a scoped organization API key, a signed-in user or M2M to read one member contract from the organization’s connected Sanitas account. Personal API keys are refused. Confirmed affiliation results and explicit absence notices are reused for up to eight hours. When the provider lists no contract for the document in the company, outcome noContract and active null leave coverage unknown. Confirm the document and company with the person. PATIENT_UNRESOLVED means it listed several contracts and none was chosen. The session is kept alive through the day, and one renewal is admitted only on expiry. This does not authorize care.",
-    "method": "POST",
+    "method": "GET",
     "path": "/v1/integrations/sanitas/affiliations/lookup",
     "pathFields": [],
-    "query": {},
+    "query": {
+      "providerId": "string",
+      "documentType": "string",
+      "documentNumber": "string",
+      "company": "string",
+      "maxAgeDays": "integer",
+      "connectionId": "string"
+    },
     "headers": {},
-    "body": "json",
+    "body": null,
     "download": false,
-    "effect": "write",
+    "effect": "read",
     "question": true,
     "outcome": null,
     "inspect": null,
@@ -25270,11 +25277,11 @@
           "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
         }
       },
-      "additionalProperties": false,
       "required": [
         "documentType",
         "documentNumber"
-      ]
+      ],
+      "additionalProperties": false
     },
     "resultSchema": {
       "$ref": "#/components/schemas/SanitasLookupAffiliationResult"
