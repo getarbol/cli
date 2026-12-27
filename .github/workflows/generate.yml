@@ -7,14 +7,15 @@ name: Generate
 # whatever started it. A release regenerates generated/ and, when verify passes, commits to main and publishes the
 # CLI with its minor raised (Publish, `bump: minor`).
 #
-# It runs every 6 hours, by hand, and on the repository_dispatch `sdk-release` that the SDK sends
-# when the API changed.
+# The API starts it with a repository_dispatch `openapi-release` { version } once it is released, and the run waits for
+# that version, since the former one is kept for a minute. It also runs by hand, and every 6 hours in case an
+# announcement fails.
 #
 # The commit is pushed with an installation token of the organization's GitHub App (Arbol Bot), so the
 # push runs the repository's other workflows, as GITHUB_TOKEN's would not.
 on:
   repository_dispatch:
-    types: [sdk-release]
+    types: [openapi-release]
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
@@ -42,8 +43,15 @@ jobs:
           bun-version: 1.4.5
       - name: Compare the OpenAPI
         id: openapi
+        env:
+          # Empty on a schedule or by hand.
+          ANNOUNCED: ${{ github.event.client_payload.version }}
         run: |
-          bun run openapi
+          for _ in 1 2 3 4 5 6 7 8 9 10; do
+            bun run openapi
+            [ -z "$ANNOUNCED" ] || [ "$ANNOUNCED" = "$(jq -r .info.version openapi.json)" ] && break
+            sleep 30
+          done
           served="$(jq -r .info.version openapi.json)"
           current="$(bun scripts/openapi-hash.ts openapi.json)"
           recorded="$(jq -r '.openapiContentSha256 // ""' generated/generation.json)"
