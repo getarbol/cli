@@ -116,6 +116,8 @@ fn address(api: &str, command: &Command, input: &Input) -> Result<String> {
     let query: Vec<(String, String)> = query
         .filter(|(_, value)| !value.is_null())
         .flat_map(|(field, value)| match value {
+            // One that holds nothing goes empty, which the API refuses, and never as a request without its filter.
+            Value::Object(held) if held.values().all(Value::is_null) => vec![(field.clone(), String::new())],
             // An object says each thing it holds apart: `startedAt[gte]=2026-12-20`.
             Value::Object(held) => {
                 held.iter().map(|(name, value)| (format!("{field}[{name}]"), parameter(value))).collect()
@@ -594,5 +596,6 @@ mod tests {
             ["issuedOn[gte]=2026-12-20", "issuedOn[lte]=2026-12-26"]
         );
         assert_eq!(asked(json!({ "gt": 3 })), ["issuedOn[gt]=3"]);
+        assert_eq!(asked(json!({})), ["issuedOn="]);
     }
 }
