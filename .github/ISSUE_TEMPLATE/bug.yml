@@ -5,7 +5,7 @@ body:
     attributes:
       value: |
         Leave out patients' data, credentials and the names of organizations. For a vulnerability, use
-        [private reporting](https://github.com/getarbol/project-arbol-cli/security/advisories/new) instead.
+        [private reporting](https://github.com/getarbol/cli/security/advisories/new) instead.
   - type: input
     id: version
     attributes:

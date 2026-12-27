@@ -9,7 +9,7 @@
     $ProgressPreference = 'SilentlyContinue'
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-    $releases = 'https://github.com/getarbol/project-arbol-cli/releases'
+    $releases = 'https://github.com/getarbol/cli/releases'
     # Windows on ARM runs it too.
     $archive = 'arbol-windows-x64.tar.gz'
     $folder = if ($env:ARBOL_INSTALL_DIR) { $env:ARBOL_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'Programs\Arbol' }

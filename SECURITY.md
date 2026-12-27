@@ -5,7 +5,7 @@ The Arbol CLI holds people's logins and reaches clinical data, so we treat its v
 ## Report a vulnerability
 
 Report it privately through GitHub: open the repository's **Security** tab and choose **Report a vulnerability**
-([direct link](https://github.com/getarbol/project-arbol-cli/security/advisories/new)). Keep the details out of
+([direct link](https://github.com/getarbol/cli/security/advisories/new)). Keep the details out of
 public issues, pull requests and discussions.
 
 Say which version you use (`arbol --version`), what an attacker can do, and how to reproduce it. Use invented

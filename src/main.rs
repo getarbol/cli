@@ -34,7 +34,7 @@ const VERSION: &str = match option_env!("ARBOL_CLI_VERSION") {
     Some(version) => version,
     None => "dev",
 };
-const ISSUES: &str = "https://github.com/getarbol/project-arbol-cli/issues";
+const ISSUES: &str = "https://github.com/getarbol/cli/issues";
 
 fn main() -> ExitCode {
     if help::completed() {

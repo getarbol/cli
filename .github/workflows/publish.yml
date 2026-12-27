@@ -3,7 +3,7 @@ name: Publish
 # Publishes a version of the CLI: its GitHub release, with an archive per platform and SHA256SUMS (scripts/package.ts).
 # install.sh, install.ps1 and `arbol upgrade` download the latest GitHub release, so they need nothing else. Each program
 # is built on a Linux runner of its own (scripts/build-platforms.ts), and GitHub signs which commit and run built it
-# (`gh attestation verify <archive> --repo getarbol/project-arbol-cli`).
+# (`gh attestation verify <archive> --repo getarbol/cli`).
 #
 # `bump` raises the patch, minor or major of the highest version tag (scripts/release.ts). Generate calls it with
 # `bump: minor` after it pushes a release commit, with that commit as `ref`. For CLI-only changes, manually publish main's

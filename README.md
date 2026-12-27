@@ -32,14 +32,14 @@ arbol caoba appointments list --limit 10
 ```
 
 It is one native binary, and needs nothing else. `arbol upgrade` brings the latest version. The
-[notes of each release](https://github.com/getarbol/project-arbol-cli/releases) list the commands and options it added
+[notes of each release](https://github.com/getarbol/cli/releases) list the commands and options it added
 and removed.
 
 Every installer downloads the program from those releases and checks it against their `SHA256SUMS`. A release is built
 on GitHub from this repository, and you can check that yourself:
 
 ```bash
-gh attestation verify arbol-darwin-arm64.tar.gz --repo getarbol/project-arbol-cli
+gh attestation verify arbol-darwin-arm64.tar.gz --repo getarbol/cli
 ```
 
 ## Find a command

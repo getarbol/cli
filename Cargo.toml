@@ -6,7 +6,7 @@ edition = "2024"
 rust-version = "1.97"
 description = "The Arbol API from your terminal, with commands generated from its OpenAPI."
 license = "Apache-2.0"
-repository = "https://github.com/getarbol/project-arbol-cli"
+repository = "https://github.com/getarbol/cli"
 publish = false
 
 [dependencies]

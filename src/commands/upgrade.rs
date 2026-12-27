@@ -18,7 +18,7 @@ use crate::{
     terminal::{context::Context, interrupt},
 };
 
-const RELEASES: &str = "https://github.com/getarbol/project-arbol-cli/releases";
+const RELEASES: &str = "https://github.com/getarbol/cli/releases";
 const INSTALL: &str = "https://cli.getarbol.com";
 /// More than GitHub needs to reach a release's file, also after the repository changes its name.
 const REDIRECTS: usize = 5;

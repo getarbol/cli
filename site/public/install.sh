@@ -7,7 +7,7 @@
 #   ARBOL_INSTALL_DIR=/some/bin  installs it there
 set -eu
 
-releases='https://github.com/getarbol/project-arbol-cli/releases'
+releases='https://github.com/getarbol/cli/releases'
 
 fail() {
   echo "Error: $*" >&2

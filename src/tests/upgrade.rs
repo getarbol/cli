@@ -7,7 +7,7 @@ use sha2::{Digest, Sha256};
 
 use super::*;
 
-const RELEASES: &str = "https://github.com/getarbol/project-arbol-cli/releases";
+const RELEASES: &str = "https://github.com/getarbol/cli/releases";
 const FILES: &str = "https://release-assets.githubusercontent.com";
 
 fn packed(program: &[u8]) -> Vec<u8> {
