@@ -75362,6 +75362,93 @@
         "maximum": 100,
         "minimum": 0
       },
+      "check": {
+        "type": "object",
+        "required": [
+          "status",
+          "changedAt",
+          "checkedAt"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "unauthorized",
+              "unreadable"
+            ],
+            "description": "`connected`: it listed its tools. `unauthorized`: it refused what it is called with. `unreadable`: it did not answer, or its list cannot be used."
+          },
+          "changedAt": {
+            "$ref": "#/components/schemas/RaizTimestamp",
+            "description": "Since when it answers so."
+          },
+          "checkedAt": {
+            "$ref": "#/components/schemas/RaizTimestamp",
+            "description": "When it was last asked."
+          }
+        },
+        "description": "How its server answered the last time it was asked for its tools, which happens when they are used and when somebody opens the integration. Left out until then.",
+        "additionalProperties": false
+      },
+      "toolChanges": {
+        "type": "object",
+        "required": [
+          "added",
+          "removed"
+        ],
+        "properties": {
+          "added": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "The tool's name, as its server lists it.",
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.-]+$"
+            },
+            "description": "Those that are new.",
+            "maxItems": 100
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "description",
+                "effect"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The tool's name, as its server lists it.",
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_.-]+$"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "What it does, as its server says."
+                },
+                "effect": {
+                  "type": "string",
+                  "enum": [
+                    "read",
+                    "write"
+                  ],
+                  "description": "`read` only looks; `write` may change something."
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Those it no longer lists.",
+            "maxItems": 100
+          }
+        },
+        "description": "What changed in its tools in the last seven days. Left out when they are the same.",
+        "additionalProperties": false
+      },
       "createdAt": {
         "$ref": "#/components/schemas/RaizTimestamp"
       },
@@ -75405,7 +75492,7 @@
           },
           "additionalProperties": false
         },
-        "description": "What the server listed the last time it was read. It is read again every five minutes.",
+        "description": "What the server listed the last time it was read.",
         "maxItems": 100
       },
       "agents": {
@@ -75615,6 +75702,93 @@
         "description": "How many tools it lists.",
         "maximum": 100,
         "minimum": 0
+      },
+      "check": {
+        "type": "object",
+        "required": [
+          "status",
+          "changedAt",
+          "checkedAt"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "unauthorized",
+              "unreadable"
+            ],
+            "description": "`connected`: it listed its tools. `unauthorized`: it refused what it is called with. `unreadable`: it did not answer, or its list cannot be used."
+          },
+          "changedAt": {
+            "$ref": "#/components/schemas/RaizTimestamp",
+            "description": "Since when it answers so."
+          },
+          "checkedAt": {
+            "$ref": "#/components/schemas/RaizTimestamp",
+            "description": "When it was last asked."
+          }
+        },
+        "description": "How its server answered the last time it was asked for its tools, which happens when they are used and when somebody opens the integration. Left out until then.",
+        "additionalProperties": false
+      },
+      "toolChanges": {
+        "type": "object",
+        "required": [
+          "added",
+          "removed"
+        ],
+        "properties": {
+          "added": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "The tool's name, as its server lists it.",
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.-]+$"
+            },
+            "description": "Those that are new.",
+            "maxItems": 100
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "description",
+                "effect"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The tool's name, as its server lists it.",
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_.-]+$"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "What it does, as its server says."
+                },
+                "effect": {
+                  "type": "string",
+                  "enum": [
+                    "read",
+                    "write"
+                  ],
+                  "description": "`read` only looks; `write` may change something."
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Those it no longer lists.",
+            "maxItems": 100
+          }
+        },
+        "description": "What changed in its tools in the last seven days. Left out when they are the same.",
+        "additionalProperties": false
       },
       "createdAt": {
         "$ref": "#/components/schemas/RaizTimestamp"
