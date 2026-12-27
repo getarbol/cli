@@ -8,16 +8,14 @@ name: Generate
 # CLI with its minor raised (Publish, `bump: minor`).
 #
 # The API starts it with a repository_dispatch `openapi-release` { version } once it is released, and the run waits for
-# that version, since the former one is kept for a minute. It also runs by hand, and every 6 hours in case an
-# announcement fails.
+# that version, since the former one is kept for a minute. It also runs by hand. An announcement that fails loses
+# nothing: the next one compares the whole content.
 #
 # The commit is pushed with an installation token of the organization's GitHub App (Arbol Bot), so the
 # push runs the repository's other workflows, as GITHUB_TOKEN's would not.
 on:
   repository_dispatch:
     types: [openapi-release]
-  schedule:
-    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions: {}
@@ -46,7 +44,7 @@ jobs:
       - name: Compare the OpenAPI
         id: openapi
         env:
-          # Empty on a schedule or by hand.
+          # Empty by hand.
           ANNOUNCED: ${{ github.event.client_payload.version }}
         run: |
           for _ in 1 2 3 4 5 6 7 8 9 10; do
