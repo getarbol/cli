@@ -80,7 +80,7 @@ fn a_dry_run_shows_the_request_and_sends_nothing() {
     machine.logged_in("clinic", "A").at(At::Terminal);
     let shown = machine.run("saman agents get agt_01m45h8q2rf3t9w6y7z0b1c2d3 --dry-run");
     assert!(shown.err.contains("Nothing was sent") && shown.err.contains("Clinic A"), "{shown:?}");
-    assert_eq!(shown.out, format!("GET {API}/v1/raiz/agents/agt_01m45h8q2rf3t9w6y7z0b1c2d3\n"));
+    assert_eq!(shown.out, format!("GET {API}/v1/saman/agents/agt_01m45h8q2rf3t9w6y7z0b1c2d3\n"));
 }
 
 #[test]
@@ -166,7 +166,7 @@ fn a_program_reads_which_option_is_wrong_and_the_fix_a_person_sees() {
             "--authentication",
             "is a credential.",
         ),
-        ("api /v1/raiz/agents --field x", "--field", "takes <KEY=VALUE>"),
+        ("api /v1/saman/agents --field x", "--field", "takes <KEY=VALUE>"),
         ("completion nope", "<shell>", "must be one of bash, "),
     ] {
         let failure = machine.run(&format!("{line} --json")).failure();
@@ -176,7 +176,7 @@ fn a_program_reads_which_option_is_wrong_and_the_fix_a_person_sees() {
         assert_eq!(failure["message"], format!("{option} {said}."), "{line}");
     }
     machine.set("ARBOL_API_KEY", "sk_synthetic").answers(|_| answer(401, &[], ""));
-    let header = machine.run("api /v1/raiz/agents --header x --json").failure();
+    let header = machine.run("api /v1/saman/agents --header x --json").failure();
     assert_eq!(header["data"]["issues"][0]["option"], "--header");
     let refused = machine.run("saman agents list --json").failure();
     assert_eq!(refused["fix"], "Check that it is right, not revoked, and of this environment.");
@@ -289,7 +289,7 @@ fn a_file_inside_the_json_is_named_by_its_path() {
     assert_eq!(sent(&named)["file"]["name"], "ayuno.pdf");
     let deep =
         json!({ "recipients": [{ "address": "+573001234567", "header": { "data": format!("@{guide}") } }] });
-    let campaign = "saman campaigns update cmp_01m45h8q2rf3t9w6y7z0b1c2d3 --data";
+    let campaign = "saman campaigns recipients create cmp_01m45h8q2rf3t9w6y7z0b1c2d3 --data";
     let campaign: Vec<&str> = campaign.split(' ').collect();
     let header = sent(&[&campaign[..], &[&deep.to_string()]].concat())["recipients"][0]["header"].clone();
     assert_eq!(
@@ -297,7 +297,8 @@ fn a_file_inside_the_json_is_named_by_its_path() {
         json!({ "data": bytes, "mediaType": "application/pdf", "fileName": "Guía de ayuno.pdf" })
     );
     // A message is its parts: a text and a file.
-    let conversation = "saman conversations send cnv_01m45h8q2rf3t9w6y7z0b1c2d3 --text Adjunto --file";
+    let conversation =
+        "saman conversations messages create cnv_01m45h8q2rf3t9w6y7z0b1c2d3 --text Adjunto --file";
     let conversation: Vec<&str> = conversation.split(' ').chain([guide.as_str()]).collect();
     let parts = sent(&conversation)["parts"].clone();
     assert_eq!(
@@ -356,8 +357,7 @@ fn what_an_object_holds_has_options_of_its_own() {
     let labeled = body(&["saman", "contacts", "create", "--given-name", "Ana", "--metadata", "age=30"]);
     assert_eq!(labeled["metadata"], json!({ "age": "30" }));
     // A list is separated by commas, or JSON when one of its values holds one.
-    let start =
-        "saman conversations send cnv_01m45h8q2rf3t9w6y7z0b1c2d3 --template-name t --template-language es";
+    let start = "saman conversations messages create cnv_01m45h8q2rf3t9w6y7z0b1c2d3 --template-name t --template-language es";
     for (typed, parameters) in
         [("Marta,9:00", ["Marta", "9:00"]), (r#"["Marta","9:00, a. m."]"#, ["Marta", "9:00, a. m."])]
     {
@@ -490,7 +490,7 @@ fn a_read_is_tried_again_and_a_change_never_is() {
     machine.answers(|_| answer(500, &[], ""));
     assert_eq!(machine.run(&change).reason(), "unknown_outcome");
     // An answer that stops halfway is as lost as one that never came, unless its status says enough.
-    let raw = "api /v1/raiz/contacts -F name=Ana --json";
+    let raw = "api /v1/saman/contacts -F name=Ana --json";
     machine.answers(|_| halfway(201));
     assert_eq!(machine.run(&change).reason(), "unknown_outcome");
     assert_eq!(machine.run(raw).reason(), "unknown_outcome");
@@ -674,6 +674,116 @@ fn names_with_commas_are_checked_and_sent_as_the_api_takes_them() {
 }
 
 #[test]
+fn a_range_is_asked_for_by_its_bounds_and_expand_by_several_names() {
+    let machine = Machine::with(whose);
+    machine.logged_in("clinic", "A");
+    let url = |line: &str| {
+        let planned = plan(&machine, line)["url"].as_str().unwrap().to_string();
+        let url = url::Url::parse(&planned).unwrap();
+        url.query_pairs().map(|(name, value)| format!("{name}={value}")).collect::<Vec<_>>()
+    };
+    // A day stays a day: the API counts all of it. An hour is an instant.
+    assert_eq!(
+        url("saman conversations list --since 2026-12-20 --until 2026-12-23"),
+        ["startedAt[gte]=2026-12-20", "startedAt[lte]=2026-12-23"]
+    );
+    assert_eq!(
+        url("saman conversations list --started-at-gt 2026-12-20T08:00 --started-at-lt 2026-12-23"),
+        ["startedAt[gt]=2026-12-20T08:00:00-05:00", "startedAt[lt]=2026-12-23"]
+    );
+    assert_eq!(
+        url("saman conversations search --query x --expand data.contact,data.agent --expand totalCount"),
+        ["query=x", "expand=data.contact,data.agent,totalCount"]
+    );
+    let many = "saman conversations list --message-count-gte 3 --duration-seconds-lt 60 --expand data.contact --data";
+    assert_eq!(
+        url(&format!("{many} {{\"messageCount\":{{\"lte\":9}}}}")),
+        ["durationSeconds[lt]=60", "messageCount[lte]=9", "messageCount[gte]=3", "expand=data.contact"]
+    );
+    assert_eq!(
+        url("saman reports get --name usage_daily --since 2026-12-01 --until 2026-12-31"),
+        ["date[gte]=2026-12-01", "date[lte]=2026-12-31", "name=usage_daily"]
+    );
+    // What is planned is what is sent, and the page after it is of the same days.
+    let day = jiff::Timestamp::now().in_tz("America/Bogota").unwrap().date();
+    machine.answers(|_| ok(json!({ "data": [{ "id": "cnv_1" }], "hasMore": true })));
+    let list = machine.run("saman conversations list --since today --json").json();
+    assert_eq!(machine.sent()[0].query("startedAt[gte]"), Some(day.to_string()));
+    let next = format!("arbol saman conversations list --since={day} --json --next cnv_1");
+    assert_eq!(list["next"][0]["command"], next);
+    for (line, wrong) in [
+        ("--since 2026-12-24 --until 2026-12-23", "--until comes before --since, or at the same time."),
+        ("--message-count-gte many", "--message-count-gte must be a whole number."),
+        ("--expand data.agent,nothing", "--expand must be one of data.agent, "),
+    ] {
+        let failure = machine.run(&format!("saman conversations list {line} --json")).failure();
+        assert!(failure["message"].as_str().unwrap().starts_with(wrong), "{failure}");
+    }
+    for option in ["--since", "--started-at-lt"] {
+        let refused = machine.run(&format!("saman conversations list {option} someday --json")).failure();
+        assert!(contains(&refused["message"], &format!("{option} must be a time, such as")), "{refused}");
+    }
+    assert_eq!(machine.sent().len(), 1);
+}
+
+#[test]
+fn a_deletion_says_in_its_address_which_version_it_is_of() {
+    let machine = Machine::with(|sent| match sent.method.as_str() {
+        "GET" => ok(json!({ "id": "agt_1", "name": "Recepción" })),
+        _ => ok(json!({ "id": "agt_1", "deleted": true })),
+    });
+    machine.logged_in("clinic", "A");
+    let delete = "saman agents delete agt_01m45h8q2rf3t9w6y7z0b1c2d3 --expected-version 4";
+    let address = format!("{API}/v1/saman/agents/agt_01m45h8q2rf3t9w6y7z0b1c2d3?expectedVersion=4");
+    let planned = plan(&machine, delete);
+    assert_eq!((&planned["method"], &planned["url"]), (&json!("DELETE"), &json!(address)));
+    assert!(planned.get("body").is_none(), "{planned}");
+    assert_eq!(machine.run(&format!("{delete} --yes --json")).json()["outcome"], "deleted");
+    let sent = machine.sent().pop().unwrap();
+    assert_eq!((sent.method.as_str(), sent.url, sent.body), ("DELETE", address, vec![]));
+}
+
+#[test]
+fn a_resource_inside_another_is_a_command_inside_its_own() {
+    let machine = Machine::new();
+    let (conversation, agent) = ("cnv_01m45h8q2rf3t9w6y7z0b1c2d3", "agt_01m45h8q2rf3t9w6y7z0b1c2d3");
+    let version = "agv_01m45h8q2rf3t9w6y7z0b1c2d3";
+    for (line, operation, method, path) in [
+        ("conversations list".into(), "conversations.list", "GET", "conversations".into()),
+        (
+            format!("conversations messages list {conversation}"),
+            "conversations.messages.list",
+            "GET",
+            format!("conversations/{conversation}/messages"),
+        ),
+        (
+            format!("agents versions restore {agent} {version}"),
+            "agents.versions.restore",
+            "POST",
+            format!("agents/{agent}/versions/{version}/restore"),
+        ),
+        ("reports send-daily".into(), "reports.sendDaily", "POST", "reports/send-daily".into()),
+    ] {
+        let planned = plan(&machine, &format!("saman {line}"));
+        assert_eq!(
+            (&planned["operation"], &planned["method"], &planned["url"]),
+            (&json!(format!("saman.{operation}")), &json!(method), &json!(format!("{API}/v1/saman/{path}")))
+        );
+    }
+    // What is inside another is found in the list of the one that holds it.
+    let failure = machine.run(&format!("saman agents versions get {agent} Friday --json")).failure();
+    let list = format!("arbol saman agents versions list {agent}");
+    assert_eq!(failure["next"][0]["command"], list, "{failure}");
+    let failure = machine.run("saman agents versions get Reception Friday --json").failure();
+    assert_eq!(failure["next"][0]["command"], "arbol saman agents list", "{failure}");
+    let failure = machine.run("saman agents versions get Reception --compare-to Friday --json").failure();
+    assert!(!contains(&failure, "Reception") && !contains(&failure, "Friday"), "{failure}");
+    machine.logged_in("clinic", "A").answers(|_| answer(404, &[], ""));
+    let failure = machine.run(&format!("saman agents versions get {agent} {version} --json")).failure();
+    assert_eq!((&failure["reason"], &failure["next"][0]["command"]), (&json!("not_found"), &json!(list)));
+}
+
+#[test]
 fn an_integration_nobody_connected_says_who_connects_it_and_where() {
     let machine = Machine::new();
     machine.logged_in("clinic", "A");
@@ -848,13 +958,13 @@ fn any_request_can_be_sent_as_it_is() {
     assert!(
         machine.run("api /v1/agenda/appointments -i").out.starts_with("HTTP 200\nx-request-id: req_1\n\n{")
     );
-    machine.run("api /v1/raiz/agents -X POST -F count=3 -F on=true -f text=3 -F tags=[\"a\"]");
+    machine.run("api /v1/saman/agents -X POST -F count=3 -F on=true -f text=3 -F tags=[\"a\"]");
     let sent = machine.sent().pop().unwrap();
     assert_eq!(sent.json(), json!({ "count": 3, "on": true, "tags": ["a"], "text": "3" }));
-    let refused = machine.run("api /v1/raiz/agents/1 -X PATCH -F a=1 --json");
+    let refused = machine.run("api /v1/saman/agents/1 -X PATCH -F a=1 --json");
     assert_eq!((refused.code, refused.out.as_str()), (1, "{\"code\":\"NO\"}"));
     let before = machine.sent().len();
-    assert_eq!(machine.run("api /v1/raiz/agents/1 -X DELETE --json").reason(), "confirmation_required");
+    assert_eq!(machine.run("api /v1/saman/agents/1 -X DELETE --json").reason(), "confirmation_required");
     for line in ["api https://example.com/v1/x", "api v2/x", "api /v1/x -H Authorization:mine", "api"] {
         assert_eq!(machine.run(line).code, 2, "{line}");
     }
@@ -871,7 +981,7 @@ fn debug_says_the_route_of_a_request_and_not_the_ids_in_it() {
     for (line, said) in [
         ("amate patients get CC-00000", "GET uva.getarbol.com/v1/amate/patients/{patientId}"),
         ("api /v1/amate/patients/CC-00000?q=CC-00000", "GET uva.getarbol.com/v1/amate/patients/{patientId}"),
-        ("api /v1/raiz/knowledge/search", "GET uva.getarbol.com/v1/raiz/knowledge/search"),
+        ("api /v1/saman/knowledge/search", "GET uva.getarbol.com/v1/saman/knowledge/search"),
         // No operation has it, so nothing tells an id from a name.
         ("api /v1/unknown/CC-00000", "GET uva.getarbol.com"),
     ] {
@@ -931,7 +1041,7 @@ fn a_day_is_the_organizations_and_its_offset_travels() {
 #[test]
 fn an_api_key_asks_its_organization_for_its_hours_only_when_it_needs_them() {
     let machine = Machine::with(|sent| match sent.path().as_str() {
-        "/v1/raiz/organization" => ok(json!({ "id": "org_Key", "timeZone": "America/Bogota" })),
+        "/v1/saman/organization" => ok(json!({ "id": "org_Key", "timeZone": "America/Bogota" })),
         _ => whose(sent),
     });
     machine.set("ARBOL_API_KEY", "sk_synthetic");
@@ -976,13 +1086,13 @@ fn a_profile_asks_again_for_the_hours_nobody_could_tell_it() {
     }
     // What needs no day is not kept from being asked, and neither is the profile from being chosen.
     machine.answers(|sent| match sent.path().as_str() {
-        "/v1/raiz/organization" => answer(503, &[], ""),
+        "/v1/saman/organization" => answer(503, &[], ""),
         _ => whose(sent),
     });
     assert_eq!(machine.run("caoba appointments list --json").code, 0);
     assert_eq!(machine.run("switch clinic --json").code, 0);
     machine.answers(|sent| match sent.path().as_str() {
-        "/v1/raiz/organization" => ok(json!({ "id": "org_A", "timeZone": "America/Bogota" })),
+        "/v1/saman/organization" => ok(json!({ "id": "org_A", "timeZone": "America/Bogota" })),
         _ => whose(sent),
     });
     assert_eq!(machine.run(today).code, 0);
@@ -1020,6 +1130,7 @@ fn a_change_to_repeat_is_quoted_so_that_a_shell_sends_the_same_words() {
         ("<90", "\"<90\""),
         ("<>", "\"<>\""),
         ("a&b", "\"a&b\""),
+        ("text~'Ana Paz' AND messageCount>=3", "\"text~'Ana Paz' AND messageCount>=3\""),
         ("Visits", "Visits"),
     ] {
         let words = [&save[..], &[description, "--data", "{\"parameters\":[]}", "--json"]].concat();
@@ -1053,6 +1164,12 @@ fn an_option_known_by_another_name_leads_to_its_own() {
         ("caoba appointments list --resource-id x", "--resource"),
         ("caoba appointments list --resourceId x", "--resource"),
         ("caoba appointments list --cursor x", "--next"),
+        ("saman conversations list --startingAfter x", "--next"),
+        ("saman conversations list --ending-before x", "--previous"),
+        ("saman conversations search --page x", "--next"),
+        ("saman conversations list --startedAt[gte] x", "--since"),
+        ("saman conversations list --started-at-lte x", "--until"),
+        ("saman conversations list --startedAt[lt] x", "--started-at-lt"),
         ("caoba appointments list --format json", "--json"),
         ("caoba appointments list -o json", "--json"),
         ("caoba appointments list --org x", "--organization"),
@@ -1080,7 +1197,8 @@ fn an_option_known_by_another_name_leads_to_its_own() {
 #[test]
 fn a_value_that_starts_with_a_hyphen_goes_after_an_equals_sign() {
     let machine = Machine::new();
-    let send = ["saman", "conversations", "send", "cnv_01m45h8q2rf3t9w6y7z0b1c2d3", "--dry-run", "--json"];
+    let send = "saman conversations messages create cnv_01m45h8q2rf3t9w6y7z0b1c2d3 --dry-run --json";
+    let send: Vec<&str> = send.split(' ').collect();
     for text in ["-v", "--version", "- Bring your order", "-5"] {
         let failure = machine.args(&[&send[..], &["--text", text]].concat()).failure();
         assert!(contains(&failure["message"], "--text needs a value."), "{text}: {failure}");

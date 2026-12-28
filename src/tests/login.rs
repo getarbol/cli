@@ -80,16 +80,18 @@ fn workos(state: &Rc<RefCell<WorkOs>>) -> impl FnMut(&Sent) -> Answer + 'static 
         // An API key says nothing of itself: only the API knows it is of this one.
         let organization = claims["org_id"].as_str().unwrap_or("org_Key").to_string();
         match path.as_str() {
-            "/v1/raiz/organization" if organization == "org_Closed" => return answer(403, &[], ""),
-            "/v1/raiz/organization" => {
+            "/v1/saman/organization" if organization == "org_Closed" => return answer(403, &[], ""),
+            "/v1/saman/organization" => {
                 let zone = "America/Bogota";
                 return ok(json!({ "id": organization, "name": named(&organization), "timeZone": zone }));
             }
-            "/v1/raiz/session" if sent.headers["authorization"].ends_with("revoked") => {
+            "/v1/saman/session" if sent.headers["authorization"].ends_with("revoked") => {
                 return answer(401, &[], "");
             }
-            "/v1/raiz/session" => {
-                return ok(json!({ "organizationId": organization, "permissions": ["raiz:viewer:read"] }));
+            "/v1/saman/session" => {
+                return ok(
+                    json!({ "organizationId": organization, "permissions": ["saman:conversations:read"] }),
+                );
             }
             path if path.starts_with("/v1/") => {
                 return ok(json!({ "data": [{ "id": organization }], "pageInfo": { "hasNextPage": false } }));
@@ -163,7 +165,7 @@ fn workos(state: &Rc<RefCell<WorkOs>>) -> impl FnMut(&Sent) -> Answer + 'static 
                 let seconds = now() / 1000;
                 let mut claims = json!({
                     "iss": ISSUER, "sub": "user_fixture", "sid": format!("session_{}", it.ended.len()),
-                    "org_id": organization, "client_id": CLIENT, "permissions": ["raiz:viewer:read"],
+                    "org_id": organization, "client_id": CLIENT, "permissions": ["saman:conversations:read"],
                     "iat": seconds, "exp": seconds + 300,
                 });
                 for (name, value) in it.claims.as_object().unwrap() {
@@ -484,7 +486,10 @@ fn whoami_can_ask_whether_the_session_goes_on() {
     let (machine, workos) = signing_in();
     assert_eq!(machine.run("login").code, 0);
     let checked = machine.run("whoami --check --json").json();
-    assert_eq!((&checked["permissions"], workos.borrow().renewals.len()), (&json!(["raiz:viewer:read"]), 1));
+    assert_eq!(
+        (&checked["permissions"], workos.borrow().renewals.len()),
+        (&json!(["saman:conversations:read"]), 1)
+    );
     workos.borrow_mut().refuse = Some("invalid_grant");
     assert_eq!(machine.run("whoami --check --json").reason(), "login_required");
     // Known to have ended, it is said without asking again.

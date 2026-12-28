@@ -7,11 +7,12 @@ description: Use the Arbol API from a terminal with the arbol command - find the
 
 `arbol` is the whole Arbol API in a terminal. It works on real clinics and real patients.
 
-Commands read `arbol <service> <resource> <action> [arguments] [options]`:
+Commands read `arbol <service> <resource> <action> [arguments] [options]`, and a resource may be inside another:
 
 ```bash
 arbol caoba appointments list --since today --until +7d --all
 arbol saman agents get agt_01m45h8q2rf3t9w6y7z0b1c2d3 --json
+arbol saman conversations messages list cnv_01m45h8q2rf3t9w6y7z0b1c2d3 --all --json
 arbol manglar sql run --sql "SELECT count(*) FROM core.patients"
 arbol sura affiliations lookup --document-type CC --document-number 1234567
 ```
@@ -41,7 +42,7 @@ arbol whoami
    mean, ask them. Never guess: another organization is another clinic.
 2. **Find the command.** `arbol help search "<what it does>"` answers in English and in Spanish. `arbol <service>`
    lists what a service has. Names from the API work too: `arbol help search agenda.listAppointments`.
-   Caoba is `agenda` in the API, and Saman is `raiz`: paths, operations and permissions keep those names.
+   Caoba is `agenda` in the API: its paths, operations and permissions keep that name.
 3. **Read what it takes.** `arbol <command> --help` says it, with the command that lists each id it asks for.
    That is enough for most commands. Add `--json` for the schema of the input, to build a deep one. The schemas of the
    answer are longer: `arbol help <command> --all --json` adds them.
@@ -56,10 +57,18 @@ arbol whoami
 - `--json` is the API's own answer, whole. Its times are as the API writes them, usually in UTC: turn them to the
   organization's time zone, which `arbol whoami --organization "<name>"` says, before you tell anybody an hour.
 - `--limit 200` brings that many items, whatever pages it takes, and `--all` every one. When there are more, the
-  answer says so and `next` has the command for the next page. Never count a list that has more.
+  answer says so and `next` has the command for the next page, with `--next`. Never count a list that has more.
+- `--previous <id>`, where a list has it, reads back from an item, and then `next` goes on with `--previous`.
+- `arbol saman conversations changes list` is a feed. Keep the `nextPage` of its last answer, which is there also when
+  `hasMore` is false, and give it to `--next` another day to read only what changed since.
 - Times are `today`, `tomorrow`, `7d` (the day 7 days ago), `+7d`, `24h` (24 hours ago), `2026-12-23`,
   `2026-12-23T08:00` or whole, with their offset. Days and hours are the organization's, and `--until` takes all of
   its day.
+- Any other end of a range is the field and its bound (`-gt`, `-gte`, `-lt`, `-lte`): `--started-at-lt 2026-12-24`,
+  `--message-count-gte 3`.
+- `--expand data.contact,data.agent` brings what the answer only names. The help of a command says which it takes.
+- A search of Saman takes conditions, quoted whole:
+  `arbol saman conversations search --query "outcome:'failure' AND text~'Ana'"`. Its help says every field.
 
 ## Change
 
@@ -80,7 +89,7 @@ arbol whoami
 
 - Give the path: `arbol saman files create --title "Guide" --file guide.pdf`. Never encode a file yourself. Its type and
   name are read from it, and what the API does not take is refused before anything is sent.
-- A message takes both: `arbol saman conversations send <id> --text "Your guide" --file guide.pdf`.
+- A message takes both: `arbol saman conversations messages create <id> --text "Your guide" --file guide.pdf`.
 - Deep in a JSON input, `"@guide.pdf"` where its bytes go is that file.
 - `--output <file>` saves what a command downloads, and `--output <folder>` under its own name.
 

@@ -3,20 +3,21 @@ import { kebab } from './projection';
 /**
  * How an operation is spelled in the terminal, from its route and its `operationId` alone:
  *
- *   GET  /v1/agenda/appointments/{appointmentId}      agenda.getAppointment      caoba appointments get <appointment>
- *   POST /v1/raiz/agents/{agentId}/publish            raiz.publishAgent          saman agents publish <agent>
- *   POST /v1/manglar/sql                              manglar.runSql             manglar sql run
+ *   GET  /v1/saman/agents/{agentId}/versions          saman.agents.versions.list        saman agents versions list <agent>
+ *   GET  /v1/agenda/appointments/{appointmentId}      agenda.getAppointment             caoba appointments get <appointment>
+ *   POST /v1/manglar/sql                              manglar.runSql                    manglar sql run
  *   GET  /v1/integrations/sura/services               integrations.sura.listServices    sura services list
  *
- * The groups are the route's collections, so a command is found where its resource is, and the action is the
- * word the API uses for it: the route's own when it names one, else the first of the `operationId`.
+ * An `operationId` that names its resource is the command. In any other the groups are the route's collections, so a
+ * command is found where its resource is, and the action is the word the API uses for it: the route's own when it
+ * names one, else the first of the `operationId`.
  */
 
 /**
- * The products whose routes keep the name they had before: Agenda is Caoba, and Raíz is Saman. A product is called here
- * as people know it. ROUTES, in src/cli/mod.rs, is the way back.
+ * The product whose routes keep the name it had before: Agenda is Caoba. A product is called here as people know it.
+ * ROUTES, in src/cli/mod.rs, is the way back.
  */
-const PRODUCTS: Readonly<Record<string, string>> = { agenda: 'caoba', raiz: 'saman' };
+const PRODUCTS: Readonly<Record<string, string>> = { agenda: 'caoba' };
 
 /** The words a route's last segment starts with when it is an action and not a collection. */
 const ACTIONS: ReadonlySet<string> = new Set([
@@ -29,16 +30,33 @@ const ACTIONS: ReadonlySet<string> = new Set([
 const firstWord = (text: string) => text.split(/-|(?=[A-Z])/)[0];
 const isParameter = (segment: string) => segment.startsWith('{');
 
+/**
+ * What an `operationId` names: the service, the resource when it says one, and what is done to it.
+ * `saman.agents.versions.list` is of `saman`, about `agents versions`; an integration's starts with
+ * `integrations.<provider>`.
+ */
+export const partsOf = (id: string): { service: string[]; resource: string[]; verb: string } => {
+  const groups = id.split('.');
+  const verb = groups.pop() ?? '';
+  const service = groups.slice(0, groups[0] === 'integrations' ? 2 : 1);
+  return { service, resource: groups.slice(service.length), verb };
+};
+
 export const commandOf = (id: string, path: string): string[] => {
-  const service = id.split('.').slice(0, -1);
-  const verb = id.split('.').at(-1) ?? '';
+  const { service, resource, verb } = partsOf(id);
+  // An integration is named by itself: `sura`, and not `integrations sura`.
+  const named = (service.length > 1 ? service.slice(1) : service).map((name) => PRODUCTS[name] ?? name);
+  if (resource.length) {
+    return [...named, ...[...resource, verb].map(kebab)];
+  }
   // `/v1/<service>/…`, or `/v1/integrations/<provider>/…`.
   const segments = path.split('/').slice(2 + service.length).filter((segment) => !isParameter(segment));
   const last = segments.at(-1) ?? '';
-  const action = ACTIONS.has(firstWord(last)) || last === firstWord(verb) ? last : undefined;
-  // An integration is named by itself: `sura`, and not `integrations sura`.
-  const named = service.length > 1 ? service.slice(1) : service;
-  return [...named.map((name) => PRODUCTS[name] ?? name), ...(action ? segments.slice(0, -1) : segments), action ?? firstWord(verb)];
+  const own = ACTIONS.has(firstWord(last)) || last === firstWord(verb) ? last : undefined;
+  const [groups, action] = own ? [segments.slice(0, -1), own] : [segments, firstWord(verb)];
+  // Nothing can be called inside a command: `patients/import/preview` is `preview-import`, beside `import`.
+  const held = groups.at(-1) ?? '';
+  return ACTIONS.has(held) ? [...named, ...groups.slice(0, -1), `${action}-${held}`] : [...named, ...groups, action];
 };
 
 /** One of a collection: `agents` is `agent`, `queries` is `query`. */
@@ -56,7 +74,7 @@ export const selector = (field: string) => {
 
 /** A concept that has one option in every command, whatever its field is called. */
 const STANDARD: Readonly<Record<string, string>> = {
-  cursor: 'next', startingAfter: 'next', endingBefore: 'previous', q: 'query', search: 'query',
+  cursor: 'next', page: 'next', startingAfter: 'next', endingBefore: 'previous', q: 'query', search: 'query',
 };
 /** The range of time a question is about, which every command asks for alike. */
 const RANGE: Readonly<Record<string, string>> = { from: 'since', to: 'until', startDate: 'since', endDate: 'until' };

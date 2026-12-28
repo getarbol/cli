@@ -1,8 +1,8 @@
 import { optionsFor } from './fields';
 import type { InputField, Need } from './fields';
-import { asks, inspection, listing, outcome } from './results';
+import { asks, fieldsOf, idPattern, inspection, listing, outcome } from './results';
 import type { Inspection, Listing } from './results';
-import { commandOf, plural, selector } from './names';
+import { commandOf, partsOf, plural, selector } from './names';
 import { kebab, queryKind } from './projection';
 import type { QueryKind } from './projection';
 
@@ -25,7 +25,7 @@ function words(value: string, rule: RegExp, at: string): string {
   return value;
 }
 export interface Operation {
-  /** Its public name, `<namespace>.<native id>`: `agenda.listAppointments`. */
+  /** Its public name, `<namespace>.<native id>`: `agenda.listAppointments`, `saman.agents.versions.list`. */
   id: string;
   namespace: string;
   allowUserSession: boolean;
@@ -426,8 +426,8 @@ function inputSchema(
 
 /**
  * The API's words in this CLI's names. A description is written for whoever reads the API, its SDKs or its MCP
- * tools: `agentId` is `--agent` here, `startedAt[gte]` is `--since`, and `update_agent`, `updateAgent` or its route is
- * `arbol saman agents update`.
+ * tools: `agentId` is `--agent` here, `startedAt[gte]` is `--since`, and `agents.update`, `updateAgent`, `update_agent`
+ * or its route is `arbol saman agents update`.
  */
 const translator = (op: Operation, operations: readonly Operation[]) => {
   const own = operations.filter(({ namespace }) => namespace === op.namespace);
@@ -435,6 +435,8 @@ const translator = (op: Operation, operations: readonly Operation[]) => {
   const named = (name: (verb: string) => string) =>
     own.map(({ verb, command }) => [name(verb), command.join(' ')] as const);
   const commands = new Map([...named((verb) => verb.replace(/Agent(?=[A-Z])/, '')), ...named((verb) => verb)]);
+  // One whose name says its resource is spoken of by all of it: `conversations.messages.list`.
+  const whole = new Map(own.map(({ id, command }) => [[...partsOf(id).resource, partsOf(id).verb].join('.'), command.join(' ')]));
   const options = new Map([
     // What an object holds is spoken of by its own name: `documentType` is `--patient-document-type`.
     ...op.fields.map(({ name, flag }) => [name.split('.').at(-1) ?? name, `--${flag}`] as const),
@@ -459,13 +461,17 @@ const translator = (op: Operation, operations: readonly Operation[]) => {
       // The CLI encodes a file by itself.
       .replaceAll(sendsFile ? /^Base64(?:-encoded)? |,? (?:in|as) (?:standard )?base64\b|\bbase64(?: (?=file)|, )/g : /(?!)/g, '')
       .replaceAll(/`([A-Z]+ \/[^`\s]+)`/g, (all, spoken: string) => (routes.has(spoken) ? `\`arbol ${routes.get(spoken)}\`` : all))
+      .replaceAll(/(`?)\b([a-z][A-Za-z]*(?:\.[a-z][A-Za-z]*)+)\b\1/g, (all, _tick: string, name: string) =>
+        whole.has(name) ? `\`arbol ${whole.get(name)}\`` : all)
       .replaceAll(/\b([a-z][A-Za-z]*)\[([a-z]+)\]/g, (all, name: string, held: string) => options.get(`${name}.${held}`) ?? all)
+      .replaceAll(/\bexpand(?:\[\])?=(?=\w)/g, '--expand ')
       .replaceAll(ends, (name) => options.get(name) ?? name)
       .replaceAll(/(?<!kind )(`?)\b([a-z][A-Za-z0-9]*(?:_[a-z0-9]+)*)\b\1(?!\w|\.\w|: ?null\b)/g, (all, tick: string, word: string) => {
         const name = word.replaceAll(/_([a-z0-9])/g, (_all, letter: string) => letter.toUpperCase());
         const command = name === name.toLowerCase() ? undefined : commands.get(name);
-        // A plain word may be a value or a word of the sentence, such as `status`: only `q` is surely a field.
-        const isName = !isValues && (word === 'q' || word !== word.toLowerCase());
+        // A plain word may be a value or a word of the sentence, such as `status`: only `q` is surely a field, and so
+        // is `page` when it is written as one.
+        const isName = !isValues && (word === 'q' || (tick && word === 'page') || word !== word.toLowerCase());
         const option = isName ? options.get(word) : tick ? groups.get(word) : undefined;
         return command ? `\`arbol ${command}\`` : option ? `${tick}${option}${tick}` : all;
       })
@@ -478,18 +484,32 @@ const translator = (op: Operation, operations: readonly Operation[]) => {
 /** How an operation is spoken of by its route: `GET /v1/integrations`. */
 const route = ({ method, path }: Operation) => `${method} ${path}`;
 
+/** The schema of what is at a place of an input, a JSON Pointer. */
+const schemaAt = (input: JsonObject, at: string, schemas: JsonObject): unknown =>
+  at.split('/').slice(1).reduce<unknown>((schema, name) => fieldsOf(schema, schemas)[name]?.[0], input);
+
 /**
- * The command that lists what an id names: the one its description speaks of by its route, or the service's only list
- * of that name: `agentId` is in `saman agents list`.
+ * The command that lists what an id names: the one its description speaks of by its route, the service's only list of
+ * that name (`agentId` is in `saman agents list`) or, for a field that does not say in its name that it takes an id
+ * (`subjectContact`), the list beside the `get` that takes one like it.
  */
 const source = (
   op: Operation,
-  { name, description }: { name: string; description: string },
-  operations: readonly Operation[]
+  { name, at = `/${name}`, flag, description }: { name: string; at?: string; flag?: string; description: string },
+  operations: readonly Operation[],
+  schemas: JsonObject
 ): string[] | undefined => {
   const field = name.split('.').at(-1) ?? name;
-  if (!/Ids?$/.test(field)) {
+  // Where a page starts is in the page before.
+  if (['next', 'previous'].includes(flag ?? '')) {
     return undefined;
+  }
+  if (!/Ids?$/.test(field)) {
+    const pattern = idPattern(schemaAt(op.inputSchema, at, schemas), schemas);
+    const reader = operations.find((other) => pattern && other.namespace === op.namespace &&
+      other.command.at(-1) === 'get' && idPattern(schemaAt(other.inputSchema, `/${other.pathFields.at(-1)?.name}`, schemas), schemas) === pattern);
+    const list = reader && [...reader.command.slice(0, -1), 'list'].join(' ');
+    return operations.find((other) => other !== op && other.command.join(' ') === list)?.command;
   }
   const told = operations.find((other) => other !== op && other.question && description.includes(`\`${route(other)}\``));
   if (told) {
@@ -500,7 +520,12 @@ const source = (
     ({ namespace, command, question }) =>
       question && namespace === op.namespace && command.at(-1) === 'list' && command.at(-2) === collection
   );
-  return lists.length === 1 && lists[0] !== op ? lists[0].command : undefined;
+  if (lists.length === 1) {
+    return lists[0] === op ? undefined : lists[0].command;
+  }
+  // One of a resource inside another is in the list its path goes through: `agents/{agentId}/versions/{agentVersionId}`.
+  const [inside, rest] = op.path.split(`/{${name}}`);
+  return rest === undefined ? undefined : operations.find(({ path, command }) => path === inside && command.at(-1) === 'list')?.command;
 };
 
 /**
@@ -566,20 +591,18 @@ export function preparePublicOpenApi(openapi: unknown): {
       }
       const id = raw.operationId;
       // The API names every operation `<namespace>.<native id>`, and an integration
-      // `integrations.<provider>.<native id>`. What is of all of them is `integrations.<native id>`. Forge names
-      // each method from it: its groups, then the method after the last dot.
-      const parts = typeof id === 'string' ? id.split('.') : [];
-      const verb = parts.pop() ?? '';
-      const groups = parts;
+      // `integrations.<provider>.<native id>`. What is of all of them is `integrations.<native id>`. A native id may
+      // say its resource (`agents.versions.list`), and then its path goes through it. Forge names each method from
+      // it: its groups, then the method after the last dot.
+      const { service: groups, resource, verb } = partsOf(typeof id === 'string' ? id : '');
       const namespace = groups.at(-1) ?? '';
-      const isProvider = groups.length === 2 && groups[0] === 'integrations';
+      const isProvider = groups.length === 2;
       if (
         typeof id !== 'string' ||
-        !SEGMENT.test(verb) ||
-        !(groups.length === 1 || isProvider) ||
+        ![...resource, verb].every((name) => SEGMENT.test(name)) ||
         !SERVICE.test(namespace) ||
         ['catalog', 'connections', 'constructor', 'prototype', 'then', ...(isProvider ? ['integrations'] : [])].includes(namespace) ||
-        !`${path}/`.startsWith(`/v1/${groups.join('/')}/`)
+        !`${path.replaceAll(/\/\{[^}]+\}/g, '')}/`.startsWith(`/v1/${[...groups, ...resource.map(kebab)].join('/')}/`)
       ) {
         throw new Error(`Operation ${String(id)} has no valid public name.`);
       }
@@ -732,7 +755,7 @@ export function preparePublicOpenApi(openapi: unknown): {
     const say = translator(op, operations);
     op.description = say(op.description);
     for (const field of [...op.pathFields, ...op.fields]) {
-      const from = source(op, field, operations);
+      const from = source(op, field, operations, schemas);
       Object.assign(field, { description: say(field.description) }, from ? { from } : {});
     }
   }

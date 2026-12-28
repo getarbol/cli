@@ -195,8 +195,13 @@ pub fn run(cx: &Context, name: &str, command: &Command, matches: &ArgMatches) ->
 
 /// The filters a list was asked with, by their options.
 fn filters<'a>(command: &'a Command, matches: &ArgMatches) -> Vec<&'a str> {
-    let paging = ["cursor", "direction", "endingBefore", "limit", "order", "startingAfter"];
-    let filters = command.fields.iter().filter(|field| !paging.contains(&field.name.as_str()));
+    let paging = ["cursor", "endingBefore", "limit", "order", "page", "startingAfter"];
+    // A page goes forward or backward. A conversation is inbound or outbound, which is a filter.
+    let turns = |field: &Field| {
+        field.name == "direction" && field.choices.iter().flatten().any(|choice| choice == "backward")
+    };
+    let filters =
+        command.fields.iter().filter(|field| !paging.contains(&field.name.as_str()) && !turns(field));
     let given = filters.filter(|field| !many(matches, &crate::cli::field_id(&field.name)).is_empty());
     given.map(|field| field.flag.as_str()).collect()
 }
@@ -205,7 +210,8 @@ fn filters<'a>(command: &'a Command, matches: &ArgMatches) -> Vec<&'a str> {
 fn empty(name: &str, command: &Command, matches: &ArgMatches, caller: &Caller) -> String {
     let noun = name.split(' ').rev().nth(1).unwrap_or("results").replace('-', " ");
     match filters(command, matches).as_slice() {
-        [] => match caller.account() {
+        // What is empty is what the argument names, and not the organization.
+        [] => match caller.account().filter(|_| command.path_fields.is_empty()) {
             Some(account) => format!("  No {noun} in {}.", account.profile.organization.label()),
             None => format!("  No {noun}."),
         },
@@ -460,7 +466,7 @@ fn more_pages(
     request: &mut Request,
     answer: &mut Value,
 ) -> Result<()> {
-    let Some(after) = call.command.after.as_deref() else { return Ok(()) };
+    let Some(after) = turning(call.command, input) else { return Ok(()) };
     let items = call.command.items.as_deref().unwrap_or("data");
     let backward = is_backward(input);
     let mut seen = Vec::new();
@@ -471,7 +477,7 @@ fn more_pages(
             let message = "The API didn't give the rest of this list, so none of it is shown.";
             Failure::new(Reason::InvalidResponse, message).data("rowsFetched", json!(fetched))
         };
-        let (more, start) = next_start(call.command, backward, answer);
+        let (more, start) = next_start(call.command, input, answer);
         let Some(start) = start else { return if more { Err(incomplete()) } else { Ok(()) } };
         if seen.contains(&start) {
             return Err(incomplete());
@@ -491,7 +497,8 @@ fn more_pages(
         };
         let at = if backward { 0 } else { all.len() };
         all.splice(at..at, more);
-        for more in ["pageInfo", "hasMore"] {
+        // What the last page says of going on is what the whole list says.
+        for more in ["pageInfo", "hasMore", "nextPage"] {
             if let Some(told) = page.remove(more) {
                 answer[more] = told;
             }
@@ -499,23 +506,37 @@ fn more_pages(
     }
 }
 
-/// Whether a list is asked for from its end: each page is in the list's order, and the next one goes before it.
-fn is_backward(input: &Input) -> bool {
-    input.get("direction").is_some_and(|direction| direction == "backward")
+/// The input field that says where the next page starts. A list that goes on after an item goes back before one.
+fn turning(command: &Command, input: &Input) -> Option<&'static str> {
+    match command.after.as_deref()? {
+        "startingAfter" if input.contains_key("endingBefore") => Some("endingBefore"),
+        "startingAfter" => Some("startingAfter"),
+        "page" => Some("page"),
+        _ => Some("cursor"),
+    }
 }
 
-/// Whether the API says that there is a page after this one, and where it starts.
-fn next_start(command: &Command, backward: bool, answer: &Value) -> (bool, Option<String>) {
-    let (more, start) = match command.after.as_deref() {
+/// Whether a list is asked for from its end: each page is in the list's order, and the next one goes before it.
+fn is_backward(input: &Input) -> bool {
+    input.contains_key("endingBefore")
+        || input.get("direction").is_some_and(|direction| direction == "backward")
+}
+
+/// Whether the API says that there is a page after this one, and where it starts. A page that goes back starts before
+/// its first item, and what a feed always tells is where to go on another day, and not that there is more.
+fn next_start(command: &Command, input: &Input, answer: &Value) -> (bool, Option<String>) {
+    let items = command.items.as_deref().and_then(|items| answer[items].as_array());
+    let id = |item: Option<&Value>| item.and_then(|item| item["id"].as_str().map(String::from));
+    let more = &answer["hasMore"];
+    let told = |start: Option<String>| (*more == true, start.filter(|_| *more == true));
+    let (more, start) = match turning(command, input) {
         None => return (false, None),
-        Some("startingAfter") => {
-            let items = command.items.as_deref().and_then(|items| answer[items].as_array());
-            let last = items.and_then(|items| items.last()?["id"].as_str());
-            (&answer["hasMore"], last.filter(|_| answer["hasMore"] == true))
-        }
+        Some("startingAfter") => return told(id(items.and_then(|items| items.last()))),
+        Some("endingBefore") => return told(id(items.and_then(|items| items.first()))),
+        Some("page") => return told(answer["nextPage"].as_str().map(String::from)),
         Some(_) => {
             let info = &answer["pageInfo"];
-            match backward {
+            match is_backward(input) {
                 true => (&info["hasPreviousPage"], info["previousCursor"].as_str()),
                 false => (&info["hasNextPage"], info["nextCursor"].as_str()),
             }
@@ -524,21 +545,23 @@ fn next_start(command: &Command, backward: bool, answer: &Value) -> (bool, Optio
     (*more == true, start.filter(|_| *more != false).map(String::from))
 }
 
-/// The same command for the page after this one.
+/// The same command for the page after this one, or before it when the list is read back.
 fn next_page(cx: &Context, command: &Command, input: &Input, answer: &Value) -> Option<Next> {
-    let start = next_start(command, is_backward(input), answer).1?;
+    let start = next_start(command, input, answer).1?;
+    let field = turning(command, input)?;
+    let option = command.fields.iter().find(|own| own.name == field).map(|own| format!("--{}", own.flag))?;
     let plain = start.chars().all(|c| c.is_ascii_alphanumeric() || "_-.=~+/:".contains(c));
     let mut words: Vec<&str> = Vec::new();
     let again = cx.again();
     let mut typed = again.iter().map(String::as_str);
     while let Some(word) = typed.next() {
-        match word {
-            "--next" => drop(typed.next()),
-            word if word.starts_with("--next=") => {}
-            word => words.push(word),
+        match word.strip_prefix(option.as_str()) {
+            Some("") => drop(typed.next()),
+            Some(rest) if rest.starts_with('=') => {}
+            _ => words.push(word),
         }
     }
-    let next = || Next::new("Next page", words.into_iter().chain(["--next", &start]));
+    let next = || Next::new("Next page", words.into_iter().chain([option.as_str(), &start]));
     plain.then(|| next().when("There are more than these. This gets the next page, and --all gets every one"))
 }
 
@@ -632,21 +655,31 @@ fn save(cx: &Context, mut response: Response, destination: Destination, force: b
 mod tests {
     use serde_json::json;
 
-    use super::next_start;
+    use super::{Input, next_start};
     use crate::api::catalog;
 
     #[test]
     fn a_page_says_where_the_next_one_starts() {
-        let mut command = catalog::command("caoba appointments list").unwrap();
+        let command = catalog::command("caoba appointments list").unwrap();
+        let first = Input::new();
         let page = |next: Option<&str>| json!({ "data": [{ "id": "a" }], "pageInfo": { "hasNextPage": next.is_some(), "nextCursor": next } });
-        assert_eq!(next_start(&command, false, &page(Some("c1"))), (true, Some("c1".into())));
-        assert_eq!(next_start(&command, false, &page(None)), (false, None));
+        assert_eq!(next_start(&command, &first, &page(Some("c1"))), (true, Some("c1".into())));
+        assert_eq!(next_start(&command, &first, &page(None)), (false, None));
         // Or only that there are more, and the next one starts after its last item.
-        command.after = Some("startingAfter".into());
+        let command = catalog::command("saman conversations list").unwrap();
         let page =
             |more: bool| json!({ "object": "list", "data": [{ "id": "a" }, { "id": "b" }], "hasMore": more });
-        assert_eq!(next_start(&command, false, &page(true)), (true, Some("b".into())));
-        assert_eq!(next_start(&command, false, &page(false)), (false, None));
-        assert_eq!(next_start(&command, false, &json!({ "data": [], "hasMore": true })), (true, None));
+        assert_eq!(next_start(&command, &first, &page(true)), (true, Some("b".into())));
+        assert_eq!(next_start(&command, &first, &page(false)), (false, None));
+        assert_eq!(next_start(&command, &first, &json!({ "data": [], "hasMore": true })), (true, None));
+        // Read back, the next one ends before its first item.
+        let back = Input::from_iter([("endingBefore".to_string(), json!("c"))]);
+        assert_eq!(next_start(&command, &back, &page(true)), (true, Some("a".into())));
+        assert_eq!(next_start(&command, &back, &page(false)), (false, None));
+        // A search gives the next page, and a feed always does: only `hasMore` says whether there is one now.
+        let command = catalog::command("saman conversations changes list").unwrap();
+        let page = |more: bool| json!({ "data": [{ "id": "a" }], "hasMore": more, "nextPage": "pag_2" });
+        assert_eq!(next_start(&command, &first, &page(true)), (true, Some("pag_2".into())));
+        assert_eq!(next_start(&command, &first, &page(false)), (false, None));
     }
 }

@@ -32,8 +32,8 @@ pub struct Command {
     pub inspect: Option<Inspect>,
     /// The field of the answer that holds a list's items; empty when the answer is the list.
     pub items: Option<String>,
-    /// The input field that says where a page starts, when each answer is one: `cursor`, which the page before gave,
-    /// or `startingAfter`, the id of its last item.
+    /// The input field that says where a page starts, when each answer is one: `cursor` or `page`, which the page
+    /// before gave, or `startingAfter`, the id of its last item.
     pub after: Option<String>,
     /// What a person reads before it goes ahead; none when it needs no approval.
     pub confirmation: Option<String>,

@@ -22,11 +22,12 @@ const DOCS: &str = "https://docs.getarbol.com/en/developers/cli/";
 const NAME: Style = Style::new().bold();
 const SUMMARY: Style = Style::new().dimmed();
 
-/// The page of an operation in the API's reference: `agenda.listAppointments` is `agenda/list-appointments`.
+/// The page of an operation in the API's reference: `agenda.listAppointments` is `agenda/list-appointments`, and
+/// `saman.agents.versions.list` is `saman/agents/versions/list`. An integration's starts with its own name.
 fn page(operation: &str) -> String {
-    let mut parts = operation.rsplit('.');
-    let (name, service) = (parts.next().unwrap_or_default(), parts.next().unwrap_or_default());
-    format!("https://docs.getarbol.com/api/{service}/{}/", super::kebab(name))
+    let own = catalog::provider(operation).and_then(|_| operation.strip_prefix("integrations."));
+    let place = super::kebab(own.unwrap_or(operation)).replace('.', "/");
+    format!("https://docs.getarbol.com/api/{place}/")
 }
 
 /// The page of what a group holds: its service's in the API's reference, or this CLI's.
@@ -62,7 +63,7 @@ fn root_help() -> String {
         ),
         (
             "Send a file",
-            "arbol saman conversations send <CONVERSATION> --text \"Your guide\" --file guide.pdf",
+            "arbol saman conversations messages create <CONVERSATION> --text \"Your guide\" --file guide.pdf",
         ),
         ("See a change before it is made", "arbol saman agents create --input agent.json --dry-run"),
     ];
@@ -118,7 +119,8 @@ fn root_help() -> String {
     )
 }
 
-fn upper(name: &str) -> String {
+/// A blank to fill in: `<KNOWLEDGE_DOCUMENT>`.
+pub fn upper(name: &str) -> String {
     format!("<{}>", name.to_uppercase().replace('-', "_"))
 }
 

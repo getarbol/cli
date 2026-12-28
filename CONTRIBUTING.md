@@ -60,8 +60,17 @@ It follows Vercel's [CLI Design Guidelines](https://vercel.com/design/cli), with
 
 - An action keeps the API's word, so that a capability has one name in the API, its SDKs and here: `get`, and not
   `inspect`; `lookup`, and not `search`.
-- A service has its product's name, which can differ from the API's: `caoba` is `agenda` there, and `saman` is `raiz`.
+- A service has its product's name, which can differ from the API's: `caoba` is `agenda` there.
   `generation/names.ts` says which.
+- An operation whose id says its resource is that command, however deep it is: `saman.agents.versions.restore` is
+  `arbol saman agents versions restore`. The others take their resource from the route.
+- A command holds no other, which could not be called: `patients/import/preview` is `patients preview-import`, beside
+  `patients import`.
+- Every command asks for its range of time with `--since` and `--until`, whatever the API calls it: `from` and `to`, or
+  `startedAt[gte]` and `startedAt[lte]`, which both count the day they name. Any other bound, and a range of numbers, is
+  a field inside an object, and is named like one: `--started-at-lt`, `--message-count-gte`.
+- Every command goes on with `--next`, whether the API asks for a `cursor`, a `page` or the id it starts after, and back
+  with `--previous`.
 - `--json` is the API's own answer, and not one wrapped under the resource's name.
 - A time in a pipe is in the organization's offset, and not in UTC: whoever reads it says an hour to a patient.
 
