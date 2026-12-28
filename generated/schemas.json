@@ -104398,76 +104398,7 @@
         "description": "The last day it is in force. Some payers write 2999-12-31 for one with no end."
       },
       "patient": {
-        "type": "object",
-        "additionalProperties": false,
-        "description": "A person as another system names them. What it does not say is not there.",
-        "properties": {
-          "documentType": {
-            "$ref": "#/components/schemas/SanitasDocumentType",
-            "description": "The type of an identity document. Of Colombia, CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PT: permiso temporal de permanencia. PPT: permiso por protección temporal. PE: permiso especial de permanencia. SC: salvoconducto. CD: carné diplomático. DE: documento extranjero. PC: PEP-TUTOR. RUT: registro único tributario. AS: adulto sin identificar. MS: menor sin identificar. SI: sin identificación. Of payers of Colombia alone, in no list of its Ministry of Health, NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. PD: pasaporte diplomático, which is not the CD. TE: tarjeta de extranjería, which foreign minors had before the CE was also theirs. RM: registro médico, of a doctor. Of the United States, SS: Social Security number. MC: Medicare number (MBI). MA: Medicaid number, of a state. DL: driver’s license, of a state. PRC: permanent resident card. PPN: passport, of any country. custom: another type of the payer: read payerDocumentType."
-          },
-          "payerDocumentType": {
-            "type": "string",
-            "description": "The type in the payer's own words, when `documentType` is `custom`."
-          },
-          "documentNumber": {
-            "$ref": "#/components/schemas/SanitasDocumentNumber"
-          },
-          "givenName": {
-            "type": "string",
-            "description": "The first name and the others."
-          },
-          "familyName": {
-            "type": "string",
-            "description": "The family name, one or two."
-          },
-          "fullName": {
-            "type": "string",
-            "description": "The name in one piece, with the surnames first, because the portal does not split it."
-          },
-          "birthDate": {
-            "$ref": "#/components/schemas/SanitasDay",
-            "description": "The date of birth."
-          },
-          "sex": {
-            "$ref": "#/components/schemas/SanitasSex"
-          },
-          "payerSex": {
-            "type": "string",
-            "description": "The sex in the payer's own words, when `sex` is `custom`."
-          },
-          "phone": {
-            "$ref": "#/components/schemas/SanitasPhoneNumber",
-            "description": "The phone number, in E.164 format."
-          },
-          "email": {
-            "$ref": "#/components/schemas/SanitasEmailAddress"
-          },
-          "address": {
-            "$ref": "#/components/schemas/SanitasPostalAddress",
-            "description": "Where the person lives."
-          },
-          "details": {
-            "type": "object",
-            "description": "What only this payer says, each by its name.",
-            "additionalProperties": {}
-          },
-          "customFields": {
-            "type": "object",
-            "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
-            "additionalProperties": {
-              "type": "string"
-            }
-          },
-          "blankFields": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 1000,
-            "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
-          }
-        }
+        "$ref": "#/components/schemas/SanitasPatientSummary"
       },
       "details": {
         "type": "object",
@@ -104661,6 +104592,78 @@
     ],
     "type": "string",
     "format": "date"
+  },
+  "SanitasPatientSummary": {
+    "description": "A person as another system names them. What it does not say is not there.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "documentType": {
+        "$ref": "#/components/schemas/SanitasDocumentType",
+        "description": "The type of an identity document. Of Colombia, CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PT: permiso temporal de permanencia. PPT: permiso por protección temporal. PE: permiso especial de permanencia. SC: salvoconducto. CD: carné diplomático. DE: documento extranjero. PC: PEP-TUTOR. RUT: registro único tributario. AS: adulto sin identificar. MS: menor sin identificar. SI: sin identificación. Of payers of Colombia alone, in no list of its Ministry of Health, NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. PD: pasaporte diplomático, which is not the CD. TE: tarjeta de extranjería, which foreign minors had before the CE was also theirs. RM: registro médico, of a doctor. Of the United States, SS: Social Security number. MC: Medicare number (MBI). MA: Medicaid number, of a state. DL: driver’s license, of a state. PRC: permanent resident card. PPN: passport, of any country. custom: another type of the payer: read payerDocumentType."
+      },
+      "payerDocumentType": {
+        "type": "string",
+        "description": "The type in the payer's own words, when `documentType` is `custom`."
+      },
+      "documentNumber": {
+        "$ref": "#/components/schemas/SanitasDocumentNumber"
+      },
+      "givenName": {
+        "type": "string",
+        "description": "The first name and the others."
+      },
+      "familyName": {
+        "type": "string",
+        "description": "The family name, one or two."
+      },
+      "fullName": {
+        "type": "string",
+        "description": "The name in one piece, only when the source does not split it."
+      },
+      "birthDate": {
+        "$ref": "#/components/schemas/SanitasDay",
+        "description": "The date of birth."
+      },
+      "sex": {
+        "$ref": "#/components/schemas/SanitasSex"
+      },
+      "payerSex": {
+        "type": "string",
+        "description": "The sex in the payer's own words, when `sex` is `custom`."
+      },
+      "phone": {
+        "$ref": "#/components/schemas/SanitasPhoneNumber",
+        "description": "The phone number, in E.164 format."
+      },
+      "email": {
+        "$ref": "#/components/schemas/SanitasEmailAddress"
+      },
+      "address": {
+        "$ref": "#/components/schemas/SanitasPostalAddress",
+        "description": "Where the person lives."
+      },
+      "details": {
+        "type": "object",
+        "description": "What only this payer says, each by its name.",
+        "additionalProperties": {}
+      },
+      "customFields": {
+        "type": "object",
+        "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "blankFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 1000,
+        "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+      }
+    }
   },
   "SanitasDocumentType": {
     "type": "string",
