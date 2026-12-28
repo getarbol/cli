@@ -68572,7 +68572,7 @@
         "at": "/settings",
         "flag": "settings",
         "kind": "json",
-        "shape": "{attachmentReader?, automaticKnowledge?, closingMessage?, closure?, deferLongOperations?, fallbackMessage?, followUpAfterMinutes?, followUpMessage?, greeting?, handoffMessage?, handoffReturnMinutes?, humanEscalation?, humanReplyTimeoutMinutes?, model?, pauseOnHumanReply?, policy?, pollPendingOperations?, protection?, reasoningEffort?, recoveryManager?, replyChoices?, reviewPendingChoices?, sessionCloseAfterMinutes?, voice?, waitNoticeMessage?}",
+        "shape": "{attachmentReader?, automaticKnowledge?, closingMessage?, closure?, deferLongOperations?, fallbackMessage?, followUpAfterMinutes?, followUpMessage?, greeting?, handoffMessage?, handoffReturnMinutes?, humanEscalation?, humanReplyTimeoutMinutes?, model?, pauseOnHumanReply?, policy?, pollPendingOperations?, previousConversations?, protection?, reasoningEffort?, recoveryManager?, replyChoices?, reviewPendingChoices?, sessionCloseAfterMinutes?, voice?, waitNoticeMessage?}",
         "required": false,
         "description": "How the Agent behaves. In an update, only the keys you send change: a key left out stays and `null` returns it to its default. A key's own value, such as `policy` or `voice`, is replaced whole. An update that changes `modality` starts from the defaults. Text and voice settings apply only to Agents of that modality."
       },
@@ -69341,7 +69341,7 @@
         "at": "/settings",
         "flag": "settings",
         "kind": "json",
-        "shape": "{attachmentReader?, automaticKnowledge?, closingMessage?, closure?, deferLongOperations?, fallbackMessage?, followUpAfterMinutes?, followUpMessage?, greeting?, handoffMessage?, handoffReturnMinutes?, humanEscalation?, humanReplyTimeoutMinutes?, model?, pauseOnHumanReply?, policy?, pollPendingOperations?, protection?, reasoningEffort?, recoveryManager?, replyChoices?, reviewPendingChoices?, sessionCloseAfterMinutes?, voice?, waitNoticeMessage?}",
+        "shape": "{attachmentReader?, automaticKnowledge?, closingMessage?, closure?, deferLongOperations?, fallbackMessage?, followUpAfterMinutes?, followUpMessage?, greeting?, handoffMessage?, handoffReturnMinutes?, humanEscalation?, humanReplyTimeoutMinutes?, model?, pauseOnHumanReply?, policy?, pollPendingOperations?, previousConversations?, protection?, reasoningEffort?, recoveryManager?, replyChoices?, reviewPendingChoices?, sessionCloseAfterMinutes?, voice?, waitNoticeMessage?}",
         "required": false,
         "description": "How the Agent behaves. In an update, only the keys you send change: a key left out stays and `null` returns it to its default. A key's own value, such as `policy` or `voice`, is replaced whole. An update that changes `modality` starts from the defaults. Text and voice settings apply only to Agents of that modality."
       },

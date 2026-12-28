@@ -65004,6 +65004,7 @@
       "pauseOnHumanReply",
       "policy",
       "pollPendingOperations",
+      "previousConversations",
       "protection",
       "reasoningEffort",
       "recoveryManager",
@@ -65325,6 +65326,18 @@
         ],
         "description": "Text Agents on WhatsApp: when a reply ends while an integration answered that its work is still pending (`status: pending` with an `operationId`) and the same connection offers `getOperation`, Saman checks it again on its own and the Agent answers with the result, without waiting for the contact to write. Null: disabled."
       },
+      "previousConversations": {
+        "anyOf": [
+          {
+            "type": "boolean",
+            "description": "Text Agents. Tell the Agent about the last three closed conversations of the same contact: the summary of each, or the last messages of one that only people of the team attended. False: it reads only the current conversation, the contact's name and their facts, which makes each reply lighter. Null: told."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Text Agents. Tell the Agent about the last three closed conversations of the same contact: the summary of each, or the last messages of one that only people of the team attended. False: it reads only the current conversation, the contact's name and their facts, which makes each reply lighter. Null: told."
+      },
       "protection": {
         "description": "This Agent's own spam limits, written whole: each limit it names replaces the organization's (`settings.protection` of the organization) for the Agent's conversations and calls, and one left out keeps the organization's. Null: the organization's limits.",
         "anyOf": [
@@ -65535,7 +65548,7 @@
         "anyOf": [
           {
             "type": "integer",
-            "description": "Text Agents. Close a conversation the AI attends after this many minutes without messages. Null: 120 on WhatsApp (1440 for a conversation the business opened: a campaign's message or a machine client's), 30 on web. If the contact writes later, a new conversation opens and the Agent reads what is known of the contact and the summaries of their earlier conversations. A WhatsApp conversation a person of the team handles closes after 24 hours instead.",
+            "description": "Text Agents. Close a conversation the AI attends after this many minutes without messages. Null: 120 on WhatsApp (1440 for a conversation the business opened: a campaign's message or a machine client's), 30 on web. If the contact writes later, a new conversation opens and the Agent reads what is known of the contact and, unless `previousConversations` is false, their earlier conversations. A WhatsApp conversation a person of the team handles closes after 24 hours instead.",
             "maximum": 10080,
             "minimum": 5
           },
@@ -65543,7 +65556,7 @@
             "type": "null"
           }
         ],
-        "description": "Text Agents. Close a conversation the AI attends after this many minutes without messages. Null: 120 on WhatsApp (1440 for a conversation the business opened: a campaign's message or a machine client's), 30 on web. If the contact writes later, a new conversation opens and the Agent reads what is known of the contact and the summaries of their earlier conversations. A WhatsApp conversation a person of the team handles closes after 24 hours instead."
+        "description": "Text Agents. Close a conversation the AI attends after this many minutes without messages. Null: 120 on WhatsApp (1440 for a conversation the business opened: a campaign's message or a machine client's), 30 on web. If the contact writes later, a new conversation opens and the Agent reads what is known of the contact and, unless `previousConversations` is false, their earlier conversations. A WhatsApp conversation a person of the team handles closes after 24 hours instead."
       },
       "voice": {
         "anyOf": [
@@ -65887,6 +65900,18 @@
         ],
         "description": "Text Agents on WhatsApp: when a reply ends while an integration answered that its work is still pending (`status: pending` with an `operationId`) and the same connection offers `getOperation`, Saman checks it again on its own and the Agent answers with the result, without waiting for the contact to write. Null: disabled."
       },
+      "previousConversations": {
+        "anyOf": [
+          {
+            "type": "boolean",
+            "description": "Text Agents. Tell the Agent about the last three closed conversations of the same contact: the summary of each, or the last messages of one that only people of the team attended. False: it reads only the current conversation, the contact's name and their facts, which makes each reply lighter. Null: told."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Text Agents. Tell the Agent about the last three closed conversations of the same contact: the summary of each, or the last messages of one that only people of the team attended. False: it reads only the current conversation, the contact's name and their facts, which makes each reply lighter. Null: told."
+      },
       "protection": {
         "description": "This Agent's own spam limits, written whole: each limit it names replaces the organization's (`settings.protection` of the organization) for the Agent's conversations and calls, and one left out keeps the organization's. Null: the organization's limits.",
         "anyOf": [
@@ -66097,7 +66122,7 @@
         "anyOf": [
           {
             "type": "integer",
-            "description": "Text Agents. Close a conversation the AI attends after this many minutes without messages. Null: 120 on WhatsApp (1440 for a conversation the business opened: a campaign's message or a machine client's), 30 on web. If the contact writes later, a new conversation opens and the Agent reads what is known of the contact and the summaries of their earlier conversations. A WhatsApp conversation a person of the team handles closes after 24 hours instead.",
+            "description": "Text Agents. Close a conversation the AI attends after this many minutes without messages. Null: 120 on WhatsApp (1440 for a conversation the business opened: a campaign's message or a machine client's), 30 on web. If the contact writes later, a new conversation opens and the Agent reads what is known of the contact and, unless `previousConversations` is false, their earlier conversations. A WhatsApp conversation a person of the team handles closes after 24 hours instead.",
             "maximum": 10080,
             "minimum": 5
           },
@@ -66105,7 +66130,7 @@
             "type": "null"
           }
         ],
-        "description": "Text Agents. Close a conversation the AI attends after this many minutes without messages. Null: 120 on WhatsApp (1440 for a conversation the business opened: a campaign's message or a machine client's), 30 on web. If the contact writes later, a new conversation opens and the Agent reads what is known of the contact and the summaries of their earlier conversations. A WhatsApp conversation a person of the team handles closes after 24 hours instead."
+        "description": "Text Agents. Close a conversation the AI attends after this many minutes without messages. Null: 120 on WhatsApp (1440 for a conversation the business opened: a campaign's message or a machine client's), 30 on web. If the contact writes later, a new conversation opens and the Agent reads what is known of the contact and, unless `previousConversations` is false, their earlier conversations. A WhatsApp conversation a person of the team handles closes after 24 hours instead."
       },
       "voice": {
         "anyOf": [
