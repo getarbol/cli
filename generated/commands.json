@@ -45663,12 +45663,12 @@
   "colmedica authorizations list": {
     "operation": "integrations.colmedica.listAuthorizations",
     "title": "List Colmédica authorizations",
-    "description": "List what Colmédica authorized for a person: medical consultations, or examinations.\n\nThe answer comes from the Colmédica portal, through the IPS account that the organization connected in Nido.\n\n- It answers the whole list, with no pages: `hasMore` is always false.\n- Without `--authorization-type` it lists medical consultations, by `--document-type` CC and `--document-number` alone. An empty list is the portal saying that there are none.\n- With `--authorization-type=examination` it lists examinations by one of these: `--document-type` and `--document-number`, `--contract-number`, or `office` and `--authorization-number`.\n- `status` of a consultation is the color of its line in the portal: `valid` for green, `expired` for red and `not_reported` for none.\n- An examination has the portal’s own word in `payerStatus` and what was authorized in `services`, when the portal shows them. A column that this service does not know is in `customFields` under the portal’s own title.\n- A consultation in force does not say that an examination is covered.\n- `AUTHORIZATIONS_UNRESOLVED` and `PROVIDER_ASSISTANCE_REQUIRED` leave it unknown. They never mean that there are none.\n- `SIGN_IN_OUTCOME_UNKNOWN` and `CONNECTION_REVIEW_REQUIRED`: do not repeat the call. An administrator checks the account in Nido first.\n- `checkedAt` says when the portal answered, up to an hour ago.\n\nAllow 210 seconds, because the service sometimes has to sign in again first.",
+    "description": "List what Colmédica authorized for a person: medical consultations, or examinations.\n\nThe answer comes from the Colmédica portal, through the IPS account that the organization connected in Nido.\n\n- It answers the whole list, with no pages: `hasMore` is always false.\n- Without `--authorization-kind` it lists medical consultations, by `--document-type` CC and `--document-number` alone. An empty list is the portal saying that there are none.\n- With `--authorization-kind=examination` it lists examinations by one of these: `--document-type` and `--document-number`, `--contract-number`, or `office` and `--authorization-number`.\n- `status` of a consultation is the color of its line in the portal: `valid` for green, `expired` for red and `not_reported` for none. Green confirms it for 60 days: with more in `details.daysSinceIssue` it is `not_reported` too.\n- An examination has the portal’s own word in `payerStatus` and what was authorized in `services`, when the portal shows them. A column that this service does not know is in `customFields` under the portal’s own title.\n- A consultation in force does not say that an examination is covered.\n- `AUTHORIZATIONS_UNRESOLVED` and `PROVIDER_ASSISTANCE_REQUIRED` leave it unknown. They never mean that there are none.\n- `LOGIN_FORM_RETURNED`, `SIGN_IN_OUTCOME_UNKNOWN` and `CONNECTION_REVIEW_REQUIRED`: do not repeat the call. An administrator checks the account in Nido first.\n- `checkedAt` says when the portal answered, up to an hour ago.\n\nAllow 210 seconds, because the service sometimes has to sign in again first.",
     "method": "GET",
     "path": "/v1/integrations/colmedica/authorizations",
     "pathFields": [],
     "query": {
-      "authorizationType": "string",
+      "authorizationKind": "string",
       "documentType": "string",
       "documentNumber": "string",
       "contractNumber": "string",
@@ -45698,9 +45698,9 @@
     },
     "fields": [
       {
-        "name": "authorizationType",
-        "at": "/authorizationType",
-        "flag": "authorization-type",
+        "name": "authorizationKind",
+        "at": "/authorizationKind",
+        "flag": "authorization-kind",
         "kind": "string",
         "required": false,
         "description": "What the authorizations are for. The portal has a form for each: medical_consultation, or examination.",
@@ -45789,7 +45789,7 @@
     "inputSchema": {
       "type": "object",
       "properties": {
-        "authorizationType": {
+        "authorizationKind": {
           "type": "string",
           "enum": [
             "medical_consultation",
@@ -45875,7 +45875,7 @@
   "colmedica affiliations lookup": {
     "operation": "integrations.colmedica.lookupAffiliation",
     "title": "Look up the Colmédica plans of a person",
-    "description": "Find the Colmédica plans of a person by their identity document, with what each one makes them pay for simple laboratory services.\n\nThe answer comes from the Colmédica portal, through the IPS account that the organization connected in Nido.\n\n- `status` is always `not_reported`: the portal lists the plans and does not say whether the person is covered today. Do not say that they are active or inactive.\n- `plan` is the plan for simple laboratory, radiology without contrast and pathology. `details` has its code, its annex and its direct payment units (UPD). With several plans the others are in `details.otherPlans`, and those of other services in `details.otherServices`.\n- `AFFILIATION_UNRESOLVED`: the portal listed no plan that could be confirmed. It never means that the person is not affiliated.\n- `SIGN_IN_OUTCOME_UNKNOWN` and `CONNECTION_REVIEW_REQUIRED`: do not repeat the call. An administrator checks the account in Nido first.\n- `checkedAt` says when the portal answered, up to an hour ago.\n\nIt neither authorizes a service nor charges for one. Allow 210 seconds, because the service sometimes has to sign in again first.",
+    "description": "Find the Colmédica plans of a person by their identity document, with what each one makes them pay for simple laboratory services.\n\nThe answer comes from the Colmédica portal, through the IPS account that the organization connected in Nido.\n\n- `status` is always `not_reported`: the portal lists the plans and does not say whether the person is covered today. Do not say that they are active or inactive.\n- `plan` is the plan for simple laboratory, radiology without contrast and pathology. `details` has its code, its annex and its direct payment units (UPD). With several plans the others are in `details.otherPlans`, and those of other services in `details.otherServices`.\n- `AFFILIATION_UNRESOLVED`: the portal listed no plan that could be confirmed. It never means that the person is not affiliated.\n- `LOGIN_FORM_RETURNED`, `SIGN_IN_OUTCOME_UNKNOWN` and `CONNECTION_REVIEW_REQUIRED`: do not repeat the call. An administrator checks the account in Nido first.\n- `checkedAt` says when the portal answered, up to an hour ago.\n\nIt neither authorizes a service nor charges for one. Allow 210 seconds, because the service sometimes has to sign in again first.",
     "method": "GET",
     "path": "/v1/integrations/colmedica/affiliations/lookup",
     "pathFields": [],
@@ -46783,7 +46783,7 @@
   "medplus authorizations list": {
     "operation": "integrations.medplus.listAuthorizations",
     "title": "List MedPlus authorizations",
-    "description": "List what the clinic asked MedPlus to authorize for a person, by their citizenship ID (CC).\n\nThe answer comes from the MedPlus portal, through the IPS account that the organization connected in Nido. It has the requests of the last 60 days, today included, unless `issuedOn` says otherwise: `--since` is the first day and `--until` the last. It has all of them at once, with no pages, and `hasMore` is always false.\n\n- `status` says how the request stands, and `payerStatus` keeps the portal’s own word. `processed` (TRAMITADO) says that MedPlus finished with it, never that it approved it or that the person is covered.\n- `custom`: a word that nobody has mapped. Read `payerStatus`.\n- `include=document` opens the PDF of each authorization: what it authorizes in `services`, its last day in `expiresOn`, and a link to it that works for five minutes. A request without a PDF has no `services`. It opens them all, one by one, and gives all or fails, so ask for fewer days when there are many.\n- `include=usage` brings the same and asks whether each service was used, in the `status` of the service. Only `available` says that it was not. `custom` and `not_reported` leave it unknown.\n- An empty list is the portal saying that there are none for that person between those days. It never means that something was denied.\n- An error leaves it unknown. It never means that there are none.\n- `SIGN_IN_OUTCOME_UNKNOWN` and `CONNECTION_REVIEW_REQUIRED`: do not repeat the call. An administrator checks the account in Nido first.\n\nAllow 60 seconds. One call at a time uses an account.",
+    "description": "List what the clinic asked MedPlus to authorize for a person, by their citizenship ID (CC).\n\nThe answer comes from the MedPlus portal, through the IPS account that the organization connected in Nido. It has the requests of the last 60 days, today included, unless `issuedOn` says otherwise: `--since` is the first day and `--until` the last. It has all of them at once, with no pages, and `hasMore` is always false.\n\n- `status` says how the request stands, and `payerStatus` keeps the portal’s own word. `processed` (TRAMITADO) says that MedPlus finished with it, never that it approved it or that the person is covered.\n- `custom`: a word that nobody has mapped. Read `payerStatus`.\n- `include=document` opens the PDF of each authorization: what it authorizes in `services`, its last day in `expiresOn`, and a link to it that works for five minutes. A request without a PDF has no `services`. It opens them all, one by one, and gives all or fails, so ask for fewer days when there are many.\n- `include=usage` brings the same and asks whether each service was used, in the `status` of the service. Only `available` says that it was not. `custom` and `not_reported` leave it unknown.\n- An empty list is the portal saying that there are none for that person between those days. It never means that something was denied.\n- An error leaves it unknown. It never means that there are none.\n- `LOGIN_FORM_RETURNED`, `SIGN_IN_OUTCOME_UNKNOWN` and `CONNECTION_REVIEW_REQUIRED`: do not repeat the call. An administrator checks the account in Nido first.\n\nAllow 60 seconds. One call at a time uses an account.",
     "method": "GET",
     "path": "/v1/integrations/medplus/authorizations",
     "pathFields": [],
@@ -52228,7 +52228,7 @@
         "flag": "document-type",
         "kind": "string",
         "required": false,
-        "description": "The type of the identity document. CC: cédula de ciudadanía, the only one that this service looks up.",
+        "description": "The type of the identity document. CC: cédula de ciudadanía.",
         "choices": [
           "CC"
         ]
@@ -52239,7 +52239,7 @@
         "flag": "document-number",
         "kind": "string",
         "required": false,
-        "description": "The number of the document, with no points, spaces or dashes."
+        "description": "The number of the document: 3 to 10 digits, with no points, spaces or dashes."
       },
       {
         "name": "branchId",
@@ -52301,16 +52301,18 @@
         },
         "documentType": {
           "type": "string",
-          "const": "CC",
-          "description": "The type of the identity document. CC: cédula de ciudadanía, the only one that this service looks up."
+          "enum": [
+            "CC"
+          ],
+          "description": "The type of the identity document. CC: cédula de ciudadanía."
         },
         "documentNumber": {
           "type": "string",
-          "pattern": "^[0-9]{6,15}$",
           "examples": [
             "1020304050"
           ],
-          "description": "The number of the document, with no points, spaces or dashes."
+          "pattern": "^[0-9]{3,10}$",
+          "description": "The number of the document: 3 to 10 digits, with no points, spaces or dashes."
         },
         "branchId": {
           "type": "integer",
@@ -52343,7 +52345,7 @@
   "salud-total affiliations lookup": {
     "operation": "integrations.salud-total.lookupAffiliation",
     "title": "Look up a Salud Total affiliation",
-    "description": "Find whether Salud Total EPS covers a person, by their citizenship ID (CC), with what the portal shows of them.\n\nThe answer comes from the Salud Total portal, through the IPS account that the organization connected in Nido.\n\n- Only `active` and `job_protected` in `status` mean that the person is covered today. `payerStatus` is the portal's own word: with `custom`, say it as it is and do not take it for active or inactive.\n- `not_found` is the portal saying that it has nobody with that document. Confirm the document before you say that the person is not affiliated.\n- An error leaves the affiliation unknown. It never means that the person is not affiliated.\n- `details.withdrawalDate` and `details.withdrawnMark` do not say that the affiliation ended: only `status` does.\n- `checkedAt` says when the portal answered, up to 8 hours ago when `details.source` is `cache`.\n\nAn affiliation neither authorizes a service nor confirms that the clinic has a contract with Salud Total.",
+    "description": "Find whether Salud Total EPS covers a person, by their citizenship ID (CC), with what the portal shows of them.\n\nThe answer comes from the Salud Total portal, through the IPS account that the organization connected in Nido.\n\n- Only `active` and `job_protected` in `status` mean that the person is covered today. `payerStatus` is the portal's own word: with `custom`, say it as it is and do not take it for active or inactive.\n- `not_found` is the portal saying that it has nobody with that document. Confirm the document before you say that the person is not affiliated.\n- An error leaves the affiliation unknown. It never means that the person is not affiliated.\n- `details.withdrawnOn` and the portal's `retirado`, in `customFields`, do not say that the affiliation ended: only `status` does.\n- `checkedAt` says when the portal answered, up to 8 hours ago when `details.source` is `cache`.\n\nAn affiliation neither authorizes a service nor confirms that the clinic has a contract with Salud Total.",
     "method": "GET",
     "path": "/v1/integrations/salud-total/affiliations/lookup",
     "pathFields": [],
@@ -52379,7 +52381,7 @@
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "The type of the identity document. CC: cédula de ciudadanía, the only one that this service looks up.",
+        "description": "The type of the identity document. CC: cédula de ciudadanía.",
         "choices": [
           "CC"
         ]
@@ -52390,7 +52392,7 @@
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": "The number of the document, with no points, spaces or dashes."
+        "description": "The number of the document: 3 to 10 digits, with no points, spaces or dashes."
       },
       {
         "name": "connectionId",
@@ -52421,16 +52423,18 @@
       "properties": {
         "documentType": {
           "type": "string",
-          "const": "CC",
-          "description": "The type of the identity document. CC: cédula de ciudadanía, the only one that this service looks up."
+          "enum": [
+            "CC"
+          ],
+          "description": "The type of the identity document. CC: cédula de ciudadanía."
         },
         "documentNumber": {
           "type": "string",
-          "pattern": "^[0-9]{6,15}$",
           "examples": [
             "1020304050"
           ],
-          "description": "The number of the document, with no points, spaces or dashes."
+          "pattern": "^[0-9]{3,10}$",
+          "description": "The number of the document: 3 to 10 digits, with no points, spaces or dashes."
         },
         "connectionId": {
           "type": "string",
@@ -52491,7 +52495,7 @@
         "flag": "document-type",
         "kind": "string",
         "required": true,
-        "description": "The type of the identity document. CC: cédula de ciudadanía, the only one that this service looks up.",
+        "description": "The type of the identity document. CC: cédula de ciudadanía.",
         "choices": [
           "CC"
         ]
@@ -52502,7 +52506,7 @@
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": "The number of the document, with no points, spaces or dashes."
+        "description": "The number of the document: 3 to 10 digits, with no points, spaces or dashes."
       },
       {
         "name": "day",
@@ -52561,16 +52565,18 @@
       "properties": {
         "documentType": {
           "type": "string",
-          "const": "CC",
-          "description": "The type of the identity document. CC: cédula de ciudadanía, the only one that this service looks up."
+          "enum": [
+            "CC"
+          ],
+          "description": "The type of the identity document. CC: cédula de ciudadanía."
         },
         "documentNumber": {
           "type": "string",
-          "pattern": "^[0-9]{6,15}$",
           "examples": [
             "1020304050"
           ],
-          "description": "The number of the document, with no points, spaces or dashes."
+          "pattern": "^[0-9]{3,10}$",
+          "description": "The number of the document: 3 to 10 digits, with no points, spaces or dashes."
         },
         "day": {
           "$ref": "#/components/schemas/SaludTotalDay",

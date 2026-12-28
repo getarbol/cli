@@ -88519,7 +88519,7 @@
       }
     ]
   },
-  "ColmedicaInteractiveCheckRequiredProblem": {
+  "ColmedicaInteractiveVerificationRequiredProblem": {
     "allOf": [
       {
         "$ref": "#/components/schemas/ColmedicaProblem"
@@ -88528,22 +88528,22 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "urn:nube:problem:colmedica:interactive-check-required"
+            "const": "urn:nube:problem:colmedica:interactive-verification-required"
           },
           "status": {
             "const": 409
           },
           "code": {
-            "const": "INTERACTIVE_CHECK_REQUIRED"
+            "const": "INTERACTIVE_VERIFICATION_REQUIRED"
           }
         }
       }
     ],
     "examples": [
       {
-        "type": "urn:nube:problem:colmedica:interactive-check-required",
+        "type": "urn:nube:problem:colmedica:interactive-verification-required",
         "status": 409,
-        "code": "INTERACTIVE_CHECK_REQUIRED",
+        "code": "INTERACTIVE_VERIFICATION_REQUIRED",
         "retryable": false,
         "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
@@ -88574,6 +88574,37 @@
         "type": "urn:nube:problem:colmedica:connection-review-required",
         "status": 409,
         "code": "CONNECTION_REVIEW_REQUIRED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ColmedicaLoginFormReturnedProblem": {
+    "description": "LOGIN_FORM_RETURNED",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ColmedicaProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:colmedica:login-form-returned"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "LOGIN_FORM_RETURNED"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:colmedica:login-form-returned",
+        "status": 422,
+        "code": "LOGIN_FORM_RETURNED",
         "retryable": false,
         "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
@@ -88815,7 +88846,7 @@
               "fullName": "Persona Inventada"
             },
             "details": {
-              "authorizationType": "medical_consultation",
+              "authorizationKind": "medical_consultation",
               "office": "007",
               "origin": "Origen Inventado",
               "daysSinceIssue": 60,
@@ -88855,7 +88886,7 @@
               "fullName": "Persona Inventada"
             },
             "details": {
-              "authorizationType": "examination",
+              "authorizationKind": "examination",
               "office": "001",
               "contractNumber": "0001",
               "untitledColumn": "Detalle"
@@ -88919,7 +88950,7 @@
             },
             "payerStatus": {
               "type": "string",
-              "description": "How it stands. The portal writes no word for a consultation: it highlights in green what is in force and in red what has expired, so `payerStatus` is that color."
+              "description": "How it stands. The portal writes no word for a consultation: it highlights in green what is in force and in red what has expired, so `payerStatus` is that color. Green confirms it for 60 days since it was issued: after them, or in another green (`greenish`), it is not_reported."
             },
             "payerCode": {
               "type": "string",
@@ -88955,7 +88986,7 @@
             "details": {
               "type": "object",
               "properties": {
-                "authorizationType": {
+                "authorizationKind": {
                   "type": "string",
                   "enum": [
                     "medical_consultation",
@@ -89269,9 +89300,9 @@
                 "issuedOn": "2026-11-30",
                 "validityDays": 30,
                 "fileName": "Autorizacion.pdf",
-                "fileDate": "30/11/2026",
+                "fileDatedOn": "2026-11-30",
                 "text": "AUTORIZACION DE SERVICIOS\n[Cant. 1]\t000001\tServicio Inventado",
-                "contentType": "application/pdf",
+                "mediaType": "application/pdf",
                 "link": {
                   "url": "https://medplus.getarbol.app/files?token=invented",
                   "expiresAt": "2026-12-01T12:05:00Z"
@@ -89319,6 +89350,8 @@
             "timeZone",
             "checkedAt"
           ],
+          "additionalProperties": false,
+          "description": "What a payer decided on a request for care. What it does not say is not there.",
           "properties": {
             "id": {
               "type": "string",
@@ -89433,8 +89466,7 @@
               "$ref": "#/components/schemas/MedplusTimestamp",
               "description": "When the payer said so."
             }
-          },
-          "additionalProperties": false
+          }
         }
       },
       "hasMore": {
@@ -89741,7 +89773,7 @@
       "validityDays",
       "fileName",
       "text",
-      "contentType",
+      "mediaType",
       "link"
     ],
     "properties": {
@@ -89762,15 +89794,15 @@
         "type": "string",
         "description": "The name that MedPlus lists the file under."
       },
-      "fileDate": {
-        "type": "string",
-        "description": "The date beside that name, as MedPlus writes it. Not there when it is blank."
+      "fileDatedOn": {
+        "$ref": "#/components/schemas/MedplusDay",
+        "description": "The day beside that name."
       },
       "text": {
         "type": "string",
         "description": "Everything printed on the PDF, from top to bottom, with a tab between the cells of a line. It may hold clinical data."
       },
-      "contentType": {
+      "mediaType": {
         "type": "string",
         "const": "application/pdf",
         "description": "What the file is."
@@ -89778,6 +89810,21 @@
       "link": {
         "$ref": "#/components/schemas/MedplusSignedUrl",
         "description": "Opens the PDF for five minutes, to anyone who has it. Ask again for another."
+      },
+      "customFields": {
+        "type": "object",
+        "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "blankFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 1000,
+        "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
       }
     },
     "additionalProperties": false
@@ -90101,6 +90148,37 @@
         "type": "urn:nube:problem:medplus:connection-review-required",
         "status": 409,
         "code": "CONNECTION_REVIEW_REQUIRED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "MedplusLoginFormReturnedProblem": {
+    "description": "LOGIN_FORM_RETURNED",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/MedplusProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:medplus:login-form-returned"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "LOGIN_FORM_RETURNED"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:medplus:login-form-returned",
+        "status": 422,
+        "code": "LOGIN_FORM_RETURNED",
         "retryable": false,
         "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
@@ -101218,7 +101296,7 @@
         "affiliateType": "contributor",
         "payerAffiliateType": "COTIZANTE",
         "contractNumber": "0000001",
-        "primaryProviderName": "IPS INVENTADA",
+        "primaryProviderName": "IPS Inventada",
         "validFrom": "2022-03-01",
         "patient": {
           "documentType": "CC",
@@ -101230,7 +101308,7 @@
           "email": "persona@example.com",
           "address": {
             "line": [
-              "CALLE 1 # 2-3"
+              "Calle 1 # 2-3"
             ],
             "city": "Ciudad Inventada"
           }
@@ -101240,10 +101318,12 @@
           "previousPayerName": "EPS INVENTADA",
           "seniority": 250,
           "age": "36 AÑOS",
-          "dentalProviderName": "IPS ODONTOLÓGICA INVENTADA",
+          "dentalProviderName": "IPS Odontológica Inventada",
           "memberTypeCode": "0",
-          "contributor": true,
-          "withdrawnMark": "NO"
+          "contributor": true
+        },
+        "customFields": {
+          "retirado": "NO"
         },
         "blankFields": [
           "details.landline"
@@ -101346,9 +101426,9 @@
             ],
             "description": "Whether the portal answered now (provider) or in the last 8 hours (cache). `checkedAt` says when."
           },
-          "withdrawalDate": {
+          "withdrawnOn": {
             "$ref": "#/components/schemas/SaludTotalDay",
-            "description": "The date of withdrawal from an EPS. The portal does not say which, so it is not the end of this affiliation."
+            "description": "The day of withdrawal from an EPS. The portal does not say which, so it is not the end of this affiliation."
           },
           "previousPayerName": {
             "type": "string",
@@ -101409,14 +101489,6 @@
           "contributorDocumentNumber": {
             "type": "string",
             "description": "The document of the contributor (cotizante)."
-          },
-          "upc": {
-            "type": "string",
-            "description": "The UPC mark, as the portal writes it. The portal does not explain it."
-          },
-          "withdrawnMark": {
-            "type": "string",
-            "description": "A mark of withdrawal. The portal sets it on active members too, so only `status` says whether the person is covered."
           },
           "serviceStatusCode": {
             "type": "string",
@@ -102063,36 +102135,6 @@
       }
     ]
   },
-  "SaludTotalIpsIdentityMismatchProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/SaludTotalProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "urn:nube:problem:salud-total:ips-identity-mismatch"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "IPS_IDENTITY_MISMATCH"
-          }
-        }
-      }
-    ],
-    "examples": [
-      {
-        "type": "urn:nube:problem:salud-total:ips-identity-mismatch",
-        "status": 409,
-        "code": "IPS_IDENTITY_MISMATCH",
-        "retryable": false,
-        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
-      }
-    ]
-  },
   "SaludTotalSessionClosedProblem": {
     "allOf": [
       {
@@ -102124,7 +102166,6 @@
     ]
   },
   "SaludTotalCredentialsRejectedProblem": {
-    "description": "CREDENTIALS_REJECTED",
     "allOf": [
       {
         "$ref": "#/components/schemas/SaludTotalProblem"
@@ -102149,6 +102190,36 @@
         "type": "urn:nube:problem:salud-total:credentials-rejected",
         "status": 422,
         "code": "CREDENTIALS_REJECTED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "SaludTotalProviderIdentityMismatchProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/SaludTotalProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:salud-total:provider-identity-mismatch"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "PROVIDER_IDENTITY_MISMATCH"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:salud-total:provider-identity-mismatch",
+        "status": 422,
+        "code": "PROVIDER_IDENTITY_MISMATCH",
         "retryable": false,
         "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
@@ -102425,36 +102496,6 @@
       }
     ]
   },
-  "SaludTotalAccountUnavailableProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/SaludTotalProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "urn:nube:problem:salud-total:account-unavailable"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "ACCOUNT_UNAVAILABLE"
-          }
-        }
-      }
-    ],
-    "examples": [
-      {
-        "type": "urn:nube:problem:salud-total:account-unavailable",
-        "status": 503,
-        "code": "ACCOUNT_UNAVAILABLE",
-        "retryable": true,
-        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
-      }
-    ]
-  },
   "SaludTotalUpstreamTimeoutProblem": {
     "description": "UPSTREAM_TIMEOUT",
     "allOf": [
@@ -102523,9 +102564,9 @@
             },
             "details": {
               "memberId": "55",
-              "statusId": "1",
-              "affiliateType": "COTIZANTE",
-              "regime": "CONTRIBUTIVO",
+              "statusCode": "1",
+              "payerAffiliateType": "COTIZANTE",
+              "payerRegime": "CONTRIBUTIVO",
               "issuedAt": "2026-11-03T14:00:00Z",
               "approvedAt": "2026-11-04T15:30:00Z",
               "availableOn": "2026-11-05",
@@ -102534,7 +102575,7 @@
               "copayMinor": 490000,
               "document": {
                 "status": "not_downloaded",
-                "contentType": "application/pdf"
+                "mediaType": "application/pdf"
               }
             },
             "blankFields": [
@@ -102608,7 +102649,6 @@
       "data",
       "hasMore"
     ],
-    "additionalProperties": false,
     "properties": {
       "object": {
         "type": "string",
@@ -102631,7 +102671,7 @@
             "checkedAt"
           ],
           "additionalProperties": false,
-          "description": "What Salud Total decided on a request for care. What it does not say is not there.",
+          "description": "What a payer decided on a request for care. What it does not say is not there.",
           "properties": {
             "id": {
               "type": "string",
@@ -102878,25 +102918,25 @@
                   "type": "string",
                   "description": "The code of the type of document in the portal."
                 },
-                "userType": {
+                "userKind": {
                   "type": "string",
-                  "description": "The type of user, such as Contributivo Cotizante."
+                  "description": "The kind of user, such as Contributivo Cotizante."
                 },
-                "affiliateType": {
+                "payerAffiliateType": {
                   "type": "string",
-                  "description": "What the person is, such as COTIZANTE."
+                  "description": "What the person is, in the payer's own words, such as COTIZANTE."
                 },
-                "regime": {
+                "payerRegime": {
                   "type": "string",
-                  "description": "The regime, such as CONTRIBUTIVO."
+                  "description": "The regime, in the payer's own words, such as CONTRIBUTIVO."
                 },
                 "salaryRange": {
                   "type": "string",
                   "description": "The range of salary that sets what the person pays, such as A."
                 },
-                "statusId": {
+                "statusCode": {
                   "type": "string",
-                  "description": "The id of the status in the portal."
+                  "description": "The code of the status in the portal."
                 },
                 "previousAuthorizationNumber": {
                   "type": "string",
@@ -102914,21 +102954,21 @@
                   "type": "string",
                   "description": "The number of the request."
                 },
-                "authorizationType": {
+                "authorizationKind": {
                   "type": "string",
-                  "description": "The type of the authorization."
+                  "description": "The kind of authorization."
                 },
-                "authorizationTypeId": {
+                "authorizationKindId": {
                   "type": "string",
-                  "description": "The id of that type."
+                  "description": "The id of that kind."
                 },
-                "authorizationTypeProduct": {
+                "authorizationKindProduct": {
                   "type": "string",
-                  "description": "The product of that type."
+                  "description": "The product of that kind."
                 },
-                "programType": {
+                "programKind": {
                   "type": "string",
-                  "description": "The type of program, such as Autorizaciones."
+                  "description": "The kind of program, such as Autorizaciones."
                 },
                 "productId": {
                   "type": "string",
@@ -102958,9 +102998,9 @@
                   "type": "string",
                   "description": "The id of that kind of care in the portal."
                 },
-                "priorityType": {
+                "priorityKind": {
                   "type": "string",
-                  "description": "The type of priority."
+                  "description": "The kind of priority."
                 },
                 "priorityReason": {
                   "type": "string",
@@ -103082,9 +103122,9 @@
                   "type": "string",
                   "description": "The agreement with the provider."
                 },
-                "budgetType": {
+                "budgetKind": {
                   "type": "string",
-                  "description": "The type of budget, such as PBS."
+                  "description": "The kind of budget, such as PBS."
                 },
                 "decisionLevel": {
                   "type": "string",
@@ -103106,11 +103146,7 @@
                   "type": "string",
                   "description": "The id of that reason."
                 },
-                "processingReasonRe": {
-                  "type": "string",
-                  "description": "A second reason, which the portal does not explain."
-                },
-                "remarks": {
+                "observations": {
                   "type": "string",
                   "description": "What the portal adds."
                 },
@@ -103198,7 +103234,7 @@
                   "type": "object",
                   "required": [
                     "status",
-                    "contentType"
+                    "mediaType"
                   ],
                   "properties": {
                     "status": {
@@ -103210,59 +103246,23 @@
                       ],
                       "description": "Whether this service keeps the PDF (stored), can ask for it (not_downloaded), or a person has to act in the portal first (requires_provider_action)."
                     },
-                    "contentType": {
+                    "mediaType": {
                       "type": "string",
                       "const": "application/pdf",
                       "description": "Always a PDF."
                     },
-                    "byteLength": {
+                    "sizeBytes": {
                       "type": "integer",
                       "minimum": 1,
                       "description": "Its size, once it is stored."
                     },
-                    "sha256": {
+                    "contentSha256": {
                       "type": "string",
                       "description": "Its SHA-256 digest, once it is stored."
                     }
                   },
                   "description": "Its PDF. Only a search by dates says it.",
                   "additionalProperties": false
-                },
-                "pendingMark": {
-                  "type": "string",
-                  "description": "A mark of pending, which the portal does not explain."
-                },
-                "boardReviewMark": {
-                  "type": "string",
-                  "description": "A mark of pending in a board (junta), which it does not explain."
-                },
-                "postdatedMark": {
-                  "type": "string",
-                  "description": "A mark of postdated, which it does not explain."
-                },
-                "portalCount": {
-                  "type": "string",
-                  "description": "A count, which it does not explain."
-                },
-                "scheme": {
-                  "type": "string",
-                  "description": "The scheme, which it does not explain."
-                },
-                "pool": {
-                  "type": "string",
-                  "description": "The pool, which it does not explain."
-                },
-                "groupId": {
-                  "type": "string",
-                  "description": "The id of a group, which it does not explain."
-                },
-                "meetingId": {
-                  "type": "string",
-                  "description": "The id of a meeting, which it does not explain."
-                },
-                "rowColor": {
-                  "type": "string",
-                  "description": "The color of its row in the portal."
                 }
               }
             },
@@ -103297,7 +103297,8 @@
         "const": false,
         "description": "Always false: there is no other page."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalAuthorizationStatus": {
     "description": "Where the authorization is, each as the payer says it. requested: asked for (solicitada). filed: received by the payer, with a number of its own (radicada). in_review: under review, and not approved. approved: approved as asked for. partially_approved: approved for less than what was asked for. modified: approved for something else than what was asked for. denied: the payer said no (negada). not_required: the service needs no authorization. by_agreement: under the agreement of the payer with the clinic (por convenio). issued: issued for the person, and not delivered yet (generada). directed: sent to the clinic that will give the care (direccionamiento). processed: the payer finished with it, which does not say that it approved it (tramitado). delivered: delivered, which does not say that the care was given (entregada). valid: within its dates (vigente). available: not used yet (disponible). used: the care was given (atendido). paid: paid, which does not say how much the person paid (pagada). expired: its time is over (vencida). voided: annulled, often because another took its place (anulada). cancelled: cancelled before it was used (cancelada). custom: another word of the payer: read payerStatus. not_reported: the payer shows no status.",
@@ -103528,36 +103529,6 @@
       }
     ]
   },
-  "SaludTotalAuthorizationStoreUnavailableProblem": {
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/SaludTotalProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "urn:nube:problem:salud-total:authorization-store-unavailable"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "AUTHORIZATION_STORE_UNAVAILABLE"
-          }
-        }
-      }
-    ],
-    "examples": [
-      {
-        "type": "urn:nube:problem:salud-total:authorization-store-unavailable",
-        "status": 503,
-        "code": "AUTHORIZATION_STORE_UNAVAILABLE",
-        "retryable": false,
-        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
-      }
-    ]
-  },
   "SaludTotalFilingList": {
     "examples": [
       {
@@ -103601,7 +103572,6 @@
       "data",
       "hasMore"
     ],
-    "additionalProperties": false,
     "properties": {
       "object": {
         "type": "string",
@@ -103621,7 +103591,8 @@
         "const": false,
         "description": "Always false: there is no other page."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalFiling": {
     "description": "A request that a provider or a member filed. A filing is not an authorization.",
@@ -103633,7 +103604,6 @@
       "timeZone",
       "checkedAt"
     ],
-    "additionalProperties": false,
     "properties": {
       "id": {
         "type": "string",
@@ -103782,7 +103752,8 @@
         "$ref": "#/components/schemas/SaludTotalTimestamp",
         "description": "When the payer said so."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalInvoiceList": {
     "examples": [
@@ -103832,7 +103803,6 @@
       "data",
       "hasMore"
     ],
-    "additionalProperties": false,
     "properties": {
       "object": {
         "type": "string",
@@ -103852,7 +103822,8 @@
         "const": false,
         "description": "Always false: there is no other page."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalInvoice": {
     "description": "An invoice of the IPS in the traceability report of Salud Total.",
@@ -103865,7 +103836,6 @@
       "timeZone",
       "checkedAt"
     ],
-    "additionalProperties": false,
     "properties": {
       "id": {
         "type": "string",
@@ -103975,9 +103945,9 @@
         "$ref": "#/components/schemas/SaludTotalDay",
         "description": "The day it was paid."
       },
-      "disbursementVoucherType": {
+      "disbursementVoucherKind": {
         "type": "string",
-        "description": "The type of the disbursement voucher (comprobante de egreso)."
+        "description": "The kind of disbursement voucher (comprobante de egreso)."
       },
       "disbursementVoucherNumber": {
         "type": "string",
@@ -104015,7 +103985,7 @@
         "$ref": "#/components/schemas/SaludTotalDay",
         "description": "The day of that proposal."
       },
-      "remarks": {
+      "observations": {
         "type": "string",
         "description": "What the portal adds."
       },
@@ -104053,7 +104023,8 @@
         "$ref": "#/components/schemas/SaludTotalTimestamp",
         "description": "When the payer said so."
       }
-    }
+    },
+    "additionalProperties": false
   },
   "SaludTotalBillingLoginRequiredProblem": {
     "allOf": [
@@ -104191,7 +104162,7 @@
           ]
         },
         "blankFields": [
-          "details.secondPhone"
+          "details.secondaryPhone"
         ]
       },
       {
@@ -104215,9 +104186,9 @@
           "companyName": "10 COLSANITAS",
           "family": "200",
           "userNumber": "2",
-          "secondPhone": "+576010000000",
+          "secondaryPhone": "+576010000000",
           "age": 41,
-          "contractType": "FAMILIAR",
+          "contractKind": "FAMILIAR",
           "agreementName": "CONVENIO DE PRUEBA",
           "holderDocumentType": "CC",
           "holderDocumentNumber": "1",
@@ -104347,7 +104318,7 @@
           ]
         },
         "blankFields": [
-          "details.secondPhone"
+          "details.secondaryPhone"
         ],
         "customFields": {
           "Zona de Atención": "NORTE"
@@ -104500,6 +104471,8 @@
       },
       "details": {
         "type": "object",
+        "additionalProperties": false,
+        "description": "What only this payer says.",
         "properties": {
           "companyName": {
             "type": "string",
@@ -104513,7 +104486,7 @@
             "type": "string",
             "description": "The number of the person in that family."
           },
-          "secondPhone": {
+          "secondaryPhone": {
             "$ref": "#/components/schemas/SanitasPhoneNumber",
             "description": "Another phone number of the person, in E.164 format."
           },
@@ -104522,7 +104495,7 @@
             "minimum": 0,
             "description": "In completed years."
           },
-          "contractType": {
+          "contractKind": {
             "type": "string",
             "description": "Colsanitas and Medisanitas: the kind of contract, such as FAMILIAR."
           },
@@ -104561,6 +104534,8 @@
           },
           "contracts": {
             "type": "array",
+            "maxItems": 100,
+            "description": "Every contract that the portal lists for the document in this company. With several, the answer is about the one of the EPS, whose number is in `contractNumber`, or about none when nothing tells which one it is.",
             "items": {
               "type": "object",
               "required": [
@@ -104597,9 +104572,7 @@
                 }
               },
               "additionalProperties": false
-            },
-            "maxItems": 100,
-            "description": "Every contract that the portal lists for the document in this company. With several, the answer is about the one of the EPS, whose number is in `contractNumber`, or about none when nothing tells which one it is."
+            }
           },
           "notices": {
             "type": "array",
@@ -104609,9 +104582,7 @@
             "maxItems": 100,
             "description": "What the portal says in place of the sheet of the person, or when it lists no contract, in its own words."
           }
-        },
-        "additionalProperties": false,
-        "description": "What only this payer says."
+        }
       },
       "customFields": {
         "type": "object",
@@ -105123,7 +105094,7 @@
       }
     ]
   },
-  "SanitasInteractiveCheckRequiredProblem": {
+  "SanitasInteractiveVerificationRequiredProblem": {
     "allOf": [
       {
         "$ref": "#/components/schemas/SanitasProblem"
@@ -105132,22 +105103,22 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "urn:nube:problem:sanitas:interactive-check-required"
+            "const": "urn:nube:problem:sanitas:interactive-verification-required"
           },
           "status": {
             "const": 409
           },
           "code": {
-            "const": "INTERACTIVE_CHECK_REQUIRED"
+            "const": "INTERACTIVE_VERIFICATION_REQUIRED"
           }
         }
       }
     ],
     "examples": [
       {
-        "type": "urn:nube:problem:sanitas:interactive-check-required",
+        "type": "urn:nube:problem:sanitas:interactive-verification-required",
         "status": 409,
-        "code": "INTERACTIVE_CHECK_REQUIRED",
+        "code": "INTERACTIVE_VERIFICATION_REQUIRED",
         "retryable": false,
         "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
