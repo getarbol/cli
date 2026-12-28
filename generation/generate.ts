@@ -174,6 +174,14 @@ export async function generate(openapiPath: string, repository: string): Promise
   const forge = await forgeVersion();
   const components = document.components as JsonObject;
   const schemas = mergeSchemas([components.schemas as JsonObject, outputs]);
+  // Forge refuses a field and FHIR's `_field` beside it, since both have one name in its types.
+  for (const { properties = {} } of Object.values(schemas) as { properties?: JsonObject }[]) {
+    for (const name of Object.keys(properties)) {
+      if (name.startsWith('_') && name.slice(1) in properties) {
+        delete properties[name];
+      }
+    }
+  }
   const generation = generationDocument(document, operations, schemas);
   const work = await mkdtemp(join(tmpdir(), 'arbol-generation-'));
   try {
