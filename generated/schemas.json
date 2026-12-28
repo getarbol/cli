@@ -5058,11 +5058,11 @@
           "properties": {
             "id": {
               "type": "string",
-              "description": "Raíz agent identifier available to this verified organization."
+              "description": "Samán agent identifier available to this verified organization."
             },
             "kind": {
               "type": "string",
-              "description": "Raíz agent category used to choose a compatible reminder agent."
+              "description": "Samán agent category used to choose a compatible reminder agent."
             },
             "name": {
               "type": "string",
@@ -5097,11 +5097,11 @@
             },
             "id": {
               "type": "string",
-              "description": "Raíz channel identifier owned by this organization."
+              "description": "Samán channel identifier owned by this organization."
             },
             "kind": {
               "type": "string",
-              "description": "Raíz channel category used to identify compatible WhatsApp delivery."
+              "description": "Samán channel category used to identify compatible WhatsApp delivery."
             },
             "name": {
               "type": "string",
@@ -5114,10 +5114,10 @@
       },
       "connected": {
         "type": "boolean",
-        "description": "Whether Scheduling can reach Raíz with its configured service credentials; false returns an empty provider directory."
+        "description": "Whether Scheduling can reach Samán with its configured service credentials; false returns an empty provider directory."
       },
       "problem": {
-        "description": "Why the provider directory is empty although credentials are configured: Raíz refused this organization or did not answer. The saved settings are still returned; null when Raíz answered.",
+        "description": "Why the provider directory is empty although credentials are configured: Samán refused this organization or did not answer. The saved settings are still returned; null when Samán answered.",
         "anyOf": [
           {
             "type": "string",
@@ -5149,14 +5149,14 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                    "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                     "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
                   },
                   {
                     "type": "null"
                   }
                 ],
-                "description": "Raíz agent that makes reminder calls; null disables call reminders.",
+                "description": "Samán agent that makes reminder calls; null disables call reminders.",
                 "default": null
               },
               "minutesBefore": {
@@ -5194,14 +5194,14 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                    "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                     "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
                   },
                   {
                     "type": "null"
                   }
                 ],
-                "description": "Raíz agent associated with this WhatsApp reminder configuration, when selected.",
+                "description": "Samán agent associated with this WhatsApp reminder configuration, when selected.",
                 "default": null
               },
               "body": {
@@ -5240,14 +5240,14 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                    "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                     "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
                   },
                   {
                     "type": "null"
                   }
                 ],
-                "description": "Verified organization’s Raíz WhatsApp channel used to send these templates; null leaves sending disabled.",
+                "description": "Verified organization’s Samán WhatsApp channel used to send these templates; null leaves sending disabled.",
                 "default": null
               },
               "language": {
@@ -5334,7 +5334,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "WhatsApp channel, approved templates and reminder lead times managed through Raíz.",
+            "description": "WhatsApp channel, approved templates and reminder lead times managed through Samán.",
             "default": {
               "agentId": null,
               "body": [],
@@ -5351,7 +5351,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Organization-owned voice and WhatsApp reminder settings executed through Raíz."
+        "description": "Organization-owned voice and WhatsApp reminder settings executed through Samán."
       },
       "templates": {
         "type": "array",
@@ -5385,7 +5385,7 @@
             },
             "supported": {
               "type": "boolean",
-              "description": "Whether Raíz marks this template as sendable for the selected channel."
+              "description": "Whether Samán marks this template as sendable for the selected channel."
             }
           },
           "additionalProperties": false
@@ -13111,11 +13111,11 @@
           "properties": {
             "id": {
               "type": "string",
-              "description": "Raíz agent identifier available to this verified organization."
+              "description": "Samán agent identifier available to this verified organization."
             },
             "kind": {
               "type": "string",
-              "description": "Raíz agent category used to choose a compatible reminder agent."
+              "description": "Samán agent category used to choose a compatible reminder agent."
             },
             "name": {
               "type": "string",
@@ -13150,11 +13150,11 @@
             },
             "id": {
               "type": "string",
-              "description": "Raíz channel identifier owned by this organization."
+              "description": "Samán channel identifier owned by this organization."
             },
             "kind": {
               "type": "string",
-              "description": "Raíz channel category used to identify compatible WhatsApp delivery."
+              "description": "Samán channel category used to identify compatible WhatsApp delivery."
             },
             "name": {
               "type": "string",
@@ -13167,10 +13167,10 @@
       },
       "connected": {
         "type": "boolean",
-        "description": "Whether Scheduling can reach Raíz with its configured service credentials; false returns an empty provider directory."
+        "description": "Whether Scheduling can reach Samán with its configured service credentials; false returns an empty provider directory."
       },
       "problem": {
-        "description": "Why the provider directory is empty although credentials are configured: Raíz refused this organization or did not answer. The saved settings are still returned; null when Raíz answered.",
+        "description": "Why the provider directory is empty although credentials are configured: Samán refused this organization or did not answer. The saved settings are still returned; null when Samán answered.",
         "anyOf": [
           {
             "type": "string",
@@ -13202,14 +13202,14 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                    "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                     "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
                   },
                   {
                     "type": "null"
                   }
                 ],
-                "description": "Raíz agent that makes reminder calls; null disables call reminders.",
+                "description": "Samán agent that makes reminder calls; null disables call reminders.",
                 "default": null
               },
               "minutesBefore": {
@@ -13247,14 +13247,14 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                    "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                     "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
                   },
                   {
                     "type": "null"
                   }
                 ],
-                "description": "Raíz agent associated with this WhatsApp reminder configuration, when selected.",
+                "description": "Samán agent associated with this WhatsApp reminder configuration, when selected.",
                 "default": null
               },
               "body": {
@@ -13293,14 +13293,14 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                    "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                     "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
                   },
                   {
                     "type": "null"
                   }
                 ],
-                "description": "Verified organization’s Raíz WhatsApp channel used to send these templates; null leaves sending disabled.",
+                "description": "Verified organization’s Samán WhatsApp channel used to send these templates; null leaves sending disabled.",
                 "default": null
               },
               "language": {
@@ -13387,7 +13387,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "WhatsApp channel, approved templates and reminder lead times managed through Raíz.",
+            "description": "WhatsApp channel, approved templates and reminder lead times managed through Samán.",
             "default": {
               "agentId": null,
               "body": [],
@@ -13404,7 +13404,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Organization-owned voice and WhatsApp reminder settings executed through Raíz."
+        "description": "Organization-owned voice and WhatsApp reminder settings executed through Samán."
       },
       "templates": {
         "type": "array",
@@ -13438,7 +13438,7 @@
             },
             "supported": {
               "type": "boolean",
-              "description": "Whether Raíz marks this template as sendable for the selected channel."
+              "description": "Whether Samán marks this template as sendable for the selected channel."
             }
           },
           "additionalProperties": false
@@ -33114,14 +33114,14 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                 "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Raíz agent that makes reminder calls; null disables call reminders.",
+            "description": "Samán agent that makes reminder calls; null disables call reminders.",
             "default": null
           },
           "minutesBefore": {
@@ -33151,14 +33151,14 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                 "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Raíz agent associated with this WhatsApp reminder configuration, when selected.",
+            "description": "Samán agent associated with this WhatsApp reminder configuration, when selected.",
             "default": null
           },
           "body": {
@@ -33197,14 +33197,14 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                 "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Verified organization’s Raíz WhatsApp channel used to send these templates; null leaves sending disabled.",
+            "description": "Verified organization’s Samán WhatsApp channel used to send these templates; null leaves sending disabled.",
             "default": null
           },
           "language": {
@@ -33287,7 +33287,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "WhatsApp channel, approved templates and reminder lead times managed through Raíz.",
+        "description": "WhatsApp channel, approved templates and reminder lead times managed through Samán.",
         "default": {
           "agentId": null,
           "body": [],
@@ -33335,14 +33335,14 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                    "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                     "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
                   },
                   {
                     "type": "null"
                   }
                 ],
-                "description": "Raíz agent that makes reminder calls; null disables call reminders.",
+                "description": "Samán agent that makes reminder calls; null disables call reminders.",
                 "default": null
               },
               "minutesBefore": {
@@ -33380,14 +33380,14 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                    "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                     "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
                   },
                   {
                     "type": "null"
                   }
                 ],
-                "description": "Raíz agent associated with this WhatsApp reminder configuration, when selected.",
+                "description": "Samán agent associated with this WhatsApp reminder configuration, when selected.",
                 "default": null
               },
               "body": {
@@ -33426,14 +33426,14 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                    "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                     "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
                   },
                   {
                     "type": "null"
                   }
                 ],
-                "description": "Verified organization’s Raíz WhatsApp channel used to send these templates; null leaves sending disabled.",
+                "description": "Verified organization’s Samán WhatsApp channel used to send these templates; null leaves sending disabled.",
                 "default": null
               },
               "language": {
@@ -33520,7 +33520,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "WhatsApp channel, approved templates and reminder lead times managed through Raíz.",
+            "description": "WhatsApp channel, approved templates and reminder lead times managed through Samán.",
             "default": {
               "agentId": null,
               "body": [],
@@ -33537,7 +33537,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Organization-owned voice and WhatsApp reminder settings executed through Raíz."
+        "description": "Organization-owned voice and WhatsApp reminder settings executed through Samán."
       },
       "version": {
         "type": "number",

@@ -7139,7 +7139,7 @@
   "caoba waitlist join": {
     "operation": "caoba.addAgentWaitlistEntry",
     "title": "Add a patient to the waiting list",
-    "description": "Put a patient on the clinic's waiting list for the team to act on, only with the person's consent. Use reason 'payer_review' instead of booking when the patient's payer (EPS) has bookingPolicy 'staff_only' in `arbol caoba booking-requirements get` (`arbol caoba bookings book` refuses them): the team coordinates with the doctor and books it. Use reason 'priority' right after `arbol caoba bookings book` when the patient asked for a priority (urgent) appointment: pass that appointment's id as --appointment so the team can bring it forward. For agent calls, the platform supplies --conversation-url from the invoking conversation; omit that field. Direct callers may supply the referring conversation link so the team can reopen it. Pass the patient's name, --patient-document-number and --patient-document-type, phone, --service and the payer as the patient said it. Use --resource-name for the requested professional when the Agenda id is unknown. It resolves a unique active agenda for --service. If using --resource, copy agendas[].id from `arbol caoba booking-offerings search` verbatim; its top-level id identifies an offering. Never rewrite a prefix. Search the catalog with a short clinical term, such as neurología, then select the exact --service. A WAITLIST_SERVICE_UNAVAILABLE, WAITLIST_RESOURCE_UNAVAILABLE or WAITLIST_RESOURCE_AMBIGUOUS refusal changes no waiting-list entry: correct the reference and retry using the existing consent. For a professional documented in the provider system but absent from Agenda, retain the restriction explicitly in note, omit --resource-name and use resourceId:null on the same manual request. This is a manual preference for the team, never permission to offer any other doctor. If the person accepts several named professionals, preserve their names and the complete time window in note rather than inventing one resource ID. Calling again for the same patient, service and reason returns the same open entry. Only a request from the same verified Raíz conversation may reconcile manual and priority as one entry; payer_review stays separate. A consented reason priority request from the same verified Raíz conversation promotes a manual entry created in that same native conversation in place to priority urgent, preserving its ID, open status and queue date. For an Agenda booking include its verified --appointment; for an external booking omit that ID and retain the verified booking in note. Historical entries, another conversation and explicit desk priority decisions are preserved; inspect the returned priority and never claim an upgrade unless it is urgent. A later manual join never lowers or duplicates that priority request. Supplied consented preferences, note, payer, conversation and appointment association can be reconciled; omit unchanged fields to retain them. A supplied confirmed phone replaces the patient contact phone; omitted or null phone preserves it. Omitted fields preserve their values; resourceId:null clears the Agenda resource filter, but never clears a named-professional restriction recorded in note. When supplying preferences, send the complete consented date/time window; null fields clear those limits. Identical repeats do not change the version. Staff status, explicit desk priority and original queue position are preserved. A closed entry is not reopened. This registers a waiting-list request, never an appointment. Then tell the patient the clinic's team will contact them.",
+    "description": "Put a patient on the clinic's waiting list for the team to act on, only with the person's consent. Use reason 'payer_review' instead of booking when the patient's payer (EPS) has bookingPolicy 'staff_only' in `arbol caoba booking-requirements get` (`arbol caoba bookings book` refuses them): the team coordinates with the doctor and books it. Use reason 'priority' right after `arbol caoba bookings book` when the patient asked for a priority (urgent) appointment: pass that appointment's id as --appointment so the team can bring it forward. For agent calls, the platform supplies --conversation-url from the invoking conversation; omit that field. Direct callers may supply the referring conversation link so the team can reopen it. Pass the patient's name, --patient-document-number and --patient-document-type, phone, --service and the payer as the patient said it. Use --resource-name for the requested professional when the Agenda id is unknown. It resolves a unique active agenda for --service. If using --resource, copy agendas[].id from `arbol caoba booking-offerings search` verbatim; its top-level id identifies an offering. Never rewrite a prefix. Search the catalog with a short clinical term, such as neurología, then select the exact --service. A WAITLIST_SERVICE_UNAVAILABLE, WAITLIST_RESOURCE_UNAVAILABLE or WAITLIST_RESOURCE_AMBIGUOUS refusal changes no waiting-list entry: correct the reference and retry using the existing consent. For a professional documented in the provider system but absent from Agenda, retain the restriction explicitly in note, omit --resource-name and use resourceId:null on the same manual request. This is a manual preference for the team, never permission to offer any other doctor. If the person accepts several named professionals, preserve their names and the complete time window in note rather than inventing one resource ID. Calling again for the same patient, service and reason returns the same open entry. Only a request from the same verified Samán conversation may reconcile manual and priority as one entry; payer_review stays separate. A consented reason priority request from the same verified Samán conversation promotes a manual entry created in that same native conversation in place to priority urgent, preserving its ID, open status and queue date. For an Agenda booking include its verified --appointment; for an external booking omit that ID and retain the verified booking in note. Historical entries, another conversation and explicit desk priority decisions are preserved; inspect the returned priority and never claim an upgrade unless it is urgent. A later manual join never lowers or duplicates that priority request. Supplied consented preferences, note, payer, conversation and appointment association can be reconciled; omit unchanged fields to retain them. A supplied confirmed phone replaces the patient contact phone; omitted or null phone preserves it. Omitted fields preserve their values; resourceId:null clears the Agenda resource filter, but never clears a named-professional restriction recorded in note. When supplying preferences, send the complete consented date/time window; null fields clear those limits. Identical repeats do not change the version. Staff status, explicit desk priority and original queue position are preserved. A closed entry is not reopened. This registers a waiting-list request, never an appointment. Then tell the patient the clinic's team will contact them.",
     "method": "POST",
     "path": "/v1/caoba/waitlist/join",
     "pathFields": [],
@@ -31151,7 +31151,7 @@
         "flag": "call-agent",
         "kind": "string",
         "required": false,
-        "description": "Raíz agent that makes reminder calls; null disables call reminders."
+        "description": "Samán agent that makes reminder calls; null disables call reminders."
       },
       {
         "name": "call.minutesBefore",
@@ -31169,7 +31169,7 @@
         "kind": "json",
         "shape": "{agentId?, body?: [{variable, name?}], channelId?, language?, minutesBefore?: [], noticeTemplates?: {cancellation?, confirmation?, rescheduled?}, templateName?}",
         "required": false,
-        "description": "WhatsApp channel, approved templates and reminder lead times managed through Raíz."
+        "description": "WhatsApp channel, approved templates and reminder lead times managed through Samán."
       },
       {
         "name": "expectedVersion",
@@ -31198,14 +31198,14 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                  "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                   "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Raíz agent that makes reminder calls; null disables call reminders.",
+              "description": "Samán agent that makes reminder calls; null disables call reminders.",
               "default": null
             },
             "minutesBefore": {
@@ -31235,14 +31235,14 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                  "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                   "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Raíz agent associated with this WhatsApp reminder configuration, when selected.",
+              "description": "Samán agent associated with this WhatsApp reminder configuration, when selected.",
               "default": null
             },
             "body": {
@@ -31281,14 +31281,14 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "description": "Opaque Raíz resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
+                  "description": "Opaque Samán resource identifier, accepted in UUID or TypeID form; access is checked in the verified organization.",
                   "pattern": "^[a-z][a-z0-9]{1,15}_(?:[0-9a-f-]{36}|[0-9a-hjkmnp-tv-z]{26})$"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Verified organization’s Raíz WhatsApp channel used to send these templates; null leaves sending disabled.",
+              "description": "Verified organization’s Samán WhatsApp channel used to send these templates; null leaves sending disabled.",
               "default": null
             },
             "language": {
@@ -31371,7 +31371,7 @@
             }
           },
           "additionalProperties": false,
-          "description": "WhatsApp channel, approved templates and reminder lead times managed through Raíz.",
+          "description": "WhatsApp channel, approved templates and reminder lead times managed through Samán.",
           "default": {
             "agentId": null,
             "body": [],
