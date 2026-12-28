@@ -58,9 +58,6 @@ pub const SERVICES: [(&str, &str); 5] = [
     ("saman", "Conversations, contacts, agents and campaigns"),
 ];
 
-/// The product whose routes in the API have another name.
-pub const ROUTES: [(&str, &str); 1] = [("caoba", "agenda")];
-
 // ------------------------------------------------------------------------------------------------- options
 
 fn switch(name: &'static str, help: &'static str) -> Arg {
@@ -429,7 +426,7 @@ fn environments() -> Command {
 fn api() -> Command {
     let repeated = |arg: Arg| arg.action(ArgAction::Append);
     own("api", "Send any request to the API and print its exact answer", " <endpoint>")
-        .arg(argument("endpoint", "A path such as /v1/agenda/appointments; list shows them all"))
+        .arg(argument("endpoint", "A path such as /v1/caoba/appointments; list shows them all"))
         .arg(key_from_pipe())
         .arg(repeated(
             option("field", "KEY=VALUE", "A field; numbers, true, false and JSON keep their type").short('F'),
@@ -624,7 +621,7 @@ pub fn parse(arguments: &[String], words: &[String]) -> Result<ArgMatches> {
 }
 
 /// The command somebody meant who knows the operation from the API, an SDK or the documentation:
-/// `list-appointments` and `agenda.listAppointments` are `caoba appointments list`.
+/// `list-appointments` and `caoba.listAppointments` are `caoba appointments list`.
 fn by_operation(path: &str, word: &str) -> Option<String> {
     let wanted = kebab(word);
     let entries = catalog::index()

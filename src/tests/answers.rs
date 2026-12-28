@@ -478,7 +478,7 @@ fn an_answer_controls_no_terminal_and_stays_the_same_document() {
     let raw = format!("<{title}>");
     let (exact, id) = (raw.clone(), format!("req_{title}"));
     let machine = Machine::with(move |sent| match sent.path().as_str() {
-        "/v1/agenda/appointments" => answer(200, &[("x-request-id", &id)], page.to_string()),
+        "/v1/caoba/appointments" => answer(200, &[("x-request-id", &id)], page.to_string()),
         "/v1/raw" => answer(200, &[("x-own", &id)], exact.clone()),
         path if path.starts_with("/v1/saman/bulletins/") => ok(json!({ "text": title })),
         _ => answer(500, &[("x-request-id", &id)], json!({ "title": title }).to_string()),

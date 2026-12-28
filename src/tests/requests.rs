@@ -952,11 +952,11 @@ fn any_request_can_be_sent_as_it_is() {
         _ => answer(204, &[], ""),
     });
     machine.logged_in("clinic", "A");
-    let exact = machine.run("api /v1/agenda/appointments -X GET -F limit=2 -f q=ana");
+    let exact = machine.run("api /v1/caoba/appointments -X GET -F limit=2 -f q=ana");
     assert_eq!((exact.out.as_str(), exact.err.as_str()), ("{\"exact\":  1.0}", ""));
-    assert_eq!(machine.sent()[0].url, format!("{API}/v1/agenda/appointments?limit=2&q=ana"));
+    assert_eq!(machine.sent()[0].url, format!("{API}/v1/caoba/appointments?limit=2&q=ana"));
     assert!(
-        machine.run("api /v1/agenda/appointments -i").out.starts_with("HTTP 200\nx-request-id: req_1\n\n{")
+        machine.run("api /v1/caoba/appointments -i").out.starts_with("HTTP 200\nx-request-id: req_1\n\n{")
     );
     machine.run("api /v1/saman/agents -X POST -F count=3 -F on=true -f text=3 -F tags=[\"a\"]");
     let sent = machine.sent().pop().unwrap();
@@ -970,7 +970,7 @@ fn any_request_can_be_sent_as_it_is() {
     }
     assert_eq!(machine.sent().len(), before);
     let endpoints = machine.run("api list --json").json();
-    let list = json!({ "method": "GET", "path": "/v1/agenda/appointments", "command": "arbol caoba appointments list" });
+    let list = json!({ "method": "GET", "path": "/v1/caoba/appointments", "command": "arbol caoba appointments list" });
     assert!(endpoints["endpoints"].as_array().unwrap().contains(&list));
 }
 

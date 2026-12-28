@@ -5,7 +5,7 @@ use anstyle::Style;
 use clap::{Arg, ArgAction, ArgMatches, Command};
 use serde_json::{Map, Value, json};
 
-use super::{Expand, HEADING, ROUTES, SERVICES, command, known_path, spelled, split, unknown};
+use super::{Expand, HEADING, SERVICES, command, known_path, spelled, split, unknown};
 use crate::{
     api::{
         catalog::{self, Effect, Kind, RELEASE},
@@ -22,7 +22,7 @@ const DOCS: &str = "https://docs.getarbol.com/en/developers/cli/";
 const NAME: Style = Style::new().bold();
 const SUMMARY: Style = Style::new().dimmed();
 
-/// The page of an operation in the API's reference: `agenda.listAppointments` is `agenda/list-appointments`, and
+/// The page of an operation in the API's reference: `caoba.listAppointments` is `caoba/list-appointments`, and
 /// `saman.agents.versions.list` is `saman/agents/versions/list`. An integration's starts with its own name.
 fn page(operation: &str) -> String {
     let own = catalog::provider(operation).and_then(|_| operation.strip_prefix("integrations."));
@@ -37,9 +37,7 @@ fn about_group(path: &str) -> String {
             format!("https://docs.getarbol.com/api/{service}/")
         }
         [service, ..] if SERVICES.iter().any(|(known, _)| known == service) && *service != "integrations" => {
-            // The reference is the API's, with the names of its routes.
-            let route = ROUTES.iter().find(|(name, _)| name == service).map_or(*service, |(_, route)| route);
-            format!("https://docs.getarbol.com/api/{route}/")
+            format!("https://docs.getarbol.com/api/{service}/")
         }
         _ => DOCS.into(),
     }

@@ -41,8 +41,7 @@ arbol whoami
    `--organization "<name>"` on **every** command, for the one the person asked for. If it is not clear which one they
    mean, ask them. Never guess: another organization is another clinic.
 2. **Find the command.** `arbol help search "<what it does>"` answers in English and in Spanish. `arbol <service>`
-   lists what a service has. Names from the API work too: `arbol help search agenda.listAppointments`.
-   Caoba is `agenda` in the API: its paths, operations and permissions keep that name.
+   lists what a service has. Names from the API work too: `arbol help search caoba.listAppointments`.
 3. **Read what it takes.** `arbol <command> --help` says it, with the command that lists each id it asks for.
    That is enough for most commands. Add `--json` for the schema of the input, to build a deep one. The schemas of the
    answer are longer: `arbol help <command> --all --json` adds them.

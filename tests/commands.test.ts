@@ -5,7 +5,7 @@ import { preparePublicOpenApi } from "../generation/public-openapi";
 
 /** One published GET list of `things` under a service, as the API publishes it: standard OpenAPI only. */
 function list(namespace: string) {
-  const product = ["saman", "agenda", "manglar"].includes(namespace);
+  const product = ["saman", "caoba", "manglar"].includes(namespace);
   const groups = product ? [namespace] : ["integrations", namespace];
   return {
     get: {
@@ -44,7 +44,7 @@ function release(...namespaces: string[]) {
     } as Record<string, unknown>,
     paths: Object.fromEntries(
       namespaces.map((namespace) => [
-        `/v1/${["saman", "agenda", "manglar"].includes(namespace) ? "" : "integrations/"}${namespace}/things`,
+        `/v1/${["saman", "caoba", "manglar"].includes(namespace) ? "" : "integrations/"}${namespace}/things`,
         list(namespace),
       ]),
     ),
@@ -62,13 +62,13 @@ describe("integration commands", () => {
     expect(operations[1].path).toBe("/v1/integrations/sanitas/things");
   });
   test("a name is <namespace>.<native id>, under the namespace's path and the path of its resource", () => {
-    const document: any = release("agenda");
-    const get = document.paths["/v1/agenda/things"].get;
-    for (const wrong of ["saman.listThings", "saman.things.list", "agenda.others.list", "agenda.things.parts.list", "agenda.Things.list", "agenda..list", "listThings"]) {
+    const document: any = release("caoba");
+    const get = document.paths["/v1/caoba/things"].get;
+    for (const wrong of ["saman.listThings", "saman.things.list", "caoba.others.list", "caoba.things.parts.list", "caoba.Things.list", "caoba..list", "listThings"]) {
       get.operationId = wrong;
       expect(() => preparePublicOpenApi(document), wrong).toThrow("no valid public name");
     }
-    for (const id of ["agenda.listThings", "agenda.things.list"]) {
+    for (const id of ["caoba.listThings", "caoba.things.list"]) {
       get.operationId = id;
       expect(preparePublicOpenApi(document).operations[0].command, id).toEqual(["caoba", "things", "list"]);
     }
@@ -98,31 +98,31 @@ describe("integration commands", () => {
   });
 });
 test("permissions come from security, each scheme known by its type", () => {
-  const document = release("agenda");
-  const get = document.paths["/v1/agenda/things"].get;
+  const document = release("caoba");
+  const get = document.paths["/v1/caoba/things"].get;
   get.security = [
-    { oauth2: ["agenda:things:read"] }, { oauth2: ["agenda:things:write"] },
-    { apiKey: ["agenda:things:read"] }, { apiKey: ["agenda:things:write"] },
+    { oauth2: ["caoba:things:read"] }, { oauth2: ["caoba:things:write"] },
+    { apiKey: ["caoba:things:read"] }, { apiKey: ["caoba:things:write"] },
   ];
   expect(preparePublicOpenApi(document).operations[0]).toMatchObject({
     allowUserSession: true,
     allowApiKey: true,
-    scopes: ["agenda:things:read", "agenda:things:write"],
+    scopes: ["caoba:things:read", "caoba:things:write"],
     scopeMatch: "any",
     effect: "read",
   });
-  get.security = [{ oauth2: ["agenda:things:read", "agenda:things:write"] }];
+  get.security = [{ oauth2: ["caoba:things:read", "caoba:things:write"] }];
   expect(preparePublicOpenApi(document).operations[0]).toMatchObject({ allowApiKey: false, scopeMatch: "all" });
   get.security = [{ apiKey: ["manglar:inbox:write"] }];
   expect(preparePublicOpenApi(document).operations[0]).toMatchObject({
     allowUserSession: false, scopes: ["manglar:inbox:write"], scopeMatch: "any",
   });
   // Names do not matter, types do: other names, with a key that lists no permission.
-  const renamed = release("agenda");
+  const renamed = release("caoba");
   renamed.components = { securitySchemes: {
     arbolHuman: { type: "oauth2", flows: {} }, workosApiKey: { type: "http", scheme: "bearer" },
   } };
-  renamed.paths["/v1/agenda/things"].get.security = [{ arbolHuman: ["a:b:c"] }, { workosApiKey: [] }];
+  renamed.paths["/v1/caoba/things"].get.security = [{ arbolHuman: ["a:b:c"] }, { workosApiKey: [] }];
   expect(preparePublicOpenApi(renamed).operations[0]).toMatchObject({ allowApiKey: true, scopes: ["a:b:c"] });
   get.security = [{ oauth2: ["a:b:c"] }, { apiKey: ["a:b:d"] }];
   expect(() => preparePublicOpenApi(document)).toThrow("different permissions");
@@ -134,17 +134,17 @@ test("permissions come from security, each scheme known by its type", () => {
   expect(() => preparePublicOpenApi(document)).toThrow("OAuth 2 or API-key");
 });
 test("the input joins path and query parameters, the JSON body and the idempotency key", () => {
-  const document: any = release("agenda");
+  const document: any = release("caoba");
   document.components = {
     ...document.components,
     schemas: {
       Body: { type: "object", properties: { name: { type: "string" } }, required: ["name"], additionalProperties: false },
     },
   };
-  document.paths["/v1/agenda/things/{thingId}/rename"] = {
+  document.paths["/v1/caoba/things/{thingId}/rename"] = {
     post: {
-      ...list("agenda").get,
-      operationId: "agenda.renameThing",
+      ...list("caoba").get,
+      operationId: "caoba.renameThing",
       parameters: [
         { name: "thingId", in: "path", required: true, description: "The thing.", schema: { type: "string" } },
         { name: "Idempotency-Key", in: "header", required: true, schema: { type: "string" } },
@@ -214,18 +214,18 @@ test("every shape the API publishes has a command: several ids, PUT, a query bes
   expect(operations.downloadFile).toMatchObject({ download: true, outcome: null });
 });
 test("a change names the command that shows it, and a list where its items are", () => {
-  const document: any = release("agenda");
-  const list = document.paths["/v1/agenda/things"].get;
+  const document: any = release("caoba");
+  const list = document.paths["/v1/caoba/things"].get;
   list.parameters = [{ name: "cursor", in: "query", schema: { type: "string" } }];
   list.responses[200].content["application/json"].schema = {
     type: "object",
     properties: { data: { type: "array", items: {} }, pageInfo: { type: "object" } },
   };
-  const thing = { ...release("agenda").paths["/v1/agenda/things"].get, parameters: [{ name: "thingId", in: "path", required: true, schema: { type: "string" } }] };
-  document.paths["/v1/agenda/things/{thingId}"] = {
-    get: { ...thing, operationId: "agenda.getThing" },
-    patch: { ...thing, operationId: "agenda.updateThingStatus" },
-    delete: { ...thing, operationId: "agenda.deleteThing" },
+  const thing = { ...release("caoba").paths["/v1/caoba/things"].get, parameters: [{ name: "thingId", in: "path", required: true, schema: { type: "string" } }] };
+  document.paths["/v1/caoba/things/{thingId}"] = {
+    get: { ...thing, operationId: "caoba.getThing" },
+    patch: { ...thing, operationId: "caoba.updateThingStatus" },
+    delete: { ...thing, operationId: "caoba.deleteThing" },
   };
   const operations = Object.fromEntries(preparePublicOpenApi(document).operations.map((op) => [op.verb, op]));
   expect(operations.listThings.listing).toEqual({ items: "data", after: "cursor" });
@@ -249,21 +249,21 @@ test("a change names the command that shows it, and a list where its items are",
 });
 test("a command is where its resource is, and its action is the API's own word", () => {
   for (const [id, path, command] of [
-    ["agenda.getAppointment", "/v1/agenda/appointments/{appointmentId}", "caoba appointments get"],
+    ["caoba.getAppointment", "/v1/caoba/appointments/{appointmentId}", "caoba appointments get"],
     // One that says its resource is the command, however deep the resource is and whatever its route ends in.
     ["saman.agents.publish", "/v1/saman/agents/{agentId}/publish", "saman agents publish"],
     ["saman.agents.versions.restore", "/v1/saman/agents/{agentId}/versions/{agentVersionId}/restore", "saman agents versions restore"],
     ["saman.conversations.messages.list", "/v1/saman/conversations/{conversationId}/messages", "saman conversations messages list"],
     ["saman.reports.sendDaily", "/v1/saman/reports/send-daily", "saman reports send-daily"],
     ["saman.testSessions.create", "/v1/saman/test-sessions", "saman test-sessions create"],
-    ["agenda.changeAppointmentStatus", "/v1/agenda/appointments/{id}/change-status", "caoba appointments change-status"],
+    ["caoba.changeAppointmentStatus", "/v1/caoba/appointments/{id}/change-status", "caoba appointments change-status"],
     ["manglar.runSql", "/v1/manglar/sql", "manglar sql run"],
     ["manglar.getMedicine", "/v1/manglar/catalogs/{country}/{source}/medicines/{code}", "manglar catalogs medicines get"],
     ["integrations.sura.lookupAuthorizations", "/v1/integrations/sura/authorizations/lookup", "sura authorizations lookup"],
     // Nothing can be called inside a command, so an action inside another is beside it.
-    ["agenda.importPatients", "/v1/agenda/patients/import", "caoba patients import"],
-    ["agenda.previewPatientImport", "/v1/agenda/patients/import/preview", "caoba patients preview-import"],
-    ["agenda.correctPatient", "/v1/agenda/patients/{patientId}/correct", "caoba patients correct"],
+    ["caoba.importPatients", "/v1/caoba/patients/import", "caoba patients import"],
+    ["caoba.previewPatientImport", "/v1/caoba/patients/import/preview", "caoba patients preview-import"],
+    ["caoba.correctPatient", "/v1/caoba/patients/{patientId}/correct", "caoba patients correct"],
   ]) {
     expect(commandOf(id, path).join(" ")).toBe(command);
   }
@@ -281,9 +281,9 @@ test("an option is what its field identifies, and one concept has one name", () 
   ]);
 });
 test("a field the API no longer wants is not offered, unless it is required", () => {
-  const document: any = release("agenda");
+  const document: any = release("caoba");
   const text = (description: string) => ({ type: "string", description });
-  document.paths["/v1/agenda/things"].get.parameters = [
+  document.paths["/v1/caoba/things"].get.parameters = [
     { name: "q", in: "query", schema: text("What to look for.") },
     { name: "query", in: "query", schema: text("Deprecated: use `q`.") },
     { name: "old", in: "query", schema: { type: "string", deprecated: true } },
@@ -294,11 +294,11 @@ test("a field the API no longer wants is not offered, unless it is required", ()
   expect(Object.keys(list.inputSchema.properties as object)).toEqual(["q", "kind"]);
 });
 test("a description says things by their name here", () => {
-  const document: any = release("agenda", "saman");
-  const list = document.paths["/v1/agenda/things"].get;
-  document.paths["/v1/agenda/things/{thingId}"] = {
+  const document: any = release("caoba", "saman");
+  const list = document.paths["/v1/caoba/things"].get;
+  document.paths["/v1/caoba/things/{thingId}"] = {
     patch: {
-      ...list, operationId: "agenda.updateThing",
+      ...list, operationId: "caoba.updateThing",
       description:
         "Change `thingId`. Pair startsAt with `endsAt`; see `list_things`, or listThings. A `status` is a word. `GET /v1/none` is not one.",
       parameters: [

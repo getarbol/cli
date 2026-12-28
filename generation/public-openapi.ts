@@ -25,7 +25,7 @@ function words(value: string, rule: RegExp, at: string): string {
   return value;
 }
 export interface Operation {
-  /** Its public name, `<namespace>.<native id>`: `agenda.listAppointments`, `saman.agents.versions.list`. */
+  /** Its public name, `<namespace>.<native id>`: `caoba.listAppointments`, `saman.agents.versions.list`. */
   id: string;
   namespace: string;
   allowUserSession: boolean;

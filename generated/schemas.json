@@ -1,5 +1,5 @@
 {
-  "AgendaAddAgentWaitlistEntryBody": {
+  "CaobaAddAgentWaitlistEntryBody": {
     "type": "object",
     "required": [
       "patient",
@@ -208,7 +208,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaAddClinicalNoteAddendumBody": {
+  "CaobaAddClinicalNoteAddendumBody": {
     "type": "object",
     "required": [
       "text"
@@ -221,7 +221,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaAddPatientBackgroundBody": {
+  "CaobaAddPatientBackgroundBody": {
     "type": "object",
     "required": [
       "kind",
@@ -252,7 +252,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaAddPatientNoteBody": {
+  "CaobaAddPatientNoteBody": {
     "type": "object",
     "required": [
       "text"
@@ -265,7 +265,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaAddPatientNoteResult": {
+  "CaobaAddPatientNoteResult": {
     "type": "object",
     "required": [
       "author",
@@ -311,10 +311,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaAgeNotEligibleProblem": {
+  "CaobaAgeNotEligibleProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -332,7 +332,7 @@
       }
     ]
   },
-  "AgendaAnswerSlotOfferBody": {
+  "CaobaAnswerSlotOfferBody": {
     "type": "object",
     "required": [
       "answer"
@@ -371,7 +371,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaAnswerSurveyBody": {
+  "CaobaAnswerSurveyBody": {
     "type": "object",
     "required": [
       "answers"
@@ -427,7 +427,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaAnswerSurveyResult": {
+  "CaobaAnswerSurveyResult": {
     "type": "object",
     "required": [
       "closingText",
@@ -455,7 +455,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaAnsweredSlotOffer": {
+  "CaobaAnsweredSlotOffer": {
     "type": "object",
     "required": [
       "appointment",
@@ -502,7 +502,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaAppointment": {
+  "CaobaAppointment": {
     "type": "object",
     "required": [
       "bookingChannel",
@@ -603,7 +603,7 @@
       "intake": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgendaAppointmentIntake"
+            "$ref": "#/components/schemas/CaobaAppointmentIntake"
           },
           {
             "type": "null"
@@ -659,7 +659,7 @@
       "patient": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgendaPatientIdentity"
+            "$ref": "#/components/schemas/CaobaPatientIdentity"
           },
           {
             "type": "null"
@@ -719,7 +719,7 @@
       "statusChange": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgendaAppointmentStatusChange"
+            "$ref": "#/components/schemas/CaobaAppointmentStatusChange"
           },
           {
             "type": "null"
@@ -756,10 +756,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaAppointmentClosedProblem": {
+  "CaobaAppointmentClosedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -777,7 +777,7 @@
       }
     ]
   },
-  "AgendaAppointmentGuidance": {
+  "CaobaAppointmentGuidance": {
     "type": "object",
     "required": [
       "arrivalOrder",
@@ -868,10 +868,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaAppointmentInCareProblem": {
+  "CaobaAppointmentInCareProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -889,7 +889,7 @@
       }
     ]
   },
-  "AgendaAppointmentIntake": {
+  "CaobaAppointmentIntake": {
     "type": "object",
     "required": [
       "authorization",
@@ -1027,7 +1027,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaAppointmentIntakeInput": {
+  "CaobaAppointmentIntakeInput": {
     "type": "object",
     "required": [],
     "properties": {
@@ -1156,7 +1156,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaAppointmentList": {
+  "CaobaAppointmentList": {
     "type": "object",
     "required": [
       "object",
@@ -1172,7 +1172,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaAppointment"
+          "$ref": "#/components/schemas/CaobaAppointment"
         },
         "description": "The items of this page, in the list’s order."
       },
@@ -1183,10 +1183,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaAppointmentNotConfirmableProblem": {
+  "CaobaAppointmentNotConfirmableProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -1204,10 +1204,10 @@
       }
     ]
   },
-  "AgendaAppointmentNotMovableProblem": {
+  "CaobaAppointmentNotMovableProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -1225,10 +1225,10 @@
       }
     ]
   },
-  "AgendaAppointmentNotRemindableProblem": {
+  "CaobaAppointmentNotRemindableProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -1246,7 +1246,7 @@
       }
     ]
   },
-  "AgendaAppointmentPage": {
+  "CaobaAppointmentPage": {
     "type": "object",
     "required": [
       "data",
@@ -1257,7 +1257,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaAppointment"
+          "$ref": "#/components/schemas/CaobaAppointment"
         },
         "description": "Items admitted by this resource contract within the verified organization.",
         "maxItems": 5000
@@ -1268,13 +1268,13 @@
         "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
-        "$ref": "#/components/schemas/AgendaPageInfo",
+        "$ref": "#/components/schemas/CaobaPageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     },
     "additionalProperties": false
   },
-  "AgendaAppointmentStatusChange": {
+  "CaobaAppointmentStatusChange": {
     "type": "object",
     "required": [
       "at",
@@ -1312,10 +1312,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaAppointmentVersionMismatchProblem": {
+  "CaobaAppointmentVersionMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -1333,11 +1333,11 @@
       }
     ]
   },
-  "AgendaArbolCatalogTooLargeProblem": {
+  "CaobaArbolCatalogTooLargeProblem": {
     "description": "ARBOL_CATALOG_TOO_LARGE",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -1355,10 +1355,10 @@
       }
     ]
   },
-  "AgendaArbolConfigurationRequiredProblem": {
+  "CaobaArbolConfigurationRequiredProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -1376,10 +1376,10 @@
       }
     ]
   },
-  "AgendaArbolRefusedProblem": {
+  "CaobaArbolRefusedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -1397,10 +1397,10 @@
       }
     ]
   },
-  "AgendaArbolSettingsVersionMismatchProblem": {
+  "CaobaArbolSettingsVersionMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -1418,10 +1418,10 @@
       }
     ]
   },
-  "AgendaArbolUnavailableProblem": {
+  "CaobaArbolUnavailableProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -1439,7 +1439,7 @@
       }
     ]
   },
-  "AgendaArchivePatientResult": {
+  "CaobaArchivePatientResult": {
     "type": "object",
     "required": [
       "addressLine",
@@ -1673,7 +1673,7 @@
       }
     }
   },
-  "AgendaAuthorizationCoverage": {
+  "CaobaAuthorizationCoverage": {
     "type": "object",
     "required": [
       "object",
@@ -1756,10 +1756,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaAuthorizationDatesInvalidProblem": {
+  "CaobaAuthorizationDatesInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -1777,11 +1777,11 @@
       }
     ]
   },
-  "AgendaAuthorizationExistsProblem": {
+  "CaobaAuthorizationExistsProblem": {
     "description": "AUTHORIZATION_EXISTS",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -1799,10 +1799,10 @@
       }
     ]
   },
-  "AgendaAuthorizationNumberRequiredProblem": {
+  "CaobaAuthorizationNumberRequiredProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -1820,10 +1820,10 @@
       }
     ]
   },
-  "AgendaAuthorizationVersionMismatchProblem": {
+  "CaobaAuthorizationVersionMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -1841,10 +1841,10 @@
       }
     ]
   },
-  "AgendaBirthDateRequiredProblem": {
+  "CaobaBirthDateRequiredProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -1862,7 +1862,7 @@
       }
     ]
   },
-  "AgendaBookAgentAppointmentBody": {
+  "CaobaBookAgentAppointmentBody": {
     "type": "object",
     "required": [
       "slotToken"
@@ -1884,7 +1884,7 @@
       "intake": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
+            "$ref": "#/components/schemas/CaobaAppointmentIntakeInput"
           },
           {
             "type": "null"
@@ -1986,7 +1986,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaBookableOffering": {
+  "CaobaBookableOffering": {
     "type": "object",
     "required": [
       "agendas",
@@ -2246,7 +2246,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaBookableOfferingPage": {
+  "CaobaBookableOfferingPage": {
     "type": "object",
     "required": [
       "data",
@@ -2257,7 +2257,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaBookableOffering"
+          "$ref": "#/components/schemas/CaobaBookableOffering"
         },
         "description": "Items admitted by this resource contract within the verified organization.",
         "maxItems": 5000
@@ -2268,13 +2268,13 @@
         "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
-        "$ref": "#/components/schemas/AgendaPageInfo",
+        "$ref": "#/components/schemas/CaobaPageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     },
     "additionalProperties": false
   },
-  "AgendaBooking": {
+  "CaobaBooking": {
     "type": "object",
     "required": [
       "bookingChannel",
@@ -2377,7 +2377,7 @@
       "intake": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgendaAppointmentIntake"
+            "$ref": "#/components/schemas/CaobaAppointmentIntake"
           },
           {
             "type": "null"
@@ -2433,7 +2433,7 @@
       "patient": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgendaPatientIdentity"
+            "$ref": "#/components/schemas/CaobaPatientIdentity"
           },
           {
             "type": "null"
@@ -2493,7 +2493,7 @@
       "statusChange": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgendaAppointmentStatusChange"
+            "$ref": "#/components/schemas/CaobaAppointmentStatusChange"
           },
           {
             "type": "null"
@@ -2530,7 +2530,7 @@
       "guidance": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgendaAppointmentGuidance"
+            "$ref": "#/components/schemas/CaobaAppointmentGuidance"
           },
           {
             "type": "null"
@@ -2570,7 +2570,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaBookingRequestReading": {
+  "CaobaBookingRequestReading": {
     "type": "object",
     "required": [
       "documentNumber",
@@ -2701,7 +2701,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCancelAgentAppointmentBody": {
+  "CaobaCancelAgentAppointmentBody": {
     "type": "object",
     "required": [
       "reason"
@@ -2736,7 +2736,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCancelEncounterBody": {
+  "CaobaCancelEncounterBody": {
     "type": "object",
     "required": [
       "cancellationReason",
@@ -2755,7 +2755,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCancelMedicalOrderBody": {
+  "CaobaCancelMedicalOrderBody": {
     "type": "object",
     "required": [
       "cancellationReason"
@@ -2768,7 +2768,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCancelPatientCoverageBody": {
+  "CaobaCancelPatientCoverageBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -2782,7 +2782,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCancelPatientCoverageResult": {
+  "CaobaCancelPatientCoverageResult": {
     "type": "object",
     "required": [
       "appointments",
@@ -3090,7 +3090,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCancelPatientDocumentBody": {
+  "CaobaCancelPatientDocumentBody": {
     "type": "object",
     "required": [
       "cancellationReason"
@@ -3103,7 +3103,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCancelPatientPaymentBody": {
+  "CaobaCancelPatientPaymentBody": {
     "type": "object",
     "required": [
       "cancellationReason"
@@ -3116,7 +3116,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCareSummary": {
+  "CaobaCareSummary": {
     "type": "object",
     "required": [
       "id",
@@ -3291,7 +3291,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCareSummaryDocument": {
+  "CaobaCareSummaryDocument": {
     "type": "object",
     "required": [
       "careSummaryId",
@@ -3319,7 +3319,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCareSummaryList": {
+  "CaobaCareSummaryList": {
     "type": "object",
     "required": [
       "object",
@@ -3335,7 +3335,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaCareSummary"
+          "$ref": "#/components/schemas/CaobaCareSummary"
         },
         "description": "The items of this page, in the list’s order."
       },
@@ -3346,11 +3346,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaCareSummaryNotReadyProblem": {
+  "CaobaCareSummaryNotReadyProblem": {
     "description": "CARE_SUMMARY_NOT_READY",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -3368,7 +3368,7 @@
       }
     ]
   },
-  "AgendaChangedPatient": {
+  "CaobaChangedPatient": {
     "type": "object",
     "required": [
       "addressLine",
@@ -3575,7 +3575,7 @@
       }
     }
   },
-  "AgendaChangedPatientList": {
+  "CaobaChangedPatientList": {
     "type": "object",
     "required": [
       "object",
@@ -3593,7 +3593,7 @@
         "type": "array",
         "description": "The items of this page, in the list’s order.",
         "items": {
-          "$ref": "#/components/schemas/AgendaChangedPatient"
+          "$ref": "#/components/schemas/CaobaChangedPatient"
         }
       },
       "hasMore": {
@@ -3602,7 +3602,7 @@
       }
     }
   },
-  "AgendaCharge": {
+  "CaobaCharge": {
     "type": "object",
     "required": [
       "id",
@@ -4068,7 +4068,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaChargeList": {
+  "CaobaChargeList": {
     "type": "object",
     "required": [
       "object",
@@ -4084,7 +4084,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaCharge"
+          "$ref": "#/components/schemas/CaobaCharge"
         },
         "description": "The items of this page, in the list’s order."
       },
@@ -4095,11 +4095,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaChargeVersionMismatchProblem": {
+  "CaobaChargeVersionMismatchProblem": {
     "description": "CHARGE_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -4117,7 +4117,7 @@
       }
     ]
   },
-  "AgendaCheckPortalAddressResult": {
+  "CaobaCheckPortalAddressResult": {
     "type": "object",
     "required": [
       "isAvailable",
@@ -4153,7 +4153,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaClinicalNote": {
+  "CaobaClinicalNote": {
     "type": "object",
     "required": [
       "id",
@@ -4756,10 +4756,10 @@
       }
     }
   },
-  "AgendaClinicalNoteFieldsInvalidProblem": {
+  "CaobaClinicalNoteFieldsInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -4777,10 +4777,10 @@
       }
     ]
   },
-  "AgendaClinicalNoteIncompleteProblem": {
+  "CaobaClinicalNoteIncompleteProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -4798,7 +4798,7 @@
       }
     ]
   },
-  "AgendaClinicalNoteList": {
+  "CaobaClinicalNoteList": {
     "type": "object",
     "required": [
       "object",
@@ -4816,7 +4816,7 @@
         "type": "array",
         "description": "The items of this page, in the list’s order.",
         "items": {
-          "$ref": "#/components/schemas/AgendaClinicalNote"
+          "$ref": "#/components/schemas/CaobaClinicalNote"
         }
       },
       "hasMore": {
@@ -4825,10 +4825,10 @@
       }
     }
   },
-  "AgendaClinicalNoteVersionMismatchProblem": {
+  "CaobaClinicalNoteVersionMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -4846,11 +4846,11 @@
       }
     ]
   },
-  "AgendaClinicalRecordTooLargeProblem": {
+  "CaobaClinicalRecordTooLargeProblem": {
     "description": "CLINICAL_RECORD_TOO_LARGE",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -4868,7 +4868,7 @@
       }
     ]
   },
-  "AgendaCodeCatalog": {
+  "CaobaCodeCatalog": {
     "type": "object",
     "required": [
       "catalog",
@@ -4936,10 +4936,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaCodeCatalogUnavailableProblem": {
+  "CaobaCodeCatalogUnavailableProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -4957,7 +4957,7 @@
       }
     ]
   },
-  "AgendaCollectScribeDraftResult": {
+  "CaobaCollectScribeDraftResult": {
     "type": "object",
     "required": [
       "delivery"
@@ -5005,7 +5005,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaConfirmAgentAppointmentBody": {
+  "CaobaConfirmAgentAppointmentBody": {
     "type": "object",
     "required": [],
     "properties": {
@@ -5034,7 +5034,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaConnectArbolIntegrationResult": {
+  "CaobaConnectArbolIntegrationResult": {
     "type": "object",
     "required": [
       "agents",
@@ -5399,11 +5399,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaConsentAlreadyRevokedProblem": {
+  "CaobaConsentAlreadyRevokedProblem": {
     "description": "CONSENT_ALREADY_REVOKED",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -5421,10 +5421,10 @@
       }
     ]
   },
-  "AgendaConsentSignerDocumentRequiredProblem": {
+  "CaobaConsentSignerDocumentRequiredProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -5442,7 +5442,7 @@
       }
     ]
   },
-  "AgendaConsentTemplate": {
+  "CaobaConsentTemplate": {
     "type": "object",
     "required": [
       "id",
@@ -5539,10 +5539,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaConsentTemplateIncompleteProblem": {
+  "CaobaConsentTemplateIncompleteProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -5560,11 +5560,11 @@
       }
     ]
   },
-  "AgendaConsentTemplateNotApprovedProblem": {
+  "CaobaConsentTemplateNotApprovedProblem": {
     "description": "CONSENT_TEMPLATE_NOT_APPROVED",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -5582,10 +5582,10 @@
       }
     ]
   },
-  "AgendaConsentTemplateVersionMismatchProblem": {
+  "CaobaConsentTemplateVersionMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -5603,10 +5603,10 @@
       }
     ]
   },
-  "AgendaConsentTextChangedProblem": {
+  "CaobaConsentTextChangedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -5624,10 +5624,10 @@
       }
     ]
   },
-  "AgendaConsentTextIncompleteProblem": {
+  "CaobaConsentTextIncompleteProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -5645,11 +5645,11 @@
       }
     ]
   },
-  "AgendaContactPreferenceVersionMismatchProblem": {
+  "CaobaContactPreferenceVersionMismatchProblem": {
     "description": "CONTACT_PREFERENCE_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -5667,10 +5667,10 @@
       }
     ]
   },
-  "AgendaControlledMedicineProblem": {
+  "CaobaControlledMedicineProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -5688,11 +5688,11 @@
       }
     ]
   },
-  "AgendaCoverageDatesOverlapProblem": {
+  "CaobaCoverageDatesOverlapProblem": {
     "description": "COVERAGE_DATES_OVERLAP",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -5710,10 +5710,10 @@
       }
     ]
   },
-  "AgendaCoverageKindUnknownProblem": {
+  "CaobaCoverageKindUnknownProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -5731,7 +5731,7 @@
       }
     ]
   },
-  "AgendaCreateAppointmentBody": {
+  "CaobaCreateAppointmentBody": {
     "type": "object",
     "required": [
       "idempotencyKey"
@@ -5771,7 +5771,7 @@
       "intake": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
+            "$ref": "#/components/schemas/CaobaAppointmentIntakeInput"
           },
           {
             "type": "null"
@@ -5856,7 +5856,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateBlockBody": {
+  "CaobaCreateBlockBody": {
     "type": "object",
     "required": [
       "endsAt",
@@ -5894,7 +5894,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateBlockResult": {
+  "CaobaCreateBlockResult": {
     "type": "object",
     "required": [
       "createdAt",
@@ -5970,7 +5970,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateConsentTemplateBody": {
+  "CaobaCreateConsentTemplateBody": {
     "type": "object",
     "required": [
       "body",
@@ -6011,7 +6011,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateCustomFieldBody": {
+  "CaobaCreateCustomFieldBody": {
     "type": "object",
     "required": [
       "kind",
@@ -6059,7 +6059,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateCustomFieldResult": {
+  "CaobaCreateCustomFieldResult": {
     "type": "object",
     "required": [
       "archived",
@@ -6137,7 +6137,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateEncounterBody": {
+  "CaobaCreateEncounterBody": {
     "type": "object",
     "properties": {
       "appointmentId": {
@@ -6153,7 +6153,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateHoldBody": {
+  "CaobaCreateHoldBody": {
     "type": "object",
     "required": [
       "slotToken"
@@ -6174,7 +6174,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateHoldResult": {
+  "CaobaCreateHoldResult": {
     "type": "object",
     "required": [
       "expiresAt",
@@ -6246,7 +6246,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateInvoiceBody": {
+  "CaobaCreateInvoiceBody": {
     "type": "object",
     "required": [
       "invoiceNumber",
@@ -6314,7 +6314,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateLocationBody": {
+  "CaobaCreateLocationBody": {
     "type": "object",
     "required": [
       "name",
@@ -6354,7 +6354,7 @@
           "pattern": "^.{1,200}$"
         },
         "additionalProperties": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue",
           "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
         }
       },
@@ -6378,7 +6378,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateNoteTemplateBody": {
+  "CaobaCreateNoteTemplateBody": {
     "type": "object",
     "required": [
       "name",
@@ -6480,7 +6480,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateOfferingBody": {
+  "CaobaCreateOfferingBody": {
     "type": "object",
     "required": [
       "durationMinutes",
@@ -6545,7 +6545,7 @@
           "pattern": "^.{1,200}$"
         },
         "additionalProperties": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue",
           "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
         }
       },
@@ -6622,7 +6622,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreatePatientBody": {
+  "CaobaCreatePatientBody": {
     "type": "object",
     "required": [
       "name"
@@ -6727,7 +6727,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreatePatientCoverageBody": {
+  "CaobaCreatePatientCoverageBody": {
     "type": "object",
     "required": [
       "payerName"
@@ -6834,7 +6834,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreatePatientCoverageResult": {
+  "CaobaCreatePatientCoverageResult": {
     "type": "object",
     "required": [
       "appointments",
@@ -7142,7 +7142,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreatePatientPaymentBody": {
+  "CaobaCreatePatientPaymentBody": {
     "type": "object",
     "required": [
       "amountMinor",
@@ -7225,7 +7225,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreatePatientResult": {
+  "CaobaCreatePatientResult": {
     "type": "object",
     "required": [
       "addressLine",
@@ -7459,7 +7459,7 @@
       }
     }
   },
-  "AgendaCreatePatientUploadLinkBody": {
+  "CaobaCreatePatientUploadLinkBody": {
     "type": "object",
     "properties": {
       "channel": {
@@ -7487,7 +7487,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreatePatientUploadLinkResult": {
+  "CaobaCreatePatientUploadLinkResult": {
     "type": "object",
     "required": [
       "expiresAt",
@@ -7507,7 +7507,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreatePayersBody": {
+  "CaobaCreatePayersBody": {
     "type": "object",
     "required": [
       "payers"
@@ -7577,7 +7577,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreatePayersResult": {
+  "CaobaCreatePayersResult": {
     "type": "object",
     "required": [
       "data",
@@ -7694,7 +7694,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreatePaymentExemptionBody": {
+  "CaobaCreatePaymentExemptionBody": {
     "type": "object",
     "required": [
       "reason"
@@ -7717,7 +7717,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateResourceBody": {
+  "CaobaCreateResourceBody": {
     "type": "object",
     "required": [
       "kind",
@@ -7769,7 +7769,7 @@
           "pattern": "^.{1,200}$"
         },
         "additionalProperties": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue",
           "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
         }
       },
@@ -7793,7 +7793,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateScheduleRuleBody": {
+  "CaobaCreateScheduleRuleBody": {
     "type": "object",
     "required": [
       "kind",
@@ -7884,7 +7884,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateScheduleRuleResult": {
+  "CaobaCreateScheduleRuleResult": {
     "type": "object",
     "required": [
       "date",
@@ -8006,7 +8006,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateScribeSessionResult": {
+  "CaobaCreateScribeSessionResult": {
     "type": "object",
     "required": [
       "clientSecret",
@@ -8039,7 +8039,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateServiceAuthorizationBody": {
+  "CaobaCreateServiceAuthorizationBody": {
     "type": "object",
     "required": [
       "patientId",
@@ -8201,7 +8201,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateServiceBody": {
+  "CaobaCreateServiceBody": {
     "type": "object",
     "required": [
       "defaultDurationMinutes",
@@ -8236,7 +8236,7 @@
           "pattern": "^.{1,200}$"
         },
         "additionalProperties": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue",
           "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
         }
       },
@@ -8256,7 +8256,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateWaitlistEntryBody": {
+  "CaobaCreateWaitlistEntryBody": {
     "type": "object",
     "required": [
       "patient",
@@ -8468,7 +8468,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreateWebhookBody": {
+  "CaobaCreateWebhookBody": {
     "type": "object",
     "required": [
       "eventTypes",
@@ -8500,7 +8500,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaCreatedWebhook": {
+  "CaobaCreatedWebhook": {
     "type": "object",
     "required": [
       "id",
@@ -8594,10 +8594,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaCupsCodeNotFoundProblem": {
+  "CaobaCupsCodeNotFoundProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -8615,10 +8615,10 @@
       }
     ]
   },
-  "AgendaCustomFieldInUseProblem": {
+  "CaobaCustomFieldInUseProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -8636,10 +8636,10 @@
       }
     ]
   },
-  "AgendaCustomFieldLimitProblem": {
+  "CaobaCustomFieldLimitProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -8657,10 +8657,10 @@
       }
     ]
   },
-  "AgendaCustomFieldOptionsRequiredProblem": {
+  "CaobaCustomFieldOptionsRequiredProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -8678,10 +8678,10 @@
       }
     ]
   },
-  "AgendaCustomFieldVersionMismatchProblem": {
+  "CaobaCustomFieldVersionMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -8699,11 +8699,11 @@
       }
     ]
   },
-  "AgendaDailyReportTooLargeProblem": {
+  "CaobaDailyReportTooLargeProblem": {
     "description": "DAILY_REPORT_TOO_LARGE",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -8721,7 +8721,7 @@
       }
     ]
   },
-  "AgendaDeleteBrandingLogoResult": {
+  "CaobaDeleteBrandingLogoResult": {
     "type": "object",
     "required": [
       "color",
@@ -8773,7 +8773,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaDeleteExternalIdentifierResult": {
+  "CaobaDeleteExternalIdentifierResult": {
     "type": "object",
     "required": [
       "deleted",
@@ -8792,7 +8792,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaDeleteInvoiceBody": {
+  "CaobaDeleteInvoiceBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -8806,7 +8806,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaDeleteInvoiceResult": {
+  "CaobaDeleteInvoiceResult": {
     "type": "object",
     "required": [
       "deleted",
@@ -8825,7 +8825,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaDeletePatientNoteResult": {
+  "CaobaDeletePatientNoteResult": {
     "type": "object",
     "required": [
       "deleted",
@@ -8844,7 +8844,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaDeleteServicePriceResult": {
+  "CaobaDeleteServicePriceResult": {
     "type": "object",
     "required": [
       "deleted",
@@ -8863,7 +8863,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaDeleteWebhookResult": {
+  "CaobaDeleteWebhookResult": {
     "type": "object",
     "required": [
       "deleted",
@@ -8882,10 +8882,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaDiagnosisCodeNotFoundProblem": {
+  "CaobaDiagnosisCodeNotFoundProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -8903,10 +8903,10 @@
       }
     ]
   },
-  "AgendaDocumentNotAllowedProblem": {
+  "CaobaDocumentNotAllowedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -8924,10 +8924,10 @@
       }
     ]
   },
-  "AgendaDurationChangeOffProblem": {
+  "CaobaDurationChangeOffProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -8945,13 +8945,13 @@
       }
     ]
   },
-  "AgendaEmpty": {
+  "CaobaEmpty": {
     "type": "object",
     "description": "No fields.",
     "additionalProperties": false,
     "properties": {}
   },
-  "AgendaEncounter": {
+  "CaobaEncounter": {
     "type": "object",
     "required": [
       "id",
@@ -9264,10 +9264,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaEncounterClosedProblem": {
+  "CaobaEncounterClosedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -9285,10 +9285,10 @@
       }
     ]
   },
-  "AgendaEncounterInProgressProblem": {
+  "CaobaEncounterInProgressProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -9306,7 +9306,7 @@
       }
     ]
   },
-  "AgendaEncounterItem": {
+  "CaobaEncounterItem": {
     "type": "object",
     "required": [
       "id",
@@ -9453,7 +9453,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaEncounterItemList": {
+  "CaobaEncounterItemList": {
     "type": "object",
     "required": [
       "object",
@@ -9469,7 +9469,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaEncounterItem"
+          "$ref": "#/components/schemas/CaobaEncounterItem"
         },
         "description": "The items of this page, in the list’s order."
       },
@@ -9480,7 +9480,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaEncounterList": {
+  "CaobaEncounterList": {
     "type": "object",
     "required": [
       "object",
@@ -9496,7 +9496,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaEncounter"
+          "$ref": "#/components/schemas/CaobaEncounter"
         },
         "description": "The items of this page, in the list’s order."
       },
@@ -9507,10 +9507,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaEncounterOfAnotherProblem": {
+  "CaobaEncounterOfAnotherProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -9528,11 +9528,11 @@
       }
     ]
   },
-  "AgendaEncounterPatientRequiredProblem": {
+  "CaobaEncounterPatientRequiredProblem": {
     "description": "ENCOUNTER_PATIENT_REQUIRED",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -9550,10 +9550,10 @@
       }
     ]
   },
-  "AgendaEncounterTimeInvalidProblem": {
+  "CaobaEncounterTimeInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -9571,10 +9571,10 @@
       }
     ]
   },
-  "AgendaEncounterVersionMismatchProblem": {
+  "CaobaEncounterVersionMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -9592,7 +9592,7 @@
       }
     ]
   },
-  "AgendaEndPatientBackgroundBody": {
+  "CaobaEndPatientBackgroundBody": {
     "type": "object",
     "required": [
       "endReason"
@@ -9609,7 +9609,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaExportModuleRecordsResult": {
+  "CaobaExportModuleRecordsResult": {
     "type": "object",
     "required": [
       "data",
@@ -9622,7 +9622,7 @@
         "items": {
           "anyOf": [
             {
-              "$ref": "#/components/schemas/AgendaAppointment"
+              "$ref": "#/components/schemas/CaobaAppointment"
             },
             {
               "type": "object",
@@ -9701,10 +9701,10 @@
               "additionalProperties": false
             },
             {
-              "$ref": "#/components/schemas/AgendaOffering"
+              "$ref": "#/components/schemas/CaobaOffering"
             },
             {
-              "$ref": "#/components/schemas/AgendaResource"
+              "$ref": "#/components/schemas/CaobaResource"
             },
             {
               "type": "object",
@@ -9829,10 +9829,10 @@
               "additionalProperties": false
             },
             {
-              "$ref": "#/components/schemas/AgendaService"
+              "$ref": "#/components/schemas/CaobaService"
             },
             {
-              "$ref": "#/components/schemas/AgendaWaitlistEntry"
+              "$ref": "#/components/schemas/CaobaWaitlistEntry"
             },
             {
               "type": "object",
@@ -10649,11 +10649,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaExternalIdTakenProblem": {
+  "CaobaExternalIdTakenProblem": {
     "description": "EXTERNAL_ID_TAKEN",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -10671,7 +10671,7 @@
       }
     ]
   },
-  "AgendaExternalIdentifier": {
+  "CaobaExternalIdentifier": {
     "type": "object",
     "required": [
       "id",
@@ -10734,7 +10734,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaExternalIdentifierList": {
+  "CaobaExternalIdentifierList": {
     "type": "object",
     "required": [
       "object",
@@ -10750,7 +10750,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaExternalIdentifier"
+          "$ref": "#/components/schemas/CaobaExternalIdentifier"
         },
         "description": "The items of this page, in the list’s order."
       },
@@ -10761,10 +10761,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaFeatureNotEnabledProblem": {
+  "CaobaFeatureNotEnabledProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -10791,10 +10791,10 @@
       }
     ]
   },
-  "AgendaFileContentMismatchProblem": {
+  "CaobaFileContentMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -10812,7 +10812,7 @@
       }
     ]
   },
-  "AgendaFindWebsiteBrandingBody": {
+  "CaobaFindWebsiteBrandingBody": {
     "type": "object",
     "required": [
       "website"
@@ -10825,7 +10825,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaFindWebsiteBrandingResult": {
+  "CaobaFindWebsiteBrandingResult": {
     "type": "object",
     "required": [
       "colors",
@@ -10879,7 +10879,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaFinishEncounterBody": {
+  "CaobaFinishEncounterBody": {
     "type": "object",
     "required": [
       "expectedNoteVersion",
@@ -10899,7 +10899,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaFirstAvailability": {
+  "CaobaFirstAvailability": {
     "type": "object",
     "required": [
       "data",
@@ -10913,7 +10913,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaSlot"
+          "$ref": "#/components/schemas/CaobaSlot"
         },
         "maxItems": 5000,
         "description": "Earliest signed slots in global time order or grouped by offering, according to the requested grouping."
@@ -10949,11 +10949,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaForbiddenProblem": {
+  "CaobaForbiddenProblem": {
     "description": "FORBIDDEN",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -10971,7 +10971,7 @@
       }
     ]
   },
-  "AgendaGetAgentBookingRequirementsResult": {
+  "CaobaGetAgentBookingRequirementsResult": {
     "type": "object",
     "required": [
       "bookingDuration",
@@ -11437,7 +11437,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetAppointmentHistoryResult": {
+  "CaobaGetAppointmentHistoryResult": {
     "type": "object",
     "required": [
       "data",
@@ -11686,7 +11686,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetAppointmentIndicatorsDocumentResult": {
+  "CaobaGetAppointmentIndicatorsDocumentResult": {
     "type": "object",
     "required": [
       "contentBase64",
@@ -11709,7 +11709,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetAppointmentIndicatorsResult": {
+  "CaobaGetAppointmentIndicatorsResult": {
     "type": "object",
     "required": [
       "byChannel",
@@ -12566,7 +12566,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetAppointmentNotificationsResult": {
+  "CaobaGetAppointmentNotificationsResult": {
     "type": "object",
     "required": [
       "data",
@@ -12667,7 +12667,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetAppointmentReportResult": {
+  "CaobaGetAppointmentReportResult": {
     "type": "object",
     "required": [
       "byStatus",
@@ -12981,7 +12981,7 @@
       }
     }
   },
-  "AgendaGetAppointmentSlipResult": {
+  "CaobaGetAppointmentSlipResult": {
     "type": "object",
     "required": [
       "fileName",
@@ -13005,7 +13005,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetAppointmentStatsResult": {
+  "CaobaGetAppointmentStatsResult": {
     "type": "object",
     "required": [
       "byStatus",
@@ -13087,7 +13087,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetArbolIntegrationResult": {
+  "CaobaGetArbolIntegrationResult": {
     "type": "object",
     "required": [
       "agents",
@@ -13452,7 +13452,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetBrandingLogoResult": {
+  "CaobaGetBrandingLogoResult": {
     "type": "object",
     "required": [
       "color",
@@ -13504,7 +13504,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetCatalogResult": {
+  "CaobaGetCatalogResult": {
     "type": "object",
     "required": [
       "locations",
@@ -13519,7 +13519,7 @@
       "locations": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaLocation"
+          "$ref": "#/components/schemas/CaobaLocation"
         },
         "description": "Clinic sites included in this bounded organization catalog."
       },
@@ -13531,14 +13531,14 @@
       "offerings": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaOffering"
+          "$ref": "#/components/schemas/CaobaOffering"
         },
         "description": "Bookable configurations included in this bounded organization catalog."
       },
       "resources": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaResource"
+          "$ref": "#/components/schemas/CaobaResource"
         },
         "description": "Scheduling resources included in this bounded organization catalog."
       },
@@ -13671,7 +13671,7 @@
       "services": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaService"
+          "$ref": "#/components/schemas/CaobaService"
         },
         "description": "Service definitions included in this bounded organization catalog."
       },
@@ -13682,7 +13682,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetClinicalRecordResult": {
+  "CaobaGetClinicalRecordResult": {
     "type": "object",
     "required": [
       "patientId",
@@ -13711,7 +13711,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetConsentDraftResult": {
+  "CaobaGetConsentDraftResult": {
     "type": "object",
     "required": [
       "body",
@@ -13800,7 +13800,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetConversationIndicatorsResult": {
+  "CaobaGetConversationIndicatorsResult": {
     "type": "object",
     "required": [
       "byChannel",
@@ -14038,7 +14038,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetDailyAgendaReportBody": {
+  "CaobaGetDailyAgendaReportBody": {
     "type": "object",
     "required": [
       "date",
@@ -14147,7 +14147,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetDailyAgendaReportResult": {
+  "CaobaGetDailyAgendaReportResult": {
     "type": "object",
     "required": [
       "date",
@@ -14196,7 +14196,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetIntakeSettingsResult": {
+  "CaobaGetIntakeSettingsResult": {
     "type": "object",
     "required": [
       "bookingDuration",
@@ -14614,7 +14614,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetMedicalOrderDocumentResult": {
+  "CaobaGetMedicalOrderDocumentResult": {
     "type": "object",
     "required": [
       "patientId",
@@ -14643,7 +14643,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetOrganizationResult": {
+  "CaobaGetOrganizationResult": {
     "type": "object",
     "required": [
       "countryCode",
@@ -15048,7 +15048,7 @@
       }
     }
   },
-  "AgendaGetOwnPractitionerProfileResult": {
+  "CaobaGetOwnPractitionerProfileResult": {
     "type": "object",
     "required": [
       "firstFamilyName",
@@ -15245,7 +15245,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetPatientBalanceResult": {
+  "CaobaGetPatientBalanceResult": {
     "type": "object",
     "required": [
       "object",
@@ -15307,7 +15307,7 @@
       "exemption": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgendaPaymentExemption"
+            "$ref": "#/components/schemas/CaobaPaymentExemption"
           },
           {
             "type": "null"
@@ -15345,7 +15345,7 @@
       "payments": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaPatientPayment"
+          "$ref": "#/components/schemas/CaobaPatientPayment"
         },
         "description": "Payments of the appointment, also the cancelled ones, and the advances of the patient that wait for one. Without an appointment, those of today for none. The newest first."
       },
@@ -15374,7 +15374,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetPatientDemographicsResult": {
+  "CaobaGetPatientDemographicsResult": {
     "type": "object",
     "required": [
       "firstFamilyName",
@@ -15777,7 +15777,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetPatientHistoryResult": {
+  "CaobaGetPatientHistoryResult": {
     "type": "object",
     "required": [
       "appointments",
@@ -15891,7 +15891,7 @@
             "intake": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/AgendaAppointmentIntake"
+                  "$ref": "#/components/schemas/CaobaAppointmentIntake"
                 },
                 {
                   "type": "null"
@@ -15947,7 +15947,7 @@
             "patient": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/AgendaPatientIdentity"
+                  "$ref": "#/components/schemas/CaobaPatientIdentity"
                 },
                 {
                   "type": "null"
@@ -16007,7 +16007,7 @@
             "statusChange": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/AgendaAppointmentStatusChange"
+                  "$ref": "#/components/schemas/CaobaAppointmentStatusChange"
                 },
                 {
                   "type": "null"
@@ -16327,7 +16327,7 @@
       }
     }
   },
-  "AgendaGetPatientPaymentReceiptResult": {
+  "CaobaGetPatientPaymentReceiptResult": {
     "type": "object",
     "required": [
       "patientId",
@@ -16356,7 +16356,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetPatientPortalResult": {
+  "CaobaGetPatientPortalResult": {
     "type": "object",
     "required": [
       "acceptsFiles",
@@ -16527,7 +16527,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetPatientResult": {
+  "CaobaGetPatientResult": {
     "type": "object",
     "required": [
       "addressLine",
@@ -16761,7 +16761,7 @@
       }
     }
   },
-  "AgendaGetPaymentCloseDocumentResult": {
+  "CaobaGetPaymentCloseDocumentResult": {
     "type": "object",
     "required": [
       "fileName",
@@ -16785,7 +16785,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetPaymentCloseResult": {
+  "CaobaGetPaymentCloseResult": {
     "type": "object",
     "required": [
       "object",
@@ -16897,7 +16897,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetPrevisitResult": {
+  "CaobaGetPrevisitResult": {
     "type": "object",
     "required": [
       "attributions",
@@ -16954,7 +16954,7 @@
           {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/AgendaPatientBackground"
+              "$ref": "#/components/schemas/CaobaPatientBackground"
             }
           },
           {
@@ -17002,7 +17002,7 @@
       }
     }
   },
-  "AgendaGetReportSettingsResult": {
+  "CaobaGetReportSettingsResult": {
     "type": "object",
     "required": [
       "enabled",
@@ -17147,7 +17147,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetReportingSetupResult": {
+  "CaobaGetReportingSetupResult": {
     "type": "object",
     "required": [
       "object",
@@ -17619,7 +17619,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetRipsInvoiceDocumentResult": {
+  "CaobaGetRipsInvoiceDocumentResult": {
     "type": "object",
     "required": [
       "document",
@@ -17661,7 +17661,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetRipsWithoutInvoiceDocumentResult": {
+  "CaobaGetRipsWithoutInvoiceDocumentResult": {
     "type": "object",
     "required": [
       "document",
@@ -17697,7 +17697,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetServicesAtBody": {
+  "CaobaGetServicesAtBody": {
     "type": "object",
     "required": [
       "startsAt",
@@ -17726,7 +17726,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetServicesAtResult": {
+  "CaobaGetServicesAtResult": {
     "type": "object",
     "required": [
       "data",
@@ -17901,7 +17901,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetSessionResult": {
+  "CaobaGetSessionResult": {
     "type": "object",
     "required": [
       "countryCode",
@@ -17926,7 +17926,7 @@
         ]
       },
       "orgId": {
-        "$ref": "#/components/schemas/AgendaOrganizationId"
+        "$ref": "#/components/schemas/CaobaOrganizationId"
       },
       "permissions": {
         "type": "array",
@@ -17985,7 +17985,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaGetSurveyWorkResult": {
+  "CaobaGetSurveyWorkResult": {
     "type": "object",
     "required": [
       "alarmCount",
@@ -18024,11 +18024,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaHoldNotActiveProblem": {
+  "CaobaHoldNotActiveProblem": {
     "description": "HOLD_NOT_ACTIVE",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -18046,10 +18046,10 @@
       }
     ]
   },
-  "AgendaIdTokenMismatchProblem": {
+  "CaobaIdTokenMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -18067,7 +18067,7 @@
       }
     ]
   },
-  "AgendaImportInvoicesBody": {
+  "CaobaImportInvoicesBody": {
     "type": "object",
     "required": [
       "invoices"
@@ -18174,7 +18174,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaImportPatientsBody": {
+  "CaobaImportPatientsBody": {
     "type": "object",
     "required": [
       "rows"
@@ -18389,7 +18389,7 @@
       }
     }
   },
-  "AgendaImportPatientsResult": {
+  "CaobaImportPatientsResult": {
     "type": "object",
     "required": [
       "data",
@@ -18598,7 +18598,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaImportedInvoices": {
+  "CaobaImportedInvoices": {
     "type": "object",
     "required": [
       "invoices"
@@ -18635,11 +18635,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaInternalErrorProblem": {
+  "CaobaInternalErrorProblem": {
     "description": "INTERNAL_ERROR",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -18657,10 +18657,10 @@
       }
     ]
   },
-  "AgendaInvalidAppointmentIntakeProblem": {
+  "CaobaInvalidAppointmentIntakeProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -18702,11 +18702,11 @@
       }
     ]
   },
-  "AgendaInvalidAvailabilityWindowProblem": {
+  "CaobaInvalidAvailabilityWindowProblem": {
     "description": "INVALID_AVAILABILITY_WINDOW",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -18724,10 +18724,10 @@
       }
     ]
   },
-  "AgendaInvalidHoldPayloadProblem": {
+  "CaobaInvalidHoldPayloadProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -18745,10 +18745,10 @@
       }
     ]
   },
-  "AgendaInvalidIdTokenProblem": {
+  "CaobaInvalidIdTokenProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -18766,11 +18766,11 @@
       }
     ]
   },
-  "AgendaInvalidInputProblem": {
+  "CaobaInvalidInputProblem": {
     "description": "INVALID_INPUT",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -18812,10 +18812,10 @@
       }
     ]
   },
-  "AgendaInvalidPatientFieldsProblem": {
+  "CaobaInvalidPatientFieldsProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -18857,10 +18857,10 @@
       }
     ]
   },
-  "AgendaInvalidSlotTokenProblem": {
+  "CaobaInvalidSlotTokenProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -18878,10 +18878,10 @@
       }
     ]
   },
-  "AgendaInvalidWindowProblem": {
+  "CaobaInvalidWindowProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -18899,7 +18899,7 @@
       }
     ]
   },
-  "AgendaInvoice": {
+  "CaobaInvoice": {
     "type": "object",
     "required": [
       "id",
@@ -19142,10 +19142,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaInvoiceAmountInvalidProblem": {
+  "CaobaInvoiceAmountInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -19163,10 +19163,10 @@
       }
     ]
   },
-  "AgendaInvoiceCodeInvalidProblem": {
+  "CaobaInvoiceCodeInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -19184,10 +19184,10 @@
       }
     ]
   },
-  "AgendaInvoiceDateInvalidProblem": {
+  "CaobaInvoiceDateInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -19205,7 +19205,7 @@
       }
     ]
   },
-  "AgendaInvoiceDetail": {
+  "CaobaInvoiceDetail": {
     "type": "object",
     "required": [
       "id",
@@ -19523,14 +19523,14 @@
       "events": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaInvoiceEvent"
+          "$ref": "#/components/schemas/CaobaInvoiceEvent"
         },
         "description": "What happened to it, in the order it was recorded, with what was a mistake."
       }
     },
     "additionalProperties": false
   },
-  "AgendaInvoiceEvent": {
+  "CaobaInvoiceEvent": {
     "type": "object",
     "required": [
       "id",
@@ -19783,10 +19783,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaInvoiceEventNeededProblem": {
+  "CaobaInvoiceEventNeededProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -19804,10 +19804,10 @@
       }
     ]
   },
-  "AgendaInvoiceFollowsChargesProblem": {
+  "CaobaInvoiceFollowsChargesProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -19825,10 +19825,10 @@
       }
     ]
   },
-  "AgendaInvoiceIncompleteProblem": {
+  "CaobaInvoiceIncompleteProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -19846,7 +19846,7 @@
       }
     ]
   },
-  "AgendaInvoiceList": {
+  "CaobaInvoiceList": {
     "type": "object",
     "required": [
       "object",
@@ -19862,7 +19862,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaInvoice"
+          "$ref": "#/components/schemas/CaobaInvoice"
         },
         "description": "The items of this page, in the list’s order."
       },
@@ -19873,10 +19873,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaInvoiceNumberInvalidProblem": {
+  "CaobaInvoiceNumberInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -19894,10 +19894,10 @@
       }
     ]
   },
-  "AgendaInvoiceNumberTakenProblem": {
+  "CaobaInvoiceNumberTakenProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -19915,10 +19915,10 @@
       }
     ]
   },
-  "AgendaInvoicePaymentTakenProblem": {
+  "CaobaInvoicePaymentTakenProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -19936,10 +19936,10 @@
       }
     ]
   },
-  "AgendaInvoiceStepInvalidProblem": {
+  "CaobaInvoiceStepInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -19957,10 +19957,10 @@
       }
     ]
   },
-  "AgendaInvoiceSubmittedProblem": {
+  "CaobaInvoiceSubmittedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -19978,7 +19978,7 @@
       }
     ]
   },
-  "AgendaInvoiceTermRules": {
+  "CaobaInvoiceTermRules": {
     "type": "object",
     "required": [
       "rules",
@@ -20532,11 +20532,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaInvoiceTermsVersionMismatchProblem": {
+  "CaobaInvoiceTermsVersionMismatchProblem": {
     "description": "INVOICE_TERMS_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -20554,10 +20554,10 @@
       }
     ]
   },
-  "AgendaInvoiceVersionMismatchProblem": {
+  "CaobaInvoiceVersionMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -20575,7 +20575,7 @@
       }
     ]
   },
-  "AgendaIssueMedicalOrdersBody": {
+  "CaobaIssueMedicalOrdersBody": {
     "type": "object",
     "required": [],
     "properties": {
@@ -20912,7 +20912,7 @@
     "additionalProperties": false,
     "description": "Without documents it issues those that were waiting. Null discards one that waits, and never one already issued."
   },
-  "AgendaListAgendaAlertsResult": {
+  "CaobaListAgendaAlertsResult": {
     "type": "object",
     "required": [
       "data",
@@ -20995,7 +20995,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListAgentPatientAppointmentsBody": {
+  "CaobaListAgentPatientAppointmentsBody": {
     "type": "object",
     "required": [
       "documentNumber"
@@ -21034,7 +21034,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListAgentPatientAppointmentsResult": {
+  "CaobaListAgentPatientAppointmentsResult": {
     "type": "object",
     "required": [
       "appointments",
@@ -21064,7 +21064,7 @@
             "guidance": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/AgendaAppointmentGuidance"
+                  "$ref": "#/components/schemas/CaobaAppointmentGuidance"
                 },
                 {
                   "type": "null"
@@ -21412,7 +21412,7 @@
       }
     }
   },
-  "AgendaListBlocksBody": {
+  "CaobaListBlocksBody": {
     "type": "object",
     "required": [
       "from",
@@ -21453,7 +21453,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListBlocksResult": {
+  "CaobaListBlocksResult": {
     "type": "object",
     "required": [
       "data",
@@ -21549,7 +21549,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListConsentTemplatesResult": {
+  "CaobaListConsentTemplatesResult": {
     "type": "object",
     "required": [
       "data",
@@ -21560,7 +21560,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaConsentTemplate"
+          "$ref": "#/components/schemas/CaobaConsentTemplate"
         },
         "description": "Those in use, by their title."
       },
@@ -21576,7 +21576,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListFrequentServicesResult": {
+  "CaobaListFrequentServicesResult": {
     "type": "object",
     "required": [
       "data",
@@ -21614,7 +21614,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListInvoiceTermsResult": {
+  "CaobaListInvoiceTermsResult": {
     "type": "object",
     "required": [
       "data",
@@ -21624,7 +21624,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaInvoiceTermRules"
+          "$ref": "#/components/schemas/CaobaInvoiceTermRules"
         },
         "description": "Those of each kind of payer."
       },
@@ -21636,7 +21636,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListNoteTemplatesResult": {
+  "CaobaListNoteTemplatesResult": {
     "type": "object",
     "required": [
       "data",
@@ -21647,7 +21647,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaNoteTemplate"
+          "$ref": "#/components/schemas/CaobaNoteTemplate"
         },
         "description": "Those of the clinic by name, and then those that come with Caoba."
       },
@@ -21663,7 +21663,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListOpenSurveysResult": {
+  "CaobaListOpenSurveysResult": {
     "type": "object",
     "required": [
       "data",
@@ -21673,7 +21673,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaOpenSurvey"
+          "$ref": "#/components/schemas/CaobaOpenSurvey"
         },
         "description": "Those the patient can answer now, the oldest first.",
         "maxItems": 5
@@ -21686,7 +21686,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListOrderedServicesResult": {
+  "CaobaListOrderedServicesResult": {
     "type": "object",
     "required": [
       "data",
@@ -21748,7 +21748,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListOwnAppointmentsResult": {
+  "CaobaListOwnAppointmentsResult": {
     "type": "object",
     "required": [
       "data",
@@ -21784,7 +21784,7 @@
             "guidance": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/AgendaAppointmentGuidance"
+                  "$ref": "#/components/schemas/CaobaAppointmentGuidance"
                 },
                 {
                   "type": "null"
@@ -21878,7 +21878,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListOwnSlotOffersResult": {
+  "CaobaListOwnSlotOffersResult": {
     "type": "object",
     "required": [
       "data",
@@ -21888,7 +21888,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaOwnSlotOffer"
+          "$ref": "#/components/schemas/CaobaOwnSlotOffer"
         },
         "description": "Items admitted by this resource contract within the verified organization.",
         "maxItems": 5000
@@ -21901,7 +21901,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListPatientBackgroundResult": {
+  "CaobaListPatientBackgroundResult": {
     "type": "object",
     "required": [
       "data",
@@ -21912,7 +21912,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaPatientBackground"
+          "$ref": "#/components/schemas/CaobaPatientBackground"
         },
         "description": "What is known of the patient between visits, the oldest first. Of a kind with nothing in force nothing is known: nobody asked, or what there was ended."
       },
@@ -21928,7 +21928,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListPatientConsentsResult": {
+  "CaobaListPatientConsentsResult": {
     "type": "object",
     "required": [
       "data",
@@ -21940,7 +21940,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaPatientConsent"
+          "$ref": "#/components/schemas/CaobaPatientConsent"
         },
         "description": "Those the patient signed, the newest first."
       },
@@ -21988,7 +21988,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListPatientCoveragesResult": {
+  "CaobaListPatientCoveragesResult": {
     "type": "object",
     "required": [
       "appointments",
@@ -22278,7 +22278,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListPatientDocumentsResult": {
+  "CaobaListPatientDocumentsResult": {
     "type": "object",
     "required": [
       "data",
@@ -22289,7 +22289,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaPatientDocument"
+          "$ref": "#/components/schemas/CaobaPatientDocument"
         },
         "description": "Those of the patient in force, the newest first."
       },
@@ -22305,7 +22305,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListPatientNotesResult": {
+  "CaobaListPatientNotesResult": {
     "type": "object",
     "required": [
       "data",
@@ -22375,7 +22375,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListPatientSurveysResult": {
+  "CaobaListPatientSurveysResult": {
     "type": "object",
     "required": [
       "data",
@@ -22386,7 +22386,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaPatientSurvey"
+          "$ref": "#/components/schemas/CaobaPatientSurvey"
         },
         "description": "What waits longest first; those closed, the newest first."
       },
@@ -22402,7 +22402,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListPatientsResult": {
+  "CaobaListPatientsResult": {
     "type": "object",
     "required": [
       "data",
@@ -22656,12 +22656,12 @@
         "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
-        "$ref": "#/components/schemas/AgendaPageInfo",
+        "$ref": "#/components/schemas/CaobaPageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     }
   },
-  "AgendaListPayersResult": {
+  "CaobaListPayersResult": {
     "type": "object",
     "required": [
       "data",
@@ -22778,7 +22778,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListPendingResultsResult": {
+  "CaobaListPendingResultsResult": {
     "type": "object",
     "required": [
       "data",
@@ -23012,7 +23012,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListPeopleResult": {
+  "CaobaListPeopleResult": {
     "type": "object",
     "required": [
       "data",
@@ -23157,7 +23157,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListPractitionerProfilesResult": {
+  "CaobaListPractitionerProfilesResult": {
     "type": "object",
     "required": [
       "data",
@@ -23374,7 +23374,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListResultReviewersResult": {
+  "CaobaListResultReviewersResult": {
     "type": "object",
     "required": [
       "data",
@@ -23427,7 +23427,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListRipsFilesResult": {
+  "CaobaListRipsFilesResult": {
     "type": "object",
     "required": [
       "data",
@@ -23602,7 +23602,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListRipsInvoicesResult": {
+  "CaobaListRipsInvoicesResult": {
     "type": "object",
     "required": [
       "data",
@@ -23613,7 +23613,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaRipsInvoice"
+          "$ref": "#/components/schemas/CaobaRipsInvoice"
         },
         "description": "The charges without an invoice first, and then the invoices with the latest service."
       },
@@ -23629,7 +23629,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListRipsUploadsResult": {
+  "CaobaListRipsUploadsResult": {
     "type": "object",
     "required": [
       "data",
@@ -23640,7 +23640,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaRipsUpload"
+          "$ref": "#/components/schemas/CaobaRipsUpload"
         },
         "description": "The latest first."
       },
@@ -23656,7 +23656,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListSurveyTemplatesResult": {
+  "CaobaListSurveyTemplatesResult": {
     "type": "object",
     "required": [
       "data",
@@ -23666,7 +23666,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaSurveyTemplate"
+          "$ref": "#/components/schemas/CaobaSurveyTemplate"
         },
         "description": "Those of the clinic, the oldest first; an example of each kind it has none of."
       },
@@ -23678,7 +23678,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaListWaitlistProposalsResult": {
+  "CaobaListWaitlistProposalsResult": {
     "type": "object",
     "required": [
       "data",
@@ -23688,7 +23688,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaWaitlistProposal"
+          "$ref": "#/components/schemas/CaobaWaitlistProposal"
         },
         "description": "Items admitted by this resource contract within the verified organization.",
         "maxItems": 5000
@@ -23701,7 +23701,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaLocation": {
+  "CaobaLocation": {
     "type": "object",
     "required": [
       "address",
@@ -23746,7 +23746,7 @@
           "pattern": "^.{1,200}$"
         },
         "additionalProperties": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue",
           "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
         }
       },
@@ -23789,7 +23789,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaLocationPage": {
+  "CaobaLocationPage": {
     "type": "object",
     "required": [
       "data",
@@ -23800,7 +23800,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaLocation"
+          "$ref": "#/components/schemas/CaobaLocation"
         },
         "description": "Items admitted by this resource contract within the verified organization.",
         "maxItems": 5000
@@ -23811,17 +23811,17 @@
         "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
-        "$ref": "#/components/schemas/AgendaPageInfo",
+        "$ref": "#/components/schemas/CaobaPageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     },
     "additionalProperties": false
   },
-  "AgendaLocationVersionMismatchProblem": {
+  "CaobaLocationVersionMismatchProblem": {
     "description": "LOCATION_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -23839,11 +23839,11 @@
       }
     ]
   },
-  "AgendaManglarNotConnectedProblem": {
+  "CaobaManglarNotConnectedProblem": {
     "description": "MANGLAR_NOT_CONNECTED",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -23861,10 +23861,10 @@
       }
     ]
   },
-  "AgendaManglarUnavailableProblem": {
+  "CaobaManglarUnavailableProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -23882,7 +23882,7 @@
       }
     ]
   },
-  "AgendaMedicalOrder": {
+  "CaobaMedicalOrder": {
     "type": "object",
     "required": [
       "id",
@@ -24661,10 +24661,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaMedicalOrderIncompleteProblem": {
+  "CaobaMedicalOrderIncompleteProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -24682,7 +24682,7 @@
       }
     ]
   },
-  "AgendaMedicalOrderList": {
+  "CaobaMedicalOrderList": {
     "type": "object",
     "required": [
       "object",
@@ -24698,7 +24698,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaMedicalOrder"
+          "$ref": "#/components/schemas/CaobaMedicalOrder"
         },
         "description": "The items of this page, in the list’s order."
       },
@@ -24709,10 +24709,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaMedicalOrderReasonRequiredProblem": {
+  "CaobaMedicalOrderReasonRequiredProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -24730,10 +24730,10 @@
       }
     ]
   },
-  "AgendaMedicalOrderTooLateProblem": {
+  "CaobaMedicalOrderTooLateProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -24751,10 +24751,10 @@
       }
     ]
   },
-  "AgendaMedicalOrdersNotOfferedProblem": {
+  "CaobaMedicalOrdersNotOfferedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -24772,10 +24772,10 @@
       }
     ]
   },
-  "AgendaMedicineCodeNotFoundProblem": {
+  "CaobaMedicineCodeNotFoundProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -24793,10 +24793,10 @@
       }
     ]
   },
-  "AgendaMunicipalityCodeNotFoundProblem": {
+  "CaobaMunicipalityCodeNotFoundProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -24814,7 +24814,7 @@
       }
     ]
   },
-  "AgendaNearestSlotPage": {
+  "CaobaNearestSlotPage": {
     "type": "object",
     "required": [
       "data",
@@ -24829,7 +24829,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaSlot"
+          "$ref": "#/components/schemas/CaobaSlot"
         },
         "maxItems": 5000,
         "description": "Earliest signed slots in global time order or grouped by offering, according to the requested grouping."
@@ -24863,16 +24863,16 @@
         "description": "True when the bounded search left eligible offerings or agendas unexamined."
       },
       "pageInfo": {
-        "$ref": "#/components/schemas/AgendaPageInfo",
+        "$ref": "#/components/schemas/CaobaPageInfo",
         "description": "Cursors at this page's first and last slot: nextCursor reads the slots after it, previousCursor (with direction backward) the ones before it. group offering answers one page."
       }
     },
     "additionalProperties": false
   },
-  "AgendaNotEncounterPractitionerProblem": {
+  "CaobaNotEncounterPractitionerProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -24890,10 +24890,10 @@
       }
     ]
   },
-  "AgendaNotNoteAuthorProblem": {
+  "CaobaNotNoteAuthorProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -24911,10 +24911,10 @@
       }
     ]
   },
-  "AgendaNotResultReviewerProblem": {
+  "CaobaNotResultReviewerProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -24932,7 +24932,7 @@
       }
     ]
   },
-  "AgendaNoteTemplate": {
+  "CaobaNoteTemplate": {
     "type": "object",
     "required": [
       "id",
@@ -24984,11 +24984,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaNoteTemplateChangedProblem": {
+  "CaobaNoteTemplateChangedProblem": {
     "description": "NOTE_TEMPLATE_CHANGED",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -25006,10 +25006,10 @@
       }
     ]
   },
-  "AgendaNoteTemplateInvalidProblem": {
+  "CaobaNoteTemplateInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -25027,11 +25027,11 @@
       }
     ]
   },
-  "AgendaNoteTemplateNameTakenProblem": {
+  "CaobaNoteTemplateNameTakenProblem": {
     "description": "NOTE_TEMPLATE_NAME_TAKEN",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -25049,10 +25049,10 @@
       }
     ]
   },
-  "AgendaNotificationsNotSetUpProblem": {
+  "CaobaNotificationsNotSetUpProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -25070,7 +25070,7 @@
       }
     ]
   },
-  "AgendaOffering": {
+  "CaobaOffering": {
     "type": "object",
     "required": [
       "bookingHorizonDays",
@@ -25124,7 +25124,7 @@
           "pattern": "^.{1,200}$"
         },
         "additionalProperties": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue",
           "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
         }
       },
@@ -25245,7 +25245,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaOfferingPage": {
+  "CaobaOfferingPage": {
     "type": "object",
     "required": [
       "data",
@@ -25256,7 +25256,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaOffering"
+          "$ref": "#/components/schemas/CaobaOffering"
         },
         "description": "Items admitted by this resource contract within the verified organization.",
         "maxItems": 5000
@@ -25267,17 +25267,17 @@
         "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
-        "$ref": "#/components/schemas/AgendaPageInfo",
+        "$ref": "#/components/schemas/CaobaPageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     },
     "additionalProperties": false
   },
-  "AgendaOfferingVersionMismatchProblem": {
+  "CaobaOfferingVersionMismatchProblem": {
     "description": "OFFERING_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -25295,7 +25295,7 @@
       }
     ]
   },
-  "AgendaOpenSurvey": {
+  "CaobaOpenSurvey": {
     "type": "object",
     "required": [
       "id",
@@ -25393,16 +25393,16 @@
     },
     "additionalProperties": false
   },
-  "AgendaOrganizationId": {
+  "CaobaOrganizationId": {
     "description": "Verified organization identifier.",
     "type": "string",
     "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
   },
-  "AgendaOrganizationVersionMismatchProblem": {
+  "CaobaOrganizationVersionMismatchProblem": {
     "description": "ORGANIZATION_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -25420,11 +25420,11 @@
       }
     ]
   },
-  "AgendaOutcomeUnknownProblem": {
+  "CaobaOutcomeUnknownProblem": {
     "description": "OUTCOME_UNKNOWN",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -25442,7 +25442,7 @@
       }
     ]
   },
-  "AgendaOverbookAppointmentBody": {
+  "CaobaOverbookAppointmentBody": {
     "type": "object",
     "required": [
       "offeringId",
@@ -25511,7 +25511,7 @@
       "intake": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
+            "$ref": "#/components/schemas/CaobaAppointmentIntakeInput"
           },
           {
             "type": "null"
@@ -25586,10 +25586,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaOverbookOutOfRangeProblem": {
+  "CaobaOverbookOutOfRangeProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -25607,10 +25607,10 @@
       }
     ]
   },
-  "AgendaOverbookUnavailableProblem": {
+  "CaobaOverbookUnavailableProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -25628,7 +25628,7 @@
       }
     ]
   },
-  "AgendaOwnContactPreference": {
+  "CaobaOwnContactPreference": {
     "type": "object",
     "required": [
       "channel",
@@ -25661,7 +25661,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaOwnSlotOffer": {
+  "CaobaOwnSlotOffer": {
     "type": "object",
     "required": [
       "expiresAt",
@@ -25757,7 +25757,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaPageInfo": {
+  "CaobaPageInfo": {
     "type": "object",
     "required": [
       "hasNextPage",
@@ -25799,10 +25799,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaPatientAccessLockedProblem": {
+  "CaobaPatientAccessLockedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -25820,7 +25820,7 @@
       }
     ]
   },
-  "AgendaPatientBackground": {
+  "CaobaPatientBackground": {
     "type": "object",
     "required": [
       "id",
@@ -25921,11 +25921,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaPatientBackgroundPresentProblem": {
+  "CaobaPatientBackgroundPresentProblem": {
     "description": "PATIENT_BACKGROUND_PRESENT",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -25943,7 +25943,7 @@
       }
     ]
   },
-  "AgendaPatientConsent": {
+  "CaobaPatientConsent": {
     "type": "object",
     "required": [
       "id",
@@ -26149,7 +26149,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaPatientContactPreference": {
+  "CaobaPatientContactPreference": {
     "type": "object",
     "required": [
       "channel",
@@ -26240,11 +26240,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaPatientCoverageVersionMismatchProblem": {
+  "CaobaPatientCoverageVersionMismatchProblem": {
     "description": "PATIENT_COVERAGE_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -26262,7 +26262,7 @@
       }
     ]
   },
-  "AgendaPatientDocument": {
+  "CaobaPatientDocument": {
     "type": "object",
     "required": [
       "id",
@@ -26467,7 +26467,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaPatientDocumentReading": {
+  "CaobaPatientDocumentReading": {
     "type": "object",
     "required": [
       "isOfAnother",
@@ -26524,11 +26524,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaPatientDocumentTakenProblem": {
+  "CaobaPatientDocumentTakenProblem": {
     "description": "PATIENT_DOCUMENT_TAKEN",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -26546,7 +26546,7 @@
       }
     ]
   },
-  "AgendaPatientExternalRecords": {
+  "CaobaPatientExternalRecords": {
     "type": "object",
     "required": [
       "data",
@@ -26630,7 +26630,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaPatientIdentity": {
+  "CaobaPatientIdentity": {
     "type": "object",
     "required": [
       "documentNumber",
@@ -26670,7 +26670,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaPatientMessageSettings": {
+  "CaobaPatientMessageSettings": {
     "type": "object",
     "required": [
       "emailEnabled",
@@ -26884,11 +26884,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaPatientMessageSettingsVersionMismatchProblem": {
+  "CaobaPatientMessageSettingsVersionMismatchProblem": {
     "description": "PATIENT_MESSAGE_SETTINGS_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -26906,10 +26906,10 @@
       }
     ]
   },
-  "AgendaPatientNotAttendedProblem": {
+  "CaobaPatientNotAttendedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -26927,10 +26927,10 @@
       }
     ]
   },
-  "AgendaPatientNotExpectedProblem": {
+  "CaobaPatientNotExpectedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -26948,10 +26948,10 @@
       }
     ]
   },
-  "AgendaPatientNotVerifiedProblem": {
+  "CaobaPatientNotVerifiedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -26969,7 +26969,7 @@
       }
     ]
   },
-  "AgendaPatientPayment": {
+  "CaobaPatientPayment": {
     "type": "object",
     "required": [
       "id",
@@ -27183,7 +27183,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaPatientPaymentList": {
+  "CaobaPatientPaymentList": {
     "type": "object",
     "required": [
       "object",
@@ -27199,7 +27199,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaPatientPayment"
+          "$ref": "#/components/schemas/CaobaPatientPayment"
         },
         "description": "The items of this page, in the list’s order."
       },
@@ -27210,10 +27210,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaPatientRegistrationClosedProblem": {
+  "CaobaPatientRegistrationClosedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -27231,7 +27231,7 @@
       }
     ]
   },
-  "AgendaPatientSurvey": {
+  "CaobaPatientSurvey": {
     "type": "object",
     "required": [
       "id",
@@ -27588,7 +27588,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaPatientSurveyDetail": {
+  "CaobaPatientSurveyDetail": {
     "type": "object",
     "required": [
       "id",
@@ -28116,7 +28116,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaPatientSync": {
+  "CaobaPatientSync": {
     "type": "object",
     "required": [
       "data",
@@ -28259,11 +28259,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaPatientVersionMismatchProblem": {
+  "CaobaPatientVersionMismatchProblem": {
     "description": "PATIENT_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -28281,10 +28281,10 @@
       }
     ]
   },
-  "AgendaPayerNameTakenProblem": {
+  "CaobaPayerNameTakenProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -28302,10 +28302,10 @@
       }
     ]
   },
-  "AgendaPayerStaffOnlyProblem": {
+  "CaobaPayerStaffOnlyProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -28323,11 +28323,11 @@
       }
     ]
   },
-  "AgendaPayerVersionMismatchProblem": {
+  "CaobaPayerVersionMismatchProblem": {
     "description": "PAYER_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -28345,10 +28345,10 @@
       }
     ]
   },
-  "AgendaPaymentDayEndedProblem": {
+  "CaobaPaymentDayEndedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -28366,7 +28366,7 @@
       }
     ]
   },
-  "AgendaPaymentExemption": {
+  "CaobaPaymentExemption": {
     "type": "object",
     "required": [
       "id",
@@ -28416,10 +28416,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaPaymentExemptionReasonUnknownProblem": {
+  "CaobaPaymentExemptionReasonUnknownProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -28437,10 +28437,10 @@
       }
     ]
   },
-  "AgendaPaymentKeptProblem": {
+  "CaobaPaymentKeptProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -28458,10 +28458,10 @@
       }
     ]
   },
-  "AgendaPaymentVersionMismatchProblem": {
+  "CaobaPaymentVersionMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -28479,11 +28479,11 @@
       }
     ]
   },
-  "AgendaPortalNotReadyProblem": {
+  "CaobaPortalNotReadyProblem": {
     "description": "PORTAL_NOT_READY",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -28501,10 +28501,10 @@
       }
     ]
   },
-  "AgendaPortalSlugTakenProblem": {
+  "CaobaPortalSlugTakenProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -28522,10 +28522,10 @@
       }
     ]
   },
-  "AgendaPortalVersionMismatchProblem": {
+  "CaobaPortalVersionMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -28543,11 +28543,11 @@
       }
     ]
   },
-  "AgendaPractitionerLicenseRequiredProblem": {
+  "CaobaPractitionerLicenseRequiredProblem": {
     "description": "PRACTITIONER_LICENSE_REQUIRED",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -28565,11 +28565,11 @@
       }
     ]
   },
-  "AgendaPractitionerProfileVersionMismatchProblem": {
+  "CaobaPractitionerProfileVersionMismatchProblem": {
     "description": "PRACTITIONER_PROFILE_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -28587,7 +28587,7 @@
       }
     ]
   },
-  "AgendaPreviewOfferingRemovalBody": {
+  "CaobaPreviewOfferingRemovalBody": {
     "type": "object",
     "required": [],
     "properties": {
@@ -28604,7 +28604,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaPreviewOfferingRemovalResult": {
+  "CaobaPreviewOfferingRemovalResult": {
     "type": "object",
     "required": [
       "ahead",
@@ -28698,7 +28698,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaPreviewPatientImportBody": {
+  "CaobaPreviewPatientImportBody": {
     "type": "object",
     "required": [
       "rows"
@@ -28913,7 +28913,7 @@
       }
     }
   },
-  "AgendaPreviewPatientImportResult": {
+  "CaobaPreviewPatientImportResult": {
     "type": "object",
     "required": [
       "data",
@@ -29122,7 +29122,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaPreviewResourceRemovalBody": {
+  "CaobaPreviewResourceRemovalBody": {
     "type": "object",
     "required": [],
     "properties": {
@@ -29134,7 +29134,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaPreviewResourceRemovalResult": {
+  "CaobaPreviewResourceRemovalResult": {
     "type": "object",
     "required": [
       "ahead",
@@ -29228,7 +29228,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaPreviewServiceRemovalBody": {
+  "CaobaPreviewServiceRemovalBody": {
     "type": "object",
     "required": [],
     "properties": {
@@ -29240,7 +29240,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaPreviewServiceRemovalResult": {
+  "CaobaPreviewServiceRemovalResult": {
     "type": "object",
     "required": [
       "ahead",
@@ -29340,10 +29340,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaPrivacyNoticeChangedProblem": {
+  "CaobaPrivacyNoticeChangedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -29361,7 +29361,7 @@
       }
     ]
   },
-  "AgendaProblem": {
+  "CaobaProblem": {
     "type": "object",
     "description": "RFC 9457 problem details. Branch on `code`, which says what happened: whoever shows it to people words it.",
     "required": [
@@ -29397,11 +29397,11 @@
       }
     }
   },
-  "AgendaRateLimitedProblem": {
+  "CaobaRateLimitedProblem": {
     "description": "RATE_LIMITED",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -29419,7 +29419,7 @@
       }
     ]
   },
-  "AgendaReadBookingRequestBody": {
+  "CaobaReadBookingRequestBody": {
     "type": "object",
     "required": [
       "text",
@@ -29437,7 +29437,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaReadRipsFilesBody": {
+  "CaobaReadRipsFilesBody": {
     "type": "object",
     "required": [
       "files"
@@ -29473,7 +29473,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRecordInvoiceEventBody": {
+  "CaobaRecordInvoiceEventBody": {
     "type": "object",
     "required": [
       "expectedVersion",
@@ -29641,11 +29641,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaRecordNotFoundProblem": {
+  "CaobaRecordNotFoundProblem": {
     "description": "RECORD_NOT_FOUND",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -29663,7 +29663,7 @@
       }
     ]
   },
-  "AgendaRecordSurveyCallBody": {
+  "CaobaRecordSurveyCallBody": {
     "type": "object",
     "required": [
       "expectedVersion",
@@ -29729,7 +29729,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRegisterPatientBody": {
+  "CaobaRegisterPatientBody": {
     "type": "object",
     "required": [
       "birthDate",
@@ -29812,7 +29812,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRegisterPatientResult": {
+  "CaobaRegisterPatientResult": {
     "type": "object",
     "required": [
       "expiresAt",
@@ -29850,7 +29850,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRegisterSelfBody": {
+  "CaobaRegisterSelfBody": {
     "type": "object",
     "properties": {
       "weeklyAgenda": {
@@ -29860,7 +29860,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRegisterSelfResult": {
+  "CaobaRegisterSelfResult": {
     "type": "object",
     "required": [
       "email",
@@ -29985,7 +29985,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaReleaseBlockResult": {
+  "CaobaReleaseBlockResult": {
     "type": "object",
     "required": [
       "createdAt",
@@ -30061,7 +30061,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaReleaseHoldBody": {
+  "CaobaReleaseHoldBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -30075,7 +30075,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaReleaseHoldResult": {
+  "CaobaReleaseHoldResult": {
     "type": "object",
     "required": [
       "expiresAt",
@@ -30147,7 +30147,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRemoveOfferingBody": {
+  "CaobaRemoveOfferingBody": {
     "type": "object",
     "required": [
       "action"
@@ -30214,7 +30214,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRemoveOfferingResult": {
+  "CaobaRemoveOfferingResult": {
     "type": "object",
     "required": [
       "cancelled",
@@ -30317,7 +30317,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRemoveResourceBody": {
+  "CaobaRemoveResourceBody": {
     "type": "object",
     "required": [
       "action"
@@ -30379,7 +30379,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRemoveResourceResult": {
+  "CaobaRemoveResourceResult": {
     "type": "object",
     "required": [
       "cancelled",
@@ -30482,7 +30482,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRemoveServiceBody": {
+  "CaobaRemoveServiceBody": {
     "type": "object",
     "required": [
       "action"
@@ -30550,7 +30550,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRemoveServiceResult": {
+  "CaobaRemoveServiceResult": {
     "type": "object",
     "required": [
       "cancelled",
@@ -30653,7 +30653,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaReplaceScheduleRulesBody": {
+  "CaobaReplaceScheduleRulesBody": {
     "type": "object",
     "required": [
       "expectedRules",
@@ -30774,7 +30774,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaReplaceScheduleRulesResult": {
+  "CaobaReplaceScheduleRulesResult": {
     "type": "object",
     "required": [
       "data",
@@ -30916,10 +30916,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaReportNotificationsDisabledProblem": {
+  "CaobaReportNotificationsDisabledProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -30937,10 +30937,10 @@
       }
     ]
   },
-  "AgendaReportRecipientsRequiredProblem": {
+  "CaobaReportRecipientsRequiredProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -30958,10 +30958,10 @@
       }
     ]
   },
-  "AgendaReportSettingsVersionMismatchProblem": {
+  "CaobaReportSettingsVersionMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -30979,11 +30979,11 @@
       }
     ]
   },
-  "AgendaRequestTooLargeProblem": {
+  "CaobaRequestTooLargeProblem": {
     "description": "REQUEST_TOO_LARGE",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -31001,7 +31001,7 @@
       }
     ]
   },
-  "AgendaRescheduleAgentAppointmentBody": {
+  "CaobaRescheduleAgentAppointmentBody": {
     "type": "object",
     "required": [
       "slotToken"
@@ -31037,7 +31037,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRescheduleAppointmentBody": {
+  "CaobaRescheduleAppointmentBody": {
     "type": "object",
     "required": [
       "expectedVersion",
@@ -31073,7 +31073,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRescheduleOverbookAppointmentBody": {
+  "CaobaRescheduleOverbookAppointmentBody": {
     "type": "object",
     "required": [
       "offeringId",
@@ -31129,7 +31129,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaResolveSurveyAlarmBody": {
+  "CaobaResolveSurveyAlarmBody": {
     "type": "object",
     "required": [
       "resolution"
@@ -31142,7 +31142,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaResource": {
+  "CaobaResource": {
     "type": "object",
     "required": [
       "capacity",
@@ -31172,7 +31172,7 @@
           "pattern": "^.{1,200}$"
         },
         "additionalProperties": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue",
           "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
         }
       },
@@ -31248,10 +31248,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaResourceCapacityExceededProblem": {
+  "CaobaResourceCapacityExceededProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -31269,7 +31269,7 @@
       }
     ]
   },
-  "AgendaResourcePage": {
+  "CaobaResourcePage": {
     "type": "object",
     "required": [
       "data",
@@ -31280,7 +31280,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaResource"
+          "$ref": "#/components/schemas/CaobaResource"
         },
         "description": "Items admitted by this resource contract within the verified organization.",
         "maxItems": 5000
@@ -31291,17 +31291,17 @@
         "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
-        "$ref": "#/components/schemas/AgendaPageInfo",
+        "$ref": "#/components/schemas/CaobaPageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     },
     "additionalProperties": false
   },
-  "AgendaResourceVersionMismatchProblem": {
+  "CaobaResourceVersionMismatchProblem": {
     "description": "RESOURCE_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -31319,7 +31319,7 @@
       }
     ]
   },
-  "AgendaRestorePatientResult": {
+  "CaobaRestorePatientResult": {
     "type": "object",
     "required": [
       "addressLine",
@@ -31553,10 +31553,10 @@
       }
     }
   },
-  "AgendaResultAlreadyReviewedProblem": {
+  "CaobaResultAlreadyReviewedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -31574,10 +31574,10 @@
       }
     ]
   },
-  "AgendaResultReviewerNotAllowedProblem": {
+  "CaobaResultReviewerNotAllowedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -31595,7 +31595,7 @@
       }
     ]
   },
-  "AgendaRevokeConsentBody": {
+  "CaobaRevokeConsentBody": {
     "type": "object",
     "required": [
       "kind",
@@ -31617,7 +31617,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRipsFilesReading": {
+  "CaobaRipsFilesReading": {
     "type": "object",
     "required": [
       "besideCount",
@@ -31710,7 +31710,7 @@
       }
     }
   },
-  "AgendaRipsInvoice": {
+  "CaobaRipsInvoice": {
     "type": "object",
     "required": [
       "id",
@@ -31817,7 +31817,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRipsInvoiceReview": {
+  "CaobaRipsInvoiceReview": {
     "type": "object",
     "required": [
       "id",
@@ -31945,7 +31945,7 @@
             "charge": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/AgendaCharge"
+                  "$ref": "#/components/schemas/CaobaCharge"
                 },
                 {
                   "type": "null"
@@ -32022,14 +32022,14 @@
       "waitingCharges": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaCharge"
+          "$ref": "#/components/schemas/CaobaCharge"
         },
         "description": "The charges that waitingChargeCount counts, up to 50: those that lack something first."
       }
     },
     "additionalProperties": false
   },
-  "AgendaRipsMonth": {
+  "CaobaRipsMonth": {
     "type": "object",
     "required": [
       "id",
@@ -32131,10 +32131,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaRipsNotReadyProblem": {
+  "CaobaRipsNotReadyProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -32152,7 +32152,7 @@
       }
     ]
   },
-  "AgendaRipsPeriod": {
+  "CaobaRipsPeriod": {
     "type": "object",
     "required": [
       "object",
@@ -32260,10 +32260,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaRipsPeriodInvalidProblem": {
+  "CaobaRipsPeriodInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -32281,10 +32281,10 @@
       }
     ]
   },
-  "AgendaRipsTooLargeProblem": {
+  "CaobaRipsTooLargeProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -32302,7 +32302,7 @@
       }
     ]
   },
-  "AgendaRipsUpload": {
+  "CaobaRipsUpload": {
     "type": "object",
     "required": [
       "id",
@@ -32361,7 +32361,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaRipsUploadDetail": {
+  "CaobaRipsUploadDetail": {
     "type": "object",
     "required": [
       "id",
@@ -32473,10 +32473,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaRipsUploadsNotAllowedProblem": {
+  "CaobaRipsUploadsNotAllowedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -32494,7 +32494,7 @@
       }
     ]
   },
-  "AgendaRipsWithoutInvoice": {
+  "CaobaRipsWithoutInvoice": {
     "type": "object",
     "required": [
       "object",
@@ -32548,7 +32548,7 @@
             "charge": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/AgendaCharge"
+                  "$ref": "#/components/schemas/CaobaCharge"
                 },
                 {
                   "type": "null"
@@ -32625,7 +32625,7 @@
       "waitingCharges": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaCharge"
+          "$ref": "#/components/schemas/CaobaCharge"
         },
         "description": "The charges that waitingChargeCount counts, up to 50: those that lack something first."
       },
@@ -32681,11 +32681,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaSameOfferingProblem": {
+  "CaobaSameOfferingProblem": {
     "description": "SAME_OFFERING",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -32703,10 +32703,10 @@
       }
     ]
   },
-  "AgendaSameResourceProblem": {
+  "CaobaSameResourceProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -32724,10 +32724,10 @@
       }
     ]
   },
-  "AgendaSameServiceProblem": {
+  "CaobaSameServiceProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -32745,7 +32745,7 @@
       }
     ]
   },
-  "AgendaSatisfactionSummary": {
+  "CaobaSatisfactionSummary": {
     "type": "object",
     "required": [
       "answeredCount",
@@ -33100,7 +33100,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSaveArbolIntegrationBody": {
+  "CaobaSaveArbolIntegrationBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -33310,7 +33310,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSaveArbolIntegrationResult": {
+  "CaobaSaveArbolIntegrationResult": {
     "type": "object",
     "required": [
       "settings",
@@ -33546,7 +33546,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSaveBrandingColorBody": {
+  "CaobaSaveBrandingColorBody": {
     "type": "object",
     "required": [
       "color"
@@ -33568,7 +33568,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSaveBrandingColorResult": {
+  "CaobaSaveBrandingColorResult": {
     "type": "object",
     "required": [
       "color",
@@ -33620,7 +33620,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSaveEncounterItemsBody": {
+  "CaobaSaveEncounterItemsBody": {
     "type": "object",
     "required": [
       "expectedItemIds",
@@ -33742,7 +33742,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSaveEncounterNoteBody": {
+  "CaobaSaveEncounterNoteBody": {
     "type": "object",
     "required": [
       "diagnoses",
@@ -33823,7 +33823,7 @@
       }
     }
   },
-  "AgendaSaveExternalIdentifierBody": {
+  "CaobaSaveExternalIdentifierBody": {
     "type": "object",
     "required": [
       "externalId",
@@ -33852,7 +33852,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSaveInvoiceTermsBody": {
+  "CaobaSaveInvoiceTermsBody": {
     "type": "object",
     "required": [
       "rules",
@@ -34387,7 +34387,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSaveMedicalOrdersBody": {
+  "CaobaSaveMedicalOrdersBody": {
     "type": "object",
     "required": [
       "expectedOrders"
@@ -34749,7 +34749,7 @@
     "additionalProperties": false,
     "description": "Each document that comes takes the place of its draft, and null removes it. Those left out stay as they are."
   },
-  "AgendaSaveOrganizationBody": {
+  "CaobaSaveOrganizationBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -35068,7 +35068,7 @@
       }
     }
   },
-  "AgendaSaveOrganizationResult": {
+  "CaobaSaveOrganizationResult": {
     "type": "object",
     "required": [
       "countryCode",
@@ -35473,7 +35473,7 @@
       }
     }
   },
-  "AgendaSaveOwnContactPreferenceBody": {
+  "CaobaSaveOwnContactPreferenceBody": {
     "type": "object",
     "required": [
       "channel"
@@ -35505,7 +35505,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSavePatientContactPreferenceBody": {
+  "CaobaSavePatientContactPreferenceBody": {
     "type": "object",
     "required": [
       "channel",
@@ -35530,7 +35530,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSavePatientMessageSettingsBody": {
+  "CaobaSavePatientMessageSettingsBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -35685,7 +35685,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSavePatientPortalBody": {
+  "CaobaSavePatientPortalBody": {
     "type": "object",
     "required": [
       "expectedVersion",
@@ -35755,7 +35755,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSavePatientPortalResult": {
+  "CaobaSavePatientPortalResult": {
     "type": "object",
     "required": [
       "acceptsFiles",
@@ -35926,7 +35926,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSavePrevisitBody": {
+  "CaobaSavePrevisitBody": {
     "type": "object",
     "required": [
       "fieldValues"
@@ -36063,7 +36063,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSavePrevisitResult": {
+  "CaobaSavePrevisitResult": {
     "type": "object",
     "required": [
       "attributions",
@@ -36120,7 +36120,7 @@
           {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/AgendaPatientBackground"
+              "$ref": "#/components/schemas/CaobaPatientBackground"
             }
           },
           {
@@ -36168,7 +36168,7 @@
       }
     }
   },
-  "AgendaSaveReportSettingsBody": {
+  "CaobaSaveReportSettingsBody": {
     "type": "object",
     "required": [
       "enabled",
@@ -36258,7 +36258,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSaveReportSettingsResult": {
+  "CaobaSaveReportSettingsResult": {
     "type": "object",
     "required": [
       "enabled",
@@ -36403,7 +36403,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSaveServicePriceBody": {
+  "CaobaSaveServicePriceBody": {
     "type": "object",
     "required": [
       "payerId",
@@ -36438,7 +36438,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSaveSurveyTemplateBody": {
+  "CaobaSaveSurveyTemplateBody": {
     "type": "object",
     "required": [
       "expectedVersion",
@@ -36640,10 +36640,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaScheduleChangedProblem": {
+  "CaobaScheduleChangedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -36661,10 +36661,10 @@
       }
     ]
   },
-  "AgendaScheduleRuleAgendaMismatchProblem": {
+  "CaobaScheduleRuleAgendaMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -36682,10 +36682,10 @@
       }
     ]
   },
-  "AgendaScheduleRuleInvalidProblem": {
+  "CaobaScheduleRuleInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -36703,7 +36703,7 @@
       }
     ]
   },
-  "AgendaScheduleRulePage": {
+  "CaobaScheduleRulePage": {
     "type": "object",
     "required": [
       "data",
@@ -36844,16 +36844,16 @@
         "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
-        "$ref": "#/components/schemas/AgendaPageInfo",
+        "$ref": "#/components/schemas/CaobaPageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     },
     "additionalProperties": false
   },
-  "AgendaScheduleRuleVersionMismatchProblem": {
+  "CaobaScheduleRuleVersionMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -36871,11 +36871,11 @@
       }
     ]
   },
-  "AgendaScheduleRulesChangedProblem": {
+  "CaobaScheduleRulesChangedProblem": {
     "description": "SCHEDULE_RULES_CHANGED",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -36893,7 +36893,7 @@
       }
     ]
   },
-  "AgendaSchedulingJsonValue": {
+  "CaobaSchedulingJsonValue": {
     "anyOf": [
       {
         "type": "string",
@@ -36911,7 +36911,7 @@
       {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue"
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue"
         },
         "maxItems": 500
       },
@@ -36923,15 +36923,15 @@
           "pattern": "^.{1,200}$"
         },
         "additionalProperties": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue"
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue"
         }
       }
     ]
   },
-  "AgendaScribeNotConnectedProblem": {
+  "CaobaScribeNotConnectedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -36949,10 +36949,10 @@
       }
     ]
   },
-  "AgendaScribePersonNotAllowedProblem": {
+  "CaobaScribePersonNotAllowedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -36970,10 +36970,10 @@
       }
     ]
   },
-  "AgendaScribeSiteUnknownProblem": {
+  "CaobaScribeSiteUnknownProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -36991,10 +36991,10 @@
       }
     ]
   },
-  "AgendaScribeUnavailableProblem": {
+  "CaobaScribeUnavailableProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -37012,7 +37012,7 @@
       }
     ]
   },
-  "AgendaSearchAppointmentsBody": {
+  "CaobaSearchAppointmentsBody": {
     "type": "object",
     "required": [],
     "properties": {
@@ -37206,7 +37206,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSendAppointmentReminderBody": {
+  "CaobaSendAppointmentReminderBody": {
     "type": "object",
     "required": [],
     "properties": {
@@ -37219,7 +37219,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSendAppointmentReminderResult": {
+  "CaobaSendAppointmentReminderResult": {
     "type": "object",
     "required": [
       "data",
@@ -37320,7 +37320,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSendDailyReportBody": {
+  "CaobaSendDailyReportBody": {
     "type": "object",
     "required": [
       "reportDay"
@@ -37348,7 +37348,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSendDailyReportResult": {
+  "CaobaSendDailyReportResult": {
     "type": "object",
     "required": [
       "error",
@@ -37389,7 +37389,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaService": {
+  "CaobaService": {
     "type": "object",
     "required": [
       "cupsCode",
@@ -37453,7 +37453,7 @@
           "pattern": "^.{1,200}$"
         },
         "additionalProperties": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue",
           "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
         }
       },
@@ -37497,7 +37497,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaServiceAuthorization": {
+  "CaobaServiceAuthorization": {
     "type": "object",
     "required": [
       "id",
@@ -37778,7 +37778,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaServiceAuthorizationList": {
+  "CaobaServiceAuthorizationList": {
     "type": "object",
     "required": [
       "object",
@@ -37794,7 +37794,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaServiceAuthorization"
+          "$ref": "#/components/schemas/CaobaServiceAuthorization"
         },
         "description": "The items of this page, in the list’s order."
       },
@@ -37805,10 +37805,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaServiceCapacityExceededProblem": {
+  "CaobaServiceCapacityExceededProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -37826,10 +37826,10 @@
       }
     ]
   },
-  "AgendaServiceChangedProblem": {
+  "CaobaServiceChangedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -37847,7 +37847,7 @@
       }
     ]
   },
-  "AgendaServicePage": {
+  "CaobaServicePage": {
     "type": "object",
     "required": [
       "data",
@@ -37858,7 +37858,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaService"
+          "$ref": "#/components/schemas/CaobaService"
         },
         "description": "Items admitted by this resource contract within the verified organization.",
         "maxItems": 5000
@@ -37869,13 +37869,13 @@
         "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
-        "$ref": "#/components/schemas/AgendaPageInfo",
+        "$ref": "#/components/schemas/CaobaPageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     },
     "additionalProperties": false
   },
-  "AgendaServicePrice": {
+  "CaobaServicePrice": {
     "type": "object",
     "required": [
       "id",
@@ -37947,7 +37947,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaServicePriceList": {
+  "CaobaServicePriceList": {
     "type": "object",
     "required": [
       "object",
@@ -37963,7 +37963,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaServicePrice"
+          "$ref": "#/components/schemas/CaobaServicePrice"
         },
         "description": "The items of this page, in the list’s order."
       },
@@ -37974,11 +37974,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaServiceVersionMismatchProblem": {
+  "CaobaServiceVersionMismatchProblem": {
     "description": "SERVICE_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -37996,7 +37996,7 @@
       }
     ]
   },
-  "AgendaSetPersonAgendaBody": {
+  "CaobaSetPersonAgendaBody": {
     "type": "object",
     "required": [
       "resourceId"
@@ -38029,7 +38029,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSetPersonAgendaResult": {
+  "CaobaSetPersonAgendaResult": {
     "type": "object",
     "required": [
       "changed"
@@ -38043,10 +38043,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaSickLeaveDateInvalidProblem": {
+  "CaobaSickLeaveDateInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -38064,7 +38064,7 @@
       }
     ]
   },
-  "AgendaSignConsentBody": {
+  "CaobaSignConsentBody": {
     "type": "object",
     "required": [
       "templateId",
@@ -38142,7 +38142,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSlot": {
+  "CaobaSlot": {
     "type": "object",
     "required": [
       "endsAt",
@@ -38197,7 +38197,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSlotOffer": {
+  "CaobaSlotOffer": {
     "type": "object",
     "required": [
       "appointmentId",
@@ -38365,11 +38365,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaSlotOfferClosedProblem": {
+  "CaobaSlotOfferClosedProblem": {
     "description": "SLOT_OFFER_CLOSED",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -38387,7 +38387,7 @@
       }
     ]
   },
-  "AgendaSlotOfferList": {
+  "CaobaSlotOfferList": {
     "type": "object",
     "required": [
       "object",
@@ -38403,7 +38403,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaSlotOffer"
+          "$ref": "#/components/schemas/CaobaSlotOffer"
         },
         "description": "The items of this page, in the list’s order."
       },
@@ -38414,7 +38414,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaSlotPage": {
+  "CaobaSlotPage": {
     "type": "object",
     "required": [
       "data",
@@ -38425,7 +38425,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaSlot"
+          "$ref": "#/components/schemas/CaobaSlot"
         },
         "description": "Items admitted by this resource contract within the verified organization.",
         "maxItems": 5000
@@ -38436,16 +38436,16 @@
         "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
-        "$ref": "#/components/schemas/AgendaPageInfo",
+        "$ref": "#/components/schemas/CaobaPageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     },
     "additionalProperties": false
   },
-  "AgendaSlotRequiredProblem": {
+  "CaobaSlotRequiredProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -38463,10 +38463,10 @@
       }
     ]
   },
-  "AgendaStudyLengthNotOfferedProblem": {
+  "CaobaStudyLengthNotOfferedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -38484,11 +38484,11 @@
       }
     ]
   },
-  "AgendaSurveyAlarmResolvedProblem": {
+  "CaobaSurveyAlarmResolvedProblem": {
     "description": "SURVEY_ALARM_RESOLVED",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -38506,10 +38506,10 @@
       }
     ]
   },
-  "AgendaSurveyAnswersInvalidProblem": {
+  "CaobaSurveyAnswersInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -38527,10 +38527,10 @@
       }
     ]
   },
-  "AgendaSurveyClosedProblem": {
+  "CaobaSurveyClosedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -38548,10 +38548,10 @@
       }
     ]
   },
-  "AgendaSurveyDelaysInvalidProblem": {
+  "CaobaSurveyDelaysInvalidProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -38569,7 +38569,7 @@
       }
     ]
   },
-  "AgendaSurveyTemplate": {
+  "CaobaSurveyTemplate": {
     "type": "object",
     "required": [
       "alertEmails",
@@ -38813,10 +38813,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaSurveyTemplateIncompleteProblem": {
+  "CaobaSurveyTemplateIncompleteProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -38834,10 +38834,10 @@
       }
     ]
   },
-  "AgendaSurveyTemplateVersionMismatchProblem": {
+  "CaobaSurveyTemplateVersionMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -38855,10 +38855,10 @@
       }
     ]
   },
-  "AgendaSurveyVersionMismatchProblem": {
+  "CaobaSurveyVersionMismatchProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -38876,7 +38876,7 @@
       }
     ]
   },
-  "AgendaSyncPatientsBody": {
+  "CaobaSyncPatientsBody": {
     "type": "object",
     "required": [
       "patients",
@@ -39059,10 +39059,10 @@
       }
     }
   },
-  "AgendaTargetInactiveProblem": {
+  "CaobaTargetInactiveProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -39080,10 +39080,10 @@
       }
     ]
   },
-  "AgendaTooManyAppointmentsProblem": {
+  "CaobaTooManyAppointmentsProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -39101,11 +39101,11 @@
       }
     ]
   },
-  "AgendaTooManyFilesProblem": {
+  "CaobaTooManyFilesProblem": {
     "description": "TOO_MANY_FILES",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -39123,11 +39123,11 @@
       }
     ]
   },
-  "AgendaUnauthorizedProblem": {
+  "CaobaUnauthorizedProblem": {
     "description": "UNAUTHORIZED",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -39145,10 +39145,10 @@
       }
     ]
   },
-  "AgendaUnsupportedFileTypeProblem": {
+  "CaobaUnsupportedFileTypeProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -39166,11 +39166,11 @@
       }
     ]
   },
-  "AgendaUnsupportedMediaTypeProblem": {
+  "CaobaUnsupportedMediaTypeProblem": {
     "description": "UNSUPPORTED_MEDIA_TYPE",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -39188,7 +39188,7 @@
       }
     ]
   },
-  "AgendaUpdateAppointmentBody": {
+  "CaobaUpdateAppointmentBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -39202,7 +39202,7 @@
       "intake": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AgendaAppointmentIntakeInput"
+            "$ref": "#/components/schemas/CaobaAppointmentIntakeInput"
           },
           {
             "type": "null"
@@ -39284,7 +39284,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateAppointmentStatusBody": {
+  "CaobaUpdateAppointmentStatusBody": {
     "type": "object",
     "required": [
       "expectedVersion",
@@ -39317,7 +39317,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateCareSummaryBody": {
+  "CaobaUpdateCareSummaryBody": {
     "type": "object",
     "required": [],
     "properties": {
@@ -39334,7 +39334,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateChargeBody": {
+  "CaobaUpdateChargeBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -39582,7 +39582,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateConsentTemplateBody": {
+  "CaobaUpdateConsentTemplateBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -39625,7 +39625,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateCustomFieldBody": {
+  "CaobaUpdateCustomFieldBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -39672,7 +39672,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateCustomFieldResult": {
+  "CaobaUpdateCustomFieldResult": {
     "type": "object",
     "required": [
       "archived",
@@ -39750,7 +39750,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateEncounterBody": {
+  "CaobaUpdateEncounterBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -39826,7 +39826,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateInvoiceBody": {
+  "CaobaUpdateInvoiceBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -39898,7 +39898,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateLocationBody": {
+  "CaobaUpdateLocationBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -39934,7 +39934,7 @@
           "pattern": "^.{1,200}$"
         },
         "additionalProperties": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue",
           "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
         }
       },
@@ -39962,7 +39962,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateNoteTemplateBody": {
+  "CaobaUpdateNoteTemplateBody": {
     "type": "object",
     "required": [
       "name",
@@ -40064,7 +40064,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateOfferingBody": {
+  "CaobaUpdateOfferingBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -40120,7 +40120,7 @@
           "pattern": "^.{1,200}$"
         },
         "additionalProperties": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue",
           "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
         }
       },
@@ -40195,7 +40195,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateOwnPractitionerProfileBody": {
+  "CaobaUpdateOwnPractitionerProfileBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -40308,7 +40308,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateOwnPractitionerProfileResult": {
+  "CaobaUpdateOwnPractitionerProfileResult": {
     "type": "object",
     "required": [
       "firstFamilyName",
@@ -40505,7 +40505,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdatePatientBody": {
+  "CaobaUpdatePatientBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -40659,7 +40659,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdatePatientCoverageBody": {
+  "CaobaUpdatePatientCoverageBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -40773,7 +40773,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdatePatientCoverageResult": {
+  "CaobaUpdatePatientCoverageResult": {
     "type": "object",
     "required": [
       "appointments",
@@ -41081,7 +41081,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdatePatientDemographicsBody": {
+  "CaobaUpdatePatientDemographicsBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -41398,7 +41398,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdatePatientDemographicsResult": {
+  "CaobaUpdatePatientDemographicsResult": {
     "type": "object",
     "required": [
       "firstFamilyName",
@@ -41801,7 +41801,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdatePatientDocumentBody": {
+  "CaobaUpdatePatientDocumentBody": {
     "type": "object",
     "required": [],
     "properties": {
@@ -41818,7 +41818,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdatePatientPaymentBody": {
+  "CaobaUpdatePatientPaymentBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -41859,7 +41859,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdatePatientResult": {
+  "CaobaUpdatePatientResult": {
     "type": "object",
     "required": [
       "addressLine",
@@ -42093,7 +42093,7 @@
       }
     }
   },
-  "AgendaUpdatePayerBody": {
+  "CaobaUpdatePayerBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -42157,7 +42157,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdatePayerResult": {
+  "CaobaUpdatePayerResult": {
     "type": "object",
     "required": [
       "bookingPolicy",
@@ -42250,7 +42250,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdatePractitionerProfileBody": {
+  "CaobaUpdatePractitionerProfileBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -42363,7 +42363,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdatePractitionerProfileResult": {
+  "CaobaUpdatePractitionerProfileResult": {
     "type": "object",
     "required": [
       "firstFamilyName",
@@ -42560,7 +42560,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateReportingOrganizationBody": {
+  "CaobaUpdateReportingOrganizationBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -42614,7 +42614,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateReportingOrganizationResult": {
+  "CaobaUpdateReportingOrganizationResult": {
     "type": "object",
     "required": [
       "gaps",
@@ -42723,7 +42723,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateReportingPayerBody": {
+  "CaobaUpdateReportingPayerBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -42748,7 +42748,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateReportingPayerResult": {
+  "CaobaUpdateReportingPayerResult": {
     "type": "object",
     "required": [
       "gaps",
@@ -42824,7 +42824,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateReportingServiceBody": {
+  "CaobaUpdateReportingServiceBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -42901,7 +42901,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateReportingServiceResult": {
+  "CaobaUpdateReportingServiceResult": {
     "type": "object",
     "required": [
       "gaps",
@@ -43030,7 +43030,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateReportingSiteBody": {
+  "CaobaUpdateReportingSiteBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -43077,7 +43077,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateReportingSiteResult": {
+  "CaobaUpdateReportingSiteResult": {
     "type": "object",
     "required": [
       "gaps",
@@ -43201,7 +43201,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateResourceBody": {
+  "CaobaUpdateResourceBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -43248,7 +43248,7 @@
           "pattern": "^.{1,200}$"
         },
         "additionalProperties": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue",
           "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
         }
       },
@@ -43276,7 +43276,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateScheduleRuleBody": {
+  "CaobaUpdateScheduleRuleBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -43365,7 +43365,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateScheduleRuleResult": {
+  "CaobaUpdateScheduleRuleResult": {
     "type": "object",
     "required": [
       "date",
@@ -43487,7 +43487,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateServiceAuthorizationBody": {
+  "CaobaUpdateServiceAuthorizationBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -43609,7 +43609,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateServiceBody": {
+  "CaobaUpdateServiceBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -43642,7 +43642,7 @@
           "pattern": "^.{1,200}$"
         },
         "additionalProperties": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue",
           "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
         }
       },
@@ -43666,7 +43666,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateWaitlistEntryBody": {
+  "CaobaUpdateWaitlistEntryBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -43798,7 +43798,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpdateWebhookBody": {
+  "CaobaUpdateWebhookBody": {
     "type": "object",
     "required": [
       "expectedVersion"
@@ -43838,7 +43838,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUploadBrandingLogoResult": {
+  "CaobaUploadBrandingLogoResult": {
     "type": "object",
     "required": [
       "color",
@@ -43890,7 +43890,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUploadPatientAuthorizationResult": {
+  "CaobaUploadPatientAuthorizationResult": {
     "type": "object",
     "required": [
       "id",
@@ -43909,7 +43909,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUploadRipsBody": {
+  "CaobaUploadRipsBody": {
     "type": "object",
     "required": [
       "rips",
@@ -43953,7 +43953,7 @@
       }
     }
   },
-  "AgendaUploadRipsResult": {
+  "CaobaUploadRipsResult": {
     "type": "object",
     "required": [
       "outcomes",
@@ -43983,11 +43983,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaUpstreamTimeoutProblem": {
+  "CaobaUpstreamTimeoutProblem": {
     "description": "UPSTREAM_TIMEOUT",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -44005,11 +44005,11 @@
       }
     ]
   },
-  "AgendaUpstreamUnavailableProblem": {
+  "CaobaUpstreamUnavailableProblem": {
     "description": "UPSTREAM_UNAVAILABLE",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -44027,7 +44027,7 @@
       }
     ]
   },
-  "AgendaUsualEncounterItems": {
+  "CaobaUsualEncounterItems": {
     "type": "object",
     "required": [
       "data",
@@ -44129,7 +44129,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaUsualOrderItems": {
+  "CaobaUsualOrderItems": {
     "type": "object",
     "required": [
       "medicines",
@@ -44361,7 +44361,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaVerifyPatientBody": {
+  "CaobaVerifyPatientBody": {
     "type": "object",
     "required": [
       "birthDate",
@@ -44401,7 +44401,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaVerifyPatientResult": {
+  "CaobaVerifyPatientResult": {
     "type": "object",
     "required": [
       "expiresAt",
@@ -44439,7 +44439,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaVoidInvoiceEventBody": {
+  "CaobaVoidInvoiceEventBody": {
     "type": "object",
     "required": [
       "expectedVersion",
@@ -44458,7 +44458,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaWaitlistEntry": {
+  "CaobaWaitlistEntry": {
     "type": "object",
     "required": [
       "appointmentId",
@@ -44659,7 +44659,7 @@
           "pattern": "^.{1,200}$"
         },
         "additionalProperties": {
-          "$ref": "#/components/schemas/AgendaSchedulingJsonValue",
+          "$ref": "#/components/schemas/CaobaSchedulingJsonValue",
           "description": "JSON-compatible configuration value; strings, arrays and objects have bounded size."
         }
       },
@@ -44727,7 +44727,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaWaitlistEntryPage": {
+  "CaobaWaitlistEntryPage": {
     "type": "object",
     "required": [
       "data",
@@ -44738,7 +44738,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaWaitlistEntry"
+          "$ref": "#/components/schemas/CaobaWaitlistEntry"
         },
         "description": "Items admitted by this resource contract within the verified organization.",
         "maxItems": 5000
@@ -44749,17 +44749,17 @@
         "description": "Discriminator for a resource list response."
       },
       "pageInfo": {
-        "$ref": "#/components/schemas/AgendaPageInfo",
+        "$ref": "#/components/schemas/CaobaPageInfo",
         "description": "Opaque navigation cursors for this page’s stable keyset order."
       }
     },
     "additionalProperties": false
   },
-  "AgendaWaitlistEntryVersionMismatchProblem": {
+  "CaobaWaitlistEntryVersionMismatchProblem": {
     "description": "WAITLIST_ENTRY_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -44777,7 +44777,7 @@
       }
     ]
   },
-  "AgendaWaitlistProposal": {
+  "CaobaWaitlistProposal": {
     "type": "object",
     "required": [
       "entry",
@@ -44788,7 +44788,7 @@
     ],
     "properties": {
       "entry": {
-        "$ref": "#/components/schemas/AgendaWaitlistEntry",
+        "$ref": "#/components/schemas/CaobaWaitlistEntry",
         "description": "Who waits, and what they asked for."
       },
       "isTimeUnread": {
@@ -44834,16 +44834,16 @@
         "description": "Discriminator of the proposal."
       },
       "slot": {
-        "$ref": "#/components/schemas/AgendaSlot",
+        "$ref": "#/components/schemas/CaobaSlot",
         "description": "The open time, with the token that books it for a few minutes."
       }
     },
     "additionalProperties": false
   },
-  "AgendaWaitlistResourceAmbiguousProblem": {
+  "CaobaWaitlistResourceAmbiguousProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -44861,10 +44861,10 @@
       }
     ]
   },
-  "AgendaWaitlistResourceUnavailableProblem": {
+  "CaobaWaitlistResourceUnavailableProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -44882,10 +44882,10 @@
       }
     ]
   },
-  "AgendaWaitlistServiceUnavailableProblem": {
+  "CaobaWaitlistServiceUnavailableProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -44903,7 +44903,7 @@
       }
     ]
   },
-  "AgendaWebhook": {
+  "CaobaWebhook": {
     "type": "object",
     "required": [
       "id",
@@ -44992,7 +44992,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaWebhookDelivery": {
+  "CaobaWebhookDelivery": {
     "type": "object",
     "required": [
       "id",
@@ -45095,7 +45095,7 @@
     },
     "additionalProperties": false
   },
-  "AgendaWebhookDeliveryList": {
+  "CaobaWebhookDeliveryList": {
     "type": "object",
     "required": [
       "object",
@@ -45111,7 +45111,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaWebhookDelivery"
+          "$ref": "#/components/schemas/CaobaWebhookDelivery"
         },
         "description": "The items of this page, in the list’s order."
       },
@@ -45122,11 +45122,11 @@
     },
     "additionalProperties": false
   },
-  "AgendaWebhookLimitReachedProblem": {
+  "CaobaWebhookLimitReachedProblem": {
     "description": "WEBHOOK_LIMIT_REACHED",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -45144,7 +45144,7 @@
       }
     ]
   },
-  "AgendaWebhookList": {
+  "CaobaWebhookList": {
     "type": "object",
     "required": [
       "object",
@@ -45160,7 +45160,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AgendaWebhook"
+          "$ref": "#/components/schemas/CaobaWebhook"
         },
         "description": "The items of this page, in the list’s order."
       },
@@ -45171,10 +45171,10 @@
     },
     "additionalProperties": false
   },
-  "AgendaWebhookUrlNotAllowedProblem": {
+  "CaobaWebhookUrlNotAllowedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -45192,11 +45192,11 @@
       }
     ]
   },
-  "AgendaWebhookVersionMismatchProblem": {
+  "CaobaWebhookVersionMismatchProblem": {
     "description": "WEBHOOK_VERSION_MISMATCH",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -45214,10 +45214,10 @@
       }
     ]
   },
-  "AgendaWebsiteNotAllowedProblem": {
+  "CaobaWebsiteNotAllowedProblem": {
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",
@@ -45235,11 +45235,11 @@
       }
     ]
   },
-  "AgendaWebsiteUnreachableProblem": {
+  "CaobaWebsiteUnreachableProblem": {
     "description": "WEBSITE_UNREACHABLE",
     "allOf": [
       {
-        "$ref": "#/components/schemas/AgendaProblem"
+        "$ref": "#/components/schemas/CaobaProblem"
       },
       {
         "type": "object",

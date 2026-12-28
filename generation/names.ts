@@ -4,7 +4,7 @@ import { kebab } from './projection';
  * How an operation is spelled in the terminal, from its route and its `operationId` alone:
  *
  *   GET  /v1/saman/agents/{agentId}/versions          saman.agents.versions.list        saman agents versions list <agent>
- *   GET  /v1/agenda/appointments/{appointmentId}      agenda.getAppointment             caoba appointments get <appointment>
+ *   GET  /v1/caoba/appointments/{appointmentId}       caoba.getAppointment              caoba appointments get <appointment>
  *   POST /v1/manglar/sql                              manglar.runSql                    manglar sql run
  *   GET  /v1/integrations/sura/services               integrations.sura.services.list   sura services list
  *
@@ -12,12 +12,6 @@ import { kebab } from './projection';
  * command is found where its resource is, and the action is the word the API uses for it: the route's own when it
  * names one, else the first of the `operationId`.
  */
-
-/**
- * The product whose routes keep the name it had before: Agenda is Caoba. A product is called here as people know it.
- * ROUTES, in src/cli/mod.rs, is the way back.
- */
-const PRODUCTS: Readonly<Record<string, string>> = { agenda: 'caoba' };
 
 /** The words a route's last segment starts with when it is an action and not a collection. */
 const ACTIONS: ReadonlySet<string> = new Set([
@@ -45,7 +39,7 @@ export const partsOf = (id: string): { service: string[]; resource: string[]; ve
 export const commandOf = (id: string, path: string): string[] => {
   const { service, resource, verb } = partsOf(id);
   // An integration is named by itself: `sura`, and not `integrations sura`.
-  const named = (service.length > 1 ? service.slice(1) : service).map((name) => PRODUCTS[name] ?? name);
+  const named = service.length > 1 ? service.slice(1) : service;
   if (resource.length) {
     return [...named, ...[...resource, verb].map(kebab)];
   }

@@ -55,8 +55,6 @@ gh attestation verify arbol-darwin-arm64.tar.gz --repo getarbol/cli
 Each integration is a command of its own, such as `arbol sura` or `arbol visoft`, and `arbol integrations` lists them.
 `arbol integrations sura` works too.
 
-In the paths and operations of the API, Caoba is `agenda`.
-
 Commands read `arbol <service> <resource> <action>`, and a resource may be inside another, as in
 `arbol saman conversations messages list`. They are generated from the API's
 [OpenAPI](https://uva.getarbol.com/openapi.json), so every operation has one:
@@ -74,11 +72,11 @@ arbol caoba appointments list --help
 ```
 
 Search understands English and Spanish, and the name of an operation in the API leads to its command too:
-`arbol help search agenda.listAppointments`. For what you want to send exactly as it is, `arbol api` takes any
+`arbol help search caoba.listAppointments`. For what you want to send exactly as it is, `arbol api` takes any
 path:
 
 ```bash
-arbol api /v1/agenda/appointments --method GET --field limit=2
+arbol api /v1/caoba/appointments --method GET --field limit=2
 ```
 
 Your shell completes commands, options, their values, paths, and your own organizations. Add the line of yours to its

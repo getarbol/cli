@@ -60,8 +60,7 @@ It follows Vercel's [CLI Design Guidelines](https://vercel.com/design/cli), with
 
 - An action keeps the API's word, so that a capability has one name in the API, its SDKs and here: `get`, and not
   `inspect`; `lookup`, and not `search`.
-- A service has its product's name, which can differ from the API's: `caoba` is `agenda` there.
-  `generation/names.ts` says which.
+- A service has the name of its product, as in the API.
 - An operation whose id says its resource is that command, however deep it is: `saman.agents.versions.restore` is
   `arbol saman agents versions restore`. The others take their resource from the route.
 - A command holds no other, which could not be called: `patients/import/preview` is `patients preview-import`, beside

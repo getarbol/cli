@@ -64,7 +64,7 @@ pub fn run(cx: &Context, matches: &ArgMatches) -> Result<()> {
         Some("list") => return endpoints(cx),
         Some(path) if path.starts_with("/v1/") => path.to_string(),
         Some(_) => {
-            return Err(Failure::usage("An endpoint starts with /v1/, such as /v1/agenda/appointments.")
+            return Err(Failure::usage("An endpoint starts with /v1/, such as /v1/caoba/appointments.")
                 .next(Next::new("See them all", ["api", "list"])));
         }
         None => {

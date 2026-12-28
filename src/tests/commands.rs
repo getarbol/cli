@@ -79,7 +79,7 @@ fn a_mistake_gets_one_suggestion_and_does_nothing() {
         ("caoba appointments lst", "arbol caoba appointments list"),
         // The names of the API and of the SDKs lead to the command.
         ("caoba list-appointments", "arbol caoba appointments list"),
-        ("agenda.listAppointments", "arbol caoba appointments list"),
+        ("caoba.listAppointments", "arbol caoba appointments list"),
         ("caoba listAppointments", "arbol caoba appointments list"),
         ("saman agents.publish", "arbol saman agents publish"),
         ("saman.agents.versions.restore", "arbol saman agents versions restore"),
@@ -113,16 +113,16 @@ fn a_mistake_gets_one_suggestion_and_does_nothing() {
 }
 
 #[test]
-fn a_product_has_one_name_and_its_reference_keeps_the_apis() {
+fn a_product_has_one_name_here_and_in_its_reference() {
     let machine = Machine::new();
-    for (now, route) in [("caoba", "agenda"), ("saman", "saman")] {
-        let help = machine.run(&format!("{now} --help")).out;
-        assert!(help.contains(&format!("https://docs.getarbol.com/api/{route}/")), "{help}");
+    for product in ["caoba", "saman"] {
+        let help = machine.run(&format!("{product} --help")).out;
+        assert!(help.contains(&format!("https://docs.getarbol.com/api/{product}/")), "{help}");
     }
     assert_eq!(machine.run("agenda --json").reason(), "unknown_command");
     // The page of an operation is where its id says, however deep its resource is.
     for (command, page) in [
-        ("caoba appointments list", "agenda/list-appointments"),
+        ("caoba appointments list", "caoba/list-appointments"),
         ("saman agents versions list", "saman/agents/versions/list"),
         ("saman reports send-daily", "saman/reports/send-daily"),
         ("sura appointments cancel", "sura/appointments/cancel"),

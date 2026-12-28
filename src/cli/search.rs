@@ -119,7 +119,7 @@ fn folded(text: &str) -> Vec<String> {
 pub struct Said {
     pub path: String,
     summary: String,
-    /// Its name in the API: `agenda.listAppointments`.
+    /// Its name in the API: `caoba.listAppointments`.
     operation: Option<String>,
     words: BTreeMap<String, f64>,
     /// Of several that say the same, looking comes before changing, and deleting last.
