@@ -694,12 +694,16 @@ pub fn show_list(
 ) -> Result<()> {
     let look = Look::new(cx);
     let list = answer[items].as_array().map(Vec::as_slice).unwrap_or_default();
+    // While there is more, how to go on says where. The last page of a feed tells where it goes on another day.
+    let paging = |name: &str| name == "nextPage" && answer["hasMore"] == true;
     let beside: Vec<(&String, &Value)> = answer
         .as_object()
         .into_iter()
         .flatten()
         .filter(|(name, value)| {
-            ![items, "object", "pageInfo", "hasMore"].contains(&name.as_str()) && !value.is_null()
+            ![items, "object", "pageInfo", "hasMore", "url"].contains(&name.as_str())
+                && !paging(name)
+                && !value.is_null()
         })
         .collect();
     let row = look.at(Place::Row, look.width);

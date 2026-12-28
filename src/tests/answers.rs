@@ -24,6 +24,32 @@ fn many() -> Machine {
     machine
 }
 
+/// Four hundred conversations, as a list that says only whether there are more: the ones after an item, or before it.
+fn conversations() -> Machine {
+    let machine = Machine::with(|sent| {
+        let number = |name: &str| sent.query(name).map(|id| id.trim_start_matches("cnv_").parse().unwrap());
+        let size: u64 = number("limit").unwrap_or(10);
+        let (from, to) = match (number("startingAfter"), number("endingBefore")) {
+            (_, Some(before)) => (before.saturating_sub(size).max(1), before - 1),
+            (after, None) => (after.unwrap_or(0) + 1, (after.unwrap_or(0) + size).min(400)),
+        };
+        let back = sent.query("endingBefore").is_some();
+        ok(json!({
+            "object": "list", "url": "/v1/saman/conversations",
+            "hasMore": if back { from > 1 } else { to < 400 },
+            "data": (from..=to).map(|number| json!({ "id": format!("cnv_{number:026}") })).collect::<Vec<_>>(),
+        }))
+    });
+    machine.logged_in("clinic", "A");
+    machine
+}
+
+/// The numbers of the ids of a list, and of the command that goes on.
+fn numbers(list: &Value) -> Vec<u64> {
+    let id = |item: &Value| item["id"].as_str().unwrap().trim_start_matches("cnv_").parse().unwrap();
+    list["data"].as_array().unwrap().iter().map(id).collect()
+}
+
 fn count(list: &Value) -> usize {
     list["data"].as_array().unwrap().len()
 }
@@ -105,6 +131,97 @@ fn a_list_read_backwards_goes_on_backwards() {
     assert_eq!(ids(list("--next 1 --all")), [0; 0]);
     let last = list("--next 701 --limit 2");
     assert!(last["next"][0]["command"].as_str().unwrap().ends_with("--limit 2 --json --next 699"), "{last}");
+}
+
+#[test]
+fn a_list_goes_on_after_its_last_item_and_back_before_its_first() {
+    let machine = conversations();
+    let id = |number: u64| format!("cnv_{number:026}");
+    let list = |line: &str| machine.run(&format!("saman conversations list {line} --json")).json();
+    let next = |list: &Value| list["next"][0]["command"].as_str().unwrap_or_default().to_string();
+    assert_eq!(numbers(&list("--all")), (1..=400).collect::<Vec<_>>());
+    let asked: Vec<_> =
+        machine.sent().iter().map(|sent| (sent.query("limit"), sent.query("startingAfter"))).collect();
+    let page = |after: Option<u64>| (Some("100".to_string()), after.map(id));
+    assert_eq!(asked, [page(None), page(Some(100)), page(Some(200)), page(Some(300))]);
+    let some = list("--limit 150");
+    assert_eq!((numbers(&some), &some["hasMore"]), ((1..=150).collect(), &json!(true)));
+    let line = "arbol saman conversations list --limit 150 --json --next ";
+    assert_eq!(next(&some), format!("{line}{}", id(150)));
+    // The command it gives is the next page, and takes the place of the one that was typed.
+    let more = list(&format!("--limit 150 --next {}", id(150)));
+    assert_eq!((numbers(&more), next(&more)), ((151..=300).collect(), format!("{line}{}", id(300))));
+    let last = list(&format!("--limit 150 --next {}", id(300)));
+    assert_eq!((numbers(&last), next(&last)), ((301..=400).collect(), "".into()));
+    // Back from an item, each page is in the list's order, and the one before it goes first.
+    let back = list(&format!("--previous {} --limit 150", id(301)));
+    assert_eq!(numbers(&back), (151..=300).collect::<Vec<_>>());
+    let line = "arbol saman conversations list --limit 150 --json --previous ";
+    assert_eq!(next(&back), format!("{line}{}", id(151)));
+    let first = list(&format!("--previous={} --limit 150", id(151)));
+    assert_eq!((numbers(&first), next(&first)), ((1..=150).collect(), "".into()));
+    assert_eq!(numbers(&list(&format!("--previous {} --all", id(301)))), (1..=300).collect::<Vec<_>>());
+    assert_eq!(machine.sent().pop().unwrap().query("endingBefore"), Some(id(101)));
+}
+
+#[test]
+fn a_search_goes_on_by_the_page_it_was_given_with_the_words_that_were_typed() {
+    let query = "text~'Ana Paz' AND outcome:\"failure\" AND messageCount>=3";
+    let machine = Machine::with(move |sent| {
+        assert_eq!(
+            (sent.path().as_str(), sent.query("query").as_deref()),
+            ("/v1/saman/conversations/search", Some(query))
+        );
+        let page: u64 = sent.query("page").map_or(1, |page| page.trim_start_matches("pag_").parse().unwrap());
+        ok(json!({
+            "object": "search_result", "url": "/v1/saman/conversations/search", "hasMore": page < 3,
+            "nextPage": (page < 3).then(|| format!("pag_{}", page + 1)), "data": [{ "id": format!("cnv_{page}") }],
+        }))
+    });
+    machine.logged_in("clinic", "A");
+    let search = |more: &[&str]| {
+        machine.args(&[&["saman", "conversations", "search", "--query", query], more].concat())
+    };
+    let all = search(&["--all", "--json"]).json();
+    assert_eq!(
+        (numbers(&all), &all["hasMore"], &all["nextPage"]),
+        (vec![1, 2, 3], &json!(false), &Value::Null)
+    );
+    assert!(all.get("next").is_none(), "{all}");
+    let one = search(&["--limit", "1", "--next", "pag_2", "--json"]).json();
+    assert_eq!(numbers(&one), [2]);
+    // The words go as they are, to the API and in what goes on.
+    let argv = &one["next"][0]["argv"];
+    assert_eq!((&argv[5], &argv[9], &argv[10]), (&json!(query), &json!("--next"), &json!("pag_3")), "{argv}");
+    let planned = search(&["--dry-run", "--json"]).json()["url"].as_str().unwrap().to_string();
+    let planned = url::Url::parse(&planned).unwrap();
+    assert_eq!(planned.query_pairs().next().unwrap(), ("query".into(), query.into()));
+}
+
+#[test]
+fn a_feed_stops_when_there_is_no_more_and_says_where_to_go_on_another_day() {
+    // It always gives a page to go on from, also at its end.
+    let machine = Machine::with(|sent| {
+        let page: u64 = sent.query("page").map_or(1, |page| page.trim_start_matches("pag_").parse().unwrap());
+        let changed: Vec<Value> =
+            if page < 3 { vec![json!({ "id": format!("cnv_{page}") })] } else { vec![] };
+        ok(json!({
+            "object": "list", "url": "/v1/saman/conversations/changes", "hasMore": page < 3,
+            "nextPage": format!("pag_{}", (page + 1).min(3)), "data": changed,
+        }))
+    });
+    machine.logged_in("clinic", "A").set("NO_COLOR", "1");
+    let feed = "saman conversations changes list";
+    let all = machine.run(&format!("{feed} --all --json")).json();
+    assert_eq!((numbers(&all), &all["nextPage"], machine.sent().len()), (vec![1, 2], &json!("pag_3"), 3));
+    assert!(all.get("next").is_none(), "{all}");
+    let one = machine.run(&format!("{feed} --limit 1 --json")).json();
+    assert_eq!(one["next"][0]["command"], format!("arbol {feed} --limit 1 --json --next pag_2"));
+    // A person sees it once: as the command that goes on, or as what to keep.
+    let some = machine.at(At::Terminal).run(&format!("{feed} --limit 1")).err;
+    assert!(some.contains("--next pag_2") && !some.contains("Next Page"), "{some}");
+    let end = machine.run(&format!("{feed} --next pag_3")).err;
+    assert!(end.contains("pag_3") && !end.contains("Next page:") && !end.contains("/v1/saman"), "{end}");
 }
 
 #[test]
@@ -193,6 +310,13 @@ fn an_empty_list_is_an_answer() {
         "No appointments match these filters."
     );
     assert_eq!(machine.run("caoba appointments list --json").json()["data"], json!([]));
+    // A direction may be a filter, and what an item holds is not all there is in the organization.
+    machine.answers(|_| ok(json!({ "object": "list", "data": [], "hasMore": false })));
+    assert_eq!(
+        said("saman conversations list --direction inbound"),
+        "No conversations match this filter. Remove --direction to see all conversations."
+    );
+    assert_eq!(said("saman conversations messages list cnv_01m45h8q2rf3t9w6y7z0b1c2d3"), "No messages.");
 }
 
 #[test]
@@ -310,7 +434,7 @@ fn a_campaign_and_a_cancellation_need_a_person_too() {
     assert!(effects["summary"].as_str().unwrap().starts_with("Start reaching people"), "{effects}");
     assert_eq!(effects["resource"]["name"], "Control de diciembre");
     // The same request through `api` asks too, with a query or not, and what is ordinary does not.
-    let request = format!("api /v1/raiz/campaigns/{campaign}/start");
+    let request = format!("api /v1/saman/campaigns/{campaign}/start");
     for line in [format!("{request} -X POST"), format!("{request}?x=1 -X post -F a=1")] {
         assert_eq!(machine.run(&format!("{line} --json")).reason(), "confirmation_required", "{line}");
     }
@@ -324,7 +448,7 @@ fn a_campaign_and_a_cancellation_need_a_person_too() {
         assert_eq!(machine.run(&format!("{command} --yes --json")).code, 0, "{command}");
     }
     assert_eq!(machine.run(&format!("{request} -X POST --yes")).code, 0);
-    assert_eq!(machine.run("api /v1/raiz/campaigns -X POST -F name=x").code, 0);
+    assert_eq!(machine.run("api /v1/saman/campaigns -X POST -F name=x").code, 0);
     assert_eq!(changes(&machine), 4);
 }
 
@@ -355,7 +479,7 @@ fn an_answer_controls_no_terminal_and_stays_the_same_document() {
     let machine = Machine::with(move |sent| match sent.path().as_str() {
         "/v1/agenda/appointments" => answer(200, &[("x-request-id", &id)], page.to_string()),
         "/v1/raw" => answer(200, &[("x-own", &id)], exact.clone()),
-        path if path.starts_with("/v1/raiz/bulletins/") => ok(json!({ "text": title })),
+        path if path.starts_with("/v1/saman/bulletins/") => ok(json!({ "text": title })),
         _ => answer(500, &[("x-request-id", &id)], json!({ "title": title }).to_string()),
     });
     machine.logged_in("clinic", "A").set("NO_COLOR", "1").at(At::Terminal);

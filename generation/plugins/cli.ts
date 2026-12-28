@@ -14,7 +14,7 @@ import type { Operation } from './shared';
 /** What is not a DELETE and still needs a person's approval. */
 const CONSEQUENTIAL: ReadonlySet<string> = new Set([
   'integrations.sura.cancelAppointment',
-  'raiz.startCampaign',
+  'saman.campaigns.start',
 ]);
 
 /** What a person reads before they approve a change: Forge's sentence, or the first the API says of it. */

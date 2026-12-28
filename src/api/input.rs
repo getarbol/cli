@@ -6,6 +6,7 @@ use jsonschema::error::{TypeKind, ValidationErrorKind};
 use serde_json::{Map, Value, json};
 
 use super::{
+    call::lister,
     catalog::{self, Body, Command, Field, Kind},
     files::{self, File},
     time,
@@ -485,8 +486,11 @@ pub fn check(cx: &Context, name: &str, command: &Command, input: &Input) -> Resu
         let fields = command.fields.iter().map(|it| (format!("--{}", it.flag), &it.from));
         arguments.chain(fields).find(|(name, _)| *name == wrong)?.1.as_ref()
     };
+    // A list inside a resource takes its id, unless that one was refused too: then it is a blank.
+    let mut known = input.clone();
+    known.retain(|name, _| !found.iter().any(|issue| place(issue) == format!("/{name}")));
     let failure = match found.iter().find_map(list) {
-        Some(list) => failure.next(Next::new("Find it", list).with(cx.place())),
+        Some(list) => failure.next(Next::new("Find it", lister(list, &known)).with(cx.place())),
         None => failure,
     };
     Err(failure.next(Next::new("See what it takes", name.split(' ').chain(["--help"]))))

@@ -80,7 +80,10 @@ fn a_mistake_gets_one_suggestion_and_does_nothing() {
         // The names of the API and of the SDKs lead to the command.
         ("caoba list-appointments", "arbol caoba appointments list"),
         ("agenda.listAppointments", "arbol caoba appointments list"),
-        ("saman publishAgent", "arbol saman agents publish"),
+        ("caoba listAppointments", "arbol caoba appointments list"),
+        ("saman agents.publish", "arbol saman agents publish"),
+        ("saman.agents.versions.restore", "arbol saman agents versions restore"),
+        ("conversations.messages.create", "arbol saman conversations messages create"),
         ("profles", "arbol profiles"),
         // The service left out, or one of a thing for many.
         ("agents list", "arbol saman agents list"),
@@ -112,10 +115,21 @@ fn a_mistake_gets_one_suggestion_and_does_nothing() {
 #[test]
 fn a_product_has_one_name_and_its_reference_keeps_the_apis() {
     let machine = Machine::new();
-    for (now, route) in [("caoba", "agenda"), ("saman", "raiz")] {
+    for (now, route) in [("caoba", "agenda"), ("saman", "saman")] {
         let help = machine.run(&format!("{now} --help")).out;
         assert!(help.contains(&format!("https://docs.getarbol.com/api/{route}/")), "{help}");
-        assert_eq!(machine.run(&format!("{route} --json")).reason(), "unknown_command");
+    }
+    assert_eq!(machine.run("agenda --json").reason(), "unknown_command");
+    // The page of an operation is where its id says, however deep its resource is.
+    for (command, page) in [
+        ("caoba appointments list", "agenda/list-appointments"),
+        ("saman agents versions list", "saman/agents/versions/list"),
+        ("saman reports send-daily", "saman/reports/send-daily"),
+        ("sura appointments cancel", "sura/cancel-appointment"),
+        ("integrations list", "integrations/list-integrations"),
+    ] {
+        let help = machine.run(&format!("{command} --help")).out;
+        assert!(help.contains(&format!("https://docs.getarbol.com/api/{page}/\n")), "{help}");
     }
 }
 
@@ -199,13 +213,13 @@ fn a_program_reads_help_as_json() {
     assert_eq!(next, "arbol help saman agents list --all --json");
     let whole = machine.run(next.strip_prefix("arbol ").unwrap()).json();
     assert_eq!(whole["inputSchema"], help["inputSchema"]);
-    assert_eq!(whole["resultSchema"]["$ref"], "#/components/schemas/RaizAgentPage");
-    assert!(whole["components"]["schemas"]["RaizAgentPage"].is_object());
+    assert_eq!(whole["resultSchema"]["$ref"], "#/components/schemas/SamanAgentList");
+    assert!(whole["components"]["schemas"]["SamanAgentList"].is_object());
     // The list's own --all does not ask for them.
     assert_eq!(machine.run("saman agents list --all --help --json").json(), help);
     // What the input refers to stays, and so does the schema of an answer without fields to name.
     let schemas = machine.run("saman agents create --help --json").json()["components"]["schemas"].clone();
-    assert!(schemas["RaizAgentSettingsInput"].is_object() && schemas.get("RaizAgent").is_none());
+    assert!(schemas["SamanAgentSettingsInput"].is_object() && schemas.get("SamanAgent").is_none());
     let types = machine.run("manglar definitions list --help --json").json();
     assert!(types["components"]["schemas"]["ManglarDefinitionList"].is_object() && types["next"].is_null());
     assert_eq!(machine.run("caoba appointments list --version --json").json()["version"], "dev");
@@ -221,7 +235,7 @@ fn search_finds_a_command_by_what_it_does_or_by_its_name_in_the_api() {
         let path = found["commands"][0]["path"].as_array().unwrap().iter();
         path.map(|word| word.as_str().unwrap()).collect::<Vec<_>>().join(" ")
     };
-    assert_eq!(first("raiz.publishAgent"), "saman agents publish");
+    assert_eq!(first("saman.agents.publish"), "saman agents publish");
     assert_eq!(first("switch profile"), "profiles switch");
     // People ask in the language they work in, and make mistakes.
     assert_eq!(first("list appointments"), "caoba appointments list");
@@ -231,7 +245,7 @@ fn search_finds_a_command_by_what_it_does_or_by_its_name_in_the_api() {
     assert_eq!(first("cancelar cita"), "caoba bookings cancel");
     assert_eq!(first("cancelar cita sura"), "sura appointments cancel");
     // Looking comes first, unless the question asks for a change.
-    assert_eq!(first("whatsapp templates"), "saman templates list");
+    assert_eq!(first("whatsapp templates"), "saman channels templates list");
     assert_eq!(first("bloquear un número"), "saman suppressions create");
     let nothing = machine.run("help search zzzz");
     assert!(

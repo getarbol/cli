@@ -5,7 +5,7 @@ import { preparePublicOpenApi } from "../generation/public-openapi";
 
 /** One published GET list of `things` under a service, as the API publishes it: standard OpenAPI only. */
 function list(namespace: string) {
-  const product = ["raiz", "agenda", "manglar"].includes(namespace);
+  const product = ["saman", "agenda", "manglar"].includes(namespace);
   const groups = product ? [namespace] : ["integrations", namespace];
   return {
     get: {
@@ -44,7 +44,7 @@ function release(...namespaces: string[]) {
     } as Record<string, unknown>,
     paths: Object.fromEntries(
       namespaces.map((namespace) => [
-        `/v1/${["raiz", "agenda", "manglar"].includes(namespace) ? "" : "integrations/"}${namespace}/things`,
+        `/v1/${["saman", "agenda", "manglar"].includes(namespace) ? "" : "integrations/"}${namespace}/things`,
         list(namespace),
       ]),
     ),
@@ -61,14 +61,17 @@ describe("integration commands", () => {
     expect(operations[1].id).toBe("integrations.sanitas.listThings");
     expect(operations[1].path).toBe("/v1/integrations/sanitas/things");
   });
-  test("a name is <namespace>.<native id>, under the namespace's path", () => {
+  test("a name is <namespace>.<native id>, under the namespace's path and the path of its resource", () => {
     const document: any = release("agenda");
-    document.paths["/v1/agenda/things"].get.operationId = "agenda.things.list";
-    expect(() => preparePublicOpenApi(document)).toThrow("no valid public name");
-    document.paths["/v1/agenda/things"].get.operationId = "raiz.listThings";
-    expect(() => preparePublicOpenApi(document)).toThrow("no valid public name");
-    document.paths["/v1/agenda/things"].get.operationId = "agenda.listThings";
-    expect(preparePublicOpenApi(document).operations[0].command).toEqual(["caoba", "things", "list"]);
+    const get = document.paths["/v1/agenda/things"].get;
+    for (const wrong of ["saman.listThings", "saman.things.list", "agenda.others.list", "agenda.things.parts.list", "agenda.Things.list", "agenda..list", "listThings"]) {
+      get.operationId = wrong;
+      expect(() => preparePublicOpenApi(document), wrong).toThrow("no valid public name");
+    }
+    for (const id of ["agenda.listThings", "agenda.things.list"]) {
+      get.operationId = id;
+      expect(preparePublicOpenApi(document).operations[0].command, id).toEqual(["caoba", "things", "list"]);
+    }
   });
   test("what is of every integration is integrations.<native id>, at the root of its paths", () => {
     const document: any = release("sura");
@@ -232,6 +235,12 @@ test("a change names the command that shows it, and a list where its items are",
   const [byItem] = preparePublicOpenApi(document).operations.filter((op) => op.verb === "listThings");
   expect(byItem.listing).toEqual({ items: "data", after: "startingAfter" });
   expect(byItem.fields).toMatchObject([{ name: "startingAfter", flag: "next" }]);
+  // Or give the next page, whether there is more now or not.
+  list.parameters = [{ name: "page", in: "query", schema: { type: "string" } }];
+  list.responses[200].content["application/json"].schema.properties.nextPage = { type: ["string", "null"] };
+  const [byPage] = preparePublicOpenApi(document).operations.filter((op) => op.verb === "listThings");
+  expect(byPage.listing).toEqual({ items: "data", after: "page" });
+  expect(byPage.fields).toMatchObject([{ name: "page", flag: "next" }]);
   expect(operations.updateThingStatus.inspect).toEqual({
     command: ["caoba", "things", "get"], pathFields: ["thingId"], options: [], resource: "thing", list: ["caoba", "things", "list"],
   });
@@ -241,12 +250,20 @@ test("a change names the command that shows it, and a list where its items are",
 test("a command is where its resource is, and its action is the API's own word", () => {
   for (const [id, path, command] of [
     ["agenda.getAppointment", "/v1/agenda/appointments/{appointmentId}", "caoba appointments get"],
-    ["raiz.publishAgent", "/v1/raiz/agents/{agentId}/publish", "saman agents publish"],
+    // One that says its resource is the command, however deep the resource is and whatever its route ends in.
+    ["saman.agents.publish", "/v1/saman/agents/{agentId}/publish", "saman agents publish"],
+    ["saman.agents.versions.restore", "/v1/saman/agents/{agentId}/versions/{agentVersionId}/restore", "saman agents versions restore"],
+    ["saman.conversations.messages.list", "/v1/saman/conversations/{conversationId}/messages", "saman conversations messages list"],
+    ["saman.reports.sendDaily", "/v1/saman/reports/send-daily", "saman reports send-daily"],
+    ["saman.testSessions.create", "/v1/saman/test-sessions", "saman test-sessions create"],
     ["agenda.changeAppointmentStatus", "/v1/agenda/appointments/{id}/change-status", "caoba appointments change-status"],
     ["manglar.runSql", "/v1/manglar/sql", "manglar sql run"],
     ["manglar.getMedicine", "/v1/manglar/catalogs/{country}/{source}/medicines/{code}", "manglar catalogs medicines get"],
     ["integrations.sura.lookupAuthorizations", "/v1/integrations/sura/authorizations/lookup", "sura authorizations lookup"],
-    ["raiz.correctPatient", "/v1/raiz/patients/{patientId}/correct", "saman patients correct"],
+    // Nothing can be called inside a command, so an action inside another is beside it.
+    ["agenda.importPatients", "/v1/agenda/patients/import", "caoba patients import"],
+    ["agenda.previewPatientImport", "/v1/agenda/patients/import/preview", "caoba patients preview-import"],
+    ["agenda.correctPatient", "/v1/agenda/patients/{patientId}/correct", "caoba patients correct"],
   ]) {
     expect(commandOf(id, path).join(" ")).toBe(command);
   }
@@ -277,7 +294,7 @@ test("a field the API no longer wants is not offered, unless it is required", ()
   expect(Object.keys(list.inputSchema.properties as object)).toEqual(["q", "kind"]);
 });
 test("a description says things by their name here", () => {
-  const document: any = release("agenda", "raiz");
+  const document: any = release("agenda", "saman");
   const list = document.paths["/v1/agenda/things"].get;
   document.paths["/v1/agenda/things/{thingId}"] = {
     patch: {
@@ -289,7 +306,7 @@ test("a description says things by their name here", () => {
         { name: "startsAt", in: "query", schema: { type: "string" } },
         { name: "endsAt", in: "query", schema: { type: "string" } },
         { name: "status", in: "query", schema: { type: "string" } },
-        { name: "ownerId", in: "query", schema: { type: "string", description: "Whose it is, by its id in `GET /v1/raiz/things`." } },
+        { name: "ownerId", in: "query", schema: { type: "string", description: "Whose it is, by its id in `GET /v1/saman/things`." } },
       ],
     },
   };
@@ -302,15 +319,47 @@ test("a description says things by their name here", () => {
   const owner = update?.fields.find(({ name }) => name === "ownerId");
   expect(owner).toMatchObject({ description: "Whose it is, by its id in `arbol saman things list`.", from: ["saman", "things", "list"] });
 });
+test("what is spoken of by its resource is a command, and a bound or a page is its option", () => {
+  const document: any = release("saman");
+  const text = { type: "string" };
+  const list = { ...document.paths["/v1/saman/things"].get, operationId: "saman.things.list" };
+  const id = { type: "string", pattern: "^thg_[a-z0-9]+$" };
+  const thing = { name: "thingId", in: "path", required: true, schema: id };
+  const partId = { name: "thingPartId", in: "path", required: true, schema: text };
+  document.paths["/v1/saman/things"].get = {
+    ...list,
+    description: "By `startedAt[gte]`; bring more with `expand=data.owner`. See `things.parts.list`, or `things.parts` and `data.owner`. Ask again with `page`: a page is a page.",
+    parameters: [
+      { name: "page", in: "query", schema: text },
+      { name: "startedAt", in: "query", style: "deepObject", schema: { type: "object", properties: { gte: text, lt: text } } },
+    ],
+  };
+  document.paths["/v1/saman/things/{thingId}"] = { get: { ...list, operationId: "saman.things.get", parameters: [thing] } };
+  document.paths["/v1/saman/things/{thingId}/parts"] = {
+    get: { ...list, operationId: "saman.things.parts.list", parameters: [thing, { name: "madeFor", in: "query", schema: id }] },
+  };
+  document.paths["/v1/saman/things/{thingId}/parts/{thingPartId}"] = {
+    get: { ...list, operationId: "saman.things.parts.get", parameters: [thing, partId] },
+  };
+  const operations = Object.fromEntries(preparePublicOpenApi(document).operations.map((op) => [op.id, op]));
+  expect(operations["saman.things.list"].description).toBe(
+    "By `--started-at-gte`; bring more with `--expand data.owner`. See `arbol saman things parts list`, or `things.parts` and `data.owner`. Ask again with `--next`: a page is a page.",
+  );
+  // What takes an id says where it is, also when its name does not say that it is one, and one inside another too.
+  expect(operations["saman.things.parts.list"].fields).toMatchObject([{ flag: "made-for", from: ["saman", "things", "list"] }]);
+  expect(operations["saman.things.parts.get"].pathFields.map(({ label, from }) => [label, from?.join(" ")])).toEqual([
+    ["thing", "saman things list"], ["thing-part", "saman things parts list"],
+  ]);
+});
 describe("the options of an input", () => {
   const text = { type: "string" };
   const bytes = { type: "string", contentEncoding: "base64", maxLength: 400 };
   /** The options of an operation whose body is this schema: its flags with their kinds and places, and its needs. */
   const optionsOfBody = (schema: unknown, schemas: Record<string, unknown> = {}) => {
-    const document: any = release("raiz");
+    const document: any = release("saman");
     document.components.schemas = schemas;
-    document.paths["/v1/raiz/things"].post = {
-      ...document.paths["/v1/raiz/things"].get, operationId: "raiz.createThing",
+    document.paths["/v1/saman/things"].post = {
+      ...document.paths["/v1/saman/things"].get, operationId: "saman.createThing",
       requestBody: { required: true, content: { "application/json": { schema } } },
     };
     const { fields, needs } = preparePublicOpenApi(document).operations.find((op) => op.verb === "createThing")!;
@@ -381,30 +430,30 @@ describe("the options of an input", () => {
       additionalProperties: false,
     });
     const asked = (ranges: Record<string, unknown>) => {
-      const document: any = release("sura");
-      const get = document.paths["/v1/integrations/sura/things"].get;
-      get.description = "The things of the days from `issuedOn[gte]`.";
-      get.parameters = Object.entries(ranges).map(([name, schema]) => ({
+      const document: any = release("saman");
+      document.paths["/v1/saman/things"].get.parameters = Object.entries(ranges).map(([name, schema]) => ({
         name, in: "query", style: "deepObject", explode: true, schema,
       }));
       return preparePublicOpenApi(document).operations[0];
     };
     const count = range((description) => ({ type: "integer", description }));
-    const { fields, query, description } = asked({ issuedOn: range(moment), thingCount: count });
-    expect(description).toBe("The things of the days from `--since`.");
-    expect(query).toEqual({ issuedOn: "deepObject", thingCount: "deepObject" });
+    const { fields, query } = asked({ startedAt: range(moment), messageCount: count });
+    expect(query).toEqual({ startedAt: "deepObject", messageCount: "deepObject" });
     expect(fields.map(({ flag, at, kind, format }) => [flag, at, kind, format])).toEqual([
-      ["issued-on-gt", "/issuedOn/gt", "string", "moment"], ["since", "/issuedOn/gte", "string", "moment"],
-      ["issued-on-lt", "/issuedOn/lt", "string", "moment"], ["until", "/issuedOn/lte", "string", "moment"],
-      ["thing-count-gt", "/thingCount/gt", "integer", undefined], ["thing-count-gte", "/thingCount/gte", "integer", undefined],
-      ["thing-count-lt", "/thingCount/lt", "integer", undefined], ["thing-count-lte", "/thingCount/lte", "integer", undefined],
+      ["started-at-gt", "/startedAt/gt", "string", "moment"], ["since", "/startedAt/gte", "string", "moment"],
+      ["started-at-lt", "/startedAt/lt", "string", "moment"], ["until", "/startedAt/lte", "string", "moment"],
+      ["message-count-gt", "/messageCount/gt", "integer", undefined], ["message-count-gte", "/messageCount/gte", "integer", undefined],
+      ["message-count-lt", "/messageCount/lt", "integer", undefined], ["message-count-lte", "/messageCount/lte", "integer", undefined],
     ]);
-    expect(fields[1].description).toBe("Issued on: only what is this value or above it.");
+    expect([fields[1].description, fields[4].description]).toEqual([
+      "Started at: only what is this value or above it.", "Message count: only what is above this value.",
+    ]);
     // With two ranges of time nobody could tell which one those would be of.
-    const flags = asked({ issuedOn: range(moment), endedAt: range(moment) }).fields.map(({ flag }) => flag);
-    expect(flags).not.toContain("since");
+    expect(asked({ startedAt: range(moment), endedAt: range(moment) }).fields.map(({ flag }) => flag)).toEqual([
+      "started-at-gt", "started-at-gte", "started-at-lt", "started-at-lte", "ended-at-gt", "ended-at-gte", "ended-at-lt", "ended-at-lte",
+    ]);
     // An object that a query cannot say one by one has no command.
-    expect(() => asked({ issuedOn: { type: "object", properties: { gte: body({ day: text }) } } })).toThrow("no operation");
+    expect(() => asked({ startedAt: { type: "object", properties: { gte: body({ day: text }) } } })).toThrow("no operation");
   });
   test("a union offers the options of every branch, and says which ask for which", () => {
     const kind = (name: string) => ({ type: "string", const: name });
@@ -421,24 +470,33 @@ describe("the options of an input", () => {
   });
 });
 test("what a change left is seen where its id leads, with what it changed", () => {
-  const document: any = release("raiz");
-  const things = document.paths["/v1/raiz/things"].get;
+  const document: any = release("saman");
+  const things = document.paths["/v1/saman/things"].get;
   const id = (prefix: string) => ({ type: "string", pattern: `^${prefix}_[a-z0-9]+$` });
   const answers = (schema: unknown) => ({ 200: { description: "It.", content: { "application/json": { schema } } } });
   const one = (name: string, prefix: string) => ({ name, in: "path", required: true, schema: id(prefix) });
   const add = (path: string, method: string, operationId: string, more: Record<string, unknown>) => {
-    document.paths[`/v1/raiz/${path}`] = { ...document.paths[`/v1/raiz/${path}`], [method]: { ...things, operationId: `raiz.${operationId}`, ...more } };
+    document.paths[`/v1/saman/${path}`] = { ...document.paths[`/v1/saman/${path}`], [method]: { ...things, operationId: `saman.${operationId}`, ...more } };
   };
   const task = answers({ type: "object", properties: { id: id("job"), status: { type: "string" } } });
-  add("tasks/{taskId}", "get", "getTask", { parameters: [one("taskId", "job")] });
-  add("tasks", "get", "listTasks", {});
-  add("contacts/{contactId}", "get", "getContact", { parameters: [one("contactId", "cnt")] });
-  add("contacts/import", "post", "importContacts", { responses: task });
+  add("tasks/{taskId}", "get", "tasks.get", { parameters: [one("taskId", "job")] });
+  add("tasks", "get", "tasks.list", {});
+  add("contacts/{contactId}", "get", "contacts.get", { parameters: [one("contactId", "cnt")] });
+  add("contacts/import", "post", "contacts.import", { responses: task });
   const expand = { name: "expand", in: "query", schema: { type: "string", enum: ["messages", "facts"] } };
-  add("conversations/{conversationId}", "get", "getConversation", { parameters: [one("conversationId", "cnv"), expand] });
+  add("conversations/{conversationId}", "get", "conversations.get", { parameters: [one("conversationId", "cnv"), expand] });
   add("conversations/{conversationId}/send", "post", "sendMessage", { parameters: [one("conversationId", "cnv")], responses: answers({ type: "object", properties: { id: id("msg") } }) });
-  const operations = Object.fromEntries(preparePublicOpenApi(document).operations.map((op) => [op.verb, op]));
+  add("agents/{agentId}", "get", "agents.get", { parameters: [one("agentId", "agt")] });
+  const version = { responses: answers({ type: "object", properties: { id: id("agt") } }), parameters: [one("agentId", "agt"), one("agentVersionId", "agv")] };
+  add("agents/{agentId}/versions/{agentVersionId}/restore", "post", "agents.versions.restore", version);
+  add("reports", "get", "reports.get", { parameters: [{ name: "name", in: "query", required: true, schema: { type: "string" } }] });
+  add("reports/send-daily", "post", "reports.sendDaily", { responses: answers({ type: "object", properties: { queued: { type: "boolean" } } }) });
+  const operations = Object.fromEntries(preparePublicOpenApi(document).operations.map((op) => [op.id.replace("saman.", ""), op]));
   // A task does the import, so it is started, and the task says when it is done.
-  expect(operations.importContacts).toMatchObject({ outcome: "started", inspect: { command: ["saman", "tasks", "get"], list: ["saman", "tasks", "list"] } });
+  expect(operations["contacts.import"]).toMatchObject({ outcome: "started", inspect: { command: ["saman", "tasks", "get"], list: ["saman", "tasks", "list"] } });
+  // The Agent has another content, and it is the Agent that shows it.
+  expect(operations["agents.versions.restore"]).toMatchObject({ outcome: "restored", inspect: { command: ["saman", "agents", "get"], pathFields: ["agentId"] } });
+  // One that needs an option of its own shows nothing by itself.
+  expect(operations["reports.sendDaily"]).toMatchObject({ outcome: "sent", inspect: null });
   expect(operations.sendMessage).toMatchObject({ outcome: "sent", inspect: { command: ["saman", "conversations", "get"], options: ["--expand", "messages"] } });
 });

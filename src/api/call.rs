@@ -19,6 +19,7 @@ use crate::{
         account::Caller,
         store::{NIDO, PRODUCTION},
     },
+    cli::help::upper,
     failure::{Explain, Failure, Next, Reason, Result},
     terminal::{
         context::Context,
@@ -285,7 +286,7 @@ fn unknown_outcome(cx: &Context, call: &Call, input: &Input, request_id: Option<
     // The resource, when it is known, or where it would be.
     let list = || {
         let list = call.command.inspect.as_ref()?.list.as_ref()?;
-        Some(Next::new("See whether it is there", list))
+        Some(Next::new("See whether it is there", lister(list, input)))
     };
     match inspection(call.command, input, &Value::Null).or_else(list) {
         Some(next) => failure.next(next.with(cx.place())),
@@ -379,7 +380,7 @@ fn refused(cx: &Context, call: &Call, caller: &Caller, response: Response, input
     if failure.reason == Reason::NotFound
         && let Some(list) = call.command.path_fields.iter().rev().find_map(|argument| argument.from.as_ref())
     {
-        failure = failure.next(Next::new("See which there are", list).with(cx.place()));
+        failure = failure.next(Next::new("See which there are", lister(list, input)).with(cx.place()));
     }
     failure.request_id = request_id;
     failure.retry_after = wait.filter(|_| status == 429 || status >= 500);
@@ -549,15 +550,26 @@ fn unreadable(request_id: Option<String>) -> Box<Failure> {
     failure
 }
 
+/// Whether a value reads as an id. Any other is never suggested, since it may be a patient's.
+fn is_id(id: &str) -> bool {
+    !id.is_empty() && id.len() <= 200 && id.chars().all(|c| c.is_ascii_alphanumeric() || "_.:-".contains(c))
+}
+
+/// The command that lists what an id names, with the arguments it takes: a template is in the list of its channel.
+/// One that the input does not give is a blank to fill in.
+pub fn lister(list: &[String], input: &Input) -> Vec<String> {
+    let command = catalog::command(&list.join(" "));
+    let arguments = command.iter().flat_map(|command| &command.path_fields).map(|argument| {
+        let given = input.get(&argument.name).and_then(Value::as_str).filter(|id| is_id(id));
+        given.map_or_else(|| upper(&argument.label), String::from)
+    });
+    list.iter().cloned().chain(arguments).collect()
+}
+
 /// The command that shows what a change left, when its ids are known: from what was sent, or from the
 /// answer. A value is only suggested when it reads as an id.
 pub fn inspection(command: &Command, input: &Input, answer: &Value) -> Option<Next> {
     let inspect = command.inspect.as_ref()?;
-    let is_id = |id: &String| {
-        !id.is_empty()
-            && id.len() <= 200
-            && id.chars().all(|c| c.is_ascii_alphanumeric() || "_.:-".contains(c))
-    };
     let own = |field: &String| *field == format!("{}Id", inspect.resource) || inspect.path_fields.len() == 1;
     let ids = inspect.path_fields.iter().map(|field| {
         let text = |value: &Value| value.as_str().map(String::from);
@@ -567,7 +579,7 @@ pub fn inspection(command: &Command, input: &Input, answer: &Value) -> Option<Ne
             .or_else(|| text(&answer[field.as_str()]))
             .or_else(|| text(&answer[inspect.resource.as_str()]["id"]).filter(|_| own(field)))
             .or_else(|| text(&answer["id"]).filter(|_| own(field)))
-            .filter(is_id)
+            .filter(|id| is_id(id))
     });
     let ids: Vec<String> = ids.collect::<Option<_>>()?;
     Some(Next::new("Check it", inspect.command.iter().chain(&ids).chain(&inspect.options)))

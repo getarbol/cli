@@ -15,7 +15,9 @@ use serde_json::{Value, json};
 
 use crate::{
     api::{
+        call::lister,
         catalog::{self, Body, Field, Kind},
+        input::Input,
         time,
     },
     auth::store::Config,
@@ -56,8 +58,8 @@ pub const SERVICES: [(&str, &str); 5] = [
     ("saman", "Conversations, contacts, agents and campaigns"),
 ];
 
-/// The products whose routes in the API have another name.
-pub const ROUTES: [(&str, &str); 2] = [("caoba", "agenda"), ("saman", "raiz")];
+/// The product whose routes in the API have another name.
+pub const ROUTES: [(&str, &str); 1] = [("caoba", "agenda")];
 
 // ------------------------------------------------------------------------------------------------- options
 
@@ -216,7 +218,9 @@ fn field_options(field: &Field) -> Vec<Arg> {
             vec![arg, denied.action(ArgAction::SetTrue).help(format!("The opposite of --{}", field.flag))]
         }
         Kind::Integer | Kind::Number => vec![arg.allow_negative_numbers(true)],
-        Kind::List if field.choices.is_some() => vec![arg.value_delimiter(',').value_parser(choices())],
+        Kind::List if field.choices.is_some() => {
+            vec![arg.action(ArgAction::Append).value_delimiter(',').value_parser(choices())]
+        }
         // Its items are told apart when it is read: one may hold a comma.
         Kind::List => vec![arg.action(ArgAction::Append)],
         Kind::File => vec![arg.value_hint(ValueHint::FilePath)],
@@ -628,7 +632,7 @@ fn by_operation(path: &str, word: &str) -> Option<String> {
         .filter(|entry| path.is_empty() || entry.name.starts_with(&format!("{path} ")));
     let mut found = entries.filter(|entry| {
         let own = kebab(&entry.operation);
-        own == wanted || own.rsplit('.').next() == Some(&wanted)
+        own == wanted || own.ends_with(&format!(".{wanted}"))
     });
     match (found.next(), found.next()) {
         (Some(only), None) => Some(only.name.clone()),
@@ -807,7 +811,7 @@ fn refused(error: &clap::Error, words: &[String]) -> Box<Failure> {
             let arguments = command.iter().flat_map(|command| &command.path_fields);
             let lists = arguments.filter(|argument| missing.contains(&format!("<{}>", argument.label)));
             match lists.filter_map(|argument| argument.from.as_ref()).next() {
-                Some(list) => failure.next(Next::new("Find it", list)).next(help),
+                Some(list) => failure.next(Next::new("Find it", lister(list, &Input::new()))).next(help),
                 None => failure.next(help),
             }
         }

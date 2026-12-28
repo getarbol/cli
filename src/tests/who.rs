@@ -49,7 +49,7 @@ fn whoami_says_where_every_command_acts_and_why() {
 fn whoami_asks_the_api_when_only_it_knows() {
     let machine = Machine::with(|sent| {
         match sent.path().as_str() {
-            "/v1/raiz/session" => {
+            "/v1/saman/session" => {
                 ok(json!({ "actorId": "key_1", "organizationId": "org_Key", "permissions": ["a:b:read"] }))
             }
             // Its key may not read what the organization is called.

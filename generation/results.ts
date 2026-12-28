@@ -1,6 +1,6 @@
 import { object } from './json';
 import type { JsonObject } from './json';
-import { singular } from './names';
+import { partsOf, singular } from './names';
 import { kebab } from './projection';
 import type { Operation } from './public-openapi';
 
@@ -18,15 +18,15 @@ export interface Inspection {
 
 /** What a change did, by the first word of its operation. A question changes nothing and has no outcome. */
 const OUTCOMES: Readonly<Record<string, string | null>> = {
-  add: 'added', authorize: 'authorized', book: 'booked', cancel: 'canceled', complete: 'completed',
+  add: 'added', assign: 'assigned', authorize: 'authorized', book: 'booked', cancel: 'canceled', close: 'closed', complete: 'completed',
   connect: 'connected', continue: 'continued', correct: 'corrected', create: 'created', delete: 'deleted',
-  fill: 'filled', finish: 'finished', import: 'imported', merge: 'merged', place: 'placed',
+  fill: 'filled', finish: 'finished', import: 'imported', merge: 'merged', pause: 'paused', place: 'placed',
   process: 'processed', promote: 'promoted', publish: 'published', rebase: 'rebased', record: 'recorded',
-  renew: 'renewed', replace: 'replaced', reschedule: 'rescheduled', restore: 'restored', retry: 'retried',
+  renew: 'renewed', replace: 'replaced', reschedule: 'rescheduled', restore: 'restored', resume: 'resumed', retry: 'retried',
   rewrite: 'rewritten', save: 'saved', send: 'sent', stage: 'staged', start: 'started', submit: 'submitted',
   take: 'taken', update: 'updated', upload: 'uploaded', validate: 'validated', verify: 'verified',
   withdraw: 'withdrawn', make: 'made',
-  ask: null, dictation: null, draft: null, export: null, find: null, get: null, list: null, lookup: null,
+  ask: null, dictation: null, discover: null, draft: null, export: null, find: null, get: null, list: null, lookup: null,
   map: null, prepare: null, run: null, search: null, speech: null,
 };
 
@@ -49,6 +49,12 @@ const patternOf = (schema: unknown, schemas: JsonObject): string | undefined => 
   const { pattern } = plain(schema, schemas);
   return typeof pattern === 'string' ? pattern : undefined;
 };
+/** What the id a field takes looks like, or each of its ids. None when it takes anything else. */
+export const idPattern = (schema: unknown, schemas: JsonObject): string | undefined => {
+  const value = plain(schema, schemas);
+  const pattern = patternOf(value.type === 'array' ? value.items : value, schemas);
+  return pattern && /^\^(?:\(\?:)?[a-z]+_/.test(pattern) ? pattern : undefined;
+};
 const idOf = ({ pathFields, inputSchema }: Operation, schemas: JsonObject) => {
   const name = pathFields.at(-1)?.name;
   return name && object(inputSchema.properties) ? patternOf(inputSchema.properties[name], schemas) : undefined;
@@ -67,12 +73,13 @@ export const inspection = (
 ): Inspection | null => {
   const groups = op.command.slice(0, -1);
   const actions = op.outcome === 'deleted' ? ['list'] : ['get', 'list'];
-  const service = op.id.split('.').length - 1;
+  const service = partsOf(op.id).service.length;
   const named = (action: string) =>
     groups.slice(service).map((_group, up) => [...groups.slice(0, groups.length - up), action].join(' '));
   const find = (names: string[]) => names
     .map((name) => operations.find((other) => other.command.join(' ') === name))
-    .find((other) => other && other.effect === 'read' && !other.download);
+    // One that cannot run without an option shows nothing by itself.
+    .find((other) => other && other.effect === 'read' && !other.download && other.needs.every((need) => !need.length));
   const own = find(groups.slice(service).flatMap((_group, up) =>
     actions.map((action) => [...groups.slice(0, groups.length - up), action].join(' '))));
   const [id] = fieldsOf(answer, schemas).id ?? [];
@@ -99,8 +106,8 @@ export const inspection = (
   };
 };
 
-/** The two ways a page says that there are more, and the field that asks for them. */
-const PAGES = [['pageInfo', 'cursor'], ['hasMore', 'startingAfter']] as const;
+/** The ways a page says that there are more, and the field that asks for them. */
+const PAGES = [['pageInfo', 'cursor'], ['hasMore', 'startingAfter'], ['hasMore', 'page']] as const;
 
 /** An answer that is a list: the field that holds its items, and the input field that says where a page starts. */
 export interface Listing {
@@ -109,7 +116,7 @@ export interface Listing {
 }
 
 /** The fields a schema declares, through references and in every branch of a union, each with all it may be. */
-const fieldsOf = (schema: unknown, schemas: JsonObject, depth = 0): Record<string, unknown[]> => {
+export const fieldsOf = (schema: unknown, schemas: JsonObject, depth = 0): Record<string, unknown[]> => {
   if (!object(schema) || depth > 16) {
     return {};
   }
@@ -126,7 +133,7 @@ const fieldsOf = (schema: unknown, schemas: JsonObject, depth = 0): Record<strin
 };
 
 /** A schema behind its references and without the `null` it may also be. */
-export const plain = (schema: unknown, schemas: JsonObject, depth = 0): JsonObject => {
+const plain = (schema: unknown, schemas: JsonObject, depth = 0): JsonObject => {
   if (!object(schema) || depth > 16) {
     return {};
   }
@@ -157,8 +164,9 @@ const isFlat = (schema: unknown, schemas: JsonObject, depth = 0): boolean => {
 
 /**
  * Where a list's items are. A page holds them in `data`. The next one starts after the `cursor` its `pageInfo`
- * gives or, when it only says that there are more, after its last item (`startingAfter`). Any other answer is a list when that is all it has beside plain values, or when the
- * operation is named after it (`searchSlots` has `slots` and `dates`). `get` reads one resource, whatever it holds.
+ * gives, at the `page` its `nextPage` gives or, when it only says that there are more, after its last item
+ * (`startingAfter`). Any other answer is a list when that is all it has beside plain values, or when the operation is
+ * named after it (`searchSlots` has `slots` and `dates`). `get` reads one resource, whatever it holds.
  */
 export const listing = (verb: string, input: unknown, output: unknown, schemas: JsonObject): Listing => {
   const answer = fieldsOf(output, schemas);
@@ -170,10 +178,10 @@ export const listing = (verb: string, input: unknown, output: unknown, schemas: 
   if (after) {
     return { items: lists.includes('data') ? 'data' : (lists[0] ?? null), after };
   }
-  const isCollection = /^(?:find|list|search)[A-Z]/.test(verb);
+  const isCollection = /^(?:find|list|search)(?![a-z])/.test(verb);
   const only = structures.length ? structures : isCollection ? lists : [];
   const named = lists.find((field) => verb.toLowerCase().endsWith(field.toLowerCase()));
   const [items] = only.length === 1 ? only : isCollection && named && structures.every((it) => lists.includes(it)) ? [named] : [];
-  const isList = lists.includes(items ?? '') && (!/^get[A-Z]/.test(verb) || ['data', 'rows'].includes(items ?? ''));
+  const isList = lists.includes(items ?? '') && (!/^get(?![a-z])/.test(verb) || ['data', 'rows'].includes(items ?? ''));
   return { items: isList ? (items ?? null) : null, after };
 };

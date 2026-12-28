@@ -55,9 +55,10 @@ gh attestation verify arbol-darwin-arm64.tar.gz --repo getarbol/cli
 Each integration is a command of its own, such as `arbol sura` or `arbol visoft`, and `arbol integrations` lists them.
 `arbol integrations sura` works too.
 
-In the paths and operations of the API, Caoba is `agenda` and Saman is `raiz`.
+In the paths and operations of the API, Caoba is `agenda`.
 
-Commands read `arbol <service> <resource> <action>`. They are generated from the API's
+Commands read `arbol <service> <resource> <action>`, and a resource may be inside another, as in
+`arbol saman conversations messages list`. They are generated from the API's
 [OpenAPI](https://uva.getarbol.com/openapi.json), so every operation has one:
 
 ```bash
@@ -145,16 +146,30 @@ arbol caoba appointments list --since today --until +7d --all
   value whole. `--json` prints the API's own answer as one document, anywhere.
 - `--fields id,patient.name` chooses the columns and their order.
 - `--limit 200` brings that many items, whatever pages it takes, and `--all` brings every one, or fails with none.
+  When there are more, the answer gives the command that goes on: with `--next`, or with `--previous` in a list you
+  read back from an item.
 - Times are `today`, `7d` (the day 7 days ago), `+7d`, `24h` (24 hours ago), `2026-12-23`, `2026-12-23T08:00` or
   whole. Days and hours are your organization's, wherever you are, and `--until` takes all of its day.
+- The other ends of a range, and the ranges of numbers, are `-gt`, `-gte`, `-lt` and `-lte` after the field's name:
+  `--started-at-lt 2026-12-24`, `--message-count-gte 3`.
+- `--expand data.contact,data.agent` brings what an answer only names, where the API can.
 - Every field of the API has an option, also what an object holds: `--patient-name Ana --patient-document-number 123`.
   A map takes `--parameters city=Cali`, once for each entry. What is deeper takes JSON, and its help shows what it
   looks like: `--records '[{…}]'`, or `--records @records.json`.
 - `--data '{"name": "Ana"}'` or `--input input.json` give a whole input at once, and `-` reads a pipe.
 - A value that starts with a hyphen goes after an equals sign: `--text="- Bring your order"`.
-- `--dry-run` shows a request without sending it. Deleting, cancelling an appointment, merging contacts and starting
-  a campaign show what they would do and ask first; `--yes` answers for you.
+- `--dry-run` shows a request without sending it. Deleting, cancelling an appointment and starting a campaign show
+  what they would do and ask first; `--yes` answers for you.
 - stdout holds the answer and nothing else. Notes, receipts and next steps go to stderr.
+
+### Search conversations
+
+```bash
+arbol saman conversations search --query "outcome:'failure' AND startedAt>='2026-12-20'"
+```
+
+Quote the whole query, and its texts and dates inside. It reaches the API as you typed it, and
+`arbol saman conversations search --help` says every field it takes.
 
 ### Files
 
@@ -163,7 +178,7 @@ arbol saman files create --title "Fasting guide" --file guide.pdf
 ```
 
 ```bash
-arbol saman conversations send <CONVERSATION> --text "Here is your guide" --file guide.pdf
+arbol saman conversations messages create <CONVERSATION> --text "Here is your guide" --file guide.pdf
 ```
 
 A file is its path. The CLI reads its type and its name, encodes it when the API asks for it, and checks that the API
