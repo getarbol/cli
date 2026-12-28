@@ -90527,7 +90527,7 @@
           "exemptions": [
             {
               "reason": "SUBSIDIADO SISBEN 1",
-              "type": "AMBOS",
+              "kind": "AMBOS",
               "blankFields": [
                 "diagnosisCode",
                 "diagnosisName",
@@ -90748,15 +90748,14 @@
             "description": "The reasons why the person is exempt, which can have their diagnosis and service: health data, never to be told to whoever calls or writes.",
             "items": {
               "type": "object",
-              "additionalProperties": false,
               "properties": {
                 "reason": {
                   "type": "string",
                   "description": "Why the person is exempt, in the words of the portal."
                 },
-                "type": {
+                "kind": {
                   "type": "string",
-                  "description": "The type of the exemption, in the word of the portal, such as AMBOS."
+                  "description": "The kind of the exemption, in the word of the portal, such as AMBOS."
                 },
                 "diagnosisCode": {
                   "type": "string",
@@ -90793,7 +90792,8 @@
                   "maxItems": 1000,
                   "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
                 }
-              }
+              },
+              "additionalProperties": false
             }
           },
           "complementaryPlan": {
