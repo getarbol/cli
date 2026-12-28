@@ -240,7 +240,7 @@ fn an_answer_without_its_list_is_never_an_empty_one() {
     // An insurer may say something else instead of giving its list.
     let asked = json!({ "ok": true, "found": false, "documentType": "CC", "documentNumber": "000000" });
     machine.answers(move |_| ok(asked.clone()));
-    let line = "sura appointments lookup --document-type CC --document-number 000000 --json";
+    let line = "sura appointments list --document-type CC --document-number 000000 --json";
     assert_eq!(machine.run(line).json()["found"], false);
 }
 
@@ -422,6 +422,7 @@ fn a_campaign_and_a_cancellation_need_a_person_too() {
     let campaign = "cmp_01m45h8q2rf3t9w6y7z0b1c2d3";
     let commands = [
         format!("saman campaigns start {campaign}"),
+        "visoft appointments cancel --document-number 00000 --appointment 123".into(),
         "sura appointments cancel --document-type CC --document-number 00000 --starts-at 2030-01-02T08:00:00-05:00"
             .into(),
     ];
@@ -449,7 +450,7 @@ fn a_campaign_and_a_cancellation_need_a_person_too() {
     }
     assert_eq!(machine.run(&format!("{request} -X POST --yes")).code, 0);
     assert_eq!(machine.run("api /v1/saman/campaigns -X POST -F name=x").code, 0);
-    assert_eq!(changes(&machine), 4);
+    assert_eq!(changes(&machine), 5);
 }
 
 #[test]

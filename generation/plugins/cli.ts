@@ -13,7 +13,8 @@ import type { Operation } from './shared';
 
 /** What is not a DELETE and still needs a person's approval. */
 const CONSEQUENTIAL: ReadonlySet<string> = new Set([
-  'integrations.sura.cancelAppointment',
+  'integrations.sura.appointments.cancel',
+  'integrations.visoft.appointments.cancel',
   'saman.campaigns.start',
 ]);
 

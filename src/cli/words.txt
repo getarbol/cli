@@ -133,6 +133,7 @@ codigo, code, cups, cie10, cie 10, icd, icd10, icd 10, loinc, snomed = code
 catalogo, catalog = catalog
 terminologia, sistema de codigos, terminology, coding system = terminology
 prestador, ips, reps, nit, hospital, clinica publica, provider registry, licensed = provider site
+medical registry, medical registration, registro medico, tarjeta profesional = license number
 cama, camas, uci, capacidad, bed, beds, icu, capacity = capacity
 invima, cum = medicine
 municipio, ciudad, departamento, city, town, state = place

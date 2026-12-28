@@ -54,13 +54,13 @@ fn a_command_for_people_takes_a_key_that_may_be_their_own_and_no_application() {
 fn a_dry_run_shows_the_request_and_sends_nothing() {
     let machine = Machine::new();
     assert_eq!(
-        plan(&machine, "visoft appointments cancel --document-number DEMO01 --reference synthetic"),
+        plan(&machine, "visoft appointments cancel --document-number DEMO01 --appointment synthetic"),
         json!({
-            "operation": "integrations.visoft.cancelAppointment",
-            "method": "DELETE",
-            "url": format!("{API}/v1/integrations/visoft/appointments"),
-            "body": { "documentNumber": "DEMO01", "reference": "synthetic" },
-            "approval": "A person approves it first, and then it takes --yes. Cancel an appointment.",
+            "operation": "integrations.visoft.appointments.cancel",
+            "method": "POST",
+            "url": format!("{API}/v1/integrations/visoft/appointments/cancel"),
+            "body": { "documentNumber": "DEMO01", "appointmentId": "synthetic" },
+            "approval": "A person approves it first, and then it takes --yes. Cancel an appointment of a patient, by the id that it has in their agenda: `arbol visoft appointments list` with `--document-number`.",
             "as": null,
             "outcome": "planned",
         })
@@ -1011,9 +1011,9 @@ fn a_day_is_the_organizations_and_its_offset_travels() {
         sent("caoba appointments list --until 2026-12-23T18:30 --since 2026-12-23").1,
         "2026-12-23T18:30:00-05:00"
     );
-    let today = plan(&machine, "visoft appointments list --date today");
+    let today = plan(&machine, "visoft appointments list --starts-on today");
     let day = jiff::Timestamp::now().in_tz("America/Bogota").unwrap().date();
-    assert!(today["url"].as_str().unwrap().ends_with(&format!("?date={day}")), "{today}");
+    assert!(today["url"].as_str().unwrap().ends_with(&format!("?startsOn={day}")), "{today}");
     // An optional time is read like any other.
     let bulletin = plan(&machine, "saman bulletins create --text x --ends-at 2026-12-25");
     assert_eq!(bulletin["body"]["endsAt"], "2026-12-26T00:00:00-05:00", "what ends on a day takes all of it");
@@ -1144,7 +1144,7 @@ fn a_change_to_repeat_is_quoted_so_that_a_shell_sends_the_same_words() {
 fn a_question_that_gets_no_answer_leaves_nothing_to_check() {
     let machine = Machine::with(|_| Err(Lost::Unknown("reset".into())));
     machine.logged_in("clinic", "A");
-    let lookup = "visoft patients lookup --document-number 1234567 --json";
+    let lookup = "manglar patients lookup --document-type CC --document-number 1234567 --json";
     let failure = machine.run(lookup).failure();
     assert_eq!((&failure["reason"], &failure["retryable"]), (&json!("network_error"), &json!(true)));
     // It is a POST, so nothing sends it again on its own.

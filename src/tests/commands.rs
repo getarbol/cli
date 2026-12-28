@@ -42,7 +42,7 @@ fn every_operation_of_the_api_has_a_command_of_its_own() {
     }
     let others = commands.iter().filter(|command| command["effect"] != "delete");
     let asks: Vec<String> = others.filter(|command| command["confirmation"].is_string()).map(path).collect();
-    assert_eq!(asks, ["saman campaigns start", "sura appointments cancel"]);
+    assert_eq!(asks, ["saman campaigns start", "sura appointments cancel", "visoft appointments cancel"]);
     for command in commands {
         // An action is a word of its own, never fused to its resource.
         let name = path(command);
@@ -125,7 +125,7 @@ fn a_product_has_one_name_and_its_reference_keeps_the_apis() {
         ("caoba appointments list", "agenda/list-appointments"),
         ("saman agents versions list", "saman/agents/versions/list"),
         ("saman reports send-daily", "saman/reports/send-daily"),
-        ("sura appointments cancel", "sura/cancel-appointment"),
+        ("sura appointments cancel", "sura/appointments/cancel"),
         ("integrations list", "integrations/list-integrations"),
     ] {
         let help = machine.run(&format!("{command} --help")).out;

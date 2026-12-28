@@ -6,7 +6,7 @@ import { kebab } from './projection';
  *   GET  /v1/saman/agents/{agentId}/versions          saman.agents.versions.list        saman agents versions list <agent>
  *   GET  /v1/agenda/appointments/{appointmentId}      agenda.getAppointment             caoba appointments get <appointment>
  *   POST /v1/manglar/sql                              manglar.runSql                    manglar sql run
- *   GET  /v1/integrations/sura/services               integrations.sura.listServices    sura services list
+ *   GET  /v1/integrations/sura/services               integrations.sura.services.list   sura services list
  *
  * An `operationId` that names its resource is the command. In any other the groups are the route's collections, so a
  * command is found where its resource is, and the action is the word the API uses for it: the route's own when it

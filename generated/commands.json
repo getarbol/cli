@@ -52987,10 +52987,153 @@
       "$ref": "#/components/schemas/SisbenLookupClassificationResult"
     }
   },
+  "sura affiliations lookup": {
+    "operation": "integrations.sura.affiliations.lookup",
+    "title": "Look up a SURA affiliation",
+    "description": "Find whether EPS SURA covers a person, by their identity document.\n\nThe answer comes from SaludWeb, through the account that the organization connected in Nido.\n\n- Only `active` is covered today: SURA says full coverage (its code 0).\n- `not_found` is SURA saying that it has no contract for that document. It looks the same for a wrong `--document-type`, so confirm the type and the number with the person before you conclude anything. It does not mean inactive.\n- With any other `status` SURA does not confirm full coverage. `custom` is a word that nobody has mapped yet: read `payerStatus`, and do not conclude more than it says.\n- The `regime`, the `affiliateType`, the `category` and the `plan` do not say what a service costs, nor that it is authorized.\n- An error leaves the affiliation unknown. It never means that the person is not affiliated.\n- `checkedAt` says when SURA answered. An answer of full coverage or of no contract is reused for up to seven days, and any other for two minutes.\n\nSaludWeb does one thing at a time for each account, so a call may wait its turn. It answers within a minute; after `UPSTREAM_TIMEOUT` the same call joins the read, which goes on. With `Prefer: respond-async` it answers a task to read later.",
+    "method": "GET",
+    "path": "/v1/integrations/sura/affiliations/lookup",
+    "pathFields": [],
+    "query": {
+      "documentType": "string",
+      "documentNumber": "string",
+      "connectionId": "string",
+      "channel": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "sura:affiliations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "documentType",
+        "at": "/documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The type of the identity document. CC: cédula de ciudadanía. CE: cédula de extranjería. RC: registro civil. TI: tarjeta de identidad.",
+        "choices": [
+          "CC",
+          "CE",
+          "RC",
+          "TI"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "at": "/documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most."
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
+        "from": [
+          "integrations",
+          "list"
+        ]
+      },
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "Where the person is waiting. `voice` goes before the others in the turn of the account, and is not tried again later when SURA is busy.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "document-type"
+        },
+        {
+          "flag": "document-number"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentType": {
+          "type": "string",
+          "enum": [
+            "CC",
+            "CE",
+            "RC",
+            "TI"
+          ],
+          "description": "The type of the identity document. CC: cédula de ciudadanía. CE: cédula de extranjería. RC: registro civil. TI: tarjeta de identidad.",
+          "examples": [
+            "CC"
+          ]
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9A-Z]{3,20}$",
+          "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most.",
+          "maxLength": 20,
+          "examples": [
+            "0000000000"
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "voice",
+            "whatsapp",
+            "web"
+          ],
+          "description": "Where the person is waiting. `voice` goes before the others in the turn of the account, and is not tried again later when SURA is busy."
+        }
+      },
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/SuraLookupAffiliationResult"
+    }
+  },
   "sura appointments book": {
-    "operation": "integrations.sura.bookAppointment",
+    "operation": "integrations.sura.appointments.book",
     "title": "Book an appointment",
-    "description": "Book one appointment at an exact moment for one patient: --starts-at, exactly as an option or the ready booking arguments answered it (or the former date and time). Only call it after the caller has confirmed the day, the hour and the service out loud. The moment must be one that `arbol sura booking-options lookup` just returned; the tool re-checks it against the live agenda and refuses if it was taken in the meantime. ok:true with booked:true means the appointment exists.",
+    "description": "Book one appointment at an exact moment for one patient: --starts-at, exactly as an option or the ready booking arguments answered it. Only call it after the caller has confirmed the day, the hour and the service out loud. The moment must be one that `arbol sura booking-options lookup` just returned; the tool re-checks it against the live agenda and refuses if it was taken in the meantime. ok:true with booked:true means the appointment exists.",
     "method": "POST",
     "path": "/v1/integrations/sura/appointments",
     "pathFields": [],
@@ -53113,18 +53256,9 @@
         "at": "/startsAt",
         "flag": "starts-at",
         "kind": "string",
-        "required": false,
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in --starts-at (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
+        "required": true,
+        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in --starts-at (for example \"2026-11-04T17:00:00-05:00\").",
         "format": "date-time"
-      },
-      {
-        "name": "agentMode",
-        "at": "/agentMode",
-        "flag": "agent-mode",
-        "kind": "boolean",
-        "required": false,
-        "description": "Set --agent-mode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "default": false
       },
       {
         "name": "connectionId",
@@ -53144,7 +53278,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
+        "description": "Caller channel for queue priority. Defaults to web.",
         "choices": [
           "voice",
           "whatsapp",
@@ -53162,6 +53296,9 @@
         },
         {
           "flag": "service"
+        },
+        {
+          "flag": "starts-at"
         }
       ]
     ],
@@ -53177,7 +53314,7 @@
               "type": "null"
             }
           ],
-          "description": "The areaId listServices returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+          "description": "The areaId `services.list` returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
         },
         "coveragePlan": {
           "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening.",
@@ -53198,7 +53335,6 @@
           "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
         },
         "documentType": {
-          "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length.",
           "type": "string",
           "enum": [
             "ASI",
@@ -53223,7 +53359,8 @@
             "SC",
             "TE",
             "TI"
-          ]
+          ],
+          "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
         },
         "idempotencyKey": {
           "anyOf": [
@@ -53245,21 +53382,16 @@
               "type": "null"
             }
           ],
-          "description": "Doctor's name when the caller chose one. Pass the same value used in prepareAppointment, so the hour booked is that doctor's."
+          "description": "Doctor's name when the caller chose one. Pass the same value used in `bookingOptions.lookup`, so the hour booked is that doctor's."
         },
         "serviceId": {
           "type": "string",
-          "description": "What the appointment is for: either an id from listServices or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
+          "description": "What the appointment is for: either an id from `services.list` or the service's own name, in the caller's words (\"neurología\", \"control\"). A name that matches more than one service is answered with the choices, so you can ask which one instead of guessing."
         },
         "startsAt": {
           "type": "string",
           "format": "date-time",
-          "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
-        },
-        "agentMode": {
-          "type": "boolean",
-          "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+          "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\")."
         },
         "connectionId": {
           "type": "string",
@@ -53268,20 +53400,21 @@
           "minLength": 1
         },
         "channel": {
-          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
           "type": "string",
           "enum": [
             "voice",
             "whatsapp",
             "web"
-          ]
+          ],
+          "description": "Caller channel for queue priority. Defaults to web."
         }
       },
       "additionalProperties": false,
       "required": [
         "documentNumber",
         "documentType",
-        "serviceId"
+        "serviceId",
+        "startsAt"
       ]
     },
     "resultSchema": {
@@ -53289,9 +53422,9 @@
     }
   },
   "sura appointments cancel": {
-    "operation": "integrations.sura.cancelAppointment",
+    "operation": "integrations.sura.appointments.cancel",
     "title": "Cancel an appointment",
-    "description": "Cancel one appointment the patient already has, identified by its moment: --starts-at, exactly as `arbol sura appointments lookup` answered it (or the former date and time). Confirm with the caller which appointment, in their own words, before calling. Only appointments at this clinic can be cancelled here. ok:true with cancelled:true means it is gone; anything else means it is not, so never tell the caller it was cancelled without that.",
+    "description": "Cancel one appointment the patient already has, identified by its moment: --starts-at, exactly as `arbol sura appointments list` answered it. Confirm with the caller which appointment, in their own words, before calling. Only appointments at this clinic can be cancelled here. ok:true with cancelled:true means it is gone; anything else means it is not, so never tell the caller it was cancelled without that.",
     "method": "POST",
     "path": "/v1/integrations/sura/appointments/cancel",
     "pathFields": [],
@@ -53305,7 +53438,7 @@
     "inspect": null,
     "items": null,
     "after": null,
-    "confirmation": "Cancel one appointment the patient already has, identified by its moment: --starts-at, exactly as `arbol sura appointments lookup` answered it (or the former date and time).",
+    "confirmation": "Cancel one appointment the patient already has, identified by its moment: --starts-at, exactly as `arbol sura appointments list` answered it.",
     "hidden": false,
     "deprecated": false,
     "authorization": {
@@ -53390,18 +53523,9 @@
         "at": "/startsAt",
         "flag": "starts-at",
         "kind": "string",
-        "required": false,
-        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in --starts-at (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment.",
+        "required": true,
+        "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in --starts-at (for example \"2026-11-04T17:00:00-05:00\").",
         "format": "date-time"
-      },
-      {
-        "name": "agentMode",
-        "at": "/agentMode",
-        "flag": "agent-mode",
-        "kind": "boolean",
-        "required": false,
-        "description": "Set --agent-mode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "default": false
       },
       {
         "name": "connectionId",
@@ -53421,7 +53545,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
+        "description": "Caller channel for queue priority. Defaults to web.",
         "choices": [
           "voice",
           "whatsapp",
@@ -53436,6 +53560,9 @@
         },
         {
           "flag": "document-type"
+        },
+        {
+          "flag": "starts-at"
         }
       ]
     ],
@@ -53447,7 +53574,6 @@
           "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
         },
         "documentType": {
-          "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length.",
           "type": "string",
           "enum": [
             "ASI",
@@ -53472,7 +53598,8 @@
             "SC",
             "TE",
             "TI"
-          ]
+          ],
+          "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
         },
         "reason": {
           "description": "Why it is being cancelled. Defaults to patient_request. Use reschedule when the caller wants a different time and you are about to book another one.",
@@ -53504,12 +53631,7 @@
         "startsAt": {
           "type": "string",
           "format": "date-time",
-          "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\"). Send it in place of the former date and time; sent beside them, they must name the same moment."
-        },
-        "agentMode": {
-          "type": "boolean",
-          "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+          "description": "The appointment's moment, as an RFC 3339 instant with its offset, exactly as an answer gave it in startsAt (for example \"2026-11-04T17:00:00-05:00\")."
         },
         "connectionId": {
           "type": "string",
@@ -53518,41 +53640,37 @@
           "minLength": 1
         },
         "channel": {
-          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
           "type": "string",
           "enum": [
             "voice",
             "whatsapp",
             "web"
-          ]
+          ],
+          "description": "Caller channel for queue priority. Defaults to web."
         }
       },
       "additionalProperties": false,
       "required": [
         "documentNumber",
-        "documentType"
+        "documentType",
+        "startsAt"
       ]
     },
     "resultSchema": {
       "$ref": "#/components/schemas/SuraCancelAppointmentResult"
     }
   },
-  "sura operations get": {
-    "operation": "integrations.sura.getOperation",
-    "title": "Get an operation",
-    "description": "Get the result of an earlier call that answered status \"pending\", by its <operation>. SURA's portal does one thing at a time per account, so a call may wait its turn; it keeps running even if you stop waiting. Call this after retryAfterSeconds. It waits briefly and answers pending again while the operation is still running. Repeating the original call with the same arguments also returns the same operation. An operation of the Agenda account (services, professionals, booking options, appointments) is read with --connection \"sura-agenda\"; without it the SaludWeb account's is read.",
+  "sura appointments list": {
+    "operation": "integrations.sura.appointments.list",
+    "title": "List appointments",
+    "description": "List the appointments this patient still has coming up, at every clinic, as one whole list in date and hour order. It has no pages; startsAt keeps only those of some days. Use it before cancelling, and whenever the caller asks what they have. Read out only the date, the hour and the service; to cancel one, pass its startsAt to `arbol sura appointments cancel`. Entries with cancellable:false belong to a different clinic and cannot be cancelled from this line — read them out, but send the caller to that clinic to change them. An empty list means the patient has nothing pending, or nothing in the startsAt you sent (offer to book: ask which service and use `arbol sura booking-options lookup`); a document the portal does not know answers found:false instead, never an empty list.",
     "method": "GET",
-    "path": "/v1/integrations/sura/operations/{operationId}",
-    "pathFields": [
-      {
-        "name": "operationId",
-        "label": "operation",
-        "description": "The <operation> of the pending answer, exactly as it was returned."
-      }
-    ],
+    "path": "/v1/integrations/sura/appointments/lookup",
+    "pathFields": [],
     "query": {
-      "waitSeconds": "integer",
-      "agentMode": "boolean",
+      "documentNumber": "string",
+      "documentType": "string",
+      "startsAt": "deepObject",
       "connectionId": "string",
       "channel": "string"
     },
@@ -53565,126 +53683,6 @@
     "inspect": null,
     "items": null,
     "after": null,
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "sura:appointments:read",
-        "sura:appointments:write",
-        "sura:affiliations:read"
-      ],
-      "scopeMatch": "any"
-    },
-    "fields": [
-      {
-        "name": "waitSeconds",
-        "at": "/waitSeconds",
-        "flag": "wait-seconds",
-        "kind": "integer",
-        "required": false,
-        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an <operation> without waiting for the portal. The operation continues after the wait."
-      },
-      {
-        "name": "agentMode",
-        "at": "/agentMode",
-        "flag": "agent-mode",
-        "kind": "boolean",
-        "required": false,
-        "description": "Set --agent-mode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "default": false
-      },
-      {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      },
-      {
-        "name": "channel",
-        "at": "/channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use --wait-seconds independently.",
-        "choices": [
-          "voice",
-          "whatsapp",
-          "web"
-        ]
-      }
-    ],
-    "needs": [
-      []
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "operationId": {
-          "type": "string",
-          "description": "The operationId of the pending answer, exactly as it was returned."
-        },
-        "waitSeconds": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 30,
-          "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
-        },
-        "agentMode": {
-          "type": "boolean",
-          "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
-        },
-        "connectionId": {
-          "type": "string",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several.",
-          "maxLength": 128,
-          "minLength": 1
-        },
-        "channel": {
-          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
-          "type": "string",
-          "enum": [
-            "voice",
-            "whatsapp",
-            "web"
-          ]
-        }
-      },
-      "required": [
-        "operationId"
-      ],
-      "additionalProperties": false
-    },
-    "resultSchema": {
-      "$ref": "#/components/schemas/SuraGetOperationResult"
-    }
-  },
-  "sura appointments lookup": {
-    "operation": "integrations.sura.listAppointments",
-    "title": "List appointments",
-    "description": "List the appointments this patient still has coming up, at every clinic, as a page in date and hour order: up to 25 by default, and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor to read the rest before telling the caller what they have. Use it before cancelling, and whenever the caller asks what they have. Read out only the date, the hour and the service; to cancel one, pass its startsAt to `arbol sura appointments cancel`. Entries with cancellable:false belong to a different clinic and cannot be cancelled from this line — read them out, but send the caller to that clinic to change them. An empty page means the patient has nothing pending (offer to book: ask which service and use `arbol sura booking-options lookup`); a document the portal does not know answers found:false instead, never an empty page.",
-    "method": "POST",
-    "path": "/v1/integrations/sura/appointments/lookup",
-    "pathFields": [],
-    "query": {},
-    "headers": {},
-    "body": "json",
-    "download": false,
-    "effect": "write",
-    "question": true,
-    "outcome": null,
-    "inspect": null,
-    "items": "data",
-    "after": "cursor",
     "confirmation": null,
     "hidden": false,
     "deprecated": false,
@@ -53739,43 +53737,40 @@
         ]
       },
       {
-        "name": "cursor",
-        "at": "/cursor",
-        "flag": "next",
+        "name": "startsAt.gt",
+        "at": "/startsAt/gt",
+        "flag": "starts-at-gt",
         "kind": "string",
         "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        "description": "Starts at: only what is above this value.",
+        "format": "moment"
       },
       {
-        "name": "direction",
-        "at": "/direction",
-        "flag": "direction",
+        "name": "startsAt.gte",
+        "at": "/startsAt/gte",
+        "flag": "since",
         "kind": "string",
         "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
+        "description": "Starts at: only what is this value or above it.",
+        "format": "moment"
       },
       {
-        "name": "limit",
-        "at": "/limit",
-        "flag": "limit",
-        "kind": "integer",
+        "name": "startsAt.lt",
+        "at": "/startsAt/lt",
+        "flag": "starts-at-lt",
+        "kind": "string",
         "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
+        "description": "Starts at: only what is below this value.",
+        "format": "moment"
       },
       {
-        "name": "agentMode",
-        "at": "/agentMode",
-        "flag": "agent-mode",
-        "kind": "boolean",
+        "name": "startsAt.lte",
+        "at": "/startsAt/lte",
+        "flag": "until",
+        "kind": "string",
         "required": false,
-        "description": "Set --agent-mode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "default": false
+        "description": "Starts at: only what is this value or below it.",
+        "format": "moment"
       },
       {
         "name": "connectionId",
@@ -53795,7 +53790,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
+        "description": "Caller channel for queue priority. Defaults to web.",
         "choices": [
           "voice",
           "whatsapp",
@@ -53821,7 +53816,6 @@
           "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
         },
         "documentType": {
-          "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length.",
           "type": "string",
           "enum": [
             "ASI",
@@ -53846,32 +53840,31 @@
             "SC",
             "TE",
             "TI"
-          ]
+          ],
+          "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
         },
-        "cursor": {
-          "type": "string",
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "default": "forward",
-          "type": "string",
-          "enum": [
-            "forward",
-            "backward"
-          ]
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "default": 25
-        },
-        "agentMode": {
-          "type": "boolean",
-          "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+        "startsAt": {
+          "type": "object",
+          "properties": {
+            "gt": {
+              "$ref": "#/components/schemas/SuraMoment",
+              "description": "Only what is above this value."
+            },
+            "gte": {
+              "$ref": "#/components/schemas/SuraMoment",
+              "description": "Only what is this value or above it."
+            },
+            "lt": {
+              "$ref": "#/components/schemas/SuraMoment",
+              "description": "Only what is below this value."
+            },
+            "lte": {
+              "$ref": "#/components/schemas/SuraMoment",
+              "description": "Only what is this value or below it."
+            }
+          },
+          "additionalProperties": false,
+          "description": "When the appointments are, to list only those, such as `gte` 2026-12-01 and `lte` 2026-12-20: a day is whole, in the time of Colombia. Omit it for all that the patient has pending."
         },
         "connectionId": {
           "type": "string",
@@ -53880,42 +53873,50 @@
           "minLength": 1
         },
         "channel": {
-          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
           "type": "string",
           "enum": [
             "voice",
             "whatsapp",
             "web"
-          ]
+          ],
+          "description": "Caller channel for queue priority. Defaults to web."
         }
       },
-      "additionalProperties": false,
       "required": [
         "documentNumber",
         "documentType"
-      ]
+      ],
+      "additionalProperties": false
     },
     "resultSchema": {
       "$ref": "#/components/schemas/SuraListAppointmentsResult"
     }
   },
-  "sura patient-authorizations lookup": {
-    "operation": "integrations.sura.listAuthorizations",
-    "title": "List a patient's authorizations",
-    "description": "List the authorizations SURA generated for the exact patient from today back one year, by the patient's document, as SaludWeb's own authorization query lists them. One item per authorization: issuerCode and authorizationNumber, when it was issued, SURA's status label and agreement type, the provider it is directed to and the services SURA authorized (CUPS code and name). Use it when the person does not have the authorization number, or a number they gave was not confirmed. Choose only an authorization directed to this institution for the requested service, and confirm it with `arbol sura authorizations lookup` (its issuerCode and authorizationNumber) before booking: that read gives its status, expiry, charge and procedures. --provider-document-number limits the list to one provider, such as this institution's NIT. Pages hold up to 25 authorizations by default, newest first; while pageInfo.hasNextPage is true, call again with cursor set to pageInfo.nextCursor. It also gives the patient's name and the diagnosis of each service: they are for analysis, never to be told or confirmed to whoever writes or calls. An authorization missing from the list does not prove the patient has none: an older one is not listed. A page this service cannot read is refused with AUTHORIZATION_LIST_NOT_RECOGNIZED, never answered as an empty list. Does not issue, attend, modify or pay an authorization.",
-    "method": "POST",
-    "path": "/v1/integrations/sura/patient-authorizations/lookup",
+  "sura authorizations list": {
+    "operation": "integrations.sura.authorizations.list",
+    "title": "List SURA authorizations",
+    "description": "List what EPS SURA authorized for a person, by their identity document: every authorization of the last year, or one by its number.\n\nThe answer comes from SaludWeb, through the account that the organization connected in Nido.\n\n- Without `--authorization-number` it lists the last year, or the days of `issuedOn` alone. An empty list is SURA saying that it found none in them.\n- With `--authorization-number` it answers that one alone, with all its detail: what it covers, who must attend it, when it expires and what the patient pays. An empty list means that SURA does not confirm that number for that person: check both as they are written on the authorization. Never say or hint that it may be of somebody else.\n- Compare `services` and `details.directedProvider` with what is asked for: an authorization serves only for its services and at its provider.\n- `issued` and `delivered` can be used until `expiresOn`. `in_review` is not approved yet. `voided` does not serve: SURA often voids one when it issues another in its place, so ask for a newer number. `by_agreement` is SURA's POR CONVENIO, and nobody has confirmed what it allows.\n- `details.chargeKind` says what the patient pays. Only `exempt` means nothing. A `copayMinor` of 0 does not mean free, and there is no balance to work out. With `custom` a person has to confirm the charge.\n- `details.servicesUnresolved` means that what it covers is unknown, never that it covers nothing.\n- The diagnoses and who referred the patient are clinical data: never tell them to a caller.\n- `AFFILIATION_NOT_FOUND`: SURA has no contract for that document, which may have another type. Any other error leaves it unknown, and never means that there are none.\n\nThe list is whole, the newest first. SaludWeb does one thing at a time for each account, so a call may wait its turn. It answers within a minute; after `UPSTREAM_TIMEOUT` the same call joins the read, which goes on. With `Prefer: respond-async` it answers a task to read later.",
+    "method": "GET",
+    "path": "/v1/integrations/sura/authorizations",
     "pathFields": [],
-    "query": {},
+    "query": {
+      "documentType": "string",
+      "documentNumber": "string",
+      "authorizationNumber": "string",
+      "providerDocumentNumber": "string",
+      "issuedOn": "deepObject",
+      "connectionId": "string",
+      "channel": "string"
+    },
     "headers": {},
-    "body": "json",
+    "body": null,
     "download": false,
-    "effect": "write",
+    "effect": "read",
     "question": true,
     "outcome": null,
     "inspect": null,
     "items": "data",
-    "after": "cursor",
+    "after": null,
     "confirmation": null,
     "hidden": false,
     "deprecated": false,
@@ -53923,18 +53924,24 @@
       "allowUserSession": true,
       "allowApiKey": true,
       "scopes": [
-        "sura:affiliations:read"
+        "sura:authorizations:read"
       ],
       "scopeMatch": "any"
     },
     "fields": [
       {
-        "name": "waitSeconds",
-        "at": "/waitSeconds",
-        "flag": "wait-seconds",
-        "kind": "integer",
-        "required": false,
-        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+        "name": "documentType",
+        "at": "/documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The type of the identity document. CC: cédula de ciudadanía. CE: cédula de extranjería. RC: registro civil. TI: tarjeta de identidad.",
+        "choices": [
+          "CC",
+          "CE",
+          "RC",
+          "TI"
+        ]
       },
       {
         "name": "documentNumber",
@@ -53942,21 +53949,15 @@
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": "Exact patient document number."
+        "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most."
       },
       {
-        "name": "documentType",
-        "at": "/documentType",
-        "flag": "document-type",
+        "name": "authorizationNumber",
+        "at": "/authorizationNumber",
+        "flag": "authorization-number",
         "kind": "string",
-        "required": true,
-        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it.",
-        "choices": [
-          "CC",
-          "CE",
-          "RC",
-          "TI"
-        ]
+        "required": false,
+        "description": "The whole number of one authorization as SURA prints it, with what goes before its first hyphen: `934-123456700` or `934-1234567-0-0`. It answers that one alone with all its detail, whatever its date."
       },
       {
         "name": "providerDocumentNumber",
@@ -53964,47 +53965,43 @@
         "flag": "provider-document-number",
         "kind": "string",
         "required": false,
-        "description": "Only the authorizations directed to this provider, by its identification number as the list shows it (digits only, without the type): this institution's NIT to see the ones it can attend. Omit it to list every provider.",
-        "nullable": true
+        "description": "The identification of an institution, normally its NIT without the check digit, to list only what is directed to it."
       },
       {
-        "name": "cursor",
-        "at": "/cursor",
-        "flag": "next",
+        "name": "issuedOn.gt",
+        "at": "/issuedOn/gt",
+        "flag": "issued-on-gt",
         "kind": "string",
         "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
+        "description": "Issued on: only what is above this value.",
+        "format": "date"
       },
       {
-        "name": "direction",
-        "at": "/direction",
-        "flag": "direction",
+        "name": "issuedOn.gte",
+        "at": "/issuedOn/gte",
+        "flag": "since",
         "kind": "string",
         "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
+        "description": "Issued on: only what is this value or above it.",
+        "format": "date"
       },
       {
-        "name": "limit",
-        "at": "/limit",
-        "flag": "limit",
-        "kind": "integer",
+        "name": "issuedOn.lt",
+        "at": "/issuedOn/lt",
+        "flag": "issued-on-lt",
+        "kind": "string",
         "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
+        "description": "Issued on: only what is below this value.",
+        "format": "date"
       },
       {
-        "name": "agentMode",
-        "at": "/agentMode",
-        "flag": "agent-mode",
-        "kind": "boolean",
+        "name": "issuedOn.lte",
+        "at": "/issuedOn/lte",
+        "flag": "until",
+        "kind": "string",
         "required": false,
-        "description": "Set --agent-mode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "default": false
+        "description": "Issued on: only what is this value or below it.",
+        "format": "date"
       },
       {
         "name": "connectionId",
@@ -54024,7 +54021,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use --wait-seconds independently.",
+        "description": "Where the person is waiting. `voice` goes before the others in the turn of the account, and is not tried again later when SURA is busy.",
         "choices": [
           "voice",
           "whatsapp",
@@ -54035,811 +54032,76 @@
     "needs": [
       [
         {
-          "flag": "document-number"
+          "flag": "document-type"
         },
         {
-          "flag": "document-type"
+          "flag": "document-number"
         }
       ]
     ],
     "inputSchema": {
       "type": "object",
       "properties": {
-        "waitSeconds": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 30,
-          "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
-        },
-        "documentNumber": {
-          "type": "string",
-          "description": "Exact patient document number."
-        },
         "documentType": {
-          "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it.",
           "type": "string",
           "enum": [
             "CC",
             "CE",
             "RC",
             "TI"
-          ]
-        },
-        "providerDocumentNumber": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
           ],
-          "description": "Only the authorizations directed to this provider, by its identification number as the list shows it (digits only, without the type): this institution's NIT to see the ones it can attend. Omit it to list every provider."
-        },
-        "cursor": {
-          "type": "string",
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "default": "forward",
-          "type": "string",
-          "enum": [
-            "forward",
-            "backward"
+          "description": "The type of the identity document. CC: cédula de ciudadanía. CE: cédula de extranjería. RC: registro civil. TI: tarjeta de identidad.",
+          "examples": [
+            "CC"
           ]
         },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "default": 25
-        },
-        "agentMode": {
-          "type": "boolean",
-          "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
-        },
-        "connectionId": {
+        "documentNumber": {
           "type": "string",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several.",
-          "maxLength": 128,
-          "minLength": 1
-        },
-        "channel": {
-          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
-          "type": "string",
-          "enum": [
-            "voice",
-            "whatsapp",
-            "web"
+          "pattern": "^[0-9A-Z]{3,20}$",
+          "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most.",
+          "maxLength": 20,
+          "examples": [
+            "0000000000"
           ]
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "documentNumber",
-        "documentType"
-      ]
-    },
-    "resultSchema": {
-      "$ref": "#/components/schemas/SuraListAuthorizationsResult"
-    }
-  },
-  "sura professionals list": {
-    "operation": "integrations.sura.listProfessionals",
-    "title": "List registered professionals",
-    "description": "List SURA's registered professionals for a service at this connection's institution, including doctors without published or free appointments. First obtain --service and optionally --area from `arbol sura services list`. No patient identity is needed. Follow pageInfo.nextCursor while hasNextPage is true before concluding a name is absent from this scoped directory. Absence does not establish that a doctor does not exist or works nowhere else. Registration does not establish coverage, authorization, or availability: use `arbol sura booking-options lookup` with the patient's evidence and the requested professional name to find actual slots. Never substitute another doctor without the patient's agreement. An unreadable or incomplete provider directory is a technical failure, not an empty list. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with `arbol sura operations get`); it is never an outage.",
-    "method": "GET",
-    "path": "/v1/integrations/sura/professionals",
-    "pathFields": [],
-    "query": {
-      "areaId": "string",
-      "serviceId": "string",
-      "cursor": "string",
-      "direction": "string",
-      "limit": "integer",
-      "agentMode": "boolean",
-      "connectionId": "string",
-      "channel": "string"
-    },
-    "headers": {},
-    "body": null,
-    "download": false,
-    "effect": "read",
-    "question": true,
-    "outcome": null,
-    "inspect": null,
-    "items": "data",
-    "after": "cursor",
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "sura:appointments:read",
-        "sura:appointments:write"
-      ],
-      "scopeMatch": "any"
-    },
-    "fields": [
-      {
-        "name": "areaId",
-        "at": "/areaId",
-        "flag": "area",
-        "kind": "string",
-        "required": false,
-        "description": "The --area `arbol sura services list` returned beside that service. Pass it with an exact --service to skip a catalog lookup; omit it whenever you are naming the service in words.",
-        "nullable": true
-      },
-      {
-        "name": "serviceId",
-        "at": "/serviceId",
-        "flag": "service",
-        "kind": "string",
-        "required": true,
-        "description": "Exact numeric service id returned by `arbol sura services list`. This directory is not filtered by patient coverage or available appointments.",
-        "from": [
-          "sura",
-          "services",
-          "list"
-        ]
-      },
-      {
-        "name": "cursor",
-        "at": "/cursor",
-        "flag": "next",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "at": "/direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "at": "/limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "agentMode",
-        "at": "/agentMode",
-        "flag": "agent-mode",
-        "kind": "boolean",
-        "required": false,
-        "description": "Set --agent-mode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "default": false
-      },
-      {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      },
-      {
-        "name": "channel",
-        "at": "/channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
-        "choices": [
-          "voice",
-          "whatsapp",
-          "web"
-        ]
-      }
-    ],
-    "needs": [
-      [
-        {
-          "flag": "service"
-        }
-      ]
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "areaId": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "The areaId listServices returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
-        },
-        "serviceId": {
-          "type": "string",
-          "description": "Exact numeric service id returned by listServices. This directory is not filtered by patient coverage or available appointments.",
-          "pattern": "^[0-9]{1,20}$"
-        },
-        "cursor": {
-          "type": "string",
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "default": "forward",
-          "type": "string",
-          "enum": [
-            "forward",
-            "backward"
-          ]
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "default": 25
-        },
-        "agentMode": {
-          "type": "boolean",
-          "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
-        },
-        "connectionId": {
-          "type": "string",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several.",
-          "maxLength": 128,
-          "minLength": 1
-        },
-        "channel": {
-          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
-          "type": "string",
-          "enum": [
-            "voice",
-            "whatsapp",
-            "web"
-          ]
-        }
-      },
-      "required": [
-        "serviceId"
-      ],
-      "additionalProperties": false
-    },
-    "resultSchema": {
-      "$ref": "#/components/schemas/SuraProfessionalPage"
-    }
-  },
-  "sura services list": {
-    "operation": "integrations.sura.listServices",
-    "title": "List services",
-    "description": "List what this clinic can be booked for. Call it with no arguments to get every service it offers, each with the --area it belongs to, as a page ordered by --area and then id: up to 25 by default (limit up to 100), and while pageInfo.hasNextPage is true call again with cursor set to pageInfo.nextCursor before deciding a service is not offered. Match the caller's own words to a service here rather than inventing one, and carry both id and --area into `arbol sura booking-options lookup`; never substitute an exam with a consultation. A service missing from the catalog does not mean the clinic does not provide it, or that it does not exist at other sites or channels. The catalog is not filtered by plan or coverage: the portal applies the patient's own coverage when availability is read. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with `arbol sura operations get`); it is never an outage.",
-    "method": "GET",
-    "path": "/v1/integrations/sura/services",
-    "pathFields": [],
-    "query": {
-      "areaId": "string",
-      "cursor": "string",
-      "direction": "string",
-      "limit": "integer",
-      "agentMode": "boolean",
-      "connectionId": "string",
-      "channel": "string"
-    },
-    "headers": {},
-    "body": null,
-    "download": false,
-    "effect": "read",
-    "question": true,
-    "outcome": null,
-    "inspect": null,
-    "items": "data",
-    "after": "cursor",
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "sura:appointments:read",
-        "sura:appointments:write"
-      ],
-      "scopeMatch": "any"
-    },
-    "fields": [
-      {
-        "name": "areaId",
-        "at": "/areaId",
-        "flag": "area",
-        "kind": "string",
-        "required": false,
-        "description": "The --area `arbol sura services list` returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
-        "nullable": true
-      },
-      {
-        "name": "cursor",
-        "at": "/cursor",
-        "flag": "next",
-        "kind": "string",
-        "required": false,
-        "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-      },
-      {
-        "name": "direction",
-        "at": "/direction",
-        "flag": "direction",
-        "kind": "string",
-        "required": false,
-        "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-        "choices": [
-          "forward",
-          "backward"
-        ],
-        "default": "forward"
-      },
-      {
-        "name": "limit",
-        "at": "/limit",
-        "flag": "limit",
-        "kind": "integer",
-        "required": false,
-        "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-        "default": 25
-      },
-      {
-        "name": "agentMode",
-        "at": "/agentMode",
-        "flag": "agent-mode",
-        "kind": "boolean",
-        "required": false,
-        "description": "Set --agent-mode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "default": false
-      },
-      {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      },
-      {
-        "name": "channel",
-        "at": "/channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
-        "choices": [
-          "voice",
-          "whatsapp",
-          "web"
-        ]
-      }
-    ],
-    "needs": [
-      []
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "areaId": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "The areaId listServices returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
-        },
-        "cursor": {
-          "type": "string",
-          "description": "Opaque cursor returned by pageInfo; omit it to request the first page."
-        },
-        "direction": {
-          "description": "Direction to traverse the stable keyset ordering from the supplied cursor.",
-          "default": "forward",
-          "type": "string",
-          "enum": [
-            "forward",
-            "backward"
-          ]
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Maximum items returned in one page. Defaults to 25; larger reads require another cursor.",
-          "default": 25
-        },
-        "agentMode": {
-          "type": "boolean",
-          "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
-        },
-        "connectionId": {
-          "type": "string",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several.",
-          "maxLength": 128,
-          "minLength": 1
-        },
-        "channel": {
-          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
-          "type": "string",
-          "enum": [
-            "voice",
-            "whatsapp",
-            "web"
-          ]
-        }
-      },
-      "additionalProperties": false
-    },
-    "resultSchema": {
-      "$ref": "#/components/schemas/SuraServicePage"
-    }
-  },
-  "sura authorizations lookup": {
-    "operation": "integrations.sura.lookupAuthorization",
-    "title": "Look up an authorization",
-    "description": "Read an existing SaludWeb authorization for the exact patient, issuer and authorization number. Reports its status, dates, the authorized procedures, the provider it is directed to, explicit charge type, fixed fee or copay percentage and provider-reported payments. Procedures that could not be read, unknown balance and copay cap remain null. Does not issue, attend, modify or pay an authorization. It cannot search or list a patient’s authorizations: to check one, ask the person for its issuer code and number, and never say SURA is checking whether they have one. A pending or missing answer never means the patient has no authorization.",
-    "method": "POST",
-    "path": "/v1/integrations/sura/authorizations/lookup",
-    "pathFields": [],
-    "query": {},
-    "headers": {},
-    "body": "json",
-    "download": false,
-    "effect": "write",
-    "question": true,
-    "outcome": null,
-    "inspect": null,
-    "items": null,
-    "after": null,
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "sura:affiliations:read"
-      ],
-      "scopeMatch": "any"
-    },
-    "fields": [
-      {
-        "name": "waitSeconds",
-        "at": "/waitSeconds",
-        "flag": "wait-seconds",
-        "kind": "integer",
-        "required": false,
-        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
-      },
-      {
-        "name": "authorizationNumber",
-        "at": "/authorizationNumber",
-        "flag": "authorization-number",
-        "kind": "string",
-        "required": true,
-        "description": "Every digit after the first hyphen of the authorization identifier. Hyphens and spaces are removed, so 1234567-0-0 is read as 123456700; the whole identifier (issuer-number) is accepted too."
-      },
-      {
-        "name": "documentNumber",
-        "at": "/documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Exact patient document number."
-      },
-      {
-        "name": "documentType",
-        "at": "/documentType",
-        "flag": "document-type",
-        "kind": "string",
-        "required": true,
-        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it.",
-        "choices": [
-          "CC",
-          "CE",
-          "RC",
-          "TI"
-        ]
-      },
-      {
-        "name": "issuerCode",
-        "at": "/issuerCode",
-        "flag": "issuer-code",
-        "kind": "string",
-        "required": true,
-        "description": "Issuer code before the first hyphen in the authorization identifier."
-      },
-      {
-        "name": "agentMode",
-        "at": "/agentMode",
-        "flag": "agent-mode",
-        "kind": "boolean",
-        "required": false,
-        "description": "Set --agent-mode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "default": false
-      },
-      {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      },
-      {
-        "name": "channel",
-        "at": "/channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use --wait-seconds independently.",
-        "choices": [
-          "voice",
-          "whatsapp",
-          "web"
-        ]
-      }
-    ],
-    "needs": [
-      [
-        {
-          "flag": "authorization-number"
-        },
-        {
-          "flag": "document-number"
-        },
-        {
-          "flag": "document-type"
-        },
-        {
-          "flag": "issuer-code"
-        }
-      ]
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "waitSeconds": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 30,
-          "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
         },
         "authorizationNumber": {
           "type": "string",
-          "description": "Every digit after the first hyphen of the authorization identifier. Hyphens and spaces are removed, so 1234567-0-0 is read as 123456700; the whole identifier (issuer-number) is accepted too."
+          "maxLength": 40,
+          "examples": [
+            "934-1234567-0-0"
+          ],
+          "description": "The whole number of one authorization as SURA prints it, with what goes before its first hyphen: `934-123456700` or `934-1234567-0-0`. It answers that one alone with all its detail, whatever its date."
         },
-        "documentNumber": {
+        "providerDocumentNumber": {
           "type": "string",
-          "description": "Exact patient document number."
+          "pattern": "^\\d{3,20}$",
+          "examples": [
+            "000000000"
+          ],
+          "description": "The identification of an institution, normally its NIT without the check digit, to list only what is directed to it."
         },
-        "documentType": {
-          "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it.",
-          "type": "string",
-          "enum": [
-            "CC",
-            "CE",
-            "RC",
-            "TI"
-          ]
-        },
-        "issuerCode": {
-          "type": "string",
-          "description": "Issuer code before the first hyphen in the authorization identifier."
-        },
-        "agentMode": {
-          "type": "boolean",
-          "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
-        },
-        "connectionId": {
-          "type": "string",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several.",
-          "maxLength": 128,
-          "minLength": 1
-        },
-        "channel": {
-          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
-          "type": "string",
-          "enum": [
-            "voice",
-            "whatsapp",
-            "web"
-          ]
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "authorizationNumber",
-        "documentNumber",
-        "documentType",
-        "issuerCode"
-      ]
-    },
-    "resultSchema": {
-      "$ref": "#/components/schemas/SuraLookupAuthorizationResult"
-    }
-  },
-  "sura copays lookup": {
-    "operation": "integrations.sura.lookupCopayHistory",
-    "title": "List copay history",
-    "description": "Read the exact CC patient's annual copay utilization history. Accumulated copays are historical amounts, not an outstanding balance or a current voucher quote. No history does not imply exemption. Incomplete or unknown provider responses fail closed. Never updates accumulated copays.",
-    "method": "POST",
-    "path": "/v1/integrations/sura/copays/lookup",
-    "pathFields": [],
-    "query": {},
-    "headers": {},
-    "body": "json",
-    "download": false,
-    "effect": "write",
-    "question": true,
-    "outcome": null,
-    "inspect": null,
-    "items": null,
-    "after": null,
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "sura:affiliations:read"
-      ],
-      "scopeMatch": "any"
-    },
-    "fields": [
-      {
-        "name": "waitSeconds",
-        "at": "/waitSeconds",
-        "flag": "wait-seconds",
-        "kind": "integer",
-        "required": false,
-        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
-      },
-      {
-        "name": "documentNumber",
-        "at": "/documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Exact patient document number."
-      },
-      {
-        "name": "documentType",
-        "at": "/documentType",
-        "flag": "document-type",
-        "kind": "string",
-        "required": false,
-        "description": "Document type. Defaults to CC.",
-        "choices": [
-          "CC"
-        ],
-        "nullable": true
-      },
-      {
-        "name": "year",
-        "at": "/year",
-        "flag": "year",
-        "kind": "string",
-        "required": true,
-        "description": "Explicit four-digit year for copay history, from 2000 to 2099."
-      },
-      {
-        "name": "agentMode",
-        "at": "/agentMode",
-        "flag": "agent-mode",
-        "kind": "boolean",
-        "required": false,
-        "description": "Set --agent-mode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "default": false
-      },
-      {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      },
-      {
-        "name": "channel",
-        "at": "/channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use --wait-seconds independently.",
-        "choices": [
-          "voice",
-          "whatsapp",
-          "web"
-        ]
-      }
-    ],
-    "needs": [
-      [
-        {
-          "flag": "document-number"
-        },
-        {
-          "flag": "year"
-        }
-      ]
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "waitSeconds": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 30,
-          "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
-        },
-        "documentNumber": {
-          "type": "string",
-          "description": "Exact patient document number."
-        },
-        "documentType": {
-          "description": "Document type. Defaults to CC.",
-          "anyOf": [
-            {
-              "type": "string",
-              "enum": [
-                "CC"
-              ]
+        "issuedOn": {
+          "type": "object",
+          "properties": {
+            "gt": {
+              "$ref": "#/components/schemas/SuraDay",
+              "description": "Only what is above this value."
             },
-            {
-              "type": "null"
+            "gte": {
+              "$ref": "#/components/schemas/SuraDay",
+              "description": "Only what is this value or above it."
+            },
+            "lt": {
+              "$ref": "#/components/schemas/SuraDay",
+              "description": "Only what is below this value."
+            },
+            "lte": {
+              "$ref": "#/components/schemas/SuraDay",
+              "description": "Only what is this value or below it."
             }
-          ]
-        },
-        "year": {
-          "type": "string",
-          "description": "Explicit four-digit year for copay history, from 2000 to 2099."
-        },
-        "agentMode": {
-          "type": "boolean",
-          "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+          },
+          "additionalProperties": false,
+          "description": "The days of issue to list, such as `gte` 2026-12-01 and `lte` 2026-12-20, both included. SaludWeb has only the last year, so an earlier day is refused. It does not go with `authorizationNumber`."
         },
         "connectionId": {
           "type": "string",
@@ -54848,195 +54110,54 @@
           "minLength": 1
         },
         "channel": {
-          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
           "type": "string",
           "enum": [
             "voice",
             "whatsapp",
             "web"
-          ]
+          ],
+          "description": "Where the person is waiting. `voice` goes before the others in the turn of the account, and is not tried again later when SURA is busy."
         }
       },
-      "additionalProperties": false,
       "required": [
-        "documentNumber",
-        "year"
-      ]
-    },
-    "resultSchema": {
-      "$ref": "#/components/schemas/SuraLookupCopayHistoryResult"
-    }
-  },
-  "sura affiliations lookup": {
-    "operation": "integrations.sura.lookupEligibility",
-    "title": "Look up eligibility",
-    "description": "Look up affiliate rights by exact document. Verified results for the same document and connection are reused for seven days. Eligible coverage does not authorize a procedure or determine patient charges. A noContract outcome is distinct from inactive or unavailable.",
-    "method": "POST",
-    "path": "/v1/integrations/sura/affiliations/lookup",
-    "pathFields": [],
-    "query": {},
-    "headers": {},
-    "body": "json",
-    "download": false,
-    "effect": "write",
-    "question": true,
-    "outcome": null,
-    "inspect": null,
-    "items": null,
-    "after": null,
-    "confirmation": null,
-    "hidden": false,
-    "deprecated": false,
-    "authorization": {
-      "allowUserSession": true,
-      "allowApiKey": true,
-      "scopes": [
-        "sura:affiliations:read"
+        "documentType",
+        "documentNumber"
       ],
-      "scopeMatch": "any"
-    },
-    "fields": [
-      {
-        "name": "waitSeconds",
-        "at": "/waitSeconds",
-        "flag": "wait-seconds",
-        "kind": "integer",
-        "required": false,
-        "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
-      },
-      {
-        "name": "documentNumber",
-        "at": "/documentNumber",
-        "flag": "document-number",
-        "kind": "string",
-        "required": true,
-        "description": "Exact document number."
-      },
-      {
-        "name": "documentType",
-        "at": "/documentType",
-        "flag": "document-type",
-        "kind": "string",
-        "required": true,
-        "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it.",
-        "choices": [
-          "CC",
-          "CE",
-          "RC",
-          "TI"
-        ]
-      },
-      {
-        "name": "agentMode",
-        "at": "/agentMode",
-        "flag": "agent-mode",
-        "kind": "boolean",
-        "required": false,
-        "description": "Set --agent-mode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "default": false
-      },
-      {
-        "name": "connectionId",
-        "at": "/connectionId",
-        "flag": "connection",
-        "kind": "string",
-        "required": false,
-        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
-        "from": [
-          "integrations",
-          "list"
-        ]
-      },
-      {
-        "name": "channel",
-        "at": "/channel",
-        "flag": "channel",
-        "kind": "string",
-        "required": false,
-        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use --wait-seconds independently.",
-        "choices": [
-          "voice",
-          "whatsapp",
-          "web"
-        ]
-      }
-    ],
-    "needs": [
-      [
-        {
-          "flag": "document-number"
-        },
-        {
-          "flag": "document-type"
-        }
-      ]
-    ],
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "waitSeconds": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 30,
-          "description": "Seconds to wait for this response (0–30, default 15). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
-        },
-        "documentNumber": {
-          "type": "string",
-          "description": "Exact document number."
-        },
-        "documentType": {
-          "description": "The patient's document type. Send CC (cédula de ciudadanía) when the person gives only a number; send CE (cédula de extranjería), RC (registro civil) or TI (tarjeta de identidad) when the person or the document names it.",
-          "type": "string",
-          "enum": [
-            "CC",
-            "CE",
-            "RC",
-            "TI"
-          ]
-        },
-        "agentMode": {
-          "type": "boolean",
-          "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
-        },
-        "connectionId": {
-          "type": "string",
-          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several.",
-          "maxLength": 128,
-          "minLength": 1
-        },
-        "channel": {
-          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
-          "type": "string",
-          "enum": [
-            "voice",
-            "whatsapp",
-            "web"
-          ]
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "documentNumber",
-        "documentType"
-      ]
+      "additionalProperties": false
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/SuraLookupEligibilityResult"
+      "$ref": "#/components/schemas/SuraAuthorizationList"
     }
   },
   "sura booking-options lookup": {
-    "operation": "integrations.sura.prepareAppointment",
+    "operation": "integrations.sura.bookingOptions.lookup",
     "title": "Prepare an appointment",
-    "description": "Prepare a SURA appointment in ONE read-only call. With patient identity and the ordered service, first checks existing appointments; if one matches, returns it and stops. Otherwise resolves patient, live service/area and professional names internally and reads availability, checking bounded date and professional alternatives while preserving explicit doctor/date/expiry constraints. Returns patient.primaryIps, actual service/professional, times and ready booking arguments. Use after the required document review, instead of reading the appointments, the patient and the services one by one. It NEVER books, cancels, changes an appointment or verifies the documents for you. Apply clinic eligibility to the result, offer up to three chronological verified options from options; nextDates are calendar hints that require an hour lookup, never confirmed slots. Use --from-date for later alternatives and preserve explicit date, doctor and time preferences. Propose an actual slot and obtain one confirmation before the separate `arbol sura appointments book` call. Existing-appointment-only questions still use `arbol sura appointments lookup`.",
-    "method": "POST",
+    "description": "Prepare a SURA appointment in ONE read-only call. With patient identity and the ordered service, first checks existing appointments; if one matches, returns it and stops. Otherwise resolves patient, live service/area and professional names internally and reads availability, checking bounded date and professional alternatives while preserving explicit doctor/date/expiry constraints. Returns patient.primaryIps, actual service/professional, times and ready booking arguments. Use after the required document review, instead of reading the appointments, the patient and the services one by one. It NEVER books, cancels, changes an appointment or verifies the documents for you. Apply clinic eligibility to the result, offer up to three chronological verified options from options; nextDates are calendar hints that require an hour lookup, never confirmed slots. Use --from-date for later alternatives and preserve explicit date, doctor and time preferences. Propose an actual slot and obtain one confirmation before the separate `arbol sura appointments book` call. Existing-appointment-only questions still use `arbol sura appointments list`.",
+    "method": "GET",
     "path": "/v1/integrations/sura/booking-options/lookup",
     "pathFields": [],
-    "query": {},
+    "query": {
+      "areaId": "string",
+      "coveragePlan": "string",
+      "date": "string",
+      "documentNumber": "string",
+      "documentType": "string",
+      "allowOtherProfessionals": "string",
+      "fromDate": "string",
+      "timeFrom": "string",
+      "timeUntil": "string",
+      "limit": "string",
+      "latestDate": "string",
+      "mode": "string",
+      "professional": "string",
+      "serviceId": "string",
+      "connectionId": "string",
+      "channel": "string"
+    },
     "headers": {},
-    "body": "json",
+    "body": null,
     "download": false,
-    "effect": "write",
+    "effect": "read",
     "question": true,
     "outcome": null,
     "inspect": null,
@@ -55224,15 +54345,6 @@
         ]
       },
       {
-        "name": "agentMode",
-        "at": "/agentMode",
-        "flag": "agent-mode",
-        "kind": "boolean",
-        "required": false,
-        "description": "Set --agent-mode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency.",
-        "default": false
-      },
-      {
         "name": "connectionId",
         "at": "/connectionId",
         "flag": "connection",
@@ -55250,7 +54362,7 @@
         "flag": "channel",
         "kind": "string",
         "required": false,
-        "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
+        "description": "Caller channel for queue priority. Defaults to web.",
         "choices": [
           "voice",
           "whatsapp",
@@ -55283,7 +54395,7 @@
               "type": "null"
             }
           ],
-          "description": "The areaId listServices returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+          "description": "The areaId `services.list` returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
         },
         "coveragePlan": {
           "description": "Exact plan printed on the reviewed SURA authorization. Send POS only when the document specifies it. Agenda must offer that plan for the same patient. Keep it when booking the returned opening.",
@@ -55315,7 +54427,6 @@
           "description": "Complete document number of the patient receiving care, from readable original evidence or their message. Normalize separators without changing digits. Request correction only for missing, illegible or conflicting identity; never guess digits."
         },
         "documentType": {
-          "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length.",
           "type": "string",
           "enum": [
             "ASI",
@@ -55340,7 +54451,8 @@
             "SC",
             "TE",
             "TI"
-          ]
+          ],
+          "description": "Patient document type read legibly from the original or explicitly supplied. Ask only if unknown or genuinely conflicting; never infer it from age or number length."
         },
         "allowOtherProfessionals": {
           "description": "Whether other doctors of this service may be offered when the named doctor has no opening in the searched window. Defaults to true: the named doctor's openings come first, and only when that doctor has none are the other doctors' nearest openings returned, with requestedProfessionalAvailable false. Name the actual doctor of each option and obtain consent before booking. False keeps the named doctor as a strict filter.",
@@ -55441,16 +54553,11 @@
               "type": "null"
             }
           ],
-          "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use listProfessionals to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
+          "description": "Doctor's name, or part of it, when the caller asked for someone specific. Use `professionals.list` to check the service's registered doctors independently of available slots; absence from an open-agenda selector does not mean the doctor does not exist. Omit it to see whoever has room soonest."
         },
         "serviceId": {
           "type": "string",
-          "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call listServices first or invent IDs. Preserve consultation/control and pediatric qualifiers."
-        },
-        "agentMode": {
-          "type": "boolean",
-          "default": false,
-          "description": "Set agentMode=true when calling this tool for an AI agent. The answer is concise Spanish text instead of JSON. Omit it for structured machine data. This changes presentation only, never authorization, consent or idempotency."
+          "description": "Exact service in the order or a previously returned service ID. Names are resolved internally against the live catalog; do not call `services.list` first or invent IDs. Preserve consultation/control and pediatric qualifiers."
         },
         "connectionId": {
           "type": "string",
@@ -55459,24 +54566,658 @@
           "minLength": 1
         },
         "channel": {
-          "description": "Caller channel for queue priority. Defaults to web. SaludWeb reads use waitSeconds independently.",
           "type": "string",
           "enum": [
             "voice",
             "whatsapp",
             "web"
-          ]
+          ],
+          "description": "Caller channel for queue priority. Defaults to web."
         }
       },
-      "additionalProperties": false,
       "required": [
         "documentNumber",
         "documentType",
         "serviceId"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/SuraLookupBookingOptionsResult"
+    }
+  },
+  "sura copays lookup": {
+    "operation": "integrations.sura.copays.lookup",
+    "title": "Look up SURA copays of a year",
+    "description": "Find what a person paid in copays to EPS SURA in one year, by their CC.\n\nThe answer comes from SaludWeb, through the account that the organization connected in Nido.\n\n- It is a history, not the price of a service nor what is left to pay. Never subtract it to work out a balance.\n- An empty `entries` is SURA saying that it has no copays for that year. It does not mean that the person is exempt, nor rules out a moderator fee.\n- An amount that is not there is unknown, never 0.\n- `PROVIDER_ACCESS_DENIED`: the account of the organization may not see copays in SaludWeb. Do not repeat the call.\n\nSaludWeb does one thing at a time for each account, so a call may wait its turn. It answers within a minute; after `UPSTREAM_TIMEOUT` the same call joins the read, which goes on. With `Prefer: respond-async` it answers a task to read later.",
+    "method": "GET",
+    "path": "/v1/integrations/sura/copays/lookup",
+    "pathFields": [],
+    "query": {
+      "documentType": "string",
+      "documentNumber": "string",
+      "year": "integer",
+      "connectionId": "string",
+      "channel": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "sura:authorizations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "documentType",
+        "at": "/documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The type of the identity document. CC: cédula de ciudadanía.",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "at": "/documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most."
+      },
+      {
+        "name": "year",
+        "at": "/year",
+        "flag": "year",
+        "kind": "integer",
+        "required": true,
+        "description": "The year of the copays."
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
+        "from": [
+          "integrations",
+          "list"
+        ]
+      },
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "Where the person is waiting. `voice` goes before the others in the turn of the account, and is not tried again later when SURA is busy.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "document-type",
+          "value": "CC"
+        },
+        {
+          "flag": "document-number"
+        },
+        {
+          "flag": "year"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentType": {
+          "type": "string",
+          "enum": [
+            "CC"
+          ],
+          "description": "The type of the identity document. CC: cédula de ciudadanía.",
+          "examples": [
+            "CC"
+          ]
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9A-Z]{3,20}$",
+          "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most.",
+          "maxLength": 20,
+          "examples": [
+            "0000000000"
+          ]
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 2000,
+          "maximum": 2099,
+          "examples": [
+            2026
+          ],
+          "description": "The year of the copays."
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "voice",
+            "whatsapp",
+            "web"
+          ],
+          "description": "Where the person is waiting. `voice` goes before the others in the turn of the account, and is not tried again later when SURA is busy."
+        }
+      },
+      "required": [
+        "documentType",
+        "documentNumber",
+        "year"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/SuraCopayHistory"
+    }
+  },
+  "sura operation-tasks cancel": {
+    "operation": "integrations.sura.operationTasks.cancel",
+    "title": "Cancel a task",
+    "description": "Cancel a task you started that has not started running; one that has runs to its end.",
+    "method": "POST",
+    "path": "/v1/integrations/sura/operation-tasks/{taskId}/cancel",
+    "pathFields": [
+      {
+        "name": "taskId",
+        "label": "task",
+        "description": "The id of a task you started."
+      }
+    ],
+    "query": {},
+    "headers": {},
+    "body": "json",
+    "download": false,
+    "effect": "write",
+    "question": false,
+    "outcome": "canceled",
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "sura:affiliations:read",
+        "sura:authorizations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "description": "No fields.",
+      "additionalProperties": false,
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The id of a task you started."
+        }
+      },
+      "required": [
+        "taskId"
       ]
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/SuraPrepareAppointmentResult"
+      "$ref": "#/components/schemas/SuraOperationTask"
+    }
+  },
+  "sura operation-tasks get": {
+    "operation": "integrations.sura.operationTasks.get",
+    "title": "Read a task",
+    "description": "Read a task you started: whether it still works, then the operation's value or failure.",
+    "method": "GET",
+    "path": "/v1/integrations/sura/operation-tasks/{taskId}",
+    "pathFields": [
+      {
+        "name": "taskId",
+        "label": "task",
+        "description": "The id of a task you started."
+      }
+    ],
+    "query": {},
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "sura:affiliations:read",
+        "sura:authorizations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The id of a task you started."
+        }
+      },
+      "required": [
+        "taskId"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/SuraOperationTask"
+    }
+  },
+  "sura operations get": {
+    "operation": "integrations.sura.operations.get",
+    "title": "Get an operation",
+    "description": "Get the result of an earlier call that answered status \"pending\", by its <operation>. SURA's portal does one thing at a time per account, so a call may wait its turn; it keeps running even if you stop waiting. Call this after retryAfterSeconds. It waits briefly and answers pending again while the operation is still running. Repeating the original call with the same arguments also returns the same operation. It reads the operations of Agenda alone: services, professionals, booking options and appointments.",
+    "method": "GET",
+    "path": "/v1/integrations/sura/operations/{operationId}",
+    "pathFields": [
+      {
+        "name": "operationId",
+        "label": "operation",
+        "description": "The <operation> of the pending answer, exactly as it was returned."
+      }
+    ],
+    "query": {
+      "waitSeconds": "integer",
+      "connectionId": "string",
+      "channel": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "sura:appointments:read",
+        "sura:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "waitSeconds",
+        "at": "/waitSeconds",
+        "flag": "wait-seconds",
+        "kind": "integer",
+        "required": false,
+        "description": "Seconds to wait for this response (0–30). Zero returns an available result or pending with an <operation> without waiting for the portal. The operation continues after the wait."
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
+        "from": [
+          "integrations",
+          "list"
+        ]
+      },
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "Caller channel for queue priority. Defaults to web.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "operationId": {
+          "type": "string",
+          "description": "The operationId of the pending answer, exactly as it was returned."
+        },
+        "waitSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30,
+          "description": "Seconds to wait for this response (0–30). Zero returns an available result or pending with an operationId without waiting for the portal. The operation continues after the wait."
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "voice",
+            "whatsapp",
+            "web"
+          ],
+          "description": "Caller channel for queue priority. Defaults to web."
+        }
+      },
+      "required": [
+        "operationId"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/SuraGetOperationResult"
+    }
+  },
+  "sura professionals list": {
+    "operation": "integrations.sura.professionals.list",
+    "title": "List registered professionals",
+    "description": "List SURA's registered professionals for a service at this connection's institution, including doctors without published or free appointments. First obtain --service and optionally --area from `arbol sura services list`. No patient identity is needed. The list is whole and has no pages. The absence of a name does not establish that a doctor does not exist or works nowhere else. Registration does not establish coverage, authorization, or availability: use `arbol sura booking-options lookup` with the patient's evidence and the requested professional name to find actual slots. Never substitute another doctor without the patient's agreement. An unreadable or incomplete provider directory is a technical failure, not an empty list. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with `arbol sura operations get`); it is never an outage.",
+    "method": "GET",
+    "path": "/v1/integrations/sura/professionals",
+    "pathFields": [],
+    "query": {
+      "areaId": "string",
+      "serviceId": "string",
+      "connectionId": "string",
+      "channel": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": "data",
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "sura:appointments:read",
+        "sura:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "areaId",
+        "at": "/areaId",
+        "flag": "area",
+        "kind": "string",
+        "required": false,
+        "description": "The --area `arbol sura services list` returned beside that service. Pass it with an exact --service to skip a catalog lookup; omit it whenever you are naming the service in words.",
+        "nullable": true
+      },
+      {
+        "name": "serviceId",
+        "at": "/serviceId",
+        "flag": "service",
+        "kind": "string",
+        "required": true,
+        "description": "Exact numeric service id returned by `arbol sura services list`. This directory is not filtered by patient coverage or available appointments.",
+        "from": [
+          "sura",
+          "services",
+          "list"
+        ]
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
+        "from": [
+          "integrations",
+          "list"
+        ]
+      },
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "Caller channel for queue priority. Defaults to web.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "service"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "areaId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The areaId `services.list` returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+        },
+        "serviceId": {
+          "type": "string",
+          "description": "Exact numeric service id returned by `services.list`. This directory is not filtered by patient coverage or available appointments.",
+          "pattern": "^[0-9]{1,20}$"
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "voice",
+            "whatsapp",
+            "web"
+          ],
+          "description": "Caller channel for queue priority. Defaults to web."
+        }
+      },
+      "required": [
+        "serviceId"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/SuraProfessionalList"
+    }
+  },
+  "sura services list": {
+    "operation": "integrations.sura.services.list",
+    "title": "List services",
+    "description": "List what this clinic can be booked for. Call it with no arguments to get every service it offers, each with the --area it belongs to, as one whole list ordered by --area and then id. It has no pages. Match the caller's own words to a service here rather than inventing one, and carry both id and --area into `arbol sura booking-options lookup`; never substitute an exam with a consultation. A service missing from the catalog does not mean the clinic does not provide it, or that it does not exist at other sites or channels. The catalog is not filtered by plan or coverage: the portal applies the patient's own coverage when availability is read. A refusal, or a call still running, is the failure TOOL_REFUSED: data.reason says why, data.guidance what to do next and data.details what it offers instead (OPERATION_PENDING: poll data.details.operationId with `arbol sura operations get`); it is never an outage.",
+    "method": "GET",
+    "path": "/v1/integrations/sura/services",
+    "pathFields": [],
+    "query": {
+      "areaId": "string",
+      "connectionId": "string",
+      "channel": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": "data",
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "sura:appointments:read",
+        "sura:appointments:write"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "areaId",
+        "at": "/areaId",
+        "flag": "area",
+        "kind": "string",
+        "required": false,
+        "description": "The --area `arbol sura services list` returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words.",
+        "nullable": true
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
+        "from": [
+          "integrations",
+          "list"
+        ]
+      },
+      {
+        "name": "channel",
+        "at": "/channel",
+        "flag": "channel",
+        "kind": "string",
+        "required": false,
+        "description": "Caller channel for queue priority. Defaults to web.",
+        "choices": [
+          "voice",
+          "whatsapp",
+          "web"
+        ]
+      }
+    ],
+    "needs": [
+      []
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "areaId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The areaId `services.list` returned beside that service. Pass it with an exact serviceId to skip a catalog lookup; omit it whenever you are naming the service in words."
+        },
+        "connectionId": {
+          "type": "string",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several.",
+          "maxLength": 128,
+          "minLength": 1
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "voice",
+            "whatsapp",
+            "web"
+          ],
+          "description": "Caller channel for queue priority. Defaults to web."
+        }
+      },
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/SuraServiceList"
     }
   },
   "visoft admissions report get": {
@@ -55621,7 +55362,7 @@
     "inspect": null,
     "items": null,
     "after": null,
-    "confirmation": null,
+    "confirmation": "Cancel an appointment of a patient, by the id that it has in their agenda: `arbol visoft appointments list` with `--document-number`.",
     "hidden": false,
     "deprecated": false,
     "authorization": {
