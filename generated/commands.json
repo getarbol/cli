@@ -52894,7 +52894,7 @@
   "sanitas affiliations lookup": {
     "operation": "integrations.sanitas.lookupAffiliation",
     "title": "Look up a Sanitas affiliation",
-    "description": "Check whether a person has a contract with EPS Sanitas, Colsanitas or Medisanitas, and with which status, by identity document.\n\nThe answer comes from the portal of Sanitas, through the account that the organization connected in Nido. It is about one company alone: `company` says which, and EPS Sanitas is the one when it is left out.\n\n- `status` says how the person stands, and `payerStatus` keeps the portal’s own word. Only `active` and `job_protected` say that they are covered today.\n- `custom`: a word that nobody has mapped. Read `payerStatus`, and do not take it for active or inactive.\n- `not_found`: the portal says that the person has no contract with that company. Confirm the document and the company with the person before you say that they are not affiliated.\n- `not_reported`: the portal gave no status. It listed several contracts, which are in `details.contracts`, or it said something else, which is in `details.notices`. The affiliation is unknown.\n- An error leaves the affiliation unknown. It never means that the person is not affiliated.\n\nA known answer is used again for up to eight hours, and `checkedAt` says when the portal gave it. An active affiliation does not authorize a health service, nor confirm that the clinic is in the network of the contract.",
+    "description": "Check whether a person has a contract with EPS Sanitas, Colsanitas or Medisanitas, and with which status, by identity document.\n\nThe answer comes from the portal of Sanitas, through the account that the organization connected in Nido. It is about one company alone: `company` says which, and EPS Sanitas is the one when it is left out.\n\n- `status` says how the person stands, and `payerStatus` keeps the portal’s own word. Only `active` and `job_protected` say that they are covered today.\n- `custom`: a word that nobody has mapped. Read `payerStatus`, and do not take it for active or inactive.\n- `not_found`: the portal says that the person has no contract with that company. Confirm the document and the company with the person before you say that they are not affiliated.\n- `not_reported`: the portal gave no status. It listed several contracts, which are in `details.contracts`, or it said something else, which is in `details.notices`. The affiliation is unknown.\n- An error leaves the affiliation unknown. It never means that the person is not affiliated.\n\nThe answer about a person who is covered is used again for up to seven hours, and `checkedAt` says when the portal gave it. An active affiliation does not authorize a health service, nor confirm that the clinic is in the network of the contract.",
     "method": "GET",
     "path": "/v1/integrations/sanitas/affiliations/lookup",
     "pathFields": [],
@@ -52989,7 +52989,7 @@
         "flag": "max-age-days",
         "kind": "integer",
         "required": false,
-        "description": "How old an answer that is used again may be, in days, and never more than eight hours. 0 always asks the portal.",
+        "description": "How old an answer that is used again may be, in days, and never more than seven hours. 0 always asks the portal.",
         "default": 7
       },
       {
@@ -53071,7 +53071,7 @@
           "minimum": 0,
           "maximum": 7,
           "default": 7,
-          "description": "How old an answer that is used again may be, in days, and never more than eight hours. 0 always asks the portal."
+          "description": "How old an answer that is used again may be, in days, and never more than seven hours. 0 always asks the portal."
         },
         "connectionId": {
           "type": "string",
@@ -53093,7 +53093,7 @@
   "sanitas authorizations lookup": {
     "operation": "integrations.sanitas.lookupAuthorizations",
     "title": "Look up Sanitas authorizations",
-    "description": "List what EPS Sanitas, Colsanitas or Medisanitas authorized to a person for the clinic of the account, with what the person pays and who collects it, by identity document.\n\nThe answer comes from the portal of Sanitas, through the account that the organization connected in Nido. It has only the authorizations directed to that clinic, in one company: `company` says which, and EPS Sanitas is the one when it is left out.\n\n- `status` says where each authorization is, and `payerStatus` keeps the portal’s own word. `expiresOn` is the last day it can be used: an approved one after that day is expired.\n- `details.amountToCollectMinor` is what the person pays, in cents of a peso: 500000 is $5.000. `details.chargeKind` says what kind of payment it is.\n- `details.collectedBy` is `provider` when Sanitas tells the clinic to collect it. With `not_reported`, nobody has said who does.\n- When `details.chargeKind` is `not_reported`, the portal did not say the payment: it is unknown, never free.\n- An empty list is the portal saying that the person has no authorization for this clinic.\n- `MEMBER_NOT_FOUND`: the portal says that the person has no contract with that company. Confirm the document and the company.\n- Any other error leaves the authorizations unknown. It never means that there are none.\n\nIt always asks the portal and keeps nothing: some ten seconds, and three more for each authorization after the first. It only reads: it never uses an authorization nor registers that the person was attended.",
+    "description": "List what EPS Sanitas, Colsanitas or Medisanitas authorized to a person for the clinic of the account, with what the person pays and who collects it, by identity document.\n\nThe answer comes from the portal of Sanitas, through the account that the organization connected in Nido. It has only the authorizations directed to that clinic, in one company: `company` says which, and EPS Sanitas is the one when it is left out.\n\n- `status` says where each authorization is, and `payerStatus` keeps the portal’s own word. `expiresOn` is the last day it can be used: an approved one after that day is expired.\n- `details.amountToCollectMinor` is what the person pays, in cents of a peso: 500000 is $5.000. `details.chargeKind` says what kind of payment it is.\n- `details.collectedBy` is `provider` when Sanitas tells the clinic to collect it. With `not_reported`, nobody has said who does.\n- When `details.chargeKind` is `not_reported`, the portal did not say the payment: it is unknown, never free.\n- An empty list is the portal saying that the person has no authorization for this clinic.\n- `MEMBER_NOT_FOUND`: the portal says that the person has no contract with that company. Confirm the document and the company.\n- Any other error leaves the authorizations unknown. It never means that there are none.\n\nWhen every authorization is approved and says its payment, the answer is used again for up to seven hours, and `checkedAt` says when the portal gave it. Send `--max-age-days` as 0 to ask the portal now. Asking it takes some fifteen seconds, and three more for each authorization after the first. It only reads: it never uses an authorization nor registers that the person was attended.",
     "method": "GET",
     "path": "/v1/integrations/sanitas/authorizations/lookup",
     "pathFields": [],
@@ -53102,6 +53102,7 @@
       "documentNumber": "string",
       "company": "string",
       "providerId": "string",
+      "maxAgeDays": "integer",
       "connectionId": "string"
     },
     "headers": {},
@@ -53182,6 +53183,15 @@
         "description": "The clinic to ask as, by its number in the portal. Needed only when the account has several and none is chosen there."
       },
       {
+        "name": "maxAgeDays",
+        "at": "/maxAgeDays",
+        "flag": "max-age-days",
+        "kind": "integer",
+        "required": false,
+        "description": "How old an answer that is used again may be, in days, and never more than seven hours. 0 always asks the portal.",
+        "default": 7
+      },
+      {
         "name": "connectionId",
         "at": "/connectionId",
         "flag": "connection",
@@ -53254,6 +53264,13 @@
           "type": "string",
           "pattern": "^[1-9][0-9]{0,8}$",
           "description": "The clinic to ask as, by its number in the portal. Needed only when the account has several and none is chosen there."
+        },
+        "maxAgeDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7,
+          "default": 7,
+          "description": "How old an answer that is used again may be, in days, and never more than seven hours. 0 always asks the portal."
         },
         "connectionId": {
           "type": "string",
