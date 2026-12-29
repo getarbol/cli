@@ -86820,6 +86820,999 @@
     "additionalProperties": false,
     "description": "plans_found: the patient's plans are listed. validation_required: AXA could not confirm the affiliation; read its messages."
   },
+  "ComfachocoAffiliateType": {
+    "description": "What the person is in the affiliation. contributor: pays for the coverage (cotizante). head_of_household: heads a subsidized household (cabeza de familia). subscriber: holds the contract or the policy (titular). beneficiary: covered through another person (beneficiario). additional: added by a contributor who pays for them (adicional). custom: another word of the payer: read payerAffiliateType.",
+    "type": "string",
+    "enum": [
+      "contributor",
+      "head_of_household",
+      "subscriber",
+      "beneficiary",
+      "additional",
+      "custom"
+    ]
+  },
+  "ComfachocoAffiliation": {
+    "description": "Whether a payer covers a person. What it does not say is not there.",
+    "type": "object",
+    "required": [
+      "object",
+      "status",
+      "payerName",
+      "timeZone",
+      "checkedAt"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "affiliation",
+        "description": "Always \"affiliation\"."
+      },
+      "status": {
+        "$ref": "#/components/schemas/ComfachocoAffiliationStatus"
+      },
+      "payerStatus": {
+        "type": "string",
+        "description": "The status in the payer's own words."
+      },
+      "payerCode": {
+        "type": "string",
+        "description": "The code of the payer in its country, such as EPS010."
+      },
+      "payerName": {
+        "type": "string",
+        "description": "The name of the payer."
+      },
+      "regime": {
+        "$ref": "#/components/schemas/ComfachocoHealthRegime"
+      },
+      "payerRegime": {
+        "type": "string",
+        "description": "The regime in the payer's own words."
+      },
+      "affiliateType": {
+        "$ref": "#/components/schemas/ComfachocoAffiliateType"
+      },
+      "payerAffiliateType": {
+        "type": "string",
+        "description": "What the person is, in the payer's own words."
+      },
+      "category": {
+        "type": "string",
+        "description": "The category that sets what the person pays, such as A."
+      },
+      "plan": {
+        "type": "string",
+        "description": "The plan."
+      },
+      "contractNumber": {
+        "type": "string",
+        "description": "The number of the contract."
+      },
+      "primaryProviderName": {
+        "type": "string",
+        "description": "Where the person goes first for care."
+      },
+      "validFrom": {
+        "$ref": "#/components/schemas/ComfachocoDay",
+        "description": "The first day it is in force."
+      },
+      "validTo": {
+        "$ref": "#/components/schemas/ComfachocoDay",
+        "description": "The last day it is in force. Some payers write 2999-12-31 for one with no end."
+      },
+      "patient": {
+        "$ref": "#/components/schemas/ComfachocoPatientSummary"
+      },
+      "details": {
+        "type": "object",
+        "description": "What only this payer says, each by its name.",
+        "additionalProperties": {}
+      },
+      "customFields": {
+        "type": "object",
+        "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "blankFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 1000,
+        "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+      },
+      "timeZone": {
+        "$ref": "#/components/schemas/ComfachocoTimeZone",
+        "description": "Where the payer is. An instant is answered in UTC: say its hour in this time zone."
+      },
+      "checkedAt": {
+        "$ref": "#/components/schemas/ComfachocoTimestamp",
+        "description": "When the payer said so."
+      }
+    }
+  },
+  "ComfachocoAffiliationStatus": {
+    "description": "How the person stands with the payer. Only active and job_protected say that it covers them today. active: covered today. job_protected: covered for a time after the job ended (protección laboral). suspended: suspended, with no reason given. suspended_for_payment: suspended because a payment is late (mora). suspended_for_documents: suspended because a document is missing. inactive: not covered, with no reason given. withdrawn: no longer enrolled with this payer (retirado). disenrolled: taken off by the payer (desafiliado). transferred: moved to another payer (trasladado). multi_enrolled: with more than one payer at once (multiafiliado). cancelled: the enrollment was cancelled. deceased: the person died. not_found: this payer has nobody with that document, which says nothing of another payer. custom: another word of the payer: read payerStatus. not_reported: the payer shows no status.",
+    "type": "string",
+    "enum": [
+      "active",
+      "job_protected",
+      "suspended",
+      "suspended_for_payment",
+      "suspended_for_documents",
+      "inactive",
+      "withdrawn",
+      "disenrolled",
+      "transferred",
+      "multi_enrolled",
+      "cancelled",
+      "deceased",
+      "not_found",
+      "custom",
+      "not_reported"
+    ]
+  },
+  "ComfachocoAffiliationUnresolvedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:comfachoco:affiliation-unresolved"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "AFFILIATION_UNRESOLVED"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:comfachoco:affiliation-unresolved",
+        "status": 502,
+        "code": "AFFILIATION_UNRESOLVED",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoConnectionBusyProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:comfachoco:connection-busy"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "CONNECTION_BUSY"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:comfachoco:connection-busy",
+        "status": 409,
+        "code": "CONNECTION_BUSY",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoConnectionNotFoundProblem": {
+    "description": "CONNECTION_NOT_FOUND",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:comfachoco:connection-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "CONNECTION_NOT_FOUND"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:comfachoco:connection-not-found",
+        "status": 404,
+        "code": "CONNECTION_NOT_FOUND",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoConnectionRequiredProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:comfachoco:connection-required"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "CONNECTION_REQUIRED"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:comfachoco:connection-required",
+        "status": 409,
+        "code": "CONNECTION_REQUIRED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoCredentialsRejectedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:comfachoco:credentials-rejected"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "CREDENTIALS_REJECTED"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:comfachoco:credentials-rejected",
+        "status": 422,
+        "code": "CREDENTIALS_REJECTED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoDay": {
+    "description": "A day, as YYYY-MM-DD.",
+    "examples": [
+      "2026-01-31"
+    ],
+    "type": "string",
+    "format": "date"
+  },
+  "ComfachocoDocumentNumber": {
+    "description": "The number of an identity document, with no points, spaces or dashes, and its letters in capitals.",
+    "examples": [
+      "1020304050"
+    ],
+    "type": "string",
+    "pattern": "^[0-9A-Z]{1,20}$"
+  },
+  "ComfachocoDocumentType": {
+    "description": "The type of an identity document. Of Colombia, CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PT: permiso temporal de permanencia. PPT: permiso por protección temporal. PE: permiso especial de permanencia. SC: salvoconducto. CD: carné diplomático. DE: documento extranjero. PC: PEP-TUTOR. RUT: registro único tributario. AS: adulto sin identificar. MS: menor sin identificar. SI: sin identificación. Of payers of Colombia alone, in no list of its Ministry of Health, NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. PD: pasaporte diplomático, which is not the CD. TE: tarjeta de extranjería, which foreign minors had before the CE was also theirs. RM: registro médico, of a doctor. Of the United States, SS: Social Security number. MC: Medicare number (MBI). MA: Medicaid number, of a state. DL: driver’s license, of a state. PRC: permanent resident card. PPN: passport, of any country. custom: another type of the payer: read payerDocumentType.",
+    "type": "string",
+    "enum": [
+      "CC",
+      "TI",
+      "RC",
+      "CN",
+      "CE",
+      "PA",
+      "PT",
+      "PPT",
+      "PE",
+      "SC",
+      "CD",
+      "DE",
+      "PC",
+      "RUT",
+      "AS",
+      "MS",
+      "SI",
+      "NU",
+      "PD",
+      "TE",
+      "RM",
+      "SS",
+      "MC",
+      "MA",
+      "DL",
+      "PRC",
+      "PPN",
+      "custom"
+    ]
+  },
+  "ComfachocoEmailAddress": {
+    "description": "Email address.",
+    "type": "string",
+    "format": "email",
+    "maxLength": 254
+  },
+  "ComfachocoForbiddenProblem": {
+    "description": "FORBIDDEN",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:nube:forbidden"
+          },
+          "status": {
+            "const": 403
+          },
+          "code": {
+            "const": "FORBIDDEN"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:forbidden",
+        "status": 403,
+        "code": "FORBIDDEN",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoHealthRegime": {
+    "description": "The regime of Colombia's health system. contributory: who works or can pay (contributivo). subsidized: who cannot pay (subsidiado). special: a special regime (especial). exception: a regime of exception (excepción). voluntary: a voluntary plan, such as prepaid medicine. custom: another word of the payer: read payerRegime.",
+    "type": "string",
+    "enum": [
+      "contributory",
+      "subsidized",
+      "special",
+      "exception",
+      "voluntary",
+      "custom"
+    ]
+  },
+  "ComfachocoInternalErrorProblem": {
+    "description": "INTERNAL_ERROR",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:nube:internal-error"
+          },
+          "status": {
+            "const": 500
+          },
+          "code": {
+            "const": "INTERNAL_ERROR"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:internal-error",
+        "status": 500,
+        "code": "INTERNAL_ERROR",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoInvalidInputProblem": {
+    "description": "INVALID_INPUT",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:nube:invalid-input"
+          },
+          "status": {
+            "const": 400
+          },
+          "code": {
+            "const": "INVALID_INPUT"
+          },
+          "errors": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "pointer",
+                "detail"
+              ],
+              "properties": {
+                "pointer": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:invalid-input",
+        "status": 400,
+        "code": "INVALID_INPUT",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a",
+        "errors": [
+          {
+            "pointer": "/name",
+            "detail": "must be a string"
+          }
+        ]
+      }
+    ]
+  },
+  "ComfachocoLoginCoolingDownProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:comfachoco:login-cooling-down"
+          },
+          "status": {
+            "const": 429
+          },
+          "code": {
+            "const": "LOGIN_COOLING_DOWN"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:comfachoco:login-cooling-down",
+        "status": 429,
+        "code": "LOGIN_COOLING_DOWN",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoLoginFormReturnedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:comfachoco:login-form-returned"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "LOGIN_FORM_RETURNED"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:comfachoco:login-form-returned",
+        "status": 422,
+        "code": "LOGIN_FORM_RETURNED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoOutcomeUnknownProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:nube:outcome-unknown"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "OUTCOME_UNKNOWN"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:outcome-unknown",
+        "status": 502,
+        "code": "OUTCOME_UNKNOWN",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoPatientSummary": {
+    "description": "A person as another system names them. What it does not say is not there.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "documentType": {
+        "$ref": "#/components/schemas/ComfachocoDocumentType"
+      },
+      "payerDocumentType": {
+        "type": "string",
+        "description": "The type in the payer's own words, when `documentType` is `custom`."
+      },
+      "documentNumber": {
+        "$ref": "#/components/schemas/ComfachocoDocumentNumber"
+      },
+      "givenName": {
+        "type": "string",
+        "description": "The first name and the others."
+      },
+      "familyName": {
+        "type": "string",
+        "description": "The family name, one or two."
+      },
+      "fullName": {
+        "type": "string",
+        "description": "The name in one piece, only when the source does not split it."
+      },
+      "birthDate": {
+        "$ref": "#/components/schemas/ComfachocoDay",
+        "description": "The date of birth."
+      },
+      "sex": {
+        "$ref": "#/components/schemas/ComfachocoSex"
+      },
+      "payerSex": {
+        "type": "string",
+        "description": "The sex in the payer's own words, when `sex` is `custom`."
+      },
+      "phone": {
+        "$ref": "#/components/schemas/ComfachocoPhoneNumber",
+        "description": "The phone number, in E.164 format."
+      },
+      "email": {
+        "$ref": "#/components/schemas/ComfachocoEmailAddress"
+      },
+      "address": {
+        "$ref": "#/components/schemas/ComfachocoPostalAddress",
+        "description": "Where the person lives."
+      },
+      "details": {
+        "type": "object",
+        "description": "What only this payer says, each by its name.",
+        "additionalProperties": {}
+      },
+      "customFields": {
+        "type": "object",
+        "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "blankFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 1000,
+        "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+      }
+    }
+  },
+  "ComfachocoPhoneNumber": {
+    "description": "Phone number in E.164 format.",
+    "type": "string",
+    "pattern": "^\\+[1-9][0-9]{1,14}$"
+  },
+  "ComfachocoPostalAddress": {
+    "type": "object",
+    "properties": {
+      "city": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "The city, town or village."
+      },
+      "countryCode": {
+        "type": "string",
+        "description": "ISO 3166-1 alpha-2.",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "line": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "maxItems": 4,
+        "description": "The street name, number, unit and the like, one line each."
+      },
+      "postalCode": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "The postal code."
+      },
+      "state": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "The state, province or region."
+      },
+      "use": {
+        "description": "Whether it is a home or a work address.",
+        "type": "string",
+        "enum": [
+          "home",
+          "work"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "ComfachocoProblem": {
+    "type": "object",
+    "description": "RFC 9457 problem details. Branch on `code`, which says what happened: whoever shows it to people words it.",
+    "required": [
+      "type",
+      "status",
+      "code",
+      "retryable",
+      "requestId"
+    ],
+    "properties": {
+      "type": {
+        "type": "string",
+        "format": "uri",
+        "description": "Names the failure by its code."
+      },
+      "status": {
+        "type": "integer",
+        "minimum": 400,
+        "maximum": 599
+      },
+      "code": {
+        "type": "string",
+        "description": "The failure code, stable across releases."
+      },
+      "retryable": {
+        "type": "boolean",
+        "description": "Whether repeating the same request may succeed."
+      },
+      "requestId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The id `X-Request-Id` repeats, which the service logs carry."
+      }
+    }
+  },
+  "ComfachocoProviderAccountInactiveProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:comfachoco:provider-account-inactive"
+          },
+          "status": {
+            "const": 422
+          },
+          "code": {
+            "const": "PROVIDER_ACCOUNT_INACTIVE"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:comfachoco:provider-account-inactive",
+        "status": 422,
+        "code": "PROVIDER_ACCOUNT_INACTIVE",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoProviderProtocolChangedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:comfachoco:provider-protocol-changed"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "PROVIDER_PROTOCOL_CHANGED"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:comfachoco:provider-protocol-changed",
+        "status": 502,
+        "code": "PROVIDER_PROTOCOL_CHANGED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoRateLimitedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:nube:rate-limited"
+          },
+          "status": {
+            "const": 429
+          },
+          "code": {
+            "const": "RATE_LIMITED"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:rate-limited",
+        "status": 429,
+        "code": "RATE_LIMITED",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoSessionExpiredProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:comfachoco:session-expired"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "SESSION_EXPIRED"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:comfachoco:session-expired",
+        "status": 503,
+        "code": "SESSION_EXPIRED",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoSex": {
+    "description": "The sex of the record. female: femenino. male: masculino. intersex: indeterminado o intersexual. custom: another word of the payer: read payerSex.",
+    "type": "string",
+    "enum": [
+      "female",
+      "male",
+      "intersex",
+      "custom"
+    ]
+  },
+  "ComfachocoSignInOutcomeUnknownProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:comfachoco:sign-in-outcome-unknown"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "SIGN_IN_OUTCOME_UNKNOWN"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:comfachoco:sign-in-outcome-unknown",
+        "status": 502,
+        "code": "SIGN_IN_OUTCOME_UNKNOWN",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoTimeZone": {
+    "description": "An IANA time zone name.",
+    "examples": [
+      "America/Bogota"
+    ],
+    "type": "string",
+    "maxLength": 64,
+    "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$"
+  },
+  "ComfachocoTimestamp": {
+    "description": "An instant in RFC 3339 format.",
+    "examples": [
+      "2026-01-31T15:04:05Z"
+    ],
+    "type": "string",
+    "format": "date-time",
+    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?(?:Z|[+-]\\d{2}:\\d{2})$"
+  },
+  "ComfachocoUnauthorizedProblem": {
+    "description": "UNAUTHORIZED",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:nube:unauthorized"
+          },
+          "status": {
+            "const": 401
+          },
+          "code": {
+            "const": "UNAUTHORIZED"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:unauthorized",
+        "status": 401,
+        "code": "UNAUTHORIZED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoUpstreamTimeoutProblem": {
+    "description": "UPSTREAM_TIMEOUT",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:nube:upstream-timeout"
+          },
+          "status": {
+            "const": 504
+          },
+          "code": {
+            "const": "UPSTREAM_TIMEOUT"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:upstream-timeout",
+        "status": 504,
+        "code": "UPSTREAM_TIMEOUT",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "ComfachocoUpstreamUnavailableProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/ComfachocoProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:nube:upstream-unavailable"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "UPSTREAM_UNAVAILABLE"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:upstream-unavailable",
+        "status": 503,
+        "code": "UPSTREAM_UNAVAILABLE",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
   "CoomevaAuthorizationList": {
     "examples": [
       {

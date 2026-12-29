@@ -46031,6 +46031,172 @@
       "$ref": "#/components/schemas/ColmedicaLookupAffiliationResult"
     }
   },
+  "comfachoco affiliations lookup": {
+    "operation": "integrations.comfachoco.lookupAffiliation",
+    "title": "Look up a Comfachocó affiliation",
+    "description": "Check whether a person is affiliated to Comfachocó, and with which status, by their citizenship ID (CC).\n\nThe answer comes from the Comfachocó portal, through the account that the organization connected in Nido.\n\n- `status` says how the person stands, and `payerStatus` keeps the portal’s own word. Only `active` and `job_protected` say that they are covered today.\n- `custom`: a word that nobody has mapped. Read `payerStatus`, and do not take it for active or inactive.\n- `not_found`: the portal has nobody with that number. Confirm it with the person before you say that they are not affiliated.\n- An error leaves the affiliation unknown. It never means that the person is not affiliated.\n\nAn active affiliation does not authorize a health service, nor prove who the person is.",
+    "method": "GET",
+    "path": "/v1/integrations/comfachoco/affiliations/lookup",
+    "pathFields": [],
+    "query": {
+      "documentType": "string",
+      "documentNumber": "string",
+      "connectionId": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": null,
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "comfachoco:affiliations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "documentType",
+        "at": "/documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The type of the identity document. CC: cédula de ciudadanía.",
+        "choices": [
+          "CC"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "at": "/documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most."
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
+        "from": [
+          "integrations",
+          "list"
+        ]
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "document-type",
+          "value": "CC"
+        },
+        {
+          "flag": "document-number"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentType": {
+          "type": "string",
+          "enum": [
+            "CC"
+          ],
+          "description": "The type of the identity document. CC: cédula de ciudadanía.",
+          "examples": [
+            "CC"
+          ]
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9A-Z]{3,20}$",
+          "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most.",
+          "examples": [
+            "0000000000"
+          ]
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z_]{1,64}$",
+          "title": "Account",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several.",
+          "examples": [
+            "authz_resource_01EXAMPLE"
+          ]
+        }
+      },
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/ComfachocoAffiliation",
+      "examples": [
+        {
+          "object": "affiliation",
+          "payerCode": "CCF102",
+          "payerName": "Comfachocó",
+          "timeZone": "America/Bogota",
+          "checkedAt": "2026-12-26T15:00:05Z",
+          "status": "active",
+          "payerStatus": "ACTIVO",
+          "regime": "subsidized",
+          "payerRegime": "SUBSIDIADO",
+          "primaryProviderName": "IPS DE PRUEBA",
+          "patient": {
+            "documentType": "CC",
+            "documentNumber": "0000000000",
+            "fullName": "Ana Maria Rojas de la Cruz"
+          }
+        },
+        {
+          "object": "affiliation",
+          "payerCode": "CCF102",
+          "payerName": "Comfachocó",
+          "timeZone": "America/Bogota",
+          "checkedAt": "2026-12-26T15:00:05Z",
+          "status": "custom",
+          "payerStatus": "ACTIVO POR VERIFICAR",
+          "regime": "subsidized",
+          "payerRegime": "SUBSIDIADO",
+          "patient": {
+            "documentType": "CC",
+            "documentNumber": "0000000000",
+            "fullName": "Ana Maria Rojas de la Cruz"
+          },
+          "customFields": {
+            "DatosBasicosAfiliado1_lblZona": "NORTE"
+          },
+          "blankFields": [
+            "primaryProviderName"
+          ]
+        },
+        {
+          "object": "affiliation",
+          "payerCode": "CCF102",
+          "payerName": "Comfachocó",
+          "timeZone": "America/Bogota",
+          "checkedAt": "2026-12-26T15:00:05Z",
+          "status": "not_found"
+        }
+      ]
+    }
+  },
   "coomeva authorizations list": {
     "operation": "integrations.coomeva.listAuthorizations",
     "title": "List Coomeva authorizations",
