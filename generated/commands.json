@@ -47494,7 +47494,7 @@
   "oficlinic appointments create": {
     "operation": "integrations.oficlinic.createAppointment",
     "title": "Create an appointment",
-    "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that `arbol oficlinic booking-slots search` offered in an availability flow. Send what a person at the desk chooses: confirm true; the slot's --flow and --slot; the patient's --document-type and --document-number; the payer's --plan and --subplan (`arbol oficlinic payers get`, `arbol oficlinic payers get` (with --plan)); and in classification the patient's regime and --classification-affiliate-type (`arbol oficlinic catalogs list` (kind regime), `arbol oficlinic catalogs list` (kind affiliateType)) and, for copayments, --classification-salary-range (`arbol oficlinic catalogs list` (kind salaryRange)). Leave the rest out: the service resolves it as the provider's own booking screen does. The payer, program and attention type are the flow's; the purpose is the form's default, 10; the contract is the payer's only active one, or none when it has none; billing takes its flags from the payer's row, its copayment rate, cap and moderator fee from the salary range's row, and its tariff from the payer's tariff matrix for the flow's service under the plan and subplan. A value the caller does send is used as given, and a billing object is sent unchanged with nothing resolved. BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved from the provider's own data and nothing was written; send it and repeat: --contract when the payer has several active contracts; classification.relationship when the affiliate type is neither C nor N; classification.--classification-list-status when the payer uses an attention list; a classification.--classification-salary-range the regime lists; or billing when the payer's tariff grid has no positive tariff for the service. Before anything is written, the patient is resolved by document type and number, as `arbol oficlinic patients lookup` resolves them; the source must still count exactly one unit for the program and attention type; the regime, affiliate type, relationship and salary range, and the payer, plan, subplan and contract, must be listed by the provider; the service must be configured for the slot's professional; and a fresh read must still show the slot. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check `arbol oficlinic patients lookup` with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the identical request answers the recorded outcome; no idempotency key is needed. One-slot, one-unit bookings only.",
+    "description": "Book one appointment in e-Oficlinic (ASIGNAR_CITAS) for a slot that `arbol oficlinic booking-slots search` offered in an availability flow. Send what a person at the desk chooses: confirm true; the slot's --flow and --slot; the patient's --document-type and --document-number; the payer's --plan and --subplan (`arbol oficlinic payers get`, `arbol oficlinic payers get` (with --plan)); and in classification the patient's regime and --classification-affiliate-type (`arbol oficlinic catalogs list` (kind regime), `arbol oficlinic catalogs list` (kind affiliateType)) and, for copayments, --classification-salary-range (`arbol oficlinic catalogs list` (kind salaryRange)). Leave the rest out: the service resolves it as the provider's own booking screen does. The payer, program and attention type are the flow's; the purpose is the form's default, 10; the contract is the payer's only active one, or none when it has none; billing takes its flags from the payer's row, its copayment rate, cap and moderator fee from the salary range's row, and its tariff from the payer's tariff matrix for the flow's service under the plan and subplan. A value the caller does send is used as given, and a billing object is sent unchanged with nothing resolved. BOOKING_VALUE_UNRESOLVED means a needed value could not be resolved from the provider's own data and nothing was written; send it and repeat: --contract when the payer has several active contracts; classification.relationship when the affiliate type is neither C nor N; classification.--classification-list-status when the payer uses an attention list; a classification.--classification-salary-range the regime lists; or billing when the payer's tariff grid has no positive tariff for the service. Before anything is written, the patient is resolved by document type and number, as `arbol oficlinic patients lookup` resolves them; the source must still count exactly one unit for the program and attention type; the regime, affiliate type, relationship and salary range, and the payer, plan, subplan and contract, must be listed by the provider; the service must have a code, in the list configured for the slot's professional or, when that list has none for it, in the connection's local index of the master catalog, as `arbol oficlinic services search` reads it (INDEX_NOT_READY while that index is being built: repeat the booking then); and a fresh read must still show the slot. The intent and a fence on the slot are recorded before the single provider request, which is never resent. Success means the provider answered a strictly positive appointment number, the source's own creation signal (verification provider_acknowledgement). OUTCOME_UNKNOWN means the appointment may exist: do not book again; check `arbol oficlinic patients lookup` with status assigned and ask staff. WRITE_TARGET_UNRESOLVED means another key's write to this slot has no final outcome, so nothing was sent. WRITE_LEDGER_FULL means the connection's ledger refused a new write and nothing was sent. Repeating the identical request answers the recorded outcome; no idempotency key is needed. One-slot, one-unit bookings only.",
     "method": "POST",
     "path": "/v1/integrations/oficlinic/appointments",
     "pathFields": [],
@@ -47577,7 +47577,7 @@
         "flag": "payer",
         "kind": "string",
         "required": false,
-        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
+        "description": "The payer the appointment is booked with, from `arbol oficlinic payers list`. Left out: the payer the availability flow was opened for. It may be another payer, as staff may change it on the booking screen after choosing the slot: --plan, --subplan and --contract are then that payer's, and so is the resolved tariff.",
         "from": [
           "oficlinic",
           "payers",
@@ -47871,7 +47871,7 @@
         "payerId": {
           "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
+          "description": "The payer the appointment is booked with, from listPayers. Left out: the payer the availability flow was opened for. It may be another payer, as staff may change it on the booking screen after choosing the slot: planId, subplanId and contractId are then that payer's, and so is the resolved tariff."
         },
         "planId": {
           "type": "string",
@@ -50934,7 +50934,7 @@
         "flag": "payer",
         "kind": "string",
         "required": false,
-        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer.",
+        "description": "The payer the appointment is booked with, from `arbol oficlinic payers list`. Left out: the payer the availability flow was opened for. It may be another payer, as staff may change it on the booking screen after choosing the slot: --plan, --subplan and --contract are then that payer's, and so is the resolved tariff.",
         "from": [
           "oficlinic",
           "payers",
@@ -51250,7 +51250,7 @@
         "payerId": {
           "type": "string",
           "pattern": "^[0-9A-Za-z._-]{1,32}$",
-          "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
+          "description": "The payer the appointment is booked with, from listPayers. Left out: the payer the availability flow was opened for. It may be another payer, as staff may change it on the booking screen after choosing the slot: planId, subplanId and contractId are then that payer's, and so is the resolved tariff."
         },
         "planId": {
           "type": "string",

@@ -95900,7 +95900,7 @@
       "payerId": {
         "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
+        "description": "The payer the appointment is booked with, from listPayers. Left out: the payer the availability flow was opened for. It may be another payer, as staff may change it on the booking screen after choosing the slot: planId, subplanId and contractId are then that payer's, and so is the resolved tariff."
       },
       "planId": {
         "type": "string",
@@ -96508,13 +96508,43 @@
       }
     ]
   },
+  "OficlinicIndexUnavailableProblem": {
+    "description": "The connection's service index could not be built. Staff must check the connection.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/oficlinic/index-unavailable",
+        "status": 409,
+        "title": "The connection's service index could not be built. Staff must check the connection.",
+        "code": "INDEX_UNAVAILABLE"
+      }
+    ],
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/oficlinic/index-unavailable"
+          },
+          "status": {
+            "const": 409
+          },
+          "code": {
+            "const": "INDEX_UNAVAILABLE"
+          }
+        }
+      }
+    ]
+  },
   "OficlinicServiceNotAvailableProblem": {
-    "description": "The service is not configured for the selected professional.",
+    "description": "Neither the selected professional's list nor the connection's service index has a code for the service.",
     "examples": [
       {
         "type": "https://docs.getarbol.com/problems/oficlinic/service-not-available",
         "status": 409,
-        "title": "The service is not configured for the selected professional.",
+        "title": "Neither the selected professional's list nor the connection's service index has a code for the service.",
         "code": "SERVICE_NOT_AVAILABLE"
       }
     ],
@@ -96688,6 +96718,36 @@
       }
     ]
   },
+  "OficlinicIndexNotReadyProblem": {
+    "description": "The connection's service index is being built. Try again shortly.",
+    "examples": [
+      {
+        "type": "https://docs.getarbol.com/problems/oficlinic/index-not-ready",
+        "status": 503,
+        "title": "The connection's service index is being built. Try again shortly.",
+        "code": "INDEX_NOT_READY"
+      }
+    ],
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/OficlinicProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/oficlinic/index-not-ready"
+          },
+          "status": {
+            "const": 503
+          },
+          "code": {
+            "const": "INDEX_NOT_READY"
+          }
+        }
+      }
+    ]
+  },
   "OficlinicCreateAppointmentBody": {
     "type": "object",
     "required": [
@@ -96736,7 +96796,7 @@
       "payerId": {
         "type": "string",
         "pattern": "^[0-9A-Za-z._-]{1,32}$",
-        "description": "The payer the availability flow was opened for. Left out: that payer. When given it must be that payer."
+        "description": "The payer the appointment is booked with, from listPayers. Left out: the payer the availability flow was opened for. It may be another payer, as staff may change it on the booking screen after choosing the slot: planId, subplanId and contractId are then that payer's, and so is the resolved tariff."
       },
       "planId": {
         "type": "string",
@@ -100017,66 +100077,6 @@
       }
     },
     "additionalProperties": false
-  },
-  "OficlinicIndexUnavailableProblem": {
-    "description": "The connection's service index could not be built. Staff must check the connection.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/oficlinic/index-unavailable",
-        "status": 409,
-        "title": "The connection's service index could not be built. Staff must check the connection.",
-        "code": "INDEX_UNAVAILABLE"
-      }
-    ],
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/OficlinicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/oficlinic/index-unavailable"
-          },
-          "status": {
-            "const": 409
-          },
-          "code": {
-            "const": "INDEX_UNAVAILABLE"
-          }
-        }
-      }
-    ]
-  },
-  "OficlinicIndexNotReadyProblem": {
-    "description": "The connection's service index is being built. Try again shortly.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/oficlinic/index-not-ready",
-        "status": 503,
-        "title": "The connection's service index is being built. Try again shortly.",
-        "code": "INDEX_NOT_READY"
-      }
-    ],
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/OficlinicProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/oficlinic/index-not-ready"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "INDEX_NOT_READY"
-          }
-        }
-      }
-    ]
   },
   "OficlinicStudyPage": {
     "type": "object",
