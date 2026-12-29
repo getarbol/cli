@@ -64998,6 +64998,7 @@
       "greeting",
       "handoffMessage",
       "handoffReturnMinutes",
+      "handoffReturnOnFile",
       "humanEscalation",
       "humanReplyTimeoutMinutes",
       "model",
@@ -65224,6 +65225,18 @@
         ],
         "description": "Text Agents on WhatsApp. A handoff whose cause was technical (a turn that failed, or the Agent's own escalation as `technical_failure` with no write left in doubt) returns to the AI by itself when no person of the team has written this many minutes after it: the Agent reads the current state, continues the pending request and tells the contact what is true. Once per conversation, and only inside WhatsApp's 24-hour window; a handoff the contact asked for, a decision of the team's (`human_authority`), records that contradict each other (`unresolved_evidence`), an uncertain write and a spent budget always wait for a person. Null: every handoff waits for a person."
       },
+      "handoffReturnOnFile": {
+        "anyOf": [
+          {
+            "type": "boolean",
+            "description": "Text Agents on WhatsApp. When the contact sends a photo or a PDF while a handoff waits and no person of the team has written since, the AI has the conversation back: the Agent reads the file and continues the pending request. Only for what the Agent escalated as `unresolved_evidence` or `technical_failure` with no write left in doubt, and once per conversation; a handoff the contact asked for and a decision of the team's (`human_authority`) always wait for a person. Null or false: the file waits for the team."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Text Agents on WhatsApp. When the contact sends a photo or a PDF while a handoff waits and no person of the team has written since, the AI has the conversation back: the Agent reads the file and continues the pending request. Only for what the Agent escalated as `unresolved_evidence` or `technical_failure` with no write left in doubt, and once per conversation; a handoff the contact asked for and a decision of the team's (`human_authority`) always wait for a person. Null or false: the file waits for the team."
+      },
       "humanEscalation": {
         "anyOf": [
           {
@@ -65259,7 +65272,7 @@
         "anyOf": [
           {
             "type": "integer",
-            "description": "Text Agents on WhatsApp. After a manual takeover, resume automatic replies when the contact's newest message waits this many minutes. An Agent handoff stays with the team until a person explicitly resumes AI, except a technical one under `handoffReturnMinutes`. Null: only a person resumes automatic replies.",
+            "description": "Text Agents on WhatsApp. After a manual takeover, resume automatic replies when the contact's newest message waits this many minutes. An Agent handoff stays with the team until a person explicitly resumes AI, except one that `handoffReturnMinutes` or `handoffReturnOnFile` returns. Null: only a person resumes automatic replies.",
             "maximum": 1440,
             "minimum": 1
           },
@@ -65267,7 +65280,7 @@
             "type": "null"
           }
         ],
-        "description": "Text Agents on WhatsApp. After a manual takeover, resume automatic replies when the contact's newest message waits this many minutes. An Agent handoff stays with the team until a person explicitly resumes AI, except a technical one under `handoffReturnMinutes`. Null: only a person resumes automatic replies."
+        "description": "Text Agents on WhatsApp. After a manual takeover, resume automatic replies when the contact's newest message waits this many minutes. An Agent handoff stays with the team until a person explicitly resumes AI, except one that `handoffReturnMinutes` or `handoffReturnOnFile` returns. Null: only a person resumes automatic replies."
       },
       "model": {
         "anyOf": [
@@ -65798,6 +65811,18 @@
         ],
         "description": "Text Agents on WhatsApp. A handoff whose cause was technical (a turn that failed, or the Agent's own escalation as `technical_failure` with no write left in doubt) returns to the AI by itself when no person of the team has written this many minutes after it: the Agent reads the current state, continues the pending request and tells the contact what is true. Once per conversation, and only inside WhatsApp's 24-hour window; a handoff the contact asked for, a decision of the team's (`human_authority`), records that contradict each other (`unresolved_evidence`), an uncertain write and a spent budget always wait for a person. Null: every handoff waits for a person."
       },
+      "handoffReturnOnFile": {
+        "anyOf": [
+          {
+            "type": "boolean",
+            "description": "Text Agents on WhatsApp. When the contact sends a photo or a PDF while a handoff waits and no person of the team has written since, the AI has the conversation back: the Agent reads the file and continues the pending request. Only for what the Agent escalated as `unresolved_evidence` or `technical_failure` with no write left in doubt, and once per conversation; a handoff the contact asked for and a decision of the team's (`human_authority`) always wait for a person. Null or false: the file waits for the team."
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Text Agents on WhatsApp. When the contact sends a photo or a PDF while a handoff waits and no person of the team has written since, the AI has the conversation back: the Agent reads the file and continues the pending request. Only for what the Agent escalated as `unresolved_evidence` or `technical_failure` with no write left in doubt, and once per conversation; a handoff the contact asked for and a decision of the team's (`human_authority`) always wait for a person. Null or false: the file waits for the team."
+      },
       "humanEscalation": {
         "anyOf": [
           {
@@ -65833,7 +65858,7 @@
         "anyOf": [
           {
             "type": "integer",
-            "description": "Text Agents on WhatsApp. After a manual takeover, resume automatic replies when the contact's newest message waits this many minutes. An Agent handoff stays with the team until a person explicitly resumes AI, except a technical one under `handoffReturnMinutes`. Null: only a person resumes automatic replies.",
+            "description": "Text Agents on WhatsApp. After a manual takeover, resume automatic replies when the contact's newest message waits this many minutes. An Agent handoff stays with the team until a person explicitly resumes AI, except one that `handoffReturnMinutes` or `handoffReturnOnFile` returns. Null: only a person resumes automatic replies.",
             "maximum": 1440,
             "minimum": 1
           },
@@ -65841,7 +65866,7 @@
             "type": "null"
           }
         ],
-        "description": "Text Agents on WhatsApp. After a manual takeover, resume automatic replies when the contact's newest message waits this many minutes. An Agent handoff stays with the team until a person explicitly resumes AI, except a technical one under `handoffReturnMinutes`. Null: only a person resumes automatic replies."
+        "description": "Text Agents on WhatsApp. After a manual takeover, resume automatic replies when the contact's newest message waits this many minutes. An Agent handoff stays with the team until a person explicitly resumes AI, except one that `handoffReturnMinutes` or `handoffReturnOnFile` returns. Null: only a person resumes automatic replies."
       },
       "model": {
         "anyOf": [
@@ -68891,6 +68916,7 @@
     "required": [
       "address",
       "agent",
+      "agentShares",
       "aiCoveragePercent",
       "businessHours",
       "createdAt",
@@ -68947,6 +68973,35 @@
             "type": "null"
           }
         ]
+      },
+      "agentShares": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "agent",
+            "percent"
+          ],
+          "properties": {
+            "agent": {
+              "type": "string",
+              "examples": [
+                "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+              "description": "A text Agent other than the one of the channel."
+            },
+            "percent": {
+              "type": "integer",
+              "description": "How many it begins out of a hundred. At zero it begins none and finishes the ones it has.",
+              "maximum": 100,
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "WhatsApp channels only: other Agents that begin part of the new conversations, to bring a change in little by little. `agent` begins the rest, so together they take 100 at most. A person always gets the same Agent while the percentages stay, and a conversation stays with the Agent it began with. The AI stops answering the open conversations of an Agent that is taken out.",
+        "maxItems": 10
       },
       "aiCoveragePercent": {
         "type": "integer",
@@ -81732,6 +81787,35 @@
           }
         ],
         "description": "The Agent to assign; null stops inbound automation. WhatsApp outbound notifications may remain enabled."
+      },
+      "agentShares": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "agent",
+            "percent"
+          ],
+          "properties": {
+            "agent": {
+              "type": "string",
+              "examples": [
+                "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+              ],
+              "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+              "description": "A text Agent other than the one of the channel."
+            },
+            "percent": {
+              "type": "integer",
+              "description": "How many it begins out of a hundred. At zero it begins none and finishes the ones it has.",
+              "maximum": 100,
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "WhatsApp channels only: other Agents that begin part of the new conversations, to bring a change in little by little. `agent` begins the rest, so together they take 100 at most. A person always gets the same Agent while the percentages stay, and a conversation stays with the Agent it began with. The AI stops answering the open conversations of an Agent that is taken out.",
+        "maxItems": 10
       },
       "aiCoveragePercent": {
         "type": "integer",

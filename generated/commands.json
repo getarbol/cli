@@ -68572,7 +68572,7 @@
         "at": "/settings",
         "flag": "settings",
         "kind": "json",
-        "shape": "{attachmentReader?, automaticKnowledge?, closingMessage?, closure?, deferLongOperations?, fallbackMessage?, followUpAfterMinutes?, followUpMessage?, greeting?, handoffMessage?, handoffReturnMinutes?, humanEscalation?, humanReplyTimeoutMinutes?, model?, pauseOnHumanReply?, policy?, pollPendingOperations?, previousConversations?, protection?, reasoningEffort?, recoveryManager?, replyChoices?, reviewPendingChoices?, sessionCloseAfterMinutes?, voice?, waitNoticeMessage?}",
+        "shape": "{attachmentReader?, automaticKnowledge?, closingMessage?, closure?, deferLongOperations?, fallbackMessage?, followUpAfterMinutes?, followUpMessage?, greeting?, handoffMessage?, handoffReturnMinutes?, handoffReturnOnFile?, humanEscalation?, humanReplyTimeoutMinutes?, model?, pauseOnHumanReply?, policy?, pollPendingOperations?, previousConversations?, protection?, reasoningEffort?, recoveryManager?, replyChoices?, reviewPendingChoices?, sessionCloseAfterMinutes?, voice?, waitNoticeMessage?}",
         "required": false,
         "description": "How the Agent behaves. In an update, only the keys you send change: a key left out stays and `null` returns it to its default. A key's own value, such as `policy` or `voice`, is replaced whole. An update that changes `modality` starts from the defaults. Text and voice settings apply only to Agents of that modality."
       },
@@ -69341,7 +69341,7 @@
         "at": "/settings",
         "flag": "settings",
         "kind": "json",
-        "shape": "{attachmentReader?, automaticKnowledge?, closingMessage?, closure?, deferLongOperations?, fallbackMessage?, followUpAfterMinutes?, followUpMessage?, greeting?, handoffMessage?, handoffReturnMinutes?, humanEscalation?, humanReplyTimeoutMinutes?, model?, pauseOnHumanReply?, policy?, pollPendingOperations?, previousConversations?, protection?, reasoningEffort?, recoveryManager?, replyChoices?, reviewPendingChoices?, sessionCloseAfterMinutes?, voice?, waitNoticeMessage?}",
+        "shape": "{attachmentReader?, automaticKnowledge?, closingMessage?, closure?, deferLongOperations?, fallbackMessage?, followUpAfterMinutes?, followUpMessage?, greeting?, handoffMessage?, handoffReturnMinutes?, handoffReturnOnFile?, humanEscalation?, humanReplyTimeoutMinutes?, model?, pauseOnHumanReply?, policy?, pollPendingOperations?, previousConversations?, protection?, reasoningEffort?, recoveryManager?, replyChoices?, reviewPendingChoices?, sessionCloseAfterMinutes?, voice?, waitNoticeMessage?}",
         "required": false,
         "description": "How the Agent behaves. In an update, only the keys you send change: a key left out stays and `null` returns it to its default. A key's own value, such as `policy` or `voice`, is replaced whole. An update that changes `modality` starts from the defaults. Text and voice settings apply only to Agents of that modality."
       },
@@ -73107,7 +73107,7 @@
   "saman channels get": {
     "operation": "saman.channels.get",
     "title": "Get a channel",
-    "description": "Read one channel: its optional Agent, `inboundEnabled` and `outboundEnabled`, status and setup state; `expand` with `agent` answers the Agent in place of its id, and with `profile` adds the WhatsApp business profile, read live from WhatsApp. Inbound automation requires an Agent; WhatsApp outbound notifications do not. Traffic must be enabled and the channel active. `aiCoveragePercent` assigns 0–100% of new inbound WhatsApp conversations to AI; zero records human-managed conversations. Existing episodes keep their assignment.",
+    "description": "Read one channel: its optional Agent, `inboundEnabled` and `outboundEnabled`, status and setup state; `expand` with `agent` answers the Agent in place of its id, and with `profile` adds the WhatsApp business profile, read live from WhatsApp. Inbound automation requires an Agent; WhatsApp outbound notifications do not. Traffic must be enabled and the channel active. `aiCoveragePercent` assigns 0–100% of new inbound WhatsApp conversations to AI; zero records human-managed conversations. Existing episodes keep their assignment. `agentShares` are the other Agents that begin part of those conversations.",
     "method": "GET",
     "path": "/v1/saman/channels/{channelId}",
     "pathFields": [
@@ -73268,7 +73268,7 @@
         "flag": "agent",
         "kind": "string",
         "required": false,
-        "description": "Only the channels this Agent answers.",
+        "description": "Only the channels this Agent answers, shared or not.",
         "from": [
           "saman",
           "agents",
@@ -73348,7 +73348,7 @@
             "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
           ],
           "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
-          "description": "Only the channels this Agent answers."
+          "description": "Only the channels this Agent answers, shared or not."
         },
         "expand": {
           "type": "array",
@@ -74276,7 +74276,7 @@
   "saman channels update": {
     "operation": "saman.channels.update",
     "title": "Update a channel",
-    "description": "Assign the Agent that answers on a channel, switch its traffic, or change what people see. `agent` takes the id of an Agent whose modality fits the channel (`null` stops inbound automation and preserves WhatsApp outbound traffic). Inbound traffic and outbound voice traffic require an Agent; WhatsApp outbound notifications do not. WhatsApp channels accept `--profile-…` (the business profile people see in WhatsApp). Omitted fields stay.",
+    "description": "Assign the Agent that answers on a channel, switch its traffic, or change what people see. `agent` takes the id of an Agent whose modality fits the channel (`null` stops inbound automation and preserves WhatsApp outbound traffic). Inbound traffic and outbound voice traffic require an Agent; WhatsApp outbound notifications do not. WhatsApp channels accept `--agent-shares` (other Agents that begin a percentage of the new conversations, to bring a change in little by little) and `--profile-…` (the business profile people see in WhatsApp). Omitted fields stay.",
     "method": "PATCH",
     "path": "/v1/saman/channels/{channelId}",
     "pathFields": [
@@ -74342,6 +74342,15 @@
           "agents",
           "list"
         ]
+      },
+      {
+        "name": "agentShares",
+        "at": "/agentShares",
+        "flag": "agent-shares",
+        "kind": "json",
+        "shape": "[{agent, percent}]",
+        "required": false,
+        "description": "WhatsApp channels only: other Agents that begin part of the new conversations, to bring a change in little by little. `agent` begins the rest, so together they take 100 at most. A person always gets the same Agent while the percentages stay, and a conversation stays with the Agent it began with. The AI stops answering the open conversations of an Agent that is taken out."
       },
       {
         "name": "aiCoveragePercent",
@@ -74489,6 +74498,35 @@
             }
           ],
           "description": "The Agent to assign; null stops inbound automation. WhatsApp outbound notifications may remain enabled."
+        },
+        "agentShares": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "agent",
+              "percent"
+            ],
+            "properties": {
+              "agent": {
+                "type": "string",
+                "examples": [
+                  "agt_01m45h8q2rf3t9w6y7z0b1c2d3"
+                ],
+                "pattern": "^agt_(?:[0-7][0-9a-hjkmnp-tv-z]{25}|(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|[a-f0-9]{32}))$",
+                "description": "A text Agent other than the one of the channel."
+              },
+              "percent": {
+                "type": "integer",
+                "description": "How many it begins out of a hundred. At zero it begins none and finishes the ones it has.",
+                "maximum": 100,
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "WhatsApp channels only: other Agents that begin part of the new conversations, to bring a change in little by little. `agent` begins the rest, so together they take 100 at most. A person always gets the same Agent while the percentages stay, and a conversation stays with the Agent it began with. The AI stops answering the open conversations of an Agent that is taken out.",
+          "maxItems": 10
         },
         "aiCoveragePercent": {
           "type": "integer",
