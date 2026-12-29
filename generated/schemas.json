@@ -105569,6 +105569,621 @@
       }
     ]
   },
+  "SanitasAuthorizationList": {
+    "examples": [
+      {
+        "object": "list",
+        "data": [
+          {
+            "object": "authorization",
+            "payerCode": "EPS005",
+            "payerName": "EPS Sanitas",
+            "patient": {
+              "documentType": "CC",
+              "documentNumber": "0000000000",
+              "fullName": "Rojas de la Cruz Ana Maria"
+            },
+            "timeZone": "America/Bogota",
+            "checkedAt": "2026-12-26T15:00:00Z",
+            "id": "900000001",
+            "status": "approved",
+            "payerStatus": "APROBADA",
+            "authorizationNumber": "900000001",
+            "issuedOn": "2026-12-01",
+            "expiresOn": "2027-03-31",
+            "services": [
+              {
+                "payerServiceCode": "000001",
+                "serviceName": "ECOGRAFIA INVENTADA",
+                "quantity": 1,
+                "blankFields": [
+                  "details.equivalentServiceCode",
+                  "details.equivalentServiceName",
+                  "details.specialAttributes",
+                  "details.interventionKind"
+                ]
+              }
+            ],
+            "details": {
+              "authorizationKind": "NORMAL",
+              "performerName": "CLINICA INVENTADA SAS",
+              "requesterName": "IPS INVENTADA",
+              "chargeKind": "moderator_fee",
+              "payerChargeKind": "Cuota Moderadora",
+              "amountToCollectMinor": 500000,
+              "collectedBy": "provider",
+              "copayPercent": 0,
+              "copayMinor": 0,
+              "copayCapMinor": 0,
+              "currency": "COP",
+              "observations": [
+                {
+                  "code": "5",
+                  "text": "PRESENTAR CARNÉ Y DOC. DE IDENTIFICACIÓN"
+                },
+                {
+                  "code": "128",
+                  "text": "RECAUDAR CUOTA MODERADORA"
+                }
+              ],
+              "encounterClass": "ambulatory",
+              "payerEncounterClass": "AMBULATORIA",
+              "externalCause": "38-Enfermedad general",
+              "serviceGroup": "02-APOYO DIAGNÓSTICO",
+              "careMode": "01-Intramural",
+              "purpose": "16-TRATAMIENTO",
+              "diagnosisCode": "Z000",
+              "diagnosisName": "EXAMEN INVENTADO"
+            },
+            "blankFields": [
+              "details.dependsOn"
+            ]
+          }
+        ],
+        "hasMore": false
+      },
+      {
+        "object": "list",
+        "data": [
+          {
+            "object": "authorization",
+            "payerCode": "EPS005",
+            "payerName": "EPS Sanitas",
+            "patient": {
+              "documentType": "CC",
+              "documentNumber": "0000000000",
+              "fullName": "Rojas de la Cruz Ana Maria"
+            },
+            "timeZone": "America/Bogota",
+            "checkedAt": "2026-12-26T15:00:00Z",
+            "id": "900000001",
+            "status": "custom",
+            "payerStatus": "EN VERIFICACION",
+            "authorizationNumber": "900000001",
+            "issuedOn": "2026-12-01",
+            "expiresOn": "2027-03-31",
+            "services": [
+              {
+                "payerServiceCode": "000002",
+                "serviceName": "PROCEDIMIENTO INVENTADO",
+                "quantity": 2,
+                "details": {
+                  "equivalentServiceCode": "000003",
+                  "equivalentServiceName": "PROCEDIMIENTO EQUIVALENTE",
+                  "specialAttributes": "BILATERAL",
+                  "interventionKind": "UNICA"
+                },
+                "customFields": {
+                  "Columna Nueva": "A"
+                }
+              }
+            ],
+            "details": {
+              "authorizationKind": "NORMAL",
+              "performerName": "CLINICA INVENTADA SAS",
+              "requesterName": "IPS INVENTADA",
+              "chargeKind": "copay",
+              "payerChargeKind": "Copago",
+              "amountToCollectMinor": 0,
+              "collectedBy": "not_reported",
+              "copayPercent": 11.5,
+              "copayMinor": 2300000,
+              "copayCapMinor": 50000000,
+              "currency": "COP",
+              "observations": [
+                {
+                  "code": "5",
+                  "text": "PRESENTAR CARNÉ Y DOC. DE IDENTIFICACIÓN"
+                }
+              ],
+              "encounterClass": "ambulatory",
+              "payerEncounterClass": "AMBULATORIA",
+              "externalCause": "38-Enfermedad general",
+              "serviceGroup": "02-APOYO DIAGNÓSTICO",
+              "careMode": "01-Intramural",
+              "purpose": "16-TRATAMIENTO",
+              "diagnosisCode": "Z000",
+              "diagnosisName": "EXAMEN INVENTADO",
+              "visibleObservations": [
+                "LLEVAR EXAMENES ANTERIORES"
+              ],
+              "dependsOn": "900000001"
+            },
+            "customFields": {
+              "Zona de Atención": "NORTE"
+            }
+          }
+        ],
+        "hasMore": false
+      },
+      {
+        "object": "list",
+        "data": [
+          {
+            "object": "authorization",
+            "payerCode": "EPS005",
+            "payerName": "EPS Sanitas",
+            "patient": {
+              "documentType": "CC",
+              "documentNumber": "0000000000",
+              "fullName": "Rojas de la Cruz Ana Maria"
+            },
+            "timeZone": "America/Bogota",
+            "checkedAt": "2026-12-26T15:00:00Z",
+            "id": "900000001",
+            "status": "approved",
+            "payerStatus": "APROBADA",
+            "authorizationNumber": "900000001",
+            "issuedOn": "2026-12-01",
+            "expiresOn": "2027-03-31",
+            "services": [
+              {
+                "payerServiceCode": "000001",
+                "serviceName": "ECOGRAFIA INVENTADA",
+                "quantity": 1,
+                "blankFields": [
+                  "details.equivalentServiceCode",
+                  "details.equivalentServiceName",
+                  "details.specialAttributes",
+                  "details.interventionKind"
+                ]
+              }
+            ],
+            "details": {
+              "authorizationKind": "NORMAL",
+              "performerName": "CLINICA INVENTADA SAS",
+              "requesterName": "IPS INVENTADA",
+              "chargeKind": "not_reported",
+              "collectedBy": "not_reported",
+              "currency": "COP",
+              "observations": [],
+              "encounterClass": "ambulatory",
+              "payerEncounterClass": "AMBULATORIA"
+            }
+          }
+        ],
+        "hasMore": false
+      },
+      {
+        "object": "list",
+        "data": [],
+        "hasMore": false
+      }
+    ],
+    "type": "object",
+    "required": [
+      "object",
+      "data",
+      "hasMore"
+    ],
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Always \"list\"."
+      },
+      "data": {
+        "type": "array",
+        "maxItems": 100,
+        "description": "All of them, in the order of the portal. Empty when the portal says that there are none.",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "object",
+            "status",
+            "payerName",
+            "services",
+            "timeZone",
+            "checkedAt"
+          ],
+          "additionalProperties": false,
+          "description": "What a payer decided on a request for care. What it does not say is not there.",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "description": "Its id: the number of the authorization, or the one of the request while it has none."
+            },
+            "object": {
+              "type": "string",
+              "const": "authorization",
+              "description": "Always \"authorization\"."
+            },
+            "status": {
+              "$ref": "#/components/schemas/SanitasAuthorizationStatus"
+            },
+            "payerStatus": {
+              "type": "string",
+              "description": "The status in the payer's own words."
+            },
+            "payerCode": {
+              "type": "string",
+              "description": "The code of the payer in its country, such as EPS010."
+            },
+            "payerName": {
+              "type": "string",
+              "description": "The name of the payer."
+            },
+            "authorizationNumber": {
+              "type": "string",
+              "description": "Its number, once the payer has given one."
+            },
+            "issuedOn": {
+              "$ref": "#/components/schemas/SanitasDay",
+              "description": "The day that Sanitas approved it (Fecha Aprobación)."
+            },
+            "expiresOn": {
+              "$ref": "#/components/schemas/SanitasDay",
+              "description": "The last day it can be used."
+            },
+            "services": {
+              "type": "array",
+              "maxItems": 1000,
+              "description": "The services it is for.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "One service of an authorization.",
+                "properties": {
+                  "serviceCode": {
+                    "type": "string",
+                    "description": "Its code in the list that `serviceCodeSystem` names, safe to compare with one of yours. Not there while nobody has confirmed which it is."
+                  },
+                  "serviceCodeSystem": {
+                    "type": "string",
+                    "enum": [
+                      "cups",
+                      "cpt",
+                      "hcpcs"
+                    ],
+                    "description": "The list of its country that `serviceCode` is of."
+                  },
+                  "payerServiceCode": {
+                    "type": "string",
+                    "description": "The payer's own code, as it writes it. It may look like one of the country and be another service."
+                  },
+                  "serviceName": {
+                    "type": "string",
+                    "description": "The name of the service."
+                  },
+                  "quantity": {
+                    "type": "number",
+                    "description": "How many."
+                  },
+                  "unit": {
+                    "type": "string",
+                    "description": "What `quantity` counts, such as `sessions` or `mg`."
+                  },
+                  "status": {
+                    "$ref": "#/components/schemas/SanitasAuthorizationStatus"
+                  },
+                  "payerStatus": {
+                    "type": "string",
+                    "description": "The status of this service in the payer's own words, when it has one of its own."
+                  },
+                  "details": {
+                    "type": "object",
+                    "properties": {
+                      "equivalentServiceCode": {
+                        "type": "string",
+                        "description": "The code that the portal gives as its equivalent. Nobody has confirmed of which list it is."
+                      },
+                      "equivalentServiceName": {
+                        "type": "string",
+                        "description": "The name of the service with that code."
+                      },
+                      "specialAttributes": {
+                        "type": "string",
+                        "description": "What the portal adds about the service, in its own words."
+                      },
+                      "interventionKind": {
+                        "type": "string",
+                        "description": "The kind of intervention, in the words of the portal."
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "What only this payer says."
+                  },
+                  "customFields": {
+                    "type": "object",
+                    "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "blankFields": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 1000,
+                    "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+                  }
+                }
+              }
+            },
+            "patient": {
+              "$ref": "#/components/schemas/SanitasPatientSummary"
+            },
+            "details": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "What only this payer says.",
+              "properties": {
+                "authorizationKind": {
+                  "type": "string",
+                  "description": "The kind of authorization, such as NORMAL."
+                },
+                "performerName": {
+                  "type": "string",
+                  "description": "The clinic that it is for, which gives the care."
+                },
+                "requesterName": {
+                  "type": "string",
+                  "description": "Who ordered the care."
+                },
+                "chargeKind": {
+                  "type": "string",
+                  "enum": [
+                    "moderator_fee",
+                    "copay",
+                    "custom",
+                    "not_reported"
+                  ],
+                  "description": "What the person pays. moderator_fee: a fixed amount (cuota moderadora). copay: a part of the price (copago). custom: another charge: read payerChargeKind. not_reported: the portal does not say it, so the payment is unknown and never free."
+                },
+                "payerChargeKind": {
+                  "type": "string",
+                  "description": "The same in the words of the portal, such as Cuota Moderadora."
+                },
+                "amountToCollectMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "What is collected from the person for this authorization (Recaudo de pago). In cents of `currency`."
+                },
+                "collectedBy": {
+                  "type": "string",
+                  "enum": [
+                    "provider",
+                    "not_reported"
+                  ],
+                  "description": "Who collects it. provider: Sanitas tells the clinic to collect it, in one of the observations (RECAUDAR…). not_reported: no observation says so."
+                },
+                "copayPercent": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "The part of the price that the person pays, from 0 to 100, when it is a copay. The portal writes 0 for a moderator fee."
+                },
+                "copayMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The copay as an amount. The portal writes 0 for a moderator fee. In cents of `currency`."
+                },
+                "copayCapMinor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The most that the person pays in copays. The portal writes 0 for a moderator fee. In cents of `currency`."
+                },
+                "currency": {
+                  "type": "string",
+                  "const": "COP",
+                  "description": "The currency of the amounts."
+                },
+                "observations": {
+                  "type": "array",
+                  "description": "What Sanitas tells the clinic about it, each with its code: what to ask for and to collect.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "code",
+                      "text"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "The code of the observation in the portal."
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "What it says, in the words of the portal."
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "visibleObservations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The other observations, which have no code (Observaciones Visibles)."
+                },
+                "encounterClass": {
+                  "type": "string",
+                  "enum": [
+                    "ambulatory",
+                    "custom"
+                  ],
+                  "description": "The kind of care, as FHIR has it in Encounter.class. ambulatory: with no hospital stay (ambulatoria). custom: another word: read payerEncounterClass."
+                },
+                "payerEncounterClass": {
+                  "type": "string",
+                  "description": "The same in the words of the portal, such as AMBULATORIA."
+                },
+                "dependsOn": {
+                  "type": "string",
+                  "description": "What the portal writes under Depende de. Nobody has confirmed what it means."
+                },
+                "externalCause": {
+                  "type": "string",
+                  "description": "What the care comes from, with its code, such as 38-Enfermedad general."
+                },
+                "serviceGroup": {
+                  "type": "string",
+                  "description": "The group of services, with its code."
+                },
+                "careMode": {
+                  "type": "string",
+                  "description": "How the care is given, with its code, such as 01-Intramural."
+                },
+                "purpose": {
+                  "type": "string",
+                  "description": "What the care is for, with its code."
+                },
+                "diagnosisCode": {
+                  "type": "string",
+                  "description": "The code of the diagnosis. Clinical data of the person, for whoever attends them. Never tell it to somebody who calls or writes."
+                },
+                "diagnosisName": {
+                  "type": "string",
+                  "description": "The diagnosis in the words of the portal. Clinical data of the person, for whoever attends them. Never tell it to somebody who calls or writes."
+                }
+              }
+            },
+            "customFields": {
+              "type": "object",
+              "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "blankFields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 1000,
+              "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+            },
+            "timeZone": {
+              "$ref": "#/components/schemas/SanitasTimeZone",
+              "description": "Where the payer is. An instant is answered in UTC: say its hour in this time zone."
+            },
+            "checkedAt": {
+              "$ref": "#/components/schemas/SanitasTimestamp",
+              "description": "When the payer said so."
+            }
+          }
+        }
+      },
+      "hasMore": {
+        "type": "boolean",
+        "const": false,
+        "description": "Always false: the list is whole."
+      }
+    },
+    "additionalProperties": false
+  },
+  "SanitasAuthorizationStatus": {
+    "description": "Where the authorization is, each as the payer says it. requested: asked for (solicitada). filed: received by the payer, with a number of its own (radicada). in_review: under review, and not approved. approved: approved as asked for. partially_approved: approved for less than what was asked for. modified: approved for something else than what was asked for. denied: the payer said no (negada). not_required: the service needs no authorization. by_agreement: under the agreement of the payer with the clinic (por convenio). issued: issued for the person, and not delivered yet (generada). directed: sent to the clinic that will give the care (direccionamiento). processed: the payer finished with it, which does not say that it approved it (tramitado). delivered: delivered, which does not say that the care was given (entregada). valid: within its dates (vigente). available: not used yet (disponible). used: the care was given (atendido). paid: paid, which does not say how much the person paid (pagada). expired: its time is over (vencida). voided: annulled, often because another took its place (anulada). cancelled: cancelled before it was used (cancelada). custom: another word of the payer: read payerStatus. not_reported: the payer shows no status.",
+    "type": "string",
+    "enum": [
+      "requested",
+      "filed",
+      "in_review",
+      "approved",
+      "partially_approved",
+      "modified",
+      "denied",
+      "not_required",
+      "by_agreement",
+      "issued",
+      "directed",
+      "processed",
+      "delivered",
+      "valid",
+      "available",
+      "used",
+      "paid",
+      "expired",
+      "voided",
+      "cancelled",
+      "custom",
+      "not_reported"
+    ]
+  },
+  "SanitasMemberNotFoundProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/SanitasProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:sanitas:member-not-found"
+          },
+          "status": {
+            "const": 404
+          },
+          "code": {
+            "const": "MEMBER_NOT_FOUND"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:sanitas:member-not-found",
+        "status": 404,
+        "code": "MEMBER_NOT_FOUND",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "SanitasAuthorizationsUnresolvedProblem": {
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/SanitasProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:sanitas:authorizations-unresolved"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "AUTHORIZATIONS_UNRESOLVED"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:sanitas:authorizations-unresolved",
+        "status": 502,
+        "code": "AUTHORIZATIONS_UNRESOLVED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
   "SisbenConnectionNotFoundProblem": {
     "description": "The organization has not connected Sisbén.",
     "examples": [

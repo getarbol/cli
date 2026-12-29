@@ -52913,6 +52913,188 @@
       "$ref": "#/components/schemas/SanitasLookupAffiliationResult"
     }
   },
+  "sanitas authorizations lookup": {
+    "operation": "integrations.sanitas.lookupAuthorizations",
+    "title": "Look up Sanitas authorizations",
+    "description": "List what EPS Sanitas, Colsanitas or Medisanitas authorized to a person for the clinic of the account, with what the person pays and who collects it, by identity document.\n\nThe answer comes from the portal of Sanitas, through the account that the organization connected in Nido. It has only the authorizations directed to that clinic, in one company: `company` says which, and EPS Sanitas is the one when it is left out.\n\n- `status` says where each authorization is, and `payerStatus` keeps the portal’s own word. `expiresOn` is the last day it can be used: an approved one after that day is expired.\n- `details.amountToCollectMinor` is what the person pays, in cents of a peso: 500000 is $5.000. `details.chargeKind` says what kind of payment it is.\n- `details.collectedBy` is `provider` when Sanitas tells the clinic to collect it. With `not_reported`, nobody has said who does.\n- When `details.chargeKind` is `not_reported`, the portal did not say the payment: it is unknown, never free.\n- An empty list is the portal saying that the person has no authorization for this clinic.\n- `MEMBER_NOT_FOUND`: the portal says that the person has no contract with that company. Confirm the document and the company.\n- Any other error leaves the authorizations unknown. It never means that there are none.\n\nIt always asks the portal and keeps nothing: some ten seconds, and three more for each authorization after the first. It only reads: it never uses an authorization nor registers that the person was attended.",
+    "method": "GET",
+    "path": "/v1/integrations/sanitas/authorizations/lookup",
+    "pathFields": [],
+    "query": {
+      "documentType": "string",
+      "documentNumber": "string",
+      "company": "string",
+      "providerId": "string",
+      "connectionId": "string"
+    },
+    "headers": {},
+    "body": null,
+    "download": false,
+    "effect": "read",
+    "question": true,
+    "outcome": null,
+    "inspect": null,
+    "items": "data",
+    "after": null,
+    "confirmation": null,
+    "hidden": false,
+    "deprecated": false,
+    "authorization": {
+      "allowUserSession": true,
+      "allowApiKey": true,
+      "scopes": [
+        "sanitas:affiliations:read"
+      ],
+      "scopeMatch": "any"
+    },
+    "fields": [
+      {
+        "name": "documentType",
+        "at": "/documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PE: permiso especial de permanencia. SC: salvoconducto. CD: carné diplomático. RUT: registro único tributario. NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. PD: pasaporte diplomático, which is not the CD. AS: adulto sin identificar. MS: menor sin identificar.",
+        "choices": [
+          "CC",
+          "TI",
+          "RC",
+          "CN",
+          "CE",
+          "PA",
+          "PPT",
+          "PT",
+          "PE",
+          "SC",
+          "CD",
+          "RUT",
+          "NU",
+          "PD",
+          "AS",
+          "MS"
+        ]
+      },
+      {
+        "name": "documentNumber",
+        "at": "/documentNumber",
+        "flag": "document-number",
+        "kind": "string",
+        "required": true,
+        "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most."
+      },
+      {
+        "name": "company",
+        "at": "/company",
+        "flag": "company",
+        "kind": "string",
+        "required": false,
+        "description": "Which of the three companies to ask. sanitas: EPS Sanitas. colsanitas and medisanitas: the prepaid ones. Each answers for itself alone.",
+        "choices": [
+          "sanitas",
+          "colsanitas",
+          "medisanitas"
+        ],
+        "default": "sanitas"
+      },
+      {
+        "name": "providerId",
+        "at": "/providerId",
+        "flag": "provider",
+        "kind": "string",
+        "required": false,
+        "description": "The clinic to ask as, by its number in the portal. Needed only when the account has several and none is chosen there."
+      },
+      {
+        "name": "connectionId",
+        "at": "/connectionId",
+        "flag": "connection",
+        "kind": "string",
+        "required": false,
+        "description": "The account to use, by its id in `arbol integrations list`. Needed only when the organization has several.",
+        "from": [
+          "integrations",
+          "list"
+        ]
+      }
+    ],
+    "needs": [
+      [
+        {
+          "flag": "document-type"
+        },
+        {
+          "flag": "document-number"
+        }
+      ]
+    ],
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentType": {
+          "type": "string",
+          "enum": [
+            "CC",
+            "TI",
+            "RC",
+            "CN",
+            "CE",
+            "PA",
+            "PPT",
+            "PT",
+            "PE",
+            "SC",
+            "CD",
+            "RUT",
+            "NU",
+            "PD",
+            "AS",
+            "MS"
+          ],
+          "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PE: permiso especial de permanencia. SC: salvoconducto. CD: carné diplomático. RUT: registro único tributario. NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. PD: pasaporte diplomático, which is not the CD. AS: adulto sin identificar. MS: menor sin identificar.",
+          "examples": [
+            "CC"
+          ]
+        },
+        "documentNumber": {
+          "type": "string",
+          "pattern": "^[0-9A-Z]{3,20}$",
+          "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most.",
+          "examples": [
+            "0000000000"
+          ]
+        },
+        "company": {
+          "type": "string",
+          "enum": [
+            "sanitas",
+            "colsanitas",
+            "medisanitas"
+          ],
+          "default": "sanitas",
+          "description": "Which of the three companies to ask. sanitas: EPS Sanitas. colsanitas and medisanitas: the prepaid ones. Each answers for itself alone."
+        },
+        "providerId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,8}$",
+          "description": "The clinic to ask as, by its number in the portal. Needed only when the account has several and none is chosen there."
+        },
+        "connectionId": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z_]{1,64}$",
+          "title": "Account",
+          "description": "The account to use, by its id in `GET /v1/integrations`. Needed only when the organization has several."
+        }
+      },
+      "required": [
+        "documentType",
+        "documentNumber"
+      ],
+      "additionalProperties": false
+    },
+    "resultSchema": {
+      "$ref": "#/components/schemas/SanitasAuthorizationList"
+    }
+  },
   "sisben classifications lookup": {
     "operation": "integrations.sisben.lookupClassification",
     "title": "Read an official Sisbén classification",
