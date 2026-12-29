@@ -45153,16 +45153,19 @@
   },
   "adres affiliations lookup": {
     "operation": "integrations.adres.lookupAffiliation",
-    "title": "Look up EPS affiliation",
-    "description": "Get one authorized person's identification, location and EPS affiliations. Use the supplied document type and number. The response includes observation time, source and verification.",
-    "method": "POST",
+    "title": "Look up an affiliation in ADRES",
+    "description": "Check which EPS covers a person, and with which status, by identity document.\n\nThe answer comes from ADRES, Colombia’s public register of health affiliations (BDUA), which has the affiliations of every EPS.\n\n- `payerName` is the EPS. `status` says how the person stands with it, and `payerStatus` keeps the word of ADRES. Only `active` and `job_protected` say that they are covered today.\n- `custom`: a word that nobody has mapped. Read `payerStatus`, and do not take it for active or inactive.\n- `not_found`: ADRES has nobody with that number. Confirm the type and the number with the person before you say that they are not affiliated.\n- `checkedAt` is when ADRES said it, up to a month ago. When `details.verification` is `last_known`, say that day and that a newer report could not be had.\n- `details.otherAffiliations` has the others, when the person has more than one.\n- An error leaves the affiliation unknown. It never means that the person is not affiliated.\n\nEach new report pays for a challenge, so do not repeat a call that failed with `CAPTCHA_UNAVAILABLE` or `CAPTCHA_REJECTED` by yourself. An active affiliation does not authorize a health service.",
+    "method": "GET",
     "path": "/v1/integrations/adres/affiliations/lookup",
     "pathFields": [],
-    "query": {},
+    "query": {
+      "documentType": "string",
+      "documentNumber": "string"
+    },
     "headers": {},
-    "body": "json",
+    "body": null,
     "download": false,
-    "effect": "write",
+    "effect": "read",
     "question": true,
     "outcome": null,
     "inspect": null,
@@ -45181,45 +45184,44 @@
     },
     "fields": [
       {
+        "name": "documentType",
+        "at": "/documentType",
+        "flag": "document-type",
+        "kind": "string",
+        "required": true,
+        "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. CE: cédula de extranjería. PA: pasaporte. RC: registro civil. NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. AS: adulto sin identificar. MS: menor sin identificar. CD: carné diplomático. CN: certificado de nacido vivo. SC: salvoconducto. PE: permiso especial de permanencia. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PC: PEP-TUTOR.",
+        "choices": [
+          "CC",
+          "TI",
+          "CE",
+          "PA",
+          "RC",
+          "NU",
+          "AS",
+          "MS",
+          "CD",
+          "CN",
+          "SC",
+          "PE",
+          "PPT",
+          "PT",
+          "PC"
+        ]
+      },
+      {
         "name": "documentNumber",
         "at": "/documentNumber",
         "flag": "document-number",
         "kind": "string",
         "required": true,
-        "description": "The identifier accepted by the ADRES form, sent as a string. Preserve leading zeros and any uppercase letters."
-      },
-      {
-        "name": "documentType",
-        "at": "/documentType",
-        "flag": "document-type",
-        "kind": "string",
-        "required": false,
-        "description": "CC ciudadanía, CE extranjería, TI tarjeta de identidad, RC registro civil, CN certificado de nacido vivo, NU número único, MS menor sin identificación. Use the type on the document. Defaults to CC.",
-        "choices": [
-          "CC",
-          "CE",
-          "TI",
-          "RC",
-          "CN",
-          "NU",
-          "MS"
-        ],
-        "default": "CC"
-      },
-      {
-        "name": "countryCode",
-        "at": "/countryCode",
-        "flag": "country-code",
-        "kind": "string",
-        "required": false,
-        "description": "ISO country code of the issuing country. Currently Colombia.",
-        "choices": [
-          "CO"
-        ]
+        "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most."
       }
     ],
     "needs": [
       [
+        {
+          "flag": "document-type"
+        },
         {
           "flag": "document-number"
         }
@@ -45228,38 +45230,47 @@
     "inputSchema": {
       "type": "object",
       "properties": {
-        "documentNumber": {
-          "type": "string",
-          "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
-          "description": "The identifier accepted by the ADRES form, sent as a string. Preserve leading zeros and any uppercase letters."
-        },
         "documentType": {
-          "default": "CC",
-          "description": "CC ciudadanía, CE extranjería, TI tarjeta de identidad, RC registro civil, CN certificado de nacido vivo, NU número único, MS menor sin identificación. Use the type on the document. Defaults to CC.",
           "type": "string",
           "enum": [
             "CC",
-            "CE",
             "TI",
+            "CE",
+            "PA",
             "RC",
-            "CN",
             "NU",
-            "MS"
+            "AS",
+            "MS",
+            "CD",
+            "CN",
+            "SC",
+            "PE",
+            "PPT",
+            "PT",
+            "PC"
+          ],
+          "description": "The type of the identity document. CC: cédula de ciudadanía. TI: tarjeta de identidad. CE: cédula de extranjería. PA: pasaporte. RC: registro civil. NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. AS: adulto sin identificar. MS: menor sin identificar. CD: carné diplomático. CN: certificado de nacido vivo. SC: salvoconducto. PE: permiso especial de permanencia. PPT: permiso por protección temporal. PT: permiso temporal de permanencia. PC: PEP-TUTOR.",
+          "examples": [
+            "CC"
           ]
         },
-        "countryCode": {
+        "documentNumber": {
           "type": "string",
-          "const": "CO",
-          "description": "ISO country code of the issuing country. Currently Colombia."
+          "pattern": "^[0-9A-Z]{3,20}$",
+          "description": "The number of the document, with no points, spaces or dashes, and its letters in capitals. A CC has only digits, 10 at most.",
+          "examples": [
+            "0000000000"
+          ]
         }
       },
-      "additionalProperties": false,
       "required": [
+        "documentType",
         "documentNumber"
-      ]
+      ],
+      "additionalProperties": false
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/AdresAffiliationLookup"
+      "$ref": "#/components/schemas/AdresLookupAffiliationResult"
     }
   },
   "axxa authorizations lookup": {

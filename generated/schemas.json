@@ -84314,16 +84314,40 @@
       }
     ]
   },
-  "AdresAdresResponseUnrecognizedProblem": {
-    "description": "The ADRES response could not be verified for this document. No affiliation was determined.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/adres/adres-response-unrecognized",
-        "status": 502,
-        "title": "The ADRES response could not be verified for this document. No affiliation was determined.",
-        "code": "ADRES_RESPONSE_UNRECOGNIZED"
-      }
-    ],
+  "AdresAffiliateType": {
+    "description": "What the person is in the affiliation. contributor: pays for the coverage (cotizante). head_of_household: heads a subsidized household (cabeza de familia). subscriber: holds the contract or the policy (titular). beneficiary: covered through another person (beneficiario). additional: added by a contributor who pays for them (adicional). custom: another word of the payer: read payerAffiliateType.",
+    "type": "string",
+    "enum": [
+      "contributor",
+      "head_of_household",
+      "subscriber",
+      "beneficiary",
+      "additional",
+      "custom"
+    ]
+  },
+  "AdresAffiliationStatus": {
+    "description": "How the person stands with the payer. Only active and job_protected say that it covers them today. active: covered today. job_protected: covered for a time after the job ended (protección laboral). suspended: suspended, with no reason given. suspended_for_payment: suspended because a payment is late (mora). suspended_for_documents: suspended because a document is missing. inactive: not covered, with no reason given. withdrawn: no longer enrolled with this payer (retirado). disenrolled: taken off by the payer (desafiliado). transferred: moved to another payer (trasladado). multi_enrolled: with more than one payer at once (multiafiliado). cancelled: the enrollment was cancelled. deceased: the person died. not_found: this payer has nobody with that document, which says nothing of another payer. custom: another word of the payer: read payerStatus. not_reported: the payer shows no status.",
+    "type": "string",
+    "enum": [
+      "active",
+      "job_protected",
+      "suspended",
+      "suspended_for_payment",
+      "suspended_for_documents",
+      "inactive",
+      "withdrawn",
+      "disenrolled",
+      "transferred",
+      "multi_enrolled",
+      "cancelled",
+      "deceased",
+      "not_found",
+      "custom",
+      "not_reported"
+    ]
+  },
+  "AdresAffiliationUnresolvedProblem": {
     "allOf": [
       {
         "$ref": "#/components/schemas/AdresProblem"
@@ -84332,430 +84356,28 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/adres/adres-response-unrecognized"
+            "const": "urn:nube:problem:adres:affiliation-unresolved"
           },
           "status": {
             "const": 502
           },
           "code": {
-            "const": "ADRES_RESPONSE_UNRECOGNIZED"
+            "const": "AFFILIATION_UNRESOLVED"
           }
         }
       }
-    ]
-  },
-  "AdresAdresUnavailableProblem": {
-    "description": "ADRES did not complete the consultation. No affiliation was determined.",
+    ],
     "examples": [
       {
-        "type": "https://docs.getarbol.com/problems/adres/adres-unavailable",
-        "status": 503,
-        "title": "ADRES did not complete the consultation. No affiliation was determined.",
-        "code": "ADRES_UNAVAILABLE"
-      }
-    ],
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AdresProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/adres/adres-unavailable"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "ADRES_UNAVAILABLE"
-          }
-        }
-      }
-    ]
-  },
-  "AdresAffiliatedPerson": {
-    "type": "object",
-    "required": [
-      "documentType",
-      "documentNumber",
-      "fullName",
-      "birthDate",
-      "department",
-      "municipality",
-      "reportedFields",
-      "givenName",
-      "familyName"
-    ],
-    "properties": {
-      "documentType": {
-        "default": "CC",
-        "description": "CC ciudadanía, CE extranjería, TI tarjeta de identidad, RC registro civil, CN certificado de nacido vivo, NU número único, MS menor sin identificación. Use the type on the document. Defaults to CC.",
-        "type": "string",
-        "enum": [
-          "CC",
-          "CE",
-          "TI",
-          "RC",
-          "CN",
-          "NU",
-          "MS"
-        ]
-      },
-      "documentNumber": {
-        "type": "string",
-        "maxLength": 14,
-        "description": "Matching document number, including leading zeros."
-      },
-      "fullName": {
-        "anyOf": [
-          {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 512
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Reported names in order, or null if unavailable."
-      },
-      "birthDate": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Birth date, or null if missing, masked or unreadable."
-      },
-      "department": {
-        "anyOf": [
-          {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 512
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Colombian department reported for the person, if available."
-      },
-      "municipality": {
-        "anyOf": [
-          {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 512
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Municipality reported for the person, if available."
-      },
-      "reportedFields": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "required": [
-            "label",
-            "value"
-          ],
-          "properties": {
-            "label": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128,
-              "description": "Field label in the source report."
-            },
-            "value": {
-              "type": "string",
-              "maxLength": 512,
-              "description": "Text shown by the source, including any masking."
-            }
-          },
-          "additionalProperties": false
-        },
-        "maxItems": 48,
-        "description": "Labeled cells as displayed in the verified ADRES report, including masked values."
-      },
-      "givenName": {
-        "anyOf": [
-          {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 512
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Given names as reported, if available."
-      },
-      "familyName": {
-        "anyOf": [
-          {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 512
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Surnames as reported, if available."
-      }
-    },
-    "additionalProperties": false
-  },
-  "AdresAffiliation": {
-    "type": "object",
-    "required": [
-      "eps",
-      "status",
-      "regime",
-      "affiliateType",
-      "endDateKind",
-      "isExpired",
-      "reportedFields",
-      "from",
-      "to"
-    ],
-    "properties": {
-      "eps": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 500,
-        "description": "Name of the health insurer (EPS)."
-      },
-      "status": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 80,
-        "description": "Affiliation status as reported by the source."
-      },
-      "regime": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 100,
-        "description": "Health insurance regime for this affiliation."
-      },
-      "affiliateType": {
-        "anyOf": [
-          {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 512
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Membership category, if reported."
-      },
-      "endDateKind": {
-        "description": "Distinguishes a specific end date, an explicitly open period and a missing end date.",
-        "type": "string",
-        "enum": [
-          "dated",
-          "open_ended",
-          "not_reported"
-        ]
-      },
-      "isExpired": {
-        "anyOf": [
-          {
-            "type": "boolean"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Whether the reported end date has passed on the Colombian calendar at response time. False for ADRES's open-ended date. Read status separately."
-      },
-      "reportedFields": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "required": [
-            "label",
-            "value"
-          ],
-          "properties": {
-            "label": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128,
-              "description": "Field label in the source report."
-            },
-            "value": {
-              "type": "string",
-              "maxLength": 512,
-              "description": "Text shown by the source, including any masking."
-            }
-          },
-          "additionalProperties": false
-        },
-        "maxItems": 48,
-        "description": "Labeled cells as displayed in the verified ADRES report, including masked values."
-      },
-      "from": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Effective start date, if reported."
-      },
-      "to": {
-        "anyOf": [
-          {
-            "type": "string",
-            "format": "date"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "description": "Inclusive end date. If null, see endDateKind."
-      }
-    },
-    "additionalProperties": false
-  },
-  "AdresAffiliationLookup": {
-    "anyOf": [
-      {
-        "type": "object",
-        "required": [
-          "consultedAt",
-          "source",
-          "outcome",
-          "person",
-          "affiliations",
-          "verification",
-          "countryCode"
-        ],
-        "properties": {
-          "consultedAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Timestamp of the observation returned."
-          },
-          "source": {
-            "type": "string",
-            "pattern": "^[A-Z][A-Z0-9_:-]{1,63}$",
-            "description": "Identifier of the source that supplied this observation."
-          },
-          "outcome": {
-            "type": "string",
-            "const": "found",
-            "description": "The source reported at least one matching affiliation."
-          },
-          "person": {
-            "$ref": "#/components/schemas/AdresAffiliatedPerson",
-            "description": "Person whose document matches the request."
-          },
-          "affiliations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AdresAffiliation"
-            },
-            "minItems": 1,
-            "maxItems": 50,
-            "description": "All affiliations in the report, including inactive ones."
-          },
-          "verification": {
-            "description": "For last_known, explicitly tell the user the observation date. Do not claim this affiliation is current.",
-            "type": "string",
-            "enum": [
-              "source_report",
-              "last_known"
-            ]
-          },
-          "countryCode": {
-            "type": "string",
-            "const": "CO",
-            "description": "ISO country code of the issuing country. Currently Colombia."
-          }
-        },
-        "additionalProperties": false
-      },
-      {
-        "type": "object",
-        "required": [
-          "consultedAt",
-          "source",
-          "outcome",
-          "person",
-          "affiliations",
-          "verification",
-          "countryCode"
-        ],
-        "properties": {
-          "consultedAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Timestamp of the observation returned."
-          },
-          "source": {
-            "type": "string",
-            "pattern": "^[A-Z][A-Z0-9_:-]{1,63}$",
-            "description": "Identifier of the source that supplied this observation."
-          },
-          "outcome": {
-            "type": "string",
-            "const": "not_found",
-            "description": "The source explicitly reported no affiliation for this document."
-          },
-          "person": {
-            "type": "null",
-            "description": "No person details accompany a negative report."
-          },
-          "affiliations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AdresAffiliation"
-            },
-            "maxItems": 0,
-            "description": "Empty for an explicit negative report."
-          },
-          "verification": {
-            "description": "For last_known, explicitly tell the user the observation date. Do not claim this affiliation is current.",
-            "type": "string",
-            "enum": [
-              "source_report",
-              "last_known"
-            ]
-          },
-          "countryCode": {
-            "type": "string",
-            "const": "CO",
-            "description": "ISO country code of the issuing country. Currently Colombia."
-          }
-        },
-        "additionalProperties": false
+        "type": "urn:nube:problem:adres:affiliation-unresolved",
+        "status": 502,
+        "code": "AFFILIATION_UNRESOLVED",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
   "AdresCaptchaRejectedProblem": {
-    "description": "ADRES did not accept the verification. No affiliation was determined.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/adres/captcha-rejected",
-        "status": 502,
-        "title": "ADRES did not accept the verification. No affiliation was determined.",
-        "code": "CAPTCHA_REJECTED"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AdresProblem"
@@ -84764,7 +84386,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/adres/captcha-rejected"
+            "const": "urn:nube:problem:adres:captcha-rejected"
           },
           "status": {
             "const": 502
@@ -84774,18 +84396,18 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:adres:captcha-rejected",
+        "status": 502,
+        "code": "CAPTCHA_REJECTED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "AdresCaptchaUnavailableProblem": {
-    "description": "The CAPTCHA provider could not complete this challenge. Do not retry automatically.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/adres/captcha-unavailable",
-        "status": 503,
-        "title": "The CAPTCHA provider could not complete this challenge. Do not retry automatically.",
-        "code": "CAPTCHA_UNAVAILABLE"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AdresProblem"
@@ -84794,7 +84416,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/adres/captcha-unavailable"
+            "const": "urn:nube:problem:adres:captcha-unavailable"
           },
           "status": {
             "const": 503
@@ -84804,18 +84426,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:adres:captcha-unavailable",
+        "status": 503,
+        "code": "CAPTCHA_UNAVAILABLE",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "AdresConnectionNotFoundProblem": {
-    "description": "The organization has not connected ADRES.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/adres/connection-not-found",
-        "status": 404,
-        "title": "The organization has not connected ADRES.",
-        "code": "CONNECTION_NOT_FOUND"
-      }
-    ],
+    "description": "CONNECTION_NOT_FOUND",
     "allOf": [
       {
         "$ref": "#/components/schemas/AdresProblem"
@@ -84824,7 +84447,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/adres/connection-not-found"
+            "const": "urn:nube:problem:adres:connection-not-found"
           },
           "status": {
             "const": 404
@@ -84834,18 +84457,75 @@
           }
         }
       }
-    ]
-  },
-  "AdresForbiddenProblem": {
-    "description": "The token does not authorize this operation.",
+    ],
     "examples": [
       {
-        "type": "https://docs.getarbol.com/problems/maximus/forbidden",
-        "status": 403,
-        "title": "The token does not authorize this operation.",
-        "code": "FORBIDDEN"
+        "type": "urn:nube:problem:adres:connection-not-found",
+        "status": 404,
+        "code": "CONNECTION_NOT_FOUND",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
+    ]
+  },
+  "AdresDay": {
+    "description": "A day, as YYYY-MM-DD.",
+    "examples": [
+      "2026-01-31"
     ],
+    "type": "string",
+    "format": "date"
+  },
+  "AdresDocumentNumber": {
+    "description": "The number of an identity document, with no points, spaces or dashes, and its letters in capitals.",
+    "examples": [
+      "1020304050"
+    ],
+    "type": "string",
+    "pattern": "^[0-9A-Z]{1,20}$"
+  },
+  "AdresDocumentType": {
+    "description": "The type of an identity document. Of Colombia, CC: cédula de ciudadanía. TI: tarjeta de identidad. RC: registro civil. CN: certificado de nacido vivo. CE: cédula de extranjería. PA: pasaporte. PT: permiso temporal de permanencia. PPT: permiso por protección temporal. PE: permiso especial de permanencia. SC: salvoconducto. CD: carné diplomático. DE: documento extranjero. PC: PEP-TUTOR. RUT: registro único tributario. AS: adulto sin identificar. MS: menor sin identificar. SI: sin identificación. Of payers of Colombia alone, in no list of its Ministry of Health, NU: número único de identificación (NUIP), of a payer that does not say whether the document is an RC, a TI or a CC. PD: pasaporte diplomático, which is not the CD. TE: tarjeta de extranjería, which foreign minors had before the CE was also theirs. RM: registro médico, of a doctor. Of the United States, SS: Social Security number. MC: Medicare number (MBI). MA: Medicaid number, of a state. DL: driver’s license, of a state. PRC: permanent resident card. PPN: passport, of any country. custom: another type of the payer: read payerDocumentType.",
+    "type": "string",
+    "enum": [
+      "CC",
+      "TI",
+      "RC",
+      "CN",
+      "CE",
+      "PA",
+      "PT",
+      "PPT",
+      "PE",
+      "SC",
+      "CD",
+      "DE",
+      "PC",
+      "RUT",
+      "AS",
+      "MS",
+      "SI",
+      "NU",
+      "PD",
+      "TE",
+      "RM",
+      "SS",
+      "MC",
+      "MA",
+      "DL",
+      "PRC",
+      "PPN",
+      "custom"
+    ]
+  },
+  "AdresEmailAddress": {
+    "description": "Email address.",
+    "type": "string",
+    "format": "email",
+    "maxLength": 254
+  },
+  "AdresForbiddenProblem": {
+    "description": "FORBIDDEN",
     "allOf": [
       {
         "$ref": "#/components/schemas/AdresProblem"
@@ -84854,7 +84534,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
+            "const": "urn:nube:problem:nube:forbidden"
           },
           "status": {
             "const": 403
@@ -84864,18 +84544,31 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:forbidden",
+        "status": 403,
+        "code": "FORBIDDEN",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "AdresHealthRegime": {
+    "description": "The regime of Colombia's health system. contributory: who works or can pay (contributivo). subsidized: who cannot pay (subsidiado). special: a special regime (especial). exception: a regime of exception (excepción). voluntary: a voluntary plan, such as prepaid medicine. custom: another word of the payer: read payerRegime.",
+    "type": "string",
+    "enum": [
+      "contributory",
+      "subsidized",
+      "special",
+      "exception",
+      "voluntary",
+      "custom"
     ]
   },
   "AdresInternalErrorProblem": {
-    "description": "The service could not complete the operation.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/internal-error",
-        "status": 500,
-        "title": "The service could not complete the operation.",
-        "code": "INTERNAL_ERROR"
-      }
-    ],
+    "description": "INTERNAL_ERROR",
     "allOf": [
       {
         "$ref": "#/components/schemas/AdresProblem"
@@ -84884,7 +84577,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
+            "const": "urn:nube:problem:nube:internal-error"
           },
           "status": {
             "const": 500
@@ -84894,24 +84587,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:internal-error",
+        "status": 500,
+        "code": "INTERNAL_ERROR",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "AdresInvalidInputProblem": {
-    "description": "The request does not match the published schema.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/invalid-input",
-        "status": 400,
-        "title": "The request does not match the published schema.",
-        "code": "INVALID_INPUT",
-        "errors": [
-          {
-            "pointer": "/field",
-            "detail": "must be present"
-          }
-        ]
-      }
-    ],
+    "description": "INVALID_INPUT",
     "allOf": [
       {
         "$ref": "#/components/schemas/AdresProblem"
@@ -84920,7 +84608,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
+            "const": "urn:nube:problem:nube:invalid-input"
           },
           "status": {
             "const": 400
@@ -84930,7 +84618,7 @@
           },
           "errors": {
             "type": "array",
-            "maxItems": 10,
+            "maxItems": 100,
             "items": {
               "type": "object",
               "required": [
@@ -84954,51 +84642,364 @@
           }
         }
       }
-    ]
-  },
-  "AdresLookupAffiliationInput": {
-    "type": "object",
-    "required": [
-      "documentNumber"
     ],
-    "properties": {
-      "documentNumber": {
-        "type": "string",
-        "pattern": "^(?:[0-9]{1,14}|[A-Z0-9]{8,10})$",
-        "description": "The identifier accepted by the ADRES form, sent as a string. Preserve leading zeros and any uppercase letters."
-      },
-      "documentType": {
-        "default": "CC",
-        "description": "CC ciudadanía, CE extranjería, TI tarjeta de identidad, RC registro civil, CN certificado de nacido vivo, NU número único, MS menor sin identificación. Use the type on the document. Defaults to CC.",
-        "type": "string",
-        "enum": [
-          "CC",
-          "CE",
-          "TI",
-          "RC",
-          "CN",
-          "NU",
-          "MS"
-        ]
-      },
-      "countryCode": {
-        "type": "string",
-        "const": "CO",
-        "description": "ISO country code of the issuing country. Currently Colombia."
-      }
-    },
-    "additionalProperties": false
-  },
-  "AdresLookupInProgressProblem": {
-    "description": "A lookup for this document is in progress.",
     "examples": [
       {
-        "type": "https://docs.getarbol.com/problems/adres/lookup-in-progress",
-        "status": 409,
-        "title": "A lookup for this document is in progress.",
-        "code": "LOOKUP_IN_PROGRESS"
+        "type": "urn:nube:problem:nube:invalid-input",
+        "status": 400,
+        "code": "INVALID_INPUT",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a",
+        "errors": [
+          {
+            "pointer": "/name",
+            "detail": "must be a string"
+          }
+        ]
+      }
+    ]
+  },
+  "AdresLookupAffiliationResult": {
+    "type": "object",
+    "required": [
+      "object",
+      "status",
+      "payerName",
+      "timeZone",
+      "checkedAt"
+    ],
+    "additionalProperties": false,
+    "description": "Whether a payer covers a person. What it does not say is not there.",
+    "examples": [
+      {
+        "object": "affiliation",
+        "timeZone": "America/Bogota",
+        "checkedAt": "2026-12-26T15:00:05Z",
+        "status": "active",
+        "payerStatus": "ACTIVO",
+        "payerName": "EPS DE EJEMPLO S.A.",
+        "regime": "contributory",
+        "payerRegime": "CONTRIBUTIVO",
+        "affiliateType": "contributor",
+        "payerAffiliateType": "COTIZANTE",
+        "validFrom": "2020-02-01",
+        "validTo": "2999-12-31",
+        "patient": {
+          "documentType": "CC",
+          "documentNumber": "0000000000",
+          "givenName": "Ana Maria",
+          "familyName": "Rojas de la Cruz",
+          "address": {
+            "city": "Medellin",
+            "state": "Antioquia"
+          }
+        },
+        "details": {
+          "endDateKind": "open_ended",
+          "expired": false,
+          "verification": "source_report",
+          "source": "ADRES-BDUA"
+        },
+        "blankFields": [
+          "patient.birthDate"
+        ]
+      },
+      {
+        "object": "affiliation",
+        "timeZone": "America/Bogota",
+        "checkedAt": "2026-12-26T15:00:05Z",
+        "status": "active",
+        "payerStatus": "ACTIVO",
+        "payerName": "EPS DE EJEMPLO S.A.",
+        "regime": "contributory",
+        "payerRegime": "CONTRIBUTIVO",
+        "affiliateType": "contributor",
+        "payerAffiliateType": "COTIZANTE",
+        "validFrom": "2020-02-01",
+        "validTo": "2999-12-31",
+        "patient": {
+          "documentType": "CC",
+          "documentNumber": "0000000000",
+          "givenName": "Ana Maria",
+          "familyName": "Rojas de la Cruz",
+          "address": {
+            "city": "Medellin",
+            "state": "Antioquia"
+          }
+        },
+        "details": {
+          "endDateKind": "open_ended",
+          "expired": false,
+          "verification": "source_report",
+          "source": "ADRES-BDUA",
+          "otherAffiliations": [
+            {
+              "status": "withdrawn",
+              "payerStatus": "RETIRADO",
+              "payerName": "OTRA EPS DE EJEMPLO",
+              "regime": "subsidized",
+              "payerRegime": "SUBSIDIADO",
+              "affiliateType": "head_of_household",
+              "payerAffiliateType": "CABEZA DE FAMILIA",
+              "validFrom": "2015-03-01",
+              "validTo": "2020-01-31",
+              "details": {
+                "endDateKind": "dated",
+                "expired": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "object": "affiliation",
+        "timeZone": "America/Bogota",
+        "checkedAt": "2026-12-26T15:00:05Z",
+        "status": "custom",
+        "payerStatus": "ACTIVO POR VERIFICAR",
+        "payerName": "EPS DE EJEMPLO S.A.",
+        "regime": "contributory",
+        "payerRegime": "CONTRIBUTIVO",
+        "affiliateType": "contributor",
+        "payerAffiliateType": "COTIZANTE",
+        "validFrom": "2020-02-01",
+        "validTo": "2999-12-31",
+        "patient": {
+          "documentType": "CC",
+          "documentNumber": "0000000000",
+          "givenName": "Ana Maria",
+          "familyName": "Rojas de la Cruz",
+          "address": {
+            "city": "Medellin",
+            "state": "Antioquia"
+          },
+          "birthDate": "1985-03-21"
+        },
+        "details": {
+          "endDateKind": "open_ended",
+          "expired": false,
+          "verification": "last_known",
+          "source": "ADRES-BDUA"
+        },
+        "customFields": {
+          "NIVEL": "A"
+        }
+      },
+      {
+        "object": "affiliation",
+        "timeZone": "America/Bogota",
+        "checkedAt": "2026-12-26T15:00:05Z",
+        "status": "not_found",
+        "payerName": "ADRES",
+        "details": {
+          "verification": "source_report",
+          "source": "ADRES-BDUA"
+        }
       }
     ],
+    "properties": {
+      "object": {
+        "type": "string",
+        "const": "affiliation",
+        "description": "Always \"affiliation\"."
+      },
+      "status": {
+        "$ref": "#/components/schemas/AdresAffiliationStatus"
+      },
+      "payerStatus": {
+        "type": "string",
+        "description": "The status in the payer's own words."
+      },
+      "payerCode": {
+        "type": "string",
+        "description": "The code of the payer in its country, such as EPS010."
+      },
+      "payerName": {
+        "type": "string",
+        "description": "The name of the payer."
+      },
+      "regime": {
+        "$ref": "#/components/schemas/AdresHealthRegime"
+      },
+      "payerRegime": {
+        "type": "string",
+        "description": "The regime in the payer's own words."
+      },
+      "affiliateType": {
+        "$ref": "#/components/schemas/AdresAffiliateType"
+      },
+      "payerAffiliateType": {
+        "type": "string",
+        "description": "What the person is, in the payer's own words."
+      },
+      "category": {
+        "type": "string",
+        "description": "The category that sets what the person pays, such as A."
+      },
+      "plan": {
+        "type": "string",
+        "description": "The plan."
+      },
+      "contractNumber": {
+        "type": "string",
+        "description": "The number of the contract."
+      },
+      "primaryProviderName": {
+        "type": "string",
+        "description": "Where the person goes first for care."
+      },
+      "validFrom": {
+        "$ref": "#/components/schemas/AdresDay",
+        "description": "The first day it is in force."
+      },
+      "validTo": {
+        "$ref": "#/components/schemas/AdresDay",
+        "description": "The last day it is in force. Some payers write 2999-12-31 for one with no end."
+      },
+      "patient": {
+        "$ref": "#/components/schemas/AdresPatientSummary"
+      },
+      "details": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "What only this payer says.",
+        "properties": {
+          "endDateKind": {
+            "type": "string",
+            "enum": [
+              "dated",
+              "open_ended"
+            ],
+            "description": "What `validTo` says. dated: the last day. open_ended: there is none, and ADRES writes 2999-12-31. Not there when ADRES shows no day that can be read."
+          },
+          "expired": {
+            "type": "boolean",
+            "description": "Whether the last day has passed, on the day of the answer in Colombia. Not there when ADRES shows none. It is not the `status`."
+          },
+          "verification": {
+            "type": "string",
+            "enum": [
+              "source_report",
+              "last_known"
+            ],
+            "description": "source_report: ADRES said it less than a month ago. last_known: it is older, or of another source, and a newer one could not be had. Say the day of `checkedAt`, and never that it is current."
+          },
+          "source": {
+            "type": "string",
+            "description": "Who said it. `ADRES-BDUA` is the register of ADRES."
+          },
+          "otherAffiliations": {
+            "type": "array",
+            "maxItems": 49,
+            "description": "The rest of the affiliations that the report has, in its order.",
+            "items": {
+              "type": "object",
+              "required": [
+                "status",
+                "payerName"
+              ],
+              "additionalProperties": false,
+              "description": "Another affiliation of the same person.",
+              "properties": {
+                "status": {
+                  "$ref": "#/components/schemas/AdresAffiliationStatus"
+                },
+                "payerStatus": {
+                  "type": "string",
+                  "description": "The status in the payer's own words."
+                },
+                "payerName": {
+                  "type": "string",
+                  "description": "The name of the payer."
+                },
+                "regime": {
+                  "$ref": "#/components/schemas/AdresHealthRegime"
+                },
+                "payerRegime": {
+                  "type": "string",
+                  "description": "The regime in the payer's own words."
+                },
+                "affiliateType": {
+                  "$ref": "#/components/schemas/AdresAffiliateType"
+                },
+                "payerAffiliateType": {
+                  "type": "string",
+                  "description": "What the person is, in the payer's own words."
+                },
+                "validFrom": {
+                  "$ref": "#/components/schemas/AdresDay",
+                  "description": "The first day it is in force."
+                },
+                "validTo": {
+                  "$ref": "#/components/schemas/AdresDay",
+                  "description": "The last day it is in force. Some payers write 2999-12-31 for one with no end."
+                },
+                "details": {
+                  "type": "object",
+                  "properties": {
+                    "endDateKind": {
+                      "type": "string",
+                      "enum": [
+                        "dated",
+                        "open_ended"
+                      ],
+                      "description": "What `validTo` says. dated: the last day. open_ended: there is none, and ADRES writes 2999-12-31. Not there when ADRES shows no day that can be read."
+                    },
+                    "expired": {
+                      "type": "boolean",
+                      "description": "Whether the last day has passed, on the day of the answer in Colombia. Not there when ADRES shows none. It is not the `status`."
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "What only this payer says."
+                },
+                "customFields": {
+                  "type": "object",
+                  "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "blankFields": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 1000,
+                  "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+                }
+              }
+            }
+          }
+        }
+      },
+      "customFields": {
+        "type": "object",
+        "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "blankFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 1000,
+        "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+      },
+      "timeZone": {
+        "$ref": "#/components/schemas/AdresTimeZone",
+        "description": "Where the payer is. An instant is answered in UTC: say its hour in this time zone."
+      },
+      "checkedAt": {
+        "$ref": "#/components/schemas/AdresTimestamp",
+        "description": "When the payer said so."
+      }
+    }
+  },
+  "AdresLookupInProgressProblem": {
+    "description": "LOOKUP_IN_PROGRESS",
     "allOf": [
       {
         "$ref": "#/components/schemas/AdresProblem"
@@ -85007,7 +85008,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/adres/lookup-in-progress"
+            "const": "urn:nube:problem:adres:lookup-in-progress"
           },
           "status": {
             "const": 409
@@ -85017,48 +85018,18 @@
           }
         }
       }
-    ]
-  },
-  "AdresLookupUnavailableProblem": {
-    "description": "This lookup is temporarily unavailable.",
+    ],
     "examples": [
       {
-        "type": "https://docs.getarbol.com/problems/adres/lookup-unavailable",
-        "status": 503,
-        "title": "This lookup is temporarily unavailable.",
-        "code": "LOOKUP_UNAVAILABLE"
-      }
-    ],
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AdresProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/adres/lookup-unavailable"
-          },
-          "status": {
-            "const": 503
-          },
-          "code": {
-            "const": "LOOKUP_UNAVAILABLE"
-          }
-        }
+        "type": "urn:nube:problem:adres:lookup-in-progress",
+        "status": 409,
+        "code": "LOOKUP_IN_PROGRESS",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
   "AdresOutcomeUnknownProblem": {
-    "description": "The operation may have been applied; check its result before repeating it.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/outcome-unknown",
-        "status": 502,
-        "title": "The operation may have been applied; check its result before repeating it.",
-        "code": "OUTCOME_UNKNOWN"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AdresProblem"
@@ -85067,7 +85038,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
+            "const": "urn:nube:problem:nube:outcome-unknown"
           },
           "status": {
             "const": 502
@@ -85077,23 +85048,151 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:outcome-unknown",
+        "status": 502,
+        "code": "OUTCOME_UNKNOWN",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
+  },
+  "AdresPatientSummary": {
+    "description": "A person as another system names them. What it does not say is not there.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "documentType": {
+        "$ref": "#/components/schemas/AdresDocumentType"
+      },
+      "payerDocumentType": {
+        "type": "string",
+        "description": "The type in the payer's own words, when `documentType` is `custom`."
+      },
+      "documentNumber": {
+        "$ref": "#/components/schemas/AdresDocumentNumber"
+      },
+      "givenName": {
+        "type": "string",
+        "description": "The first name and the others."
+      },
+      "familyName": {
+        "type": "string",
+        "description": "The family name, one or two."
+      },
+      "fullName": {
+        "type": "string",
+        "description": "The name in one piece, only when the source does not split it."
+      },
+      "birthDate": {
+        "$ref": "#/components/schemas/AdresDay",
+        "description": "The date of birth."
+      },
+      "sex": {
+        "$ref": "#/components/schemas/AdresSex"
+      },
+      "payerSex": {
+        "type": "string",
+        "description": "The sex in the payer's own words, when `sex` is `custom`."
+      },
+      "phone": {
+        "$ref": "#/components/schemas/AdresPhoneNumber",
+        "description": "The phone number, in E.164 format."
+      },
+      "email": {
+        "$ref": "#/components/schemas/AdresEmailAddress"
+      },
+      "address": {
+        "$ref": "#/components/schemas/AdresPostalAddress",
+        "description": "Where the person lives."
+      },
+      "details": {
+        "type": "object",
+        "description": "What only this payer says, each by its name.",
+        "additionalProperties": {}
+      },
+      "customFields": {
+        "type": "object",
+        "description": "What the payer shows and the service has no name for yet, or could not read, as text under the title the payer gives it. Normally not there.",
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "blankFields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 1000,
+        "description": "The fields that the payer shows and leaves blank. One that is neither here nor in the answer is one the payer does not show."
+      }
+    }
+  },
+  "AdresPhoneNumber": {
+    "description": "Phone number in E.164 format.",
+    "type": "string",
+    "pattern": "^\\+[1-9][0-9]{1,14}$"
+  },
+  "AdresPostalAddress": {
+    "type": "object",
+    "properties": {
+      "city": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "The city, town or village."
+      },
+      "countryCode": {
+        "type": "string",
+        "description": "ISO 3166-1 alpha-2.",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "line": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "maxItems": 4,
+        "description": "The street name, number, unit and the like, one line each."
+      },
+      "postalCode": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "The postal code."
+      },
+      "state": {
+        "type": "string",
+        "maxLength": 120,
+        "description": "The state, province or region."
+      },
+      "use": {
+        "description": "Whether it is a home or a work address.",
+        "type": "string",
+        "enum": [
+          "home",
+          "work"
+        ]
+      }
+    },
+    "additionalProperties": false
   },
   "AdresProblem": {
     "type": "object",
+    "description": "RFC 9457 problem details. Branch on `code`, which says what happened: whoever shows it to people words it.",
     "required": [
       "type",
       "status",
-      "title",
-      "code"
+      "code",
+      "retryable",
+      "requestId"
     ],
     "properties": {
       "type": {
         "type": "string",
-        "format": "uri"
-      },
-      "title": {
-        "type": "string"
+        "format": "uri",
+        "description": "Names the failure by its code."
       },
       "status": {
         "type": "integer",
@@ -85101,27 +85200,21 @@
         "maximum": 599
       },
       "code": {
-        "type": "string"
-      },
-      "detail": {
-        "type": "string"
-      },
-      "instance": {
         "type": "string",
-        "format": "uri-reference"
+        "description": "The failure code, stable across releases."
+      },
+      "retryable": {
+        "type": "boolean",
+        "description": "Whether repeating the same request may succeed."
+      },
+      "requestId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The id `X-Request-Id` repeats, which the service logs carry."
       }
     }
   },
-  "AdresRateLimitedProblem": {
-    "description": "The request rate limit was exceeded. Try again later.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/rate-limited",
-        "status": 429,
-        "title": "The request rate limit was exceeded. Try again later.",
-        "code": "RATE_LIMITED"
-      }
-    ],
+  "AdresProviderProtocolChangedProblem": {
     "allOf": [
       {
         "$ref": "#/components/schemas/AdresProblem"
@@ -85130,7 +85223,38 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
+            "const": "urn:nube:problem:adres:provider-protocol-changed"
+          },
+          "status": {
+            "const": 502
+          },
+          "code": {
+            "const": "PROVIDER_PROTOCOL_CHANGED"
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:adres:provider-protocol-changed",
+        "status": 502,
+        "code": "PROVIDER_PROTOCOL_CHANGED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
+    ]
+  },
+  "AdresRateLimitedProblem": {
+    "description": "RATE_LIMITED",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AdresProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "urn:nube:problem:nube:rate-limited"
           },
           "status": {
             "const": 429
@@ -85140,48 +85264,47 @@
           }
         }
       }
-    ]
-  },
-  "AdresRequestTooLargeProblem": {
-    "description": "The request exceeds the allowed size.",
+    ],
     "examples": [
       {
-        "type": "https://docs.getarbol.com/problems/maximus/request-too-large",
-        "status": 413,
-        "title": "The request exceeds the allowed size.",
-        "code": "REQUEST_TOO_LARGE"
-      }
-    ],
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AdresProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/request-too-large"
-          },
-          "status": {
-            "const": 413
-          },
-          "code": {
-            "const": "REQUEST_TOO_LARGE"
-          }
-        }
+        "type": "urn:nube:problem:nube:rate-limited",
+        "status": 429,
+        "code": "RATE_LIMITED",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
+  },
+  "AdresSex": {
+    "description": "The sex of the record. female: femenino. male: masculino. intersex: indeterminado o intersexual. custom: another word of the payer: read payerSex.",
+    "type": "string",
+    "enum": [
+      "female",
+      "male",
+      "intersex",
+      "custom"
+    ]
+  },
+  "AdresTimeZone": {
+    "description": "An IANA time zone name.",
+    "examples": [
+      "America/Bogota"
+    ],
+    "type": "string",
+    "maxLength": 64,
+    "pattern": "^[A-Za-z]+(/[A-Za-z0-9_+-]+)*$"
+  },
+  "AdresTimestamp": {
+    "description": "An instant in RFC 3339 format.",
+    "examples": [
+      "2026-01-31T15:04:05Z"
+    ],
+    "type": "string",
+    "format": "date-time",
+    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?(?:Z|[+-]\\d{2}:\\d{2})$"
   },
   "AdresUnauthorizedProblem": {
-    "description": "A valid access token is required.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/unauthorized",
-        "status": 401,
-        "title": "A valid access token is required.",
-        "code": "UNAUTHORIZED"
-      }
-    ],
+    "description": "UNAUTHORIZED",
     "allOf": [
       {
         "$ref": "#/components/schemas/AdresProblem"
@@ -85190,7 +85313,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
+            "const": "urn:nube:problem:nube:unauthorized"
           },
           "status": {
             "const": 401
@@ -85200,48 +85323,19 @@
           }
         }
       }
-    ]
-  },
-  "AdresUnsupportedMediaTypeProblem": {
-    "description": "The request content type is not supported.",
+    ],
     "examples": [
       {
-        "type": "https://docs.getarbol.com/problems/maximus/unsupported-media-type",
-        "status": 415,
-        "title": "The request content type is not supported.",
-        "code": "UNSUPPORTED_MEDIA_TYPE"
-      }
-    ],
-    "allOf": [
-      {
-        "$ref": "#/components/schemas/AdresProblem"
-      },
-      {
-        "type": "object",
-        "properties": {
-          "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/unsupported-media-type"
-          },
-          "status": {
-            "const": 415
-          },
-          "code": {
-            "const": "UNSUPPORTED_MEDIA_TYPE"
-          }
-        }
+        "type": "urn:nube:problem:nube:unauthorized",
+        "status": 401,
+        "code": "UNAUTHORIZED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
   "AdresUpstreamTimeoutProblem": {
-    "description": "The upstream service did not respond before its deadline.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/upstream-timeout",
-        "status": 504,
-        "title": "The upstream service did not respond before its deadline.",
-        "code": "UPSTREAM_TIMEOUT"
-      }
-    ],
+    "description": "UPSTREAM_TIMEOUT",
     "allOf": [
       {
         "$ref": "#/components/schemas/AdresProblem"
@@ -85250,7 +85344,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
+            "const": "urn:nube:problem:nube:upstream-timeout"
           },
           "status": {
             "const": 504
@@ -85260,18 +85354,18 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:upstream-timeout",
+        "status": 504,
+        "code": "UPSTREAM_TIMEOUT",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "AdresUpstreamUnavailableProblem": {
-    "description": "The upstream service could not complete the request.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/upstream-unavailable",
-        "status": 503,
-        "title": "The upstream service could not complete the request.",
-        "code": "UPSTREAM_UNAVAILABLE"
-      }
-    ],
     "allOf": [
       {
         "$ref": "#/components/schemas/AdresProblem"
@@ -85280,7 +85374,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
+            "const": "urn:nube:problem:nube:upstream-unavailable"
           },
           "status": {
             "const": 503
@@ -85289,6 +85383,15 @@
             "const": "UPSTREAM_UNAVAILABLE"
           }
         }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:upstream-unavailable",
+        "status": 503,
+        "code": "UPSTREAM_UNAVAILABLE",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
