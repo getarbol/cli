@@ -115434,6 +115434,15 @@
         },
         "additionalProperties": false,
         "description": "Organization that issued id (may be just text). Refers to: Organization."
+      },
+      "_use": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_system": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_value": {
+        "$ref": "#/components/schemas/VisoftElement"
       }
     },
     "additionalProperties": false
@@ -115467,6 +115476,9 @@
         "type": "string",
         "minLength": 1,
         "description": "Plain text representation of the concept."
+      },
+      "_text": {
+        "$ref": "#/components/schemas/VisoftElement"
       }
     },
     "additionalProperties": false
@@ -115511,6 +115523,21 @@
       "userSelected": {
         "type": "boolean",
         "description": "If this coding was chosen directly by the user."
+      },
+      "_system": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_version": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_code": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_display": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_userSelected": {
+        "$ref": "#/components/schemas/VisoftElement"
       }
     },
     "additionalProperties": false
@@ -115559,6 +115586,12 @@
       "end": {
         "$ref": "#/components/schemas/VisoftFhirDateTime",
         "description": "End time with inclusive boundary, if not ongoing."
+      },
+      "_start": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_end": {
+        "$ref": "#/components/schemas/VisoftElement"
       }
     },
     "additionalProperties": false
@@ -115638,6 +115671,60 @@
       "period": {
         "$ref": "#/components/schemas/VisoftPeriod",
         "description": "Time period when name was/is in use."
+      },
+      "_use": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_text": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_family": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_given": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/VisoftElement"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minItems": 1,
+        "description": "Those of each one."
+      },
+      "_prefix": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/VisoftElement"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minItems": 1,
+        "description": "Those of each one."
+      },
+      "_suffix": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/VisoftElement"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minItems": 1,
+        "description": "Those of each one."
       }
     },
     "additionalProperties": false
@@ -115697,6 +115784,18 @@
       "period": {
         "$ref": "#/components/schemas/VisoftPeriod",
         "description": "Time period when the contact point was/is in use."
+      },
+      "_system": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_value": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_use": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_rank": {
+        "$ref": "#/components/schemas/VisoftElement"
       }
     },
     "additionalProperties": false
@@ -115785,6 +115884,45 @@
       "period": {
         "$ref": "#/components/schemas/VisoftPeriod",
         "description": "Time period when address was/is in use."
+      },
+      "_use": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_type": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_text": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_line": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/VisoftElement"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minItems": 1,
+        "description": "Those of each one."
+      },
+      "_city": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_district": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_state": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_postalCode": {
+        "$ref": "#/components/schemas/VisoftElement"
+      },
+      "_country": {
+        "$ref": "#/components/schemas/VisoftElement"
       }
     },
     "additionalProperties": false

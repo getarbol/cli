@@ -193,6 +193,18 @@ fn help_needs_nothing_and_wins_over_everything_else() {
 }
 
 #[test]
+fn patient_help_preserves_fhir_primitive_companions() {
+    let machine = Machine::new();
+    let help = machine.run("help visoft patients lookup --all --json").json();
+    let schemas = &help["components"]["schemas"];
+    let name = &schemas["VisoftHumanName"]["properties"];
+    assert_eq!(name["family"]["type"], "string");
+    assert_eq!(name["_family"]["$ref"], "#/components/schemas/VisoftElement");
+    assert_eq!(name["_given"]["items"]["anyOf"][1]["type"], "null");
+    assert!(schemas["VisoftElement"].is_object());
+}
+
+#[test]
 fn a_program_reads_help_as_json() {
     let machine = Machine::new();
     let help = machine.run("saman agents list --help --json").json();
