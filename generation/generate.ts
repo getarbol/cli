@@ -54,6 +54,15 @@ export function typingSchema(schema: unknown): unknown {
   const next: JsonObject = Object.fromEntries(
     Object.entries(schema).map(([key, value]) => [key, typingSchema(value)])
   );
+  // Forge gives a primitive and its FHIR companion the same type name. Only its typing copy
+  // needs to omit the companion. The exact schemas in x-arbol-document still describe both.
+  if (object(next.properties)) {
+    for (const name of Object.keys(next.properties)) {
+      if (name.startsWith('_') && name.slice(1) in next.properties) {
+        delete next.properties[name];
+      }
+    }
+  }
   if (object(next.patternProperties)) {
     const values = Object.values(next.patternProperties);
     if (next.additionalProperties === false) {
@@ -174,14 +183,6 @@ export async function generate(openapiPath: string, repository: string): Promise
   const forge = await forgeVersion();
   const components = document.components as JsonObject;
   const schemas = mergeSchemas([components.schemas as JsonObject, outputs]);
-  // Forge refuses a field and FHIR's `_field` beside it, since both have one name in its types.
-  for (const { properties = {} } of Object.values(schemas) as { properties?: JsonObject }[]) {
-    for (const name of Object.keys(properties)) {
-      if (name.startsWith('_') && name.slice(1) in properties) {
-        delete properties[name];
-      }
-    }
-  }
   const generation = generationDocument(document, operations, schemas);
   const work = await mkdtemp(join(tmpdir(), 'arbol-generation-'));
   try {
