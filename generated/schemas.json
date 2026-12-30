@@ -65359,13 +65359,13 @@
             "properties": {
               "spamHours": {
                 "type": "integer",
-                "description": "Hours someone stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it.",
+                "description": "Hours a caller stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it.",
                 "maximum": 720,
                 "minimum": 1
               },
               "voiceCallsPerHour": {
                 "type": "integer",
-                "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier.",
                 "maximum": 1000,
                 "minimum": 1
               },
@@ -65375,35 +65375,35 @@
               },
               "voiceMinutesPerDay": {
                 "type": "integer",
-                "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered.",
+                "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered.",
                 "maximum": 1440,
                 "minimum": 1
               },
               "voiceSilentCallsPerHour": {
                 "type": "integer",
-                "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count.",
+                "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count, and nor do those of a caller who spoke in another call of the last 30 days.",
                 "maximum": 1000,
                 "minimum": 1
               },
               "whatsappConversationTokens": {
                 "type": "integer",
-                "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A conversation that reaches it goes to the team with the reason, and the contact reads the notice of a handoff. The AI answers again, and the count starts over, when the team gives the conversation back.",
                 "maximum": 1000000000000,
                 "minimum": 10000
               },
               "whatsappEnabled": {
                 "type": "boolean",
-                "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team when `whatsappRepeatedMessages` is chosen (default true)."
+                "description": "Whether WhatsApp conversations that pass a limit go to the team (default true). False: the AI goes on whatever a contact consumes, another automated system included."
               },
               "whatsappRepeatedMessages": {
                 "type": "integer",
-                "description": "Times a WhatsApp contact may write like an automated system before the AI takes them for one: the same text of 40 characters or more, each time after the business answered (a shorter text needs twice the copies); that many messages in a row the channel cannot show, each after an answer; four times that many AI answers within five minutes with no integration call completed; or the same thing written back at once each time the AI closes the conversation, that many closes since it last moved. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, albums and taps on options never count, and only messages since the AI last took the conversation do. Off until chosen: while neither the organization nor the Agent sets a number, nobody is taken for an automated system. 3 is a good start.",
+                "description": "Times a WhatsApp contact may repeat the same text of 40 characters or more, or messages in a row that the channel cannot show, before the AI takes them for an automated system (default 3). Each one counts only after the business answered the one before. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Shorter texts, files, albums, voice notes and taps on options never count, and only messages since the AI last took the conversation do. For 30 days, the first message of that contact that repeats one of those texts, or that the channel cannot show, hands a later conversation to the team at once, unless someone of the team answered them there or gave them back to the AI.",
                 "maximum": 50,
                 "minimum": 2
               },
               "whatsappRepliesPerHour": {
                 "type": "integer",
-                "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team.",
+                "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A conversation that reaches it goes to the team with the reason, and the contact reads the notice of a handoff. The AI answers again, and the count starts over, when the team gives the conversation back.",
                 "maximum": 10000,
                 "minimum": 1
               }
@@ -65945,13 +65945,13 @@
             "properties": {
               "spamHours": {
                 "type": "integer",
-                "description": "Hours someone stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it.",
+                "description": "Hours a caller stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it.",
                 "maximum": 720,
                 "minimum": 1
               },
               "voiceCallsPerHour": {
                 "type": "integer",
-                "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier.",
                 "maximum": 1000,
                 "minimum": 1
               },
@@ -65961,35 +65961,35 @@
               },
               "voiceMinutesPerDay": {
                 "type": "integer",
-                "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered.",
+                "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered.",
                 "maximum": 1440,
                 "minimum": 1
               },
               "voiceSilentCallsPerHour": {
                 "type": "integer",
-                "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count.",
+                "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count, and nor do those of a caller who spoke in another call of the last 30 days.",
                 "maximum": 1000,
                 "minimum": 1
               },
               "whatsappConversationTokens": {
                 "type": "integer",
-                "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A conversation that reaches it goes to the team with the reason, and the contact reads the notice of a handoff. The AI answers again, and the count starts over, when the team gives the conversation back.",
                 "maximum": 1000000000000,
                 "minimum": 10000
               },
               "whatsappEnabled": {
                 "type": "boolean",
-                "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team when `whatsappRepeatedMessages` is chosen (default true)."
+                "description": "Whether WhatsApp conversations that pass a limit go to the team (default true). False: the AI goes on whatever a contact consumes, another automated system included."
               },
               "whatsappRepeatedMessages": {
                 "type": "integer",
-                "description": "Times a WhatsApp contact may write like an automated system before the AI takes them for one: the same text of 40 characters or more, each time after the business answered (a shorter text needs twice the copies); that many messages in a row the channel cannot show, each after an answer; four times that many AI answers within five minutes with no integration call completed; or the same thing written back at once each time the AI closes the conversation, that many closes since it last moved. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, albums and taps on options never count, and only messages since the AI last took the conversation do. Off until chosen: while neither the organization nor the Agent sets a number, nobody is taken for an automated system. 3 is a good start.",
+                "description": "Times a WhatsApp contact may repeat the same text of 40 characters or more, or messages in a row that the channel cannot show, before the AI takes them for an automated system (default 3). Each one counts only after the business answered the one before. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Shorter texts, files, albums, voice notes and taps on options never count, and only messages since the AI last took the conversation do. For 30 days, the first message of that contact that repeats one of those texts, or that the channel cannot show, hands a later conversation to the team at once, unless someone of the team answered them there or gave them back to the AI.",
                 "maximum": 50,
                 "minimum": 2
               },
               "whatsappRepliesPerHour": {
                 "type": "integer",
-                "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team.",
+                "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A conversation that reaches it goes to the team with the reason, and the contact reads the notice of a handoff. The AI answers again, and the count starts over, when the team gives the conversation back.",
                 "maximum": 10000,
                 "minimum": 1
               }
@@ -78721,13 +78721,13 @@
             "properties": {
               "spamHours": {
                 "type": "integer",
-                "description": "Hours someone stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it.",
+                "description": "Hours a caller stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it.",
                 "maximum": 720,
                 "minimum": 1
               },
               "voiceCallsPerHour": {
                 "type": "integer",
-                "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier.",
                 "maximum": 1000,
                 "minimum": 1
               },
@@ -78737,43 +78737,35 @@
               },
               "voiceMinutesPerDay": {
                 "type": "integer",
-                "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered.",
+                "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered.",
                 "maximum": 1440,
                 "minimum": 1
               },
               "voiceSilentCallsPerHour": {
                 "type": "integer",
-                "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count.",
+                "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count, and nor do those of a caller who spoke in another call of the last 30 days.",
                 "maximum": 1000,
                 "minimum": 1
               },
               "whatsappConversationTokens": {
                 "type": "integer",
-                "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A conversation that reaches it goes to the team with the reason, and the contact reads the notice of a handoff. The AI answers again, and the count starts over, when the team gives the conversation back.",
                 "maximum": 1000000000000,
                 "minimum": 10000
               },
               "whatsappEnabled": {
                 "type": "boolean",
-                "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team when `whatsappRepeatedMessages` is chosen (default true)."
+                "description": "Whether WhatsApp conversations that pass a limit go to the team (default true). False: the AI goes on whatever a contact consumes, another automated system included."
               },
               "whatsappRepeatedMessages": {
-                "anyOf": [
-                  {
-                    "type": "integer",
-                    "description": "Times a WhatsApp contact may write like an automated system before the AI takes them for one: the same text of 40 characters or more, each time after the business answered (a shorter text needs twice the copies); that many messages in a row the channel cannot show, each after an answer; four times that many AI answers within five minutes with no integration call completed; or the same thing written back at once each time the AI closes the conversation, that many closes since it last moved. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, albums and taps on options never count, and only messages since the AI last took the conversation do. Off until chosen: while neither the organization nor the Agent sets a number, nobody is taken for an automated system. 3 is a good start.",
-                    "maximum": 50,
-                    "minimum": 2
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "Times a WhatsApp contact may write like an automated system before the AI takes them for one: the same text of 40 characters or more, each time after the business answered (a shorter text needs twice the copies); that many messages in a row the channel cannot show, each after an answer; four times that many AI answers within five minutes with no integration call completed; or the same thing written back at once each time the AI closes the conversation, that many closes since it last moved. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, albums and taps on options never count, and only messages since the AI last took the conversation do. Off until chosen: while neither the organization nor the Agent sets a number, nobody is taken for an automated system. 3 is a good start."
+                "type": "integer",
+                "description": "Times a WhatsApp contact may repeat the same text of 40 characters or more, or messages in a row that the channel cannot show, before the AI takes them for an automated system (default 3). Each one counts only after the business answered the one before. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Shorter texts, files, albums, voice notes and taps on options never count, and only messages since the AI last took the conversation do. For 30 days, the first message of that contact that repeats one of those texts, or that the channel cannot show, hands a later conversation to the team at once, unless someone of the team answered them there or gave them back to the AI.",
+                "maximum": 50,
+                "minimum": 2
               },
               "whatsappRepliesPerHour": {
                 "type": "integer",
-                "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team.",
+                "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A conversation that reaches it goes to the team with the reason, and the contact reads the notice of a handoff. The AI answers again, and the count starts over, when the team gives the conversation back.",
                 "maximum": 10000,
                 "minimum": 1
               }
@@ -80678,13 +80670,13 @@
               "WHATSAPP_REPLIES",
               "WHATSAPP_TOKENS"
             ],
-            "description": "The limit someone passed to fall into spam: `VOICE_CALLS` (`voiceCallsPerHour`), `VOICE_MINUTES` (`voiceMinutesPerDay`), `VOICE_SILENT_CALLS` (`voiceSilentCallsPerHour`), `WHATSAPP_REPLIES` (`whatsappRepliesPerHour`) or `WHATSAPP_TOKENS` (`whatsappConversationTokens`)."
+            "description": "The limit someone passed to fall into spam: `VOICE_CALLS` (`voiceCallsPerHour`), `VOICE_MINUTES` (`voiceMinutesPerDay`), `VOICE_SILENT_CALLS` (`voiceSilentCallsPerHour`), `WHATSAPP_REPLIES` (`whatsappRepliesPerHour`) or `WHATSAPP_TOKENS` (`whatsappConversationTokens`). New rules are of calls alone: a WhatsApp conversation that passes a limit goes to the team."
           },
           {
             "type": "null"
           }
         ],
-        "description": "The limit someone passed to fall into spam: `VOICE_CALLS` (`voiceCallsPerHour`), `VOICE_MINUTES` (`voiceMinutesPerDay`), `VOICE_SILENT_CALLS` (`voiceSilentCallsPerHour`), `WHATSAPP_REPLIES` (`whatsappRepliesPerHour`) or `WHATSAPP_TOKENS` (`whatsappConversationTokens`)."
+        "description": "The limit someone passed to fall into spam: `VOICE_CALLS` (`voiceCallsPerHour`), `VOICE_MINUTES` (`voiceMinutesPerDay`), `VOICE_SILENT_CALLS` (`voiceSilentCallsPerHour`), `WHATSAPP_REPLIES` (`whatsappRepliesPerHour`) or `WHATSAPP_TOKENS` (`whatsappConversationTokens`). New rules are of calls alone: a WhatsApp conversation that passes a limit goes to the team."
       },
       "countryCode": {
         "anyOf": [
@@ -82839,7 +82831,7 @@
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Hours someone stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it.",
+                    "description": "Hours a caller stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it.",
                     "maximum": 720,
                     "minimum": 1
                   },
@@ -82847,13 +82839,13 @@
                     "type": "null"
                   }
                 ],
-                "description": "Hours someone stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it."
+                "description": "Hours a caller stays in spam once they pass a limit (default 6). A person can lift the rule earlier by deleting it."
               },
               "voiceCallsPerHour": {
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                    "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier.",
                     "maximum": 1000,
                     "minimum": 1
                   },
@@ -82861,7 +82853,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier."
+                "description": "Inbound calls one number may make in an hour, whoever spoke (default 10). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier."
               },
               "voiceEnabled": {
                 "anyOf": [
@@ -82879,7 +82871,7 @@
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered.",
+                    "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered.",
                     "maximum": 1440,
                     "minimum": 1
                   },
@@ -82887,13 +82879,13 @@
                     "type": "null"
                   }
                 ],
-                "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered."
+                "description": "Minutes of inbound calls one number may use in 24 hours (default 60). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts, its calls are not answered."
               },
               "voiceSilentCallsPerHour": {
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count.",
+                    "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count, and nor do those of a caller who spoke in another call of the last 30 days.",
                     "maximum": 1000,
                     "minimum": 1
                   },
@@ -82901,13 +82893,13 @@
                     "type": "null"
                   }
                 ],
-                "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count."
+                "description": "Inbound calls of one number in an hour in which the caller never spoke (default 5). A number that reaches it falls into spam: an automatic suppression of its calls, inbound only, that expires after `spamHours` and that a person can lift earlier. A call that failed does not count, and nor do those of a caller who spoke in another call of the last 30 days."
               },
               "whatsappConversationTokens": {
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier.",
+                    "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A conversation that reaches it goes to the team with the reason, and the contact reads the notice of a handoff. The AI answers again, and the count starts over, when the team gives the conversation back.",
                     "maximum": 1000000000000,
                     "minimum": 10000
                   },
@@ -82915,25 +82907,25 @@
                     "type": "null"
                   }
                 ],
-                "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier."
+                "description": "Tokens (input, cached input included, plus output) one WhatsApp conversation may use since the AI last took it (default 10000000). A conversation that reaches it goes to the team with the reason, and the contact reads the notice of a handoff. The AI answers again, and the count starts over, when the team gives the conversation back."
               },
               "whatsappEnabled": {
                 "anyOf": [
                   {
                     "type": "boolean",
-                    "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team when `whatsappRepeatedMessages` is chosen (default true)."
+                    "description": "Whether WhatsApp conversations that pass a limit go to the team (default true). False: the AI goes on whatever a contact consumes, another automated system included."
                   },
                   {
                     "type": "null"
                   }
                 ],
-                "description": "Whether WhatsApp contacts can fall into spam, and conversations with an automated sender go to the team when `whatsappRepeatedMessages` is chosen (default true)."
+                "description": "Whether WhatsApp conversations that pass a limit go to the team (default true). False: the AI goes on whatever a contact consumes, another automated system included."
               },
               "whatsappRepeatedMessages": {
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Times a WhatsApp contact may write like an automated system before the AI takes them for one: the same text of 40 characters or more, each time after the business answered (a shorter text needs twice the copies); that many messages in a row the channel cannot show, each after an answer; four times that many AI answers within five minutes with no integration call completed; or the same thing written back at once each time the AI closes the conversation, that many closes since it last moved. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, albums and taps on options never count, and only messages since the AI last took the conversation do. Off until chosen: while neither the organization nor the Agent sets a number, nobody is taken for an automated system. 3 is a good start.",
+                    "description": "Times a WhatsApp contact may repeat the same text of 40 characters or more, or messages in a row that the channel cannot show, before the AI takes them for an automated system (default 3). Each one counts only after the business answered the one before. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Shorter texts, files, albums, voice notes and taps on options never count, and only messages since the AI last took the conversation do. For 30 days, the first message of that contact that repeats one of those texts, or that the channel cannot show, hands a later conversation to the team at once, unless someone of the team answered them there or gave them back to the AI.",
                     "maximum": 50,
                     "minimum": 2
                   },
@@ -82941,13 +82933,13 @@
                     "type": "null"
                   }
                 ],
-                "description": "Times a WhatsApp contact may write like an automated system before the AI takes them for one: the same text of 40 characters or more, each time after the business answered (a shorter text needs twice the copies); that many messages in a row the channel cannot show, each after an answer; four times that many AI answers within five minutes with no integration call completed; or the same thing written back at once each time the AI closes the conversation, that many closes since it last moved. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Files, albums and taps on options never count, and only messages since the AI last took the conversation do. Off until chosen: while neither the organization nor the Agent sets a number, nobody is taken for an automated system. 3 is a good start."
+                "description": "Times a WhatsApp contact may repeat the same text of 40 characters or more, or messages in a row that the channel cannot show, before the AI takes them for an automated system (default 3). Each one counts only after the business answered the one before. The AI then stops answering and following up in that conversation and hands it to the team, with the reason, instead of conversing with another machine; nobody falls into spam. Shorter texts, files, albums, voice notes and taps on options never count, and only messages since the AI last took the conversation do. For 30 days, the first message of that contact that repeats one of those texts, or that the channel cannot show, hands a later conversation to the team at once, unless someone of the team answered them there or gave them back to the AI."
               },
               "whatsappRepliesPerHour": {
                 "anyOf": [
                   {
                     "type": "integer",
-                    "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team.",
+                    "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A conversation that reaches it goes to the team with the reason, and the contact reads the notice of a handoff. The AI answers again, and the count starts over, when the team gives the conversation back.",
                     "maximum": 10000,
                     "minimum": 1
                   },
@@ -82955,7 +82947,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A contact whose conversation reaches it falls into spam: an automatic suppression of that channel, inbound only, that expires after `spamHours` and that a person can lift earlier; while it lasts the AI does not answer them, and their messages are still stored for the team."
+                "description": "Replies the AI may write in one WhatsApp conversation in an hour (default 60). A conversation that reaches it goes to the team with the reason, and the contact reads the notice of a handoff. The AI answers again, and the count starts over, when the team gives the conversation back."
               }
             },
             "description": "When someone is taken for spam.",
