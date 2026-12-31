@@ -7,6 +7,15 @@ export default defineConfig({
   worker: {
     name: 'project-arbol-cli',
     compatibilityDate: '2026-10-01',
+    // Every log, invocation and trace is kept, with the query of each address.
+    observability: {
+      enabled: false,
+      headSamplingRate: 1,
+      redactQueryString: false,
+      logs: { enabled: true, headSamplingRate: 1, invocationLogs: true, persist: true },
+      traces: { enabled: true, headSamplingRate: 1, persist: true },
+      issues: { enabled: true },
+    },
     domains: ['cli.getarbol.com'],
     workersDev: false,
     previewUrls: false,
