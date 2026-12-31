@@ -29,14 +29,17 @@ const OUTCOMES: Readonly<Record<string, string | null>> = {
   change: 'updated', confirm: 'confirmed', deactivate: 'deactivated', end: 'ended', issue: 'issued', join: 'added',
   overbook: 'booked', register: 'registered', release: 'released', remove: 'removed', reopen: 'reopened', resend: 'resent',
   resolve: 'resolved', retire: 'retired', review: 'reviewed', revoke: 'revoked', sign: 'signed', sync: 'synced', void: 'voided',
-  ask: null, dictate: null, discover: null, draft: null, export: null, find: null, get: null, list: null, lookup: null,
-  map: null, prepare: null, run: null, scan: null, search: null, speak: null,
+  ask: null, dictate: null, discover: null, draft: null, due: null, export: null, find: null, get: null, list: null, lookup: null,
+  map: null, member: null, prepare: null, read: null, run: null, scan: null, search: null, speak: null, translate: null,
 };
+
+/** What only asks, though its word may be a change anywhere else: `queries.complete` asks which attentions are not. */
+const QUESTIONS: ReadonlySet<string> = new Set(['manglar.queries.complete', 'manglar.queries.open', 'manglar.sql.batch']);
 
 const words = (verb: string) => verb.split(/(?=[A-Z])/);
 
 /** Whether an operation only answers, whatever its method: a lookup is a POST so that no URL holds a document. */
-export const asks = (verb: string): boolean => OUTCOMES[words(verb)[0]] === null;
+export const asks = (id: string, verb: string): boolean => QUESTIONS.has(id) || OUTCOMES[words(verb)[0]] === null;
 
 /** `created` for `createAppointment`. A word this list does not know makes no claim, and says so here. */
 export const outcome = (id: string, verb: string): string | null => {
