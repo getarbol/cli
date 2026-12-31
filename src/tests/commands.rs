@@ -126,7 +126,7 @@ fn a_product_has_one_name_here_and_in_its_reference() {
         ("saman agents versions list", "saman/agents/versions/list"),
         ("saman reports send-daily", "saman/reports/send-daily"),
         ("sura appointments cancel", "sura/appointments/cancel"),
-        ("integrations list", "integrations/list-integrations"),
+        ("integrations list", "integrations/list"),
     ] {
         let help = machine.run(&format!("{command} --help")).out;
         assert!(help.contains(&format!("https://docs.getarbol.com/api/{page}/\n")), "{help}");

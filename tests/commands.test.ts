@@ -76,7 +76,7 @@ describe("integration commands", () => {
   test("what is of every integration is integrations.<native id>, at the root of its paths", () => {
     const document: any = release("sura");
     const listing = structuredClone(document.paths["/v1/integrations/sura/things"]);
-    listing.get.operationId = "integrations.listIntegrations";
+    listing.get.operationId = "integrations.list";
     document.paths["/v1/integrations"] = listing;
     const { operations } = preparePublicOpenApi(document);
     expect(operations.map((operation) => operation.command.join(" ")).toSorted()).toEqual([
@@ -84,11 +84,11 @@ describe("integration commands", () => {
       "sura things list",
     ]);
     // A provider cannot be called as the whole is, nor can an operation be out of its path.
-    listing.get.operationId = "integrations.integrations.listIntegrations";
+    listing.get.operationId = "integrations.integrations.list";
     expect(() => preparePublicOpenApi(document)).toThrow("no valid public name");
     delete document.paths["/v1/integrations"];
     document.paths["/v1/integrationsx"] = listing;
-    listing.get.operationId = "integrations.listIntegrations";
+    listing.get.operationId = "integrations.list";
     expect(() => preparePublicOpenApi(document)).toThrow("no valid public name");
   });
   test("reject normalized collisions", () => {
