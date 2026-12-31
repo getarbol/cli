@@ -25,7 +25,7 @@ function words(value: string, rule: RegExp, at: string): string {
   return value;
 }
 export interface Operation {
-  /** Its public name, `<namespace>.<native id>`: `manglar.runSql`, `saman.agents.versions.list`. */
+  /** Its public name, `<namespace>.<native id>`: `manglar.sql.run`, `saman.agents.versions.list`. */
   id: string;
   namespace: string;
   allowUserSession: boolean;
@@ -362,13 +362,14 @@ const ACRONYMS: ReadonlySet<string> = new Set(['rips', 'sql']);
 /**
  * A title as a sentence: `List Appointments` is `List appointments`. One written from the HTTP method
  * (`Create a sql`, for a POST that runs one) says what the operation's own name says: `Run SQL`. A name that is only
- * what it does (`appointments.notifications.list`) is of what the title says: `List appointment notifications`.
+ * what it does (`appointments.notifications.list`) is of what the title says: `List appointment notifications`. A POST
+ * that somebody says gets something (`Get the translations of codes`) keeps its own words.
  */
-const sentence = (title: string, verb: string): string => {
+const sentence = (title: string, verb: string, method: string): string => {
   const [first, ...rest] = title.split(' ');
   // `bookAgentAppointment` books an appointment: whom the operation is for is not part of what it does.
   const own = verb.split(/(?=[A-Z])(?!Agent[A-Z])|Agent(?=[A-Z])/).filter(Boolean).map((word) => word.toLowerCase());
-  if (/^(?:Create|Get)$/.test(first) && (own[0] !== first.toLowerCase() || !rest.length)) {
+  if (first === (method === 'get' ? 'Get' : 'Create') && (own[0] !== first.toLowerCase() || !rest.length)) {
     const [start, ...said] = own.map((word) => (ACRONYMS.has(word) ? word.toUpperCase() : word));
     const words = said.length ? said : rest.map((word) => (/^[A-Z][a-z]+$/.test(word) ? word.toLowerCase() : word));
     return [start.charAt(0).toUpperCase() + start.slice(1), ...words].join(' ');
@@ -670,7 +671,7 @@ export function preparePublicOpenApi(openapi: unknown): {
         }
         commands.add(command.join(' '));
         const required = Array.isArray(input.required) ? (input.required as string[]) : [];
-        const question = effect === 'read' || asks(verb);
+        const question = effect === 'read' || asks(id, verb);
         const { fields, needs } = optionsFor(command, input, schemas, placeholders, question);
         if (body === 'file' && fields.some(({ flag }) => flag === 'file')) {
           throw new Error(`${id}: --file is the file it sends`);
@@ -725,7 +726,7 @@ export function preparePublicOpenApi(openapi: unknown): {
           inputType,
           inputOptional: object(input.properties) && required.length === 0,
           outputType,
-          title: sentence(words(typeof raw.summary === 'string' ? raw.summary : id, TITLE, `${id}: summary`), verb),
+          title: sentence(words(typeof raw.summary === 'string' ? raw.summary : id, TITLE, `${id}: summary`), verb, method),
           description: words(
             typeof raw.description === 'string' ? raw.description : '',
             DESCRIPTION,

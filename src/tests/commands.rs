@@ -125,7 +125,7 @@ fn a_product_has_one_name_here_and_in_its_reference() {
     // The page of an operation is where its id says, however deep its resource is.
     for (command, page) in [
         ("caoba appointments list", "caoba/appointments/list"),
-        ("manglar sql run", "manglar/run-sql"),
+        ("manglar sql run", "manglar/sql/run"),
         ("saman agents versions list", "saman/agents/versions/list"),
         ("saman reports send-daily", "saman/reports/send-daily"),
         ("sura appointments cancel", "sura/appointments/cancel"),
@@ -232,11 +232,11 @@ fn a_program_reads_help_as_json() {
     assert!(whole["components"]["schemas"]["SamanAgentList"].is_object());
     // The list's own --all does not ask for them.
     assert_eq!(machine.run("saman agents list --all --help --json").json(), help);
-    // What the input refers to stays, and so does the schema of an answer without fields to name.
+    // What the input refers to stays, and an answer without fields to name, such as a file, has no more to show.
     let schemas = machine.run("saman agents create --help --json").json()["components"]["schemas"].clone();
     assert!(schemas["SamanAgentSettingsInput"].is_object() && schemas.get("SamanAgent").is_none());
-    let types = machine.run("manglar definitions list --help --json").json();
-    assert!(types["components"]["schemas"]["ManglarDefinitionList"].is_object() && types["next"].is_null());
+    let file = machine.run("manglar catalogs files get --help --json").json();
+    assert!(file.get("resultSchema").is_some() && file["next"].is_null(), "{file}");
     assert_eq!(machine.run("caoba appointments list --version --json").json()["version"], "dev");
     assert_eq!(machine.run("-v").out, "dev\n");
 }

@@ -3,11 +3,11 @@
 use super::*;
 
 /// A list that says where its next page starts, with a cursor.
-const PROVIDERS: &str = "manglar catalogs providers list co reps";
+const AGENDAS: &str = "gmedic agendas list";
 
 fn page(from: u64, size: u64, last: u64) -> Answer {
     let end = (from + size - 1).min(last);
-    let item = |number: u64| json!({ "id": format!("prv_{number}") });
+    let item = |number: u64| json!({ "id": format!("agd_{number}") });
     let next = (end < last).then(|| (end + 1).to_string());
     ok(json!({
         "object": "list",
@@ -16,12 +16,12 @@ fn page(from: u64, size: u64, last: u64) -> Answer {
     }))
 }
 
-/// Seven hundred providers, in pages of the size asked for.
+/// A hundred and forty agendas, in pages of the size asked for.
 fn many() -> Machine {
     let machine = Machine::with(|sent| {
         let number =
             |name: &str, default: u64| sent.query(name).map_or(default, |text| text.parse().unwrap());
-        page(number("cursor", 1), number("limit", 25), 700)
+        page(number("cursor", 1), number("limit", 25), 140)
     });
     machine.logged_in("clinic", "A");
     machine
@@ -62,45 +62,45 @@ fn a_limit_is_the_total_and_no_more_is_asked_for() {
     let machine = many();
     let limits = |line: &str| {
         let before = machine.sent().len();
-        let list = machine.run(&format!("{PROVIDERS} {line} --json")).json();
+        let list = machine.run(&format!("{AGENDAS} {line} --json")).json();
         let sent = machine.sent()[before..].iter().map(|sent| sent.query("limit")).collect::<Vec<_>>();
         (count(&list), sent.into_iter().map(|limit| limit.unwrap_or_default()).collect::<Vec<_>>())
     };
     assert_eq!(limits(""), (25, vec![String::new()]));
     assert_eq!(limits("--limit 3"), (3, vec!["3".into()]));
-    assert_eq!(limits("--limit 620"), (620, vec!["500".into(), "120".into()]));
-    assert_eq!(limits("--limit 9000"), (700, vec!["500".into(), "500".into()]));
-    assert_eq!(limits("--all"), (700, vec!["500".into(), "500".into()]));
-    assert_eq!(machine.run(&format!("{PROVIDERS} --all --limit 3 --json")).code, 2);
+    assert_eq!(limits("--limit 124"), (124, vec!["100".into(), "24".into()]));
+    assert_eq!(limits("--limit 9000"), (140, vec!["100".into(), "100".into()]));
+    assert_eq!(limits("--all"), (140, vec!["100".into(), "100".into()]));
+    assert_eq!(machine.run(&format!("{AGENDAS} --all --limit 3 --json")).code, 2);
     // The next page is a command, ready to run.
-    let list = machine.run(&format!("{PROVIDERS} --limit 2 --json")).json();
-    assert_eq!(list["next"][0]["command"], format!("arbol {PROVIDERS} --limit 2 --json --next 3"));
-    let next = machine.run(&format!("{PROVIDERS} --limit 2 --json --next 3")).json();
-    assert_eq!(next["data"][0]["id"], "prv_3");
+    let list = machine.run(&format!("{AGENDAS} --limit 2 --json")).json();
+    assert_eq!(list["next"][0]["command"], format!("arbol {AGENDAS} --limit 2 --json --next 3"));
+    let next = machine.run(&format!("{AGENDAS} --limit 2 --json --next 3")).json();
+    assert_eq!(next["data"][0]["id"], "agd_3");
 }
 
 #[test]
 fn a_page_that_fails_leaves_nothing_on_stdout() {
     let machine = many();
     machine.answers(|sent| match sent.query("cursor") {
-        None => page(1, 500, 700),
+        None => page(1, 100, 140),
         Some(_) => answer(400, &[], json!({ "code": "BAD", "title": "Bad." }).to_string()),
     });
-    let failure = machine.run(&format!("{PROVIDERS} --all --json")).failure();
+    let failure = machine.run(&format!("{AGENDAS} --all --json")).failure();
     assert_eq!(
         (&failure["reason"], &failure["data"]["rowsFetched"]),
-        (&json!("invalid_request"), &json!(500))
+        (&json!("invalid_request"), &json!(100))
     );
     // One that is no page, that starts where another did, or that has more after it and does not say where.
     let endless = |cursor: Value| json!({ "data": [{ "id": "a" }], "pageInfo": { "hasNextPage": true, "nextCursor": cursor } });
-    for second in [json!({}), json!([]), endless(json!("501")), endless(Value::Null)] {
+    for second in [json!({}), json!([]), endless(json!("101")), endless(Value::Null)] {
         machine.answers(move |sent| match sent.query("cursor") {
-            None => page(1, 500, 700),
+            None => page(1, 100, 140),
             Some(_) => ok(second.clone()),
         });
-        let failure = machine.run(&format!("{PROVIDERS} --all --json")).failure();
+        let failure = machine.run(&format!("{AGENDAS} --all --json")).failure();
         assert_eq!(failure["reason"], "invalid_response");
-        assert!(failure["data"]["rowsFetched"].as_u64() >= Some(500), "{failure}");
+        assert!(failure["data"]["rowsFetched"].as_u64() >= Some(100), "{failure}");
     }
     // So is one that goes on after an item and always ends in the same one.
     machine.answers(|_| ok(json!({ "object": "list", "data": [{ "id": "a" }], "hasMore": true })));
@@ -114,7 +114,7 @@ fn a_list_read_backwards_goes_on_backwards() {
     let machine = Machine::with(|sent| {
         assert_eq!(sent.query("direction").as_deref(), Some("backward"));
         let number = |name: &str| sent.query(name).map(|text| text.parse::<u64>().unwrap());
-        let (end, size) = (number("cursor").unwrap_or(701), number("limit").unwrap());
+        let (end, size) = (number("cursor").unwrap_or(141), number("limit").unwrap());
         let start = end.saturating_sub(size).max(1);
         let cursor = |at: u64| (start < end).then(|| at.to_string());
         ok(json!({
@@ -126,16 +126,16 @@ fn a_list_read_backwards_goes_on_backwards() {
         }))
     });
     machine.logged_in("clinic", "A");
-    let list = |line: &str| machine.run(&format!("{PROVIDERS} --direction backward {line} --json")).json();
+    let list = |line: &str| machine.run(&format!("{AGENDAS} --direction backward {line} --json")).json();
     let ids = |list: Value| -> Vec<u64> {
         list["data"].as_array().unwrap().iter().map(|item| item["id"].as_u64().unwrap()).collect()
     };
-    assert_eq!(ids(list("--all")), (1..701).collect::<Vec<_>>());
-    assert_eq!(ids(list("--next 701 --all")), (1..701).collect::<Vec<_>>());
+    assert_eq!(ids(list("--all")), (1..141).collect::<Vec<_>>());
+    assert_eq!(ids(list("--next 141 --all")), (1..141).collect::<Vec<_>>());
     assert_eq!(ids(list("--next 4 --limit 5")), [1, 2, 3]);
     assert_eq!(ids(list("--next 1 --all")), [0; 0]);
-    let last = list("--next 701 --limit 2");
-    assert!(last["next"][0]["command"].as_str().unwrap().ends_with("--limit 2 --json --next 699"), "{last}");
+    let last = list("--next 141 --limit 2");
+    assert!(last["next"][0]["command"].as_str().unwrap().ends_with("--limit 2 --json --next 139"), "{last}");
 }
 
 #[test]
@@ -519,16 +519,17 @@ fn an_answer_controls_no_terminal_and_stays_the_same_document() {
 fn a_list_that_gives_less_than_was_asked_says_so() {
     let machine = Machine::with(|sent| {
         assert_eq!(sent.query("limit").as_deref(), Some("50"));
-        ok(json!({ "catalog": "cie10", "version": "1", "entries": [{ "code": "A00", "display": "Cólera" }] }))
+        ok(json!({ "object": "list", "searchedUntil": "2026-12-30", "data": [{ "startsAt": "2026-12-23" }] }))
     });
     machine.logged_in("clinic", "A");
-    let line = "manglar codes find cie10 --query colera --limit 900";
+    let line = "caoba services first-availability list svc_00000000-0000-4000-8000-000000000001 --timezone America/Bogota --limit 900";
     let document = machine.run(&format!("{line} --json"));
     assert_eq!(document.err, "");
     assert_eq!(document.json()["warnings"][0]["reason"], "limit_clamped");
     let shown = machine.at(At::Terminal).set("NO_COLOR", "1").run(line);
     assert!(
-        shown.err.contains("! This list gives 50 at most") && shown.err.contains("Catalog         cie10"),
+        shown.err.contains("! This list gives 50 at most")
+            && shown.err.contains("Searched Until  2026-12-30"),
         "{shown:?}"
     );
 }

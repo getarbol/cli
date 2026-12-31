@@ -5,7 +5,7 @@ import { kebab } from './projection';
  *
  *   GET  /v1/saman/agents/{agentId}/versions          saman.agents.versions.list        saman agents versions list <agent>
  *   GET  /v1/caoba/appointments/{appointmentId}       caoba.appointments.get            caoba appointments get <appointment>
- *   POST /v1/manglar/sql                              manglar.runSql                    manglar sql run
+ *   GET  /v1/integrations/oficlinic/payers            integrations.oficlinic.listPayers oficlinic payers list
  *   GET  /v1/integrations/sura/services               integrations.sura.services.list   sura services list
  *
  * An `operationId` that names its resource is the command, with what it reads or writes as a word of its own:

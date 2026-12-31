@@ -247,6 +247,23 @@ test("a change names the command that shows it, and a list where its items are",
   expect(operations.deleteThing).toMatchObject({ outcome: "deleted", inspect: { command: ["caoba", "things", "list"] } });
   expect(operations.getThing.inspect).toBeNull();
 });
+test("a question changes nothing, also when its word changes anything else", () => {
+  const document: any = release("caoba", "manglar");
+  const post = (operationId: string, path: string, summary: string) => {
+    const [service] = operationId.split(".");
+    document.paths[path] = { post: { ...list(service).get, operationId, summary } };
+  };
+  post("manglar.queries.complete", "/v1/manglar/queries/complete", "Ask which attentions are incomplete");
+  post("manglar.codes.translate", "/v1/manglar/codes/translate", "Get the translations of codes");
+  post("caoba.encounters.complete", "/v1/caoba/encounters/complete", "Complete an encounter");
+  post("caoba.documents.read", "/v1/caoba/documents/read", "Read a document");
+  const operations = Object.fromEntries(preparePublicOpenApi(document).operations.map((op) => [op.id, op]));
+  expect(operations["manglar.queries.complete"]).toMatchObject({ question: true, outcome: null });
+  expect(operations["caoba.encounters.complete"]).toMatchObject({ question: false, outcome: "completed" });
+  expect(operations["caoba.documents.read"]).toMatchObject({ question: true, outcome: null });
+  // A POST that gets something is titled by somebody, and not from its method.
+  expect(operations["manglar.codes.translate"]).toMatchObject({ question: true, title: "Get the translations of codes" });
+});
 test("a command is where its resource is, and its action is the API's own word", () => {
   for (const [id, path, command] of [
     ["caoba.getAppointment", "/v1/caoba/appointments/{appointmentId}", "caoba appointments get"],

@@ -69,7 +69,7 @@ fn a_dry_run_shows_the_request_and_sends_nothing() {
     let url = |line: &str| plan(&machine, line)["url"].as_str().unwrap().to_string();
     assert_eq!(
         url("manglar catalogs providers list co reps -q clínica --active -n 5"),
-        format!("{API}/v1/manglar/catalogs/co/reps/providers?search=cl%C3%ADnica&active=true&limit=5")
+        format!("{API}/v1/manglar/catalogs/co/reps/providers?limit=5&q=cl%C3%ADnica&active=true")
     );
     assert!(url("manglar catalogs providers list co reps --no-active").ends_with("?active=false"));
     assert!(url("manglar catalogs providers list co reps --active=false").ends_with("?active=false"));
@@ -238,7 +238,7 @@ fn a_file_travels_whole_with_its_type_and_its_name() {
     assert_eq!(sent.headers["content-type"], "application/pdf");
     assert_eq!(sent.headers["x-file-name"], "Historia%20cl%C3%ADnica.pdf");
     let target = machine.home.path().join("catalog.csv");
-    let download = "manglar catalogs files download co reps providers";
+    let download = "manglar catalogs files get co reps providers";
     let saved = machine.run(&format!("{download} -o {} --json", target.display())).json();
     assert_eq!((&saved["bytes"], fs::read(&target).unwrap()), (&json!(4), vec![0, 159, 146, 150]));
     // What is there is never replaced unasked.
@@ -1106,7 +1106,7 @@ fn a_profile_asks_again_for_the_hours_nobody_could_tell_it() {
 fn a_change_has_a_key_of_its_own_and_is_repeated_with_it() {
     let machine = Machine::with(|_| Err(Lost::TimedOut));
     machine.logged_in("clinic", "A");
-    let save = "manglar saved-queries save --name visits --sql select --description Visits --data {\"parameters\":[]} --json";
+    let save = "manglar saved-queries create --name visits --sql select --description Visits --data {\"parameters\":[]} --json";
     let failure = machine.run(save).failure();
     let sent = machine.sent();
     assert_eq!(sent.len(), 1, "it is never sent again on its own");
@@ -1127,7 +1127,7 @@ fn a_change_has_a_key_of_its_own_and_is_repeated_with_it() {
 fn a_change_to_repeat_is_quoted_so_that_a_shell_sends_the_same_words() {
     let machine = Machine::with(|_| Err(Lost::TimedOut));
     machine.logged_in("clinic", "A");
-    let save = ["manglar", "saved-queries", "save", "--name", "visits", "--sql", "select", "--description"];
+    let save = ["manglar", "saved-queries", "create", "--name", "visits", "--sql", "select", "--description"];
     for (description, typed) in [
         ("TA>140", "\"TA>140\""),
         ("<90", "\"<90\""),
@@ -1215,13 +1215,13 @@ fn a_value_that_starts_with_a_hyphen_goes_after_an_equals_sign() {
         let planned = machine.args(&[&send[..], &[whole.as_str()]].concat()).json();
         assert_eq!(planned["body"]["parts"][0]["text"], text);
     }
-    let find = "manglar codes find cie10";
+    let find = "manglar codes list --catalog cie10";
     for (options, message) in [
         ("-q -x", "--query=<VALUE>."),
         ("--query colera --limit -v", "--limit=<VALUE>."),
         // These have their value, and the mistake is another.
-        ("--query colera --limit -5 --bogus", "Unknown option --bogus for arbol manglar codes find."),
-        ("--query=-x --bogus", "Unknown option --bogus for arbol manglar codes find."),
+        ("--query colera --limit -5 --bogus", "Unknown option --bogus for arbol manglar codes list."),
+        ("--query=-x --bogus", "Unknown option --bogus for arbol manglar codes list."),
     ] {
         let failure = machine.run(&format!("{find} {options} --json")).failure();
         assert!(failure["message"].as_str().unwrap().ends_with(message), "{options}: {failure}");

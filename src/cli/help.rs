@@ -22,7 +22,7 @@ const DOCS: &str = "https://docs.getarbol.com/en/developers/cli/";
 const NAME: Style = Style::new().bold();
 const SUMMARY: Style = Style::new().dimmed();
 
-/// The page of an operation in the API's reference: `manglar.runSql` is `manglar/run-sql`, and
+/// The page of an operation in the API's reference: `saman.reports.sendDaily` is `saman/reports/send-daily`, and
 /// `saman.agents.versions.list` is `saman/agents/versions/list`. An integration's starts with its own name.
 fn page(operation: &str) -> String {
     let own = catalog::provider(operation).and_then(|_| operation.strip_prefix("integrations."));

@@ -660,7 +660,7 @@ mod tests {
 
     #[test]
     fn a_page_says_where_the_next_one_starts() {
-        let command = catalog::command("manglar catalogs providers list").unwrap();
+        let command = catalog::command("gmedic agendas list").unwrap();
         let first = Input::new();
         let page = |next: Option<&str>| json!({ "data": [{ "id": "a" }], "pageInfo": { "hasNextPage": next.is_some(), "nextCursor": next } });
         assert_eq!(next_start(&command, &first, &page(Some("c1"))), (true, Some("c1".into())));
@@ -668,7 +668,8 @@ mod tests {
         // Or only that there are more, and the next one starts after its last item.
         let page =
             |more: bool| json!({ "object": "list", "data": [{ "id": "a" }, { "id": "b" }], "hasMore": more });
-        for name in ["caoba appointments list", "saman conversations list"] {
+        for name in ["caoba appointments list", "manglar catalogs providers list", "saman conversations list"]
+        {
             let command = catalog::command(name).unwrap();
             assert_eq!(next_start(&command, &first, &page(true)), (true, Some("b".into())), "{name}");
             assert_eq!(next_start(&command, &first, &page(false)), (false, None), "{name}");
