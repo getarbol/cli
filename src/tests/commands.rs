@@ -80,9 +80,11 @@ fn a_mistake_gets_one_suggestion_and_does_nothing() {
         // The names of the API and of the SDKs lead to the command.
         ("caoba list-appointments", "arbol caoba appointments list"),
         ("caoba.listAppointments", "arbol caoba appointments list"),
+        ("caoba.appointments.list", "arbol caoba appointments list"),
         ("caoba listAppointments", "arbol caoba appointments list"),
         ("saman agents.publish", "arbol saman agents publish"),
         ("saman.agents.versions.restore", "arbol saman agents versions restore"),
+        ("manglar run-sql", "arbol manglar sql run"),
         ("conversations.messages.create", "arbol saman conversations messages create"),
         ("profles", "arbol profiles"),
         // The service left out, or one of a thing for many.
@@ -122,7 +124,8 @@ fn a_product_has_one_name_here_and_in_its_reference() {
     assert_eq!(machine.run("agenda --json").reason(), "unknown_command");
     // The page of an operation is where its id says, however deep its resource is.
     for (command, page) in [
-        ("caoba appointments list", "caoba/list-appointments"),
+        ("caoba appointments list", "caoba/appointments/list"),
+        ("manglar sql run", "manglar/run-sql"),
         ("saman agents versions list", "saman/agents/versions/list"),
         ("saman reports send-daily", "saman/reports/send-daily"),
         ("sura appointments cancel", "sura/appointments/cancel"),
@@ -249,6 +252,9 @@ fn search_finds_a_command_by_what_it_does_or_by_its_name_in_the_api() {
     };
     assert_eq!(first("saman.agents.publish"), "saman agents publish");
     assert_eq!(first("switch profile"), "profiles switch");
+    // The name of an operation, as the API or an SDK writes it, is that one.
+    assert_eq!(first("caoba.appointments.list"), "caoba appointments list");
+    assert_eq!(first("caoba.listAppointments"), "caoba appointments list");
     // People ask in the language they work in, and make mistakes.
     assert_eq!(first("list appointments"), "caoba appointments list");
     assert_eq!(first("listar citas"), "caoba appointments list");

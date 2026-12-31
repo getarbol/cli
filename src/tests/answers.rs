@@ -2,9 +2,12 @@
 
 use super::*;
 
+/// A list that says where its next page starts, with a cursor.
+const PROVIDERS: &str = "manglar catalogs providers list co reps";
+
 fn page(from: u64, size: u64, last: u64) -> Answer {
     let end = (from + size - 1).min(last);
-    let item = |number: u64| json!({ "id": format!("apt_{number}"), "status": "booked", "patient": { "name": "Ana" } });
+    let item = |number: u64| json!({ "id": format!("prv_{number}") });
     let next = (end < last).then(|| (end + 1).to_string());
     ok(json!({
         "object": "list",
@@ -13,7 +16,7 @@ fn page(from: u64, size: u64, last: u64) -> Answer {
     }))
 }
 
-/// Seven hundred appointments, in pages of the size asked for.
+/// Seven hundred providers, in pages of the size asked for.
 fn many() -> Machine {
     let machine = Machine::with(|sent| {
         let number =
@@ -59,7 +62,7 @@ fn a_limit_is_the_total_and_no_more_is_asked_for() {
     let machine = many();
     let limits = |line: &str| {
         let before = machine.sent().len();
-        let list = machine.run(&format!("caoba appointments list {line} --json")).json();
+        let list = machine.run(&format!("{PROVIDERS} {line} --json")).json();
         let sent = machine.sent()[before..].iter().map(|sent| sent.query("limit")).collect::<Vec<_>>();
         (count(&list), sent.into_iter().map(|limit| limit.unwrap_or_default()).collect::<Vec<_>>())
     };
@@ -68,12 +71,12 @@ fn a_limit_is_the_total_and_no_more_is_asked_for() {
     assert_eq!(limits("--limit 620"), (620, vec!["500".into(), "120".into()]));
     assert_eq!(limits("--limit 9000"), (700, vec!["500".into(), "500".into()]));
     assert_eq!(limits("--all"), (700, vec!["500".into(), "500".into()]));
-    assert_eq!(machine.run("caoba appointments list --all --limit 3 --json").code, 2);
+    assert_eq!(machine.run(&format!("{PROVIDERS} --all --limit 3 --json")).code, 2);
     // The next page is a command, ready to run.
-    let list = machine.run("caoba appointments list --limit 2 --json").json();
-    assert_eq!(list["next"][0]["command"], "arbol caoba appointments list --limit 2 --json --next 3");
-    let next = machine.run("caoba appointments list --limit 2 --json --next 3").json();
-    assert_eq!(next["data"][0]["id"], "apt_3");
+    let list = machine.run(&format!("{PROVIDERS} --limit 2 --json")).json();
+    assert_eq!(list["next"][0]["command"], format!("arbol {PROVIDERS} --limit 2 --json --next 3"));
+    let next = machine.run(&format!("{PROVIDERS} --limit 2 --json --next 3")).json();
+    assert_eq!(next["data"][0]["id"], "prv_3");
 }
 
 #[test]
@@ -83,7 +86,7 @@ fn a_page_that_fails_leaves_nothing_on_stdout() {
         None => page(1, 500, 700),
         Some(_) => answer(400, &[], json!({ "code": "BAD", "title": "Bad." }).to_string()),
     });
-    let failure = machine.run("caoba appointments list --all --json").failure();
+    let failure = machine.run(&format!("{PROVIDERS} --all --json")).failure();
     assert_eq!(
         (&failure["reason"], &failure["data"]["rowsFetched"]),
         (&json!("invalid_request"), &json!(500))
@@ -95,10 +98,14 @@ fn a_page_that_fails_leaves_nothing_on_stdout() {
             None => page(1, 500, 700),
             Some(_) => ok(second.clone()),
         });
-        let failure = machine.run("caoba appointments list --all --json").failure();
+        let failure = machine.run(&format!("{PROVIDERS} --all --json")).failure();
         assert_eq!(failure["reason"], "invalid_response");
         assert!(failure["data"]["rowsFetched"].as_u64() >= Some(500), "{failure}");
     }
+    // So is one that goes on after an item and always ends in the same one.
+    machine.answers(|_| ok(json!({ "object": "list", "data": [{ "id": "a" }], "hasMore": true })));
+    let failure = machine.run("caoba appointments list --all --json").failure();
+    assert_eq!(failure["reason"], "invalid_response");
 }
 
 #[test]
@@ -119,9 +126,7 @@ fn a_list_read_backwards_goes_on_backwards() {
         }))
     });
     machine.logged_in("clinic", "A");
-    let list = |line: &str| {
-        machine.run(&format!("caoba appointments list --direction backward {line} --json")).json()
-    };
+    let list = |line: &str| machine.run(&format!("{PROVIDERS} --direction backward {line} --json")).json();
     let ids = |list: Value| -> Vec<u64> {
         list["data"].as_array().unwrap().iter().map(|item| item["id"].as_u64().unwrap()).collect()
     };
@@ -246,13 +251,19 @@ fn an_answer_without_its_list_is_never_an_empty_one() {
 
 #[test]
 fn each_reader_gets_a_list_its_own_way() {
-    let machine = many();
-    machine.set("NO_COLOR", "1");
+    let machine = Machine::with(|_| {
+        let item = |id: &str| json!({ "id": id, "status": "booked", "patient": "pat_1", "patientIdentity": { "name": "Ana" } });
+        ok(json!({ "object": "list", "data": [item("apt_1"), item("apt_2")], "hasMore": true }))
+    });
+    machine.logged_in("clinic", "A").set("NO_COLOR", "1");
     let line = "caoba appointments list --limit 2";
     let shown = machine.at(At::Terminal).run(line);
-    assert_eq!(shown.out, "  ID     Status  Patient\n  apt_1  booked  Ana\n  apt_2  booked  Ana\n");
+    assert_eq!(
+        shown.out,
+        "  ID     Status  Patient Identity  Patient\n  apt_1  booked  Ana               pat_1\n  apt_2  booked  Ana               pat_1\n"
+    );
     assert!(
-        shown.err.contains("Next page:\n    arbol caoba appointments list --limit 2 --next 3"),
+        shown.err.contains("Next page:\n    arbol caoba appointments list --limit 2 --next apt_2"),
         "{shown:?}"
     );
     // A pipe gets every column the API promises, always in the same place, or the ones it names.
@@ -264,8 +275,8 @@ fn each_reader_gets_a_list_its_own_way() {
             rows.iter().all(|row| row.len() == rows[0].len()) && rows[0].contains(&"Starts At"),
             "{piped}"
         );
-        let named = machine.run(&format!("{line} --fields patient.name,id")).out;
-        assert_eq!(named, "Patient Name\tID\nAna\tapt_1\nAna\tapt_2\n");
+        let named = machine.run(&format!("{line} --fields patientIdentity.name,id")).out;
+        assert_eq!(named, "Patient Identity Name\tID\nAna\tapt_1\nAna\tapt_2\n");
     }
     // --json is one document and a silent stderr, wherever it is typed.
     for place in [At::Terminal, At::Redirected, At::Script] {
@@ -273,8 +284,9 @@ fn each_reader_gets_a_list_its_own_way() {
         assert_eq!((count(&json.json()), json.err.as_str()), (2, ""));
         assert_eq!(json.out.lines().count() == 1, place != At::Terminal);
     }
-    let chosen = machine.at(At::Script).run(&format!("{line} --fields patient.name,id --json")).json();
-    assert_eq!(chosen["data"][0], json!({ "patient": { "name": "Ana" }, "id": "apt_1" }));
+    let chosen =
+        machine.at(At::Script).run(&format!("{line} --fields patientIdentity.name,id --json")).json();
+    assert_eq!(chosen["data"][0], json!({ "patientIdentity": { "name": "Ana" }, "id": "apt_1" }));
 }
 
 #[test]

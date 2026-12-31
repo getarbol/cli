@@ -76,7 +76,7 @@ fn a_dry_run_shows_the_request_and_sends_nothing() {
     assert_eq!(machine.run("manglar catalogs providers list co reps --active --no-active --json").code, 2);
     let [one, two] = [1, 2].map(|number| format!("srs_00000000-0000-4000-8000-00000000000{number}"));
     let agendas = url(&format!("caoba appointments list --resources {one},{two}"));
-    assert!(agendas.ends_with(&format!("?resourceIds={one}%2C{two}")));
+    assert!(agendas.ends_with(&format!("?resources={one}%2C{two}")), "{agendas}");
     machine.logged_in("clinic", "A").at(At::Terminal);
     let shown = machine.run("saman agents get agt_01m45h8q2rf3t9w6y7z0b1c2d3 --dry-run");
     assert!(shown.err.contains("Nothing was sent") && shown.err.contains("Clinic A"), "{shown:?}");
@@ -88,18 +88,14 @@ fn an_input_is_checked_whole_and_its_values_are_never_repeated() {
     let machine = Machine::new();
     let failure = machine.run("saman agents list --limit 0 --query privado --status nothing --json");
     assert!(!failure.err.contains("privado") && !failure.err.contains("nothing"), "{failure:?}");
-    let failure = machine
-        .run("caoba appointments list --direction forward --created-after ayer-privado --since x --json");
+    let failure = machine.run("caoba blocks create --resource x --starts-at ayer-privado --ends-at x --json");
     let failure = failure.failure();
     assert_eq!(failure["reason"], "invalid_arguments");
-    assert_eq!(failure["data"]["issues"].as_array().unwrap().len(), 2, "{failure}");
+    assert_eq!(failure["data"]["issues"].as_array().unwrap().len(), 3, "{failure}");
     assert!(!contains(&failure, "privado"));
-    let data = json!({ "patientId": "private-value", "slotToken": SLOT }).to_string();
+    let data = json!({ "patient": "private-value", "slotToken": SLOT }).to_string();
     let missing = machine.args(&["caoba", "appointments", "create", "--data", &data]);
-    assert!(
-        missing.err.contains("--patient-id must be a complete id, which starts with pat_."),
-        "{missing:?}"
-    );
+    assert!(missing.err.contains("--patient must be a complete id, which starts with pat_."), "{missing:?}");
     assert!(!missing.err.contains("private"), "{missing:?}");
     let broken = machine.save("broken.json", b"{\"name\": private");
     let failure = machine.run(&format!("caoba appointments create --input {broken} --json")).failure();
@@ -338,18 +334,18 @@ fn what_an_object_holds_has_options_of_its_own() {
         planned.json()["body"].clone()
     };
     let join = ["caoba", "waitlist", "join", "--reason", "manual", "--service", SERVICE];
-    let patient = ["--patient-name", "Ana Paz", "--patient-document-number", "123"];
-    let joined =
-        body(&[&join[..], &patient, &["--data", r#"{"patient":{"documentType":"CC","name":"x"}}"#]].concat());
+    let patient = ["--patient-identity-name", "Ana Paz", "--patient-identity-document-number", "123"];
+    let more = r#"{"patientIdentity":{"documentType":"CC","name":"x"}}"#;
+    let joined = body(&[&join[..], &patient, &["--data", more]].concat());
     assert_eq!(
-        joined["patient"],
+        joined["patientIdentity"],
         json!({ "documentType": "CC", "name": "Ana Paz", "documentNumber": "123" })
     );
     // What is missing is said by the option that gives it.
     let missing = machine.args(&[&join[..], &["--dry-run", "--json"]].concat()).failure();
     let options: Vec<&Value> =
         missing["data"]["issues"].as_array().unwrap().iter().map(|it| &it["option"]).collect();
-    assert_eq!(options, ["--patient-document-number", "--patient-name"]);
+    assert_eq!(options, ["--patient-identity-document-number", "--patient-identity-name"]);
     // The entries of a map keep the type they read as, unless the API takes only text.
     let query =
         body(&["manglar", "sql", "run", "--sql", "x", "--parameters", "city=Cali", "--parameters", "age=30"]);
@@ -448,15 +444,16 @@ fn a_value_goes_in_its_option_and_a_field_is_one_the_answer_has() {
 
 #[test]
 fn a_command_that_goes_on_keeps_the_times_of_the_first() {
-    let page = json!({ "data": [{ "id": "a" }], "pageInfo": { "hasNextPage": true, "nextCursor": "c1" } });
+    let page = json!({ "object": "list", "data": [{ "id": "a" }], "hasMore": true });
     let machine = Machine::with(move |_| ok(page.clone()));
     machine.logged_in("clinic", "A").set("AI_AGENT", "1");
     for typed in ["--since today --until +7d", "--since=today -u +7d", "-stoday -u+7d"] {
         let list = machine.run(&format!("caoba appointments list {typed} --limit 1"));
-        let (since, until) =
-            (machine.sent()[0].query("from").unwrap(), machine.sent()[0].query("to").unwrap());
+        let first = &machine.sent()[0];
+        let (since, until) = (first.query("startsAt[gte]").unwrap(), first.query("startsAt[lte]").unwrap());
+        assert!(until > since && since.len() == 10, "{since} {until}");
         let next =
-            format!("arbol caoba appointments list --since={since} --until={until} --limit 1 --next c1");
+            format!("arbol caoba appointments list --since={since} --until={until} --limit 1 --next a");
         assert!(list.err.contains(&next), "{list:?}");
     }
 }
@@ -626,8 +623,8 @@ fn a_refused_input_says_which_options_to_correct() {
         "status": 400, "code": "INVALID_INPUT", "title": "What the API says.", "detail": "private detail",
         "errors": [
             { "pointer": "", "detail": "Provide holdId or slotToken", "code": "CUSTOM" },
-            { "pointer": "/patient/documentType", "detail": "Expected one of CC, TI" },
-            { "pointer": "/patient/other", "detail": "Unexpected property" },
+            { "pointer": "/patientIdentity/documentType", "detail": "Expected one of CC, TI" },
+            { "pointer": "/patientIdentity/other", "detail": "Unexpected property" },
             { "path": "of another shape" },
         ],
     });
@@ -640,10 +637,10 @@ fn a_refused_input_says_which_options_to_correct() {
         json!([
             { "field": "", "message": "Provide holdId or slotToken" },
             {
-                "field": "/patient/documentType", "message": "Expected one of CC, TI",
-                "option": "--patient-document-type",
+                "field": "/patientIdentity/documentType", "message": "Expected one of CC, TI",
+                "option": "--patient-identity-document-type",
             },
-            { "field": "/patient/other", "message": "Unexpected property" },
+            { "field": "/patientIdentity/other", "message": "Unexpected property" },
         ])
     );
     assert_eq!(failure["next"][0]["command"], "arbol caoba appointments create --help");
@@ -651,8 +648,8 @@ fn a_refused_input_says_which_options_to_correct() {
     let shown = machine.run(create).err;
     for (label, message) in [
         ("The input", "Provide holdId or slotToken"),
-        ("--patient-document-type", "Expected one of CC, TI"),
-        ("patient.other", "Unexpected property"),
+        ("--patient-identity-document-type", "Expected one of CC, TI"),
+        ("patientIdentity.other", "Unexpected property"),
     ] {
         let said = |line: &str| line.trim().starts_with(label) && line.ends_with(message);
         assert!(shown.lines().any(said), "{label}: {shown}");
@@ -1000,12 +997,12 @@ fn a_day_is_the_organizations_and_its_offset_travels() {
         let ran = machine.run(line);
         assert_eq!(ran.code, 0, "{ran:?}");
         let sent = machine.sent().pop().unwrap();
-        (sent.query("from").unwrap_or_default(), sent.query("to").unwrap_or_default())
+        (sent.query("startsAt[gte]").unwrap_or_default(), sent.query("startsAt[lte]").unwrap_or_default())
     };
-    // The last day of a range is all of it, so one day is asked for as people say it.
+    // The last day of a range is all of it, so one day is asked for as people say it, and the API counts it whole.
     assert_eq!(
         sent("caoba appointments list --since 2026-12-23 --until 2026-12-23"),
-        ("2026-12-23T00:00:00-05:00".into(), "2026-12-24T00:00:00-05:00".into())
+        ("2026-12-23".into(), "2026-12-23".into())
     );
     assert_eq!(
         sent("caoba appointments list --until 2026-12-23T18:30 --since 2026-12-23").1,
@@ -1018,9 +1015,11 @@ fn a_day_is_the_organizations_and_its_offset_travels() {
     let bulletin = plan(&machine, "saman bulletins create --text x --ends-at 2026-12-25");
     assert_eq!(bulletin["body"]["endsAt"], "2026-12-26T00:00:00-05:00", "what ends on a day takes all of it");
     // Whoever reads the answer sees which days it is of.
-    let shown =
-        machine.at(At::Terminal).set("NO_COLOR", "1").run("caoba appointments list --since 2026-12-23").err;
-    assert!(shown.contains("Since           2026-12-23 00:00 -05"), "{shown}");
+    machine.at(At::Terminal).set("NO_COLOR", "1");
+    let shown = machine.run("caoba appointments list --since 2026-12-23T08:00").err;
+    assert!(shown.contains("Since           2026-12-23 08:00 -05"), "{shown}");
+    let shown = machine.run("caoba appointments list --since today").err;
+    assert!(shown.contains(&format!("Since           {day}\n")), "{shown}");
     machine.at(At::Script);
     // A range with nothing in it is a mistake, not an empty list.
     let before = machine.sent().len();
@@ -1048,7 +1047,11 @@ fn an_api_key_asks_its_organization_for_its_hours_only_when_it_needs_them() {
     assert_eq!(machine.run("caoba appointments list --since 24h --json").code, 0);
     assert_eq!(machine.sent().len(), 1);
     assert_eq!(machine.run("caoba appointments list --since 2026-12-23 --json").code, 0);
-    assert_eq!(machine.sent().pop().unwrap().query("from").as_deref(), Some("2026-12-23T00:00:00-05:00"));
+    assert_eq!(machine.sent().len(), 2, "a day written whole is one in every time zone");
+    assert_eq!(machine.run("caoba appointments list --since 2026-12-23T08:00 --json").code, 0);
+    assert_eq!(machine.sent().len(), 4);
+    let asked = machine.sent().pop().unwrap().query("startsAt[gte]");
+    assert_eq!(asked.as_deref(), Some("2026-12-23T08:00:00-05:00"));
     // One that may not read them writes the time whole, and nothing is guessed.
     machine.answers(|_| answer(403, &[], ""));
     let refused = machine.run("caoba appointments list --since today --json").failure();
@@ -1176,7 +1179,12 @@ fn an_option_known_by_another_name_leads_to_its_own() {
         ("caoba appointments list --token x", "--api-key-stdin"),
         ("caoba appointments create --body x", "--data"),
         ("caoba appointments create --file x", "--input"),
-        ("caoba waitlist join --patient.name x", "--patient-name"),
+        ("caoba waitlist join --patientIdentity.name x", "--patient-identity-name"),
+        ("caoba waitlist join --patient-name x", "--patient-identity-name"),
+        ("caoba appointments create --patient.name x", "--patient-identity-name"),
+        ("caoba appointments create --patient-id x", "--patient"),
+        ("caoba appointments list --startsAt[gte] x", "--since"),
+        ("caoba appointments list --starts-at-lte x", "--until"),
         ("saman agents create --settings.voice x", "--settings"),
         ("saman files create --attachment x", "--file"),
         ("saman agents get --agent-id x", "arbol saman agents get <agent>"),

@@ -2,7 +2,7 @@ import { optionsFor } from './fields';
 import type { InputField, Need } from './fields';
 import { asks, fieldsOf, idPattern, inspection, listing, outcome } from './results';
 import type { Inspection, Listing } from './results';
-import { commandOf, partsOf, plural, selector } from './names';
+import { commandOf, partsOf, plural, selector, singular } from './names';
 import { kebab, queryKind } from './projection';
 import type { QueryKind } from './projection';
 
@@ -25,7 +25,7 @@ function words(value: string, rule: RegExp, at: string): string {
   return value;
 }
 export interface Operation {
-  /** Its public name, `<namespace>.<native id>`: `caoba.listAppointments`, `saman.agents.versions.list`. */
+  /** Its public name, `<namespace>.<native id>`: `manglar.runSql`, `saman.agents.versions.list`. */
   id: string;
   namespace: string;
   allowUserSession: boolean;
@@ -361,14 +361,16 @@ const ACRONYMS: ReadonlySet<string> = new Set(['rips', 'sql']);
 
 /**
  * A title as a sentence: `List Appointments` is `List appointments`. One written from the HTTP method
- * (`Create a sql`, for a POST that runs one) says what the operation's own name says: `Run SQL`.
+ * (`Create a sql`, for a POST that runs one) says what the operation's own name says: `Run SQL`. A name that is only
+ * what it does (`appointments.notifications.list`) is of what the title says: `List appointment notifications`.
  */
 const sentence = (title: string, verb: string): string => {
   const [first, ...rest] = title.split(' ');
   // `bookAgentAppointment` books an appointment: whom the operation is for is not part of what it does.
   const own = verb.split(/(?=[A-Z])(?!Agent[A-Z])|Agent(?=[A-Z])/).filter(Boolean).map((word) => word.toLowerCase());
   if (/^(?:Create|Get)$/.test(first) && (own[0] !== first.toLowerCase() || !rest.length)) {
-    const [start, ...words] = own.map((word) => (ACRONYMS.has(word) ? word.toUpperCase() : word));
+    const [start, ...said] = own.map((word) => (ACRONYMS.has(word) ? word.toUpperCase() : word));
+    const words = said.length ? said : rest.map((word) => (/^[A-Z][a-z]+$/.test(word) ? word.toLowerCase() : word));
     return [start.charAt(0).toUpperCase() + start.slice(1), ...words].join(' ');
   }
   return rest.length && rest.every((word) => /^[A-Z][a-z]+$/.test(word) && !/^(?:Agents?|Knowledge)$/.test(word))
@@ -489,9 +491,11 @@ const schemaAt = (input: JsonObject, at: string, schemas: JsonObject): unknown =
   at.split('/').slice(1).reduce<unknown>((schema, name) => fieldsOf(schema, schemas)[name]?.[0], input);
 
 /**
- * The command that lists what an id names: the one its description speaks of by its route, the service's only list of
- * that name (`agentId` is in `saman agents list`) or, for a field that does not say in its name that it takes an id
- * (`subjectContact`), the list beside the `get` that takes one like it.
+ * The command that lists what an id names: the one its description speaks of by its route, the one its own route goes
+ * through, or the service's list of that name, its own before one inside another resource (`resource` and `resourceIds`
+ * are in `caoba resources list`, and not in `caoba availability resources list`). A field that does not say in its name
+ * that it takes an id is known by its pattern, and one called otherwise (`subjectContact`) is in the list beside the
+ * `get` that takes one like it.
  */
 const source = (
   op: Operation,
@@ -500,32 +504,33 @@ const source = (
   schemas: JsonObject
 ): string[] | undefined => {
   const field = name.split('.').at(-1) ?? name;
+  const isId = /Ids?$/.test(field);
+  const pattern = isId ? undefined : idPattern(schemaAt(op.inputSchema, at, schemas), schemas);
   // Where a page starts is in the page before.
-  if (['next', 'previous'].includes(flag ?? '')) {
+  if (['next', 'previous'].includes(flag ?? '') || !(isId || pattern)) {
     return undefined;
-  }
-  if (!/Ids?$/.test(field)) {
-    const pattern = idPattern(schemaAt(op.inputSchema, at, schemas), schemas);
-    const reader = operations.find((other) => pattern && other.namespace === op.namespace &&
-      other.command.at(-1) === 'get' && idPattern(schemaAt(other.inputSchema, `/${other.pathFields.at(-1)?.name}`, schemas), schemas) === pattern);
-    const list = reader && [...reader.command.slice(0, -1), 'list'].join(' ');
-    return operations.find((other) => other !== op && other.command.join(' ') === list)?.command;
   }
   const told = operations.find((other) => other !== op && other.question && description.includes(`\`${route(other)}\``));
   if (told) {
     return told.command;
   }
-  const collection = field.endsWith('Ids') ? selector(field) : plural(selector(field));
-  const lists = operations.filter(
-    ({ namespace, command, question }) =>
-      question && namespace === op.namespace && command.at(-1) === 'list' && command.at(-2) === collection
-  );
-  if (lists.length === 1) {
-    return lists[0] === op ? undefined : lists[0].command;
-  }
-  // One of a resource inside another is in the list its path goes through: `agents/{agentId}/versions/{agentVersionId}`.
+  // One the route goes through is in the list it goes through: `agents/{agentId}/versions/{agentVersionId}`.
   const [inside, rest] = op.path.split(`/{${name}}`);
-  return rest === undefined ? undefined : operations.find(({ path, command }) => path === inside && command.at(-1) === 'list')?.command;
+  const through = rest === undefined ? undefined : operations.find(({ path, command }) => path === inside && command.at(-1) === 'list');
+  if (through) {
+    return through.command;
+  }
+  const collection = plural(singular(selector(field)));
+  const lists = operations.filter(({ namespace, command, question }) =>
+    question && namespace === op.namespace && command.at(-1) === 'list' && command.at(-2) === collection);
+  const list = lists.find(({ command }) => command.length === 3) ?? (lists.length === 1 ? lists[0] : undefined);
+  if (list) {
+    return list === op ? undefined : list.command;
+  }
+  const beside = operations.filter((other) => pattern && other.namespace === op.namespace && other.command.at(-1) === 'get' &&
+    idPattern(schemaAt(other.inputSchema, `/${other.pathFields.at(-1)?.name}`, schemas), schemas) === pattern)
+    .map(({ command }) => [...command.slice(0, -1), 'list'].join(' '));
+  return operations.find((other) => other !== op && beside.includes(other.command.join(' ')))?.command;
 };
 
 /**

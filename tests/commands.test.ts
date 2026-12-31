@@ -338,6 +338,15 @@ test("what is spoken of by its resource is a command, and a bound or a page is i
   document.paths["/v1/saman/things/{thingId}/parts"] = {
     get: { ...list, operationId: "saman.things.parts.list", parameters: [thing, { name: "madeFor", in: "query", schema: id }] },
   };
+  document.paths["/v1/saman/owners"] = {
+    get: {
+      ...list, operationId: "saman.owners.list",
+      parameters: [
+        { name: "thing", in: "query", schema: id },
+        { name: "things", in: "query", explode: false, schema: { type: "array", items: id } },
+      ],
+    },
+  };
   document.paths["/v1/saman/things/{thingId}/parts/{thingPartId}"] = {
     get: { ...list, operationId: "saman.things.parts.get", parameters: [thing, partId] },
   };
@@ -347,6 +356,9 @@ test("what is spoken of by its resource is a command, and a bound or a page is i
   );
   // What takes an id says where it is, also when its name does not say that it is one, and one inside another too.
   expect(operations["saman.things.parts.list"].fields).toMatchObject([{ flag: "made-for", from: ["saman", "things", "list"] }]);
+  expect(operations["saman.owners.list"].fields).toMatchObject(
+    ["thing", "things"].map((flag) => ({ flag, from: ["saman", "things", "list"] })),
+  );
   expect(operations["saman.things.parts.get"].pathFields.map(({ label, from }) => [label, from?.join(" ")])).toEqual([
     ["thing", "saman things list"], ["thing-part", "saman things parts list"],
   ]);
@@ -447,6 +459,17 @@ describe("the options of an input", () => {
     ]);
     expect([fields[1].description, fields[4].description]).toEqual([
       "Started at: only what is this value or above it.", "Message count: only what is above this value.",
+    ]);
+    // A bound may be a day or an instant, and the first says what the range is of. Of when a thing happens and when it
+    // was written down, a question is about the first.
+    const either = (description: string) => ({ description, anyOf: [{ ...text, format: "date" }, { ...text, format: "date-time" }] });
+    const both = asked({ createdAt: range(either), startsAt: { ...range(either), description: "At most 93 days." } }).fields;
+    expect(both.map(({ flag, format }) => [flag, format])).toEqual(
+      ["created-at-gt", "created-at-gte", "created-at-lt", "created-at-lte", "starts-at-gt", "since", "starts-at-lt", "until"]
+        .map((flag) => [flag, "moment"]),
+    );
+    expect(both.slice(5, 7).map(({ description }) => description)).toEqual([
+      "Starts at: only what is this value or above it. At most 93 days.", "Starts at: only what is below this value.",
     ]);
     // With two ranges of time nobody could tell which one those would be of.
     expect(asked({ startedAt: range(moment), endedAt: range(moment) }).fields.map(({ flag }) => flag)).toEqual([

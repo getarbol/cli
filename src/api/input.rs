@@ -394,7 +394,7 @@ fn issues(error: &jsonschema::ValidationError) -> Vec<Issue> {
     }
 }
 
-/// An object that is missing, by the options that say what it needs: without `patient`, `--patient-name`.
+/// An object that is missing, by the options that say what it needs: without `patientIdentity`, `--patient-identity-name`.
 fn by_option(command: &Command, schemas: &Map<String, Value>, issue: Issue) -> Vec<Issue> {
     let missing = issue.missing.as_deref().unwrap_or_default();
     let within = format!("{}/{missing}/", issue.path);

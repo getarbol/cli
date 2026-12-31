@@ -119,7 +119,7 @@ fn folded(text: &str) -> Vec<String> {
 pub struct Said {
     pub path: String,
     summary: String,
-    /// Its name in the API: `caoba.listAppointments`.
+    /// Its name in the API: `caoba.appointments.list`.
     operation: Option<String>,
     words: BTreeMap<String, f64>,
     /// Of several that say the same, looking comes before changing, and deleting last.
@@ -296,8 +296,8 @@ pub fn every() -> Vec<Said> {
 /// The commands that answer a question, the likeliest first; none when it says nothing to look for.
 pub fn ranked<'a>(question: &str, commands: &'a [Said]) -> Option<Vec<&'a Said>> {
     // Whoever knows its name in the API asks for that one.
-    let named = |said: &&Said| said.operation.as_deref().is_some_and(|name| name == question.trim());
-    let exact = commands.iter().find(named);
+    let named = super::by_operation("", question.trim());
+    let exact = commands.iter().find(|said| named.as_ref() == Some(&said.path));
     let Question { ideas, changes } = understood(question, commands);
     if ideas.is_empty() {
         return None;

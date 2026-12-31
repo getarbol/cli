@@ -125,7 +125,7 @@ pub fn ok(body: Value) -> Answer {
 /// A page of one appointment whose id is the token that asked for it.
 pub fn whose(sent: &Sent) -> Answer {
     let token = sent.headers["authorization"].trim_start_matches("Bearer ").to_string();
-    ok(json!({ "data": [{ "id": token }], "pageInfo": { "hasNextPage": false } }))
+    ok(json!({ "object": "list", "data": [{ "id": token }], "hasMore": false }))
 }
 
 #[derive(Clone, Default)]
