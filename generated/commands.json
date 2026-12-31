@@ -961,8 +961,7 @@
           "description": "Family names."
         },
         "documentType": {
-          "$ref": "#/components/schemas/AmateDocumentType",
-          "description": "The kind of identity document."
+          "$ref": "#/components/schemas/AmateDocumentType"
         },
         "documentNumber": {
           "type": "string",
@@ -970,12 +969,10 @@
           "description": "The document number, letters and digits only, without dots or spaces."
         },
         "phone": {
-          "$ref": "#/components/schemas/AmatePhoneNumber",
-          "description": "Phone number in E.164 format."
+          "$ref": "#/components/schemas/AmatePhoneNumber"
         },
         "email": {
-          "$ref": "#/components/schemas/AmateEmailAddress",
-          "description": "Email address."
+          "$ref": "#/components/schemas/AmateEmailAddress"
         },
         "insurer": {
           "type": "string",
@@ -994,8 +991,7 @@
       ]
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/AmatePatient",
-      "description": "A patient of the organization."
+      "$ref": "#/components/schemas/AmatePatient"
     }
   },
   "amate patients allergies create": {
@@ -1135,8 +1131,7 @@
           "description": "What a person reads: the concept’s name, or the words: «Penicilina»."
         },
         "coding": {
-          "$ref": "#/components/schemas/AmateItemCoding",
-          "description": "What it is, as a FHIR Coding."
+          "$ref": "#/components/schemas/AmateItemCoding"
         },
         "reaction": {
           "type": "string",
@@ -1146,6 +1141,7 @@
           "description": "What happens: «Urticaria»."
         },
         "criticality": {
+          "type": "string",
           "enum": [
             "low",
             "high",
@@ -1297,8 +1293,7 @@
           "description": "What a person reads: the concept’s name, or the words."
         },
         "coding": {
-          "$ref": "#/components/schemas/AmateItemCoding",
-          "description": "What it is, as a FHIR Coding."
+          "$ref": "#/components/schemas/AmateItemCoding"
         },
         "onsetOn": {
           "type": "string",
@@ -1467,8 +1462,7 @@
           "description": "The medicine and its strength: «Losartán 50 mg»."
         },
         "coding": {
-          "$ref": "#/components/schemas/AmateItemCoding",
-          "description": "What it is, as a FHIR Coding."
+          "$ref": "#/components/schemas/AmateItemCoding"
         },
         "dosage": {
           "type": "string",
@@ -1675,8 +1669,7 @@
           ],
           "properties": {
             "documentType": {
-              "$ref": "#/components/schemas/AmateDocumentType",
-              "description": "The kind of identity document."
+              "$ref": "#/components/schemas/AmateDocumentType"
             },
             "documentNumber": {
               "type": "string",
@@ -2070,8 +2063,7 @@
           "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
         },
         "status": {
-          "$ref": "#/components/schemas/AmateTemplateStatus",
-          "description": "Whether it is offered."
+          "$ref": "#/components/schemas/AmateTemplateStatus"
         },
         "description": {
           "type": "string",
@@ -3068,8 +3060,7 @@
       "additionalProperties": false
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/AmateOrganizationContext",
-      "description": "Where the organization works and whom it works with."
+      "$ref": "#/components/schemas/AmateOrganizationContext"
     }
   },
   "amate patients get": {
@@ -4484,8 +4475,7 @@
         "status": {
           "type": "array",
           "items": {
-            "$ref": "#/components/schemas/AmateTemplateStatus",
-            "description": "Whether it is offered."
+            "$ref": "#/components/schemas/AmateTemplateStatus"
           },
           "minItems": 1,
           "maxItems": 3,
@@ -5107,6 +5097,7 @@
     ],
     "inputSchema": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "patientId": {
           "$ref": "#/components/schemas/AmatePatientId",
@@ -5123,13 +5114,11 @@
         },
         "values": {
           "type": "object",
-          "patternProperties": {
-            "^.*$": {
-              "$ref": "#/components/schemas/AmateNoteValuePatch"
-            }
-          },
           "minProperties": 1,
-          "description": "A JSON Merge Patch (RFC 7396) of the note’s values: an object merges into what is there, any other value replaces it, null clears it."
+          "description": "A JSON Merge Patch (RFC 7396) of the note’s values: an object merges into what is there, any other value replaces it, null clears it.",
+          "additionalProperties": {
+            "$ref": "#/components/schemas/AmateNoteValuePatch"
+          }
         },
         "templateId": {
           "type": "string",
@@ -5181,7 +5170,6 @@
           "description": "The consultation id."
         }
       },
-      "additionalProperties": false,
       "required": [
         "consultationId"
       ]
@@ -5320,8 +5308,7 @@
       "additionalProperties": false
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/AmateOrganizationContext",
-      "description": "Where the organization works and whom it works with."
+      "$ref": "#/components/schemas/AmateOrganizationContext"
     }
   },
   "amate patients update": {
@@ -5450,8 +5437,7 @@
         "phone": {
           "anyOf": [
             {
-              "$ref": "#/components/schemas/AmatePhoneNumber",
-              "description": "Phone number in E.164 format."
+              "$ref": "#/components/schemas/AmatePhoneNumber"
             },
             {
               "type": "null"
@@ -5462,8 +5448,7 @@
         "email": {
           "anyOf": [
             {
-              "$ref": "#/components/schemas/AmateEmailAddress",
-              "description": "Email address."
+              "$ref": "#/components/schemas/AmateEmailAddress"
             },
             {
               "type": "null"
@@ -5486,8 +5471,7 @@
         "sex": {
           "anyOf": [
             {
-              "$ref": "#/components/schemas/AmateSex",
-              "description": "Sex, as RIPS registers it."
+              "$ref": "#/components/schemas/AmateSex"
             },
             {
               "type": "null"
@@ -5525,8 +5509,7 @@
       ]
     },
     "resultSchema": {
-      "$ref": "#/components/schemas/AmatePatient",
-      "description": "A patient of the organization."
+      "$ref": "#/components/schemas/AmatePatient"
     }
   },
   "amate patients allergies update": {
@@ -5692,8 +5675,7 @@
         "coding": {
           "anyOf": [
             {
-              "$ref": "#/components/schemas/AmateItemCoding",
-              "description": "What it is, as a FHIR Coding."
+              "$ref": "#/components/schemas/AmateItemCoding"
             },
             {
               "type": "null"
@@ -5726,6 +5708,7 @@
         "criticality": {
           "anyOf": [
             {
+              "type": "string",
               "enum": [
                 "low",
                 "high",
@@ -5740,6 +5723,7 @@
           "description": "How dangerous, or null when nobody said."
         },
         "clinicalStatus": {
+          "type": "string",
           "enum": [
             "active",
             "inactive",
@@ -5748,6 +5732,7 @@
           "description": "Whether it holds today, as FHIR’s AllergyIntolerance.clinicalStatus."
         },
         "verificationStatus": {
+          "type": "string",
           "enum": [
             "unconfirmed",
             "confirmed",
@@ -5954,8 +5939,7 @@
         "coding": {
           "anyOf": [
             {
-              "$ref": "#/components/schemas/AmateItemCoding",
-              "description": "What it is, as a FHIR Coding."
+              "$ref": "#/components/schemas/AmateItemCoding"
             },
             {
               "type": "null"
@@ -5971,6 +5955,7 @@
           "description": "What a person reads: the concept’s name, or the words."
         },
         "clinicalStatus": {
+          "type": "string",
           "enum": [
             "active",
             "recurrence",
@@ -5982,6 +5967,7 @@
           "description": "Its course, as FHIR’s Condition.clinicalStatus."
         },
         "verificationStatus": {
+          "type": "string",
           "enum": [
             "unconfirmed",
             "provisional",
@@ -6243,8 +6229,7 @@
         "coding": {
           "anyOf": [
             {
-              "$ref": "#/components/schemas/AmateItemCoding",
-              "description": "What it is, as a FHIR Coding."
+              "$ref": "#/components/schemas/AmateItemCoding"
             },
             {
               "type": "null"
@@ -6275,6 +6260,7 @@
           "description": "Dose, route and frequency, as prescribed, or null."
         },
         "status": {
+          "type": "string",
           "enum": [
             "active",
             "completed",
@@ -6288,6 +6274,7 @@
           "description": "Whether it is taken, as FHIR’s MedicationStatement.status: `completed` for a course that ended as planned, `stopped` for one halted early, `entered-in-error` for an item that should not be there."
         },
         "verificationStatus": {
+          "type": "string",
           "enum": [
             "unconfirmed",
             "confirmed"
@@ -6995,8 +6982,7 @@
           "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
         },
         "status": {
-          "$ref": "#/components/schemas/AmateTemplateStatus",
-          "description": "Whether it is offered."
+          "$ref": "#/components/schemas/AmateTemplateStatus"
         },
         "language": {
           "type": "string",
@@ -46919,7 +46905,7 @@
     }
   },
   "integrations list": {
-    "operation": "integrations.listIntegrations",
+    "operation": "integrations.list",
     "title": "List integrations and their accounts",
     "description": "List the insurers, registries and systems Arbol connects with, and the accounts of each that the organization has connected. An integration answers only once it is connected, which a person does in Nido. With several accounts of one, each of its operations takes the id of the one to use as `connectionId`. No lookup is made and no login is read.",
     "method": "GET",
@@ -49695,6 +49681,7 @@
     "pathFields": [],
     "query": {
       "kind": "string",
+      "includeAttentionTypes": "boolean",
       "regimeId": "string",
       "q": "string",
       "connectionId": "string",
@@ -49743,6 +49730,14 @@
           "municipality",
           "consentForm"
         ]
+      },
+      {
+        "name": "includeAttentionTypes",
+        "at": "/includeAttentionTypes",
+        "flag": "include-attention-types",
+        "kind": "boolean",
+        "required": false,
+        "description": "For kind=program, set false to return only IDs and names in one provider read per page. Omit to include each program’s attention types."
       },
       {
         "name": "regimeId",
@@ -49829,6 +49824,10 @@
             "municipality",
             "consentForm"
           ]
+        },
+        "includeAttentionTypes": {
+          "type": "boolean",
+          "description": "For kind=program, set false to return only IDs and names in one provider read per page. Omit to include each program’s attention types."
         },
         "regimeId": {
           "type": "string",
@@ -59317,7 +59316,8 @@
         },
         "asOf": {
           "type": "string",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "format": "date",
+          "pattern": "^(19|20)[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
           "description": "The Bogotá day to answer for; today when absent."
         },
         "cursor": {
@@ -59543,7 +59543,8 @@
         },
         "asOf": {
           "type": "string",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "format": "date",
+          "pattern": "^(19|20)[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
           "description": "The Bogotá day to answer for; today when absent."
         }
       },
@@ -59856,12 +59857,14 @@
         },
         "since": {
           "type": "string",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "format": "date",
+          "pattern": "^(19|20)[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
           "description": "Read facts and followers from this Bogotá day; 366 days back when absent."
         },
         "asOf": {
           "type": "string",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "format": "date",
+          "pattern": "^(19|20)[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
           "description": "The Bogotá day to answer for; today when absent."
         },
         "cursor": {
@@ -61093,7 +61096,7 @@
   "manglar rda summaries get": {
     "operation": "manglar.getRdaSummary",
     "title": "Get the RDA of an attention",
-    "description": "Read one attention, by the id `arbol manglar rda summaries lookup` answers: what it lacks or says wrong and, when nothing blocks them, its two FHIR documents (Resolución 1888 de 2025, guide 1.0.3): the RDA of the consultation and the patient's. They are built again from the latest version on every call, and nothing is stored or sent. It is corrected in the system that sent it.",
+    "description": "Read one attention, by the id `arbol manglar rda summaries lookup` answers: what it lacks or says wrong and, when nothing blocks them, its two FHIR documents (Resolución 1888 de 2025, guide 1.0.3): the RDA of the consultation and the patient's. Choose format=fhir-r4 for exchange with a base R4 reader. The default follows the national guide. Both documents are built again from the latest version on every call, and nothing is stored or sent. It is corrected in the system that sent it.",
     "method": "GET",
     "path": "/v1/manglar/rda/summaries/{summaryId}",
     "pathFields": [
@@ -61103,7 +61106,9 @@
         "description": "The opaque id `arbol manglar rda summaries get` takes."
       }
     ],
-    "query": {},
+    "query": {
+      "format": "string"
+    },
     "headers": {},
     "body": null,
     "download": false,
@@ -61124,7 +61129,20 @@
       ],
       "scopeMatch": "any"
     },
-    "fields": [],
+    "fields": [
+      {
+        "name": "format",
+        "at": "/format",
+        "flag": "format",
+        "kind": "string",
+        "required": false,
+        "description": "Use fhir-r4 for linked document entries and typed PDF attachments. The default is the Colombian RDA 1.0.3 representation.",
+        "choices": [
+          "rda",
+          "fhir-r4"
+        ]
+      }
+    ],
     "needs": [
       []
     ],
@@ -61135,6 +61153,13 @@
           "type": "string",
           "pattern": "^[a-f0-9]{64}$",
           "description": "The opaque id getRdaSummary takes."
+        },
+        "format": {
+          "enum": [
+            "rda",
+            "fhir-r4"
+          ],
+          "description": "Use fhir-r4 for linked document entries and typed PDF attachments. The default is the Colombian RDA 1.0.3 representation."
         }
       },
       "required": [
@@ -61955,7 +61980,8 @@
         },
         "since": {
           "type": "string",
-          "pattern": "^20\\d\\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+          "format": "date",
+          "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
           "description": "From this day on, YYYY-MM-DD in UTC. The last 7 days unless said."
         },
         "registry": {
@@ -65364,11 +65390,13 @@
         },
         "from": {
           "type": "string",
+          "format": "date",
           "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
           "description": "The day it starts holding."
         },
         "until": {
           "type": "string",
+          "format": "date",
           "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
           "description": "The day it stops holding; absent while it holds."
         },
@@ -65791,6 +65819,7 @@
         },
         "nextReview": {
           "type": "string",
+          "format": "date",
           "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
           "description": "The day the item is looked at again; required for a waiting action."
         },
@@ -68606,6 +68635,7 @@
         },
         "at": {
           "type": "string",
+          "format": "date",
           "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
           "description": "Only for kind snapshot: the day it is taken at, read to its end in timeZone. from and to are its month."
         },

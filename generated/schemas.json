@@ -45258,6 +45258,7 @@
     ]
   },
   "AmateAgeGroup": {
+    "description": "An age band, from the recorded birth date.",
     "anyOf": [
       {
         "type": "string",
@@ -45277,7 +45278,7 @@
     ]
   },
   "AmateAllergiesRecordedProblem": {
-    "description": "The patient has a confirmed allergy that is active: close or correct it before recording that they have none.",
+    "description": "ALLERGIES_RECORDED",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -45299,7 +45300,6 @@
     ]
   },
   "AmateAllergyNotFoundProblem": {
-    "description": "The patient has no allergy with this id.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -45321,6 +45321,7 @@
     ]
   },
   "AmateAllergyRecord": {
+    "description": "What is recorded about their allergies.",
     "anyOf": [
       {
         "type": "string",
@@ -45373,6 +45374,7 @@
         "description": "Its file name, as it was attached."
       },
       "mediaType": {
+        "type": "string",
         "enum": [
           "application/pdf",
           "image/jpeg",
@@ -45396,7 +45398,7 @@
     "additionalProperties": false
   },
   "AmateArbiDocumentNotFoundProblem": {
-    "description": "You attached no document with this id.",
+    "description": "ARBI_DOCUMENT_NOT_FOUND",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -45509,8 +45511,7 @@
         "description": "In force: in the latest release and enabled in it; for CUM, marketed under a registration in force. False for a code its source retired."
       },
       "terminology": {
-        "$ref": "#/components/schemas/AmateTerminologyId",
-        "description": "The terminology: `icd-10-co` (CIE-10, Colombian edition), `cups` (CUPS), `cum` (CUM) or `atc` (ATC active ingredients)."
+        "$ref": "#/components/schemas/AmateTerminologyId"
       },
       "properties": {
         "type": "array",
@@ -45529,7 +45530,7 @@
     "additionalProperties": false
   },
   "AmateConceptNotFoundProblem": {
-    "description": "The terminology has no code like this one, in force or retired.",
+    "description": "CONCEPT_NOT_FOUND",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -45601,7 +45602,6 @@
     "additionalProperties": false
   },
   "AmateConditionNotFoundProblem": {
-    "description": "The patient has no condition with this id.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -45644,6 +45644,7 @@
       "encounterId",
       "updatedAt"
     ],
+    "additionalProperties": false,
     "properties": {
       "id": {
         "type": "string",
@@ -45710,8 +45711,7 @@
         "description": "Whether it was recorded from the extension, which says who it is with: its patient is not changed here."
       },
       "note": {
-        "$ref": "#/components/schemas/AmateNote",
-        "description": "The template’s sections as they were when the note started, and what it says."
+        "$ref": "#/components/schemas/AmateNote"
       },
       "noteOfAnotherPatient": {
         "type": "boolean",
@@ -45809,8 +45809,7 @@
         "format": "date-time",
         "description": "When the note last changed."
       }
-    },
-    "additionalProperties": false
+    }
   },
   "AmateConsultationDocument": {
     "type": "object",
@@ -45833,6 +45832,7 @@
         "description": "Its file name, as it was attached."
       },
       "mediaType": {
+        "type": "string",
         "enum": [
           "application/pdf",
           "image/jpeg",
@@ -45920,7 +45920,7 @@
     "additionalProperties": false
   },
   "AmateConsultationNotFoundProblem": {
-    "description": "The organization has no consultation with this id.",
+    "description": "CONSULTATION_NOT_FOUND",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -46278,8 +46278,7 @@
         "description": "What a person reads: the concept’s name, or the words: «Penicilina»."
       },
       "coding": {
-        "$ref": "#/components/schemas/AmateItemCoding",
-        "description": "What it is, as a FHIR Coding."
+        "$ref": "#/components/schemas/AmateItemCoding"
       },
       "reaction": {
         "type": "string",
@@ -46289,6 +46288,7 @@
         "description": "What happens: «Urticaria»."
       },
       "criticality": {
+        "type": "string",
         "enum": [
           "low",
           "high",
@@ -46328,8 +46328,7 @@
         "description": "Family names."
       },
       "documentType": {
-        "$ref": "#/components/schemas/AmateDocumentType",
-        "description": "The kind of identity document."
+        "$ref": "#/components/schemas/AmateDocumentType"
       },
       "documentNumber": {
         "type": "string",
@@ -46337,12 +46336,10 @@
         "description": "The document number, letters and digits only, without dots or spaces."
       },
       "phone": {
-        "$ref": "#/components/schemas/AmatePhoneNumber",
-        "description": "Phone number in E.164 format."
+        "$ref": "#/components/schemas/AmatePhoneNumber"
       },
       "email": {
-        "$ref": "#/components/schemas/AmateEmailAddress",
-        "description": "Email address."
+        "$ref": "#/components/schemas/AmateEmailAddress"
       },
       "insurer": {
         "type": "string",
@@ -46368,8 +46365,7 @@
         "description": "What a person reads: the concept’s name, or the words."
       },
       "coding": {
-        "$ref": "#/components/schemas/AmateItemCoding",
-        "description": "What it is, as a FHIR Coding."
+        "$ref": "#/components/schemas/AmateItemCoding"
       },
       "onsetOn": {
         "type": "string",
@@ -46400,8 +46396,7 @@
         "description": "The medicine and its strength: «Losartán 50 mg»."
       },
       "coding": {
-        "$ref": "#/components/schemas/AmateItemCoding",
-        "description": "What it is, as a FHIR Coding."
+        "$ref": "#/components/schemas/AmateItemCoding"
       },
       "dosage": {
         "type": "string",
@@ -46446,8 +46441,7 @@
         ],
         "properties": {
           "documentType": {
-            "$ref": "#/components/schemas/AmateDocumentType",
-            "description": "The kind of identity document."
+            "$ref": "#/components/schemas/AmateDocumentType"
           },
           "documentNumber": {
             "type": "string",
@@ -46588,8 +46582,7 @@
         "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
       },
       "status": {
-        "$ref": "#/components/schemas/AmateTemplateStatus",
-        "description": "Whether it is offered."
+        "$ref": "#/components/schemas/AmateTemplateStatus"
       },
       "description": {
         "type": "string",
@@ -46627,7 +46620,7 @@
     "additionalProperties": false
   },
   "AmateDocumentLimitProblem": {
-    "description": "The consultation already has as many documents as it can keep: remove one first.",
+    "description": "DOCUMENT_LIMIT",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -46649,7 +46642,6 @@
     ]
   },
   "AmateDocumentNotFoundProblem": {
-    "description": "The consultation has no document with this id.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -46671,7 +46663,6 @@
     ]
   },
   "AmateDocumentNotStoredProblem": {
-    "description": "The document could not be stored. Nothing was kept: send it again.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -46693,6 +46684,7 @@
     ]
   },
   "AmateDocumentType": {
+    "description": "The kind of identity document.",
     "anyOf": [
       {
         "type": "string",
@@ -46781,12 +46773,12 @@
     "additionalProperties": false
   },
   "AmateEmailAddress": {
+    "description": "Email address.",
     "type": "string",
     "format": "email",
     "maxLength": 254
   },
   "AmateEmbedDoctorNotAllowedProblem": {
-    "description": "This person cannot record consultations in Amate. Whoever manages the clinic can give them access.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -46815,6 +46807,7 @@
       "diagnoses",
       "orders"
     ],
+    "additionalProperties": false,
     "properties": {
       "externalId": {
         "type": "string",
@@ -46822,10 +46815,8 @@
       },
       "fieldValues": {
         "type": "object",
-        "patternProperties": {
-          "^.*$": {}
-        },
-        "description": "What each section of the form says, by its key. One with nothing said is left out."
+        "description": "What each section of the form says, by its key. One with nothing said is left out.",
+        "additionalProperties": {}
       },
       "diagnoses": {
         "type": "array",
@@ -46894,16 +46885,17 @@
         },
         "description": "What the doctor said they would order. Nothing of it is ordered."
       }
-    },
-    "additionalProperties": false
+    }
   },
   "AmateEmbedDraftAnswer": {
     "type": "object",
     "required": [
       "draft"
     ],
+    "additionalProperties": false,
     "properties": {
       "draft": {
+        "description": "The draft, or null while there is none: nothing was recorded, or its note is being written.",
         "anyOf": [
           {
             "$ref": "#/components/schemas/AmateEmbedDraft"
@@ -46911,14 +46903,11 @@
           {
             "type": "null"
           }
-        ],
-        "description": "The draft, or null while there is none: nothing was recorded, or its note is being written."
+        ]
       }
-    },
-    "additionalProperties": false
+    }
   },
   "AmateEmbedFormInvalidProblem": {
-    "description": "Amate cannot write a note in this form.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -46975,7 +46964,6 @@
     "properties": {}
   },
   "AmateEnrollmentRequiredProblem": {
-    "description": "The caller works at no active site of the organization.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -46997,7 +46985,6 @@
     ]
   },
   "AmateExtensionConflictProblem": {
-    "description": "The recording session belongs to another encounter.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -47120,8 +47107,7 @@
         "description": "`integer` and `number`: the highest plausible value."
       },
       "unit": {
-        "$ref": "#/components/schemas/AmateUnit",
-        "description": "`integer` and `number`: the unit of the value."
+        "$ref": "#/components/schemas/AmateUnit"
       },
       "options": {
         "type": "array",
@@ -47270,7 +47256,7 @@
     "additionalProperties": false
   },
   "AmateForbiddenProblem": {
-    "description": "The token does not authorize this operation.",
+    "description": "FORBIDDEN",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -47340,7 +47326,7 @@
     "additionalProperties": false
   },
   "AmateInternalErrorProblem": {
-    "description": "The service could not complete the operation.",
+    "description": "INTERNAL_ERROR",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -47362,7 +47348,6 @@
     ]
   },
   "AmateInvalidCursorProblem": {
-    "description": "The cursor does not belong to this list.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -47384,7 +47369,7 @@
     ]
   },
   "AmateInvalidInputProblem": {
-    "description": "The request does not match the published schema.",
+    "description": "INVALID_INPUT",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -47430,6 +47415,7 @@
     ]
   },
   "AmateItemCoding": {
+    "description": "What it is, as a FHIR Coding.",
     "type": "object",
     "required": [
       "system",
@@ -47460,6 +47446,7 @@
     "additionalProperties": false
   },
   "AmateLastVisit": {
+    "description": "How long ago they were last seen.",
     "anyOf": [
       {
         "type": "string",
@@ -47494,7 +47481,6 @@
     ]
   },
   "AmateMedicationNotFoundProblem": {
-    "description": "The patient has no medication with this id.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -47516,7 +47502,7 @@
     ]
   },
   "AmateMemberNotFoundProblem": {
-    "description": "This practice has no such active membership.",
+    "description": "MEMBER_NOT_FOUND",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -47587,6 +47573,7 @@
     "additionalProperties": false
   },
   "AmateNote": {
+    "description": "The template’s sections as they were when the note started, and what it says.",
     "type": "object",
     "required": [
       "language",
@@ -47595,6 +47582,7 @@
       "values",
       "states"
     ],
+    "additionalProperties": false,
     "properties": {
       "language": {
         "type": "string",
@@ -47643,25 +47631,19 @@
       },
       "values": {
         "type": "object",
-        "patternProperties": {
-          "^.*$": {}
-        },
-        "description": "What the note says, by section key, as its sections describe it: every section is present, null when nothing filled it. A coded value is `{ text, coding }`, `coding` a FHIR Coding or null."
+        "description": "What the note says, by section key, as its sections describe it: every section is present, null when nothing filled it. A coded value is `{ text, coding }`, `coding` a FHIR Coding or null.",
+        "additionalProperties": {}
       },
       "states": {
         "type": "object",
-        "patternProperties": {
-          "^.*$": {
-            "$ref": "#/components/schemas/AmateFieldState"
-          }
-        },
-        "description": "The fields that need someone’s eyes, by path (`vitalSigns.heartRate`, `diagnoses.0`)."
+        "description": "The fields that need someone’s eyes, by path (`vitalSigns.heartRate`, `diagnoses.0`).",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AmateFieldState"
+        }
       }
-    },
-    "additionalProperties": false
+    }
   },
   "AmateNoteAlreadyWrittenProblem": {
-    "description": "The note was already written from what was said: change its template by writing it again (rewrite).",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -47683,7 +47665,7 @@
     ]
   },
   "AmateNoteChangedProblem": {
-    "description": "The note changed since it was read: read it again before you validate it or have it written.",
+    "description": "NOTE_CHANGED",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -47705,7 +47687,6 @@
     ]
   },
   "AmateNoteFillFailedProblem": {
-    "description": "The note could not be written from the recording.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -47789,6 +47770,7 @@
         "description": "The field by its keys from the top: `heartScore.history`; empty for the note."
       },
       "code": {
+        "type": "string",
         "enum": [
           "KEY_DUPLICATE",
           "NO_SECTION_ENABLED",
@@ -47819,7 +47801,6 @@
     "additionalProperties": false
   },
   "AmateNoteSectionsInvalidProblem": {
-    "description": "The sections leave out, change or move one of the template’s, or an added one breaks a template’s rules.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -47901,16 +47882,13 @@
       },
       {
         "type": "object",
-        "patternProperties": {
-          "^.*$": {
-            "$ref": "#/components/schemas/AmateNoteValuePatch"
-          }
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AmateNoteValuePatch"
         }
       }
     ]
   },
   "AmateNoteValuesInvalidProblem": {
-    "description": "The values name a field the note does not have, or a value its field does not allow.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -47951,6 +47929,7 @@
     ]
   },
   "AmateOrganizationContext": {
+    "description": "Where the organization works and whom it works with.",
     "type": "object",
     "required": [
       "country",
@@ -48008,7 +47987,7 @@
     "additionalProperties": false
   },
   "AmateOutcomeUnknownProblem": {
-    "description": "The operation may have been applied; check its result before repeating it.",
+    "description": "OUTCOME_UNKNOWN",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -48072,6 +48051,7 @@
     "additionalProperties": false
   },
   "AmatePatient": {
+    "description": "A patient of the organization.",
     "type": "object",
     "required": [
       "id",
@@ -48110,8 +48090,7 @@
         "description": "Family names."
       },
       "documentType": {
-        "$ref": "#/components/schemas/AmateDocumentType",
-        "description": "The kind of identity document."
+        "$ref": "#/components/schemas/AmateDocumentType"
       },
       "documentNumber": {
         "type": "string",
@@ -48121,8 +48100,7 @@
       "phone": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmatePhoneNumber",
-            "description": "Phone number in E.164 format."
+            "$ref": "#/components/schemas/AmatePhoneNumber"
           },
           {
             "type": "null"
@@ -48133,8 +48111,7 @@
       "email": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateEmailAddress",
-            "description": "Email address."
+            "$ref": "#/components/schemas/AmateEmailAddress"
           },
           {
             "type": "null"
@@ -48169,8 +48146,7 @@
       "sex": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateSex",
-            "description": "Sex, as RIPS registers it."
+            "$ref": "#/components/schemas/AmateSex"
           },
           {
             "type": "null"
@@ -48231,8 +48207,7 @@
       "coding": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateItemCoding",
-            "description": "What it is, as a FHIR Coding."
+            "$ref": "#/components/schemas/AmateItemCoding"
           },
           {
             "type": "null"
@@ -48265,6 +48240,7 @@
       "criticality": {
         "anyOf": [
           {
+            "type": "string",
             "enum": [
               "low",
               "high",
@@ -48279,6 +48255,7 @@
         "description": "How dangerous, or null when nobody said."
       },
       "clinicalStatus": {
+        "type": "string",
         "enum": [
           "active",
           "inactive",
@@ -48287,6 +48264,7 @@
         "description": "Whether it holds today, as FHIR’s AllergyIntolerance.clinicalStatus."
       },
       "verificationStatus": {
+        "type": "string",
         "enum": [
           "unconfirmed",
           "confirmed",
@@ -48337,7 +48315,7 @@
     "additionalProperties": false
   },
   "AmatePatientAlreadyExistsProblem": {
-    "description": "The organization already has a patient with this document.",
+    "description": "PATIENT_ALREADY_EXISTS",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -48384,8 +48362,7 @@
       "coding": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateItemCoding",
-            "description": "What it is, as a FHIR Coding."
+            "$ref": "#/components/schemas/AmateItemCoding"
           },
           {
             "type": "null"
@@ -48401,6 +48378,7 @@
         "description": "What a person reads: the concept’s name, or the words."
       },
       "clinicalStatus": {
+        "type": "string",
         "enum": [
           "active",
           "recurrence",
@@ -48412,6 +48390,7 @@
         "description": "Its course, as FHIR’s Condition.clinicalStatus."
       },
       "verificationStatus": {
+        "type": "string",
         "enum": [
           "unconfirmed",
           "provisional",
@@ -48497,7 +48476,7 @@
     "maxLength": 40
   },
   "AmatePatientItemAlreadyRecordedProblem": {
-    "description": "The patient already has this item: change it instead of adding it again. An allergy or a problem is one item whatever its status; a medicine is one while its course is open.",
+    "description": "PATIENT_ITEM_ALREADY_RECORDED",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -48519,7 +48498,7 @@
     ]
   },
   "AmatePatientItemDatesInvalidProblem": {
-    "description": "An item ends on or after its start, and a reason to end a medicine needs the day it ended.",
+    "description": "PATIENT_ITEM_DATES_INVALID",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -48655,8 +48634,7 @@
       "coding": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateItemCoding",
-            "description": "What it is, as a FHIR Coding."
+            "$ref": "#/components/schemas/AmateItemCoding"
           },
           {
             "type": "null"
@@ -48687,6 +48665,7 @@
         "description": "Dose, route and frequency, as prescribed, or null."
       },
       "status": {
+        "type": "string",
         "enum": [
           "active",
           "completed",
@@ -48700,6 +48679,7 @@
         "description": "Whether it is taken, as FHIR’s MedicationStatement.status: `completed` for a course that ended as planned, `stopped` for one halted early, `entered-in-error` for an item that should not be there."
       },
       "verificationStatus": {
+        "type": "string",
         "enum": [
           "unconfirmed",
           "confirmed"
@@ -48805,7 +48785,7 @@
     "additionalProperties": false
   },
   "AmatePatientNotFoundProblem": {
-    "description": "The organization has no patient with this id.",
+    "description": "PATIENT_NOT_FOUND",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -48837,8 +48817,7 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "#/components/schemas/AmatePatient",
-          "description": "A patient of the organization."
+          "$ref": "#/components/schemas/AmatePatient"
         },
         "maxItems": 100,
         "description": "Items admitted by this resource contract within the verified organization."
@@ -48929,8 +48908,7 @@
     ],
     "properties": {
       "patient": {
-        "$ref": "#/components/schemas/AmatePatient",
-        "description": "A patient of the organization."
+        "$ref": "#/components/schemas/AmatePatient"
       },
       "summary": {
         "anyOf": [
@@ -49009,8 +48987,7 @@
         "description": "Family names."
       },
       "documentType": {
-        "$ref": "#/components/schemas/AmateDocumentType",
-        "description": "The kind of identity document."
+        "$ref": "#/components/schemas/AmateDocumentType"
       },
       "documentNumber": {
         "type": "string",
@@ -49052,6 +49029,7 @@
     "additionalProperties": false
   },
   "AmatePhoneNumber": {
+    "description": "Phone number in E.164 format.",
     "type": "string",
     "pattern": "^\\+[1-9][0-9]{6,14}$"
   },
@@ -49104,7 +49082,6 @@
     "additionalProperties": false
   },
   "AmatePlacementUnavailableProblem": {
-    "description": "The note could not be placed in the form now. Copy its parts by hand, or try again.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -49205,11 +49182,10 @@
   },
   "AmateProblem": {
     "type": "object",
-    "description": "RFC 9457 problem details. Branch on `code`; show `title` to people; `detail` tells a developer what to do next.",
+    "description": "RFC 9457 problem details. Branch on `code`, which says what happened: whoever shows it to people words it.",
     "required": [
       "type",
       "status",
-      "title",
       "code",
       "retryable",
       "requestId"
@@ -49218,11 +49194,7 @@
       "type": {
         "type": "string",
         "format": "uri",
-        "description": "Names the failure, whatever language `title` is in."
-      },
-      "title": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
+        "description": "Names the failure by its code."
       },
       "status": {
         "type": "integer",
@@ -49232,10 +49204,6 @@
       "code": {
         "type": "string",
         "description": "The failure code, stable across releases."
-      },
-      "detail": {
-        "type": "string",
-        "description": "What a developer does next about this occurrence."
       },
       "retryable": {
         "type": "boolean",
@@ -49365,14 +49333,13 @@
         "description": "Whether the caller sets up the practice."
       },
       "organization": {
-        "$ref": "#/components/schemas/AmateOrganizationContext",
-        "description": "Where the organization works and whom it works with."
+        "$ref": "#/components/schemas/AmateOrganizationContext"
       }
     },
     "additionalProperties": false
   },
   "AmateRateLimitedProblem": {
-    "description": "The request rate limit was exceeded. Try again later.",
+    "description": "RATE_LIMITED",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -49516,6 +49483,7 @@
       "createdAt",
       "storedAt"
     ],
+    "additionalProperties": false,
     "properties": {
       "id": {
         "type": "string",
@@ -49614,6 +49582,8 @@
           "state",
           "code"
         ],
+        "description": "How far the note written from it has got, with `expand=processing`.",
+        "additionalProperties": false,
         "properties": {
           "state": {
             "description": "`idle` until its note is asked for, `pending` while it is written, then `done` or `failed`.",
@@ -49646,24 +49616,18 @@
           },
           "written": {
             "type": "object",
-            "patternProperties": {
-              "^.*$": {}
-            },
-            "description": "While the note is being written: the sections finished so far, by section key, as the note will keep them. To show only: they are not saved yet and may still change."
+            "description": "While the note is being written: the sections finished so far, by section key, as the note will keep them. To show only: they are not saved yet and may still change.",
+            "additionalProperties": {}
           }
-        },
-        "description": "How far the note written from it has got, with `expand=processing`.",
-        "additionalProperties": false
+        }
       },
       "transcript": {
-        "$ref": "#/components/schemas/AmateRecordingTranscript",
-        "description": "What has been heard so far, with `expand=transcript`."
+        "$ref": "#/components/schemas/AmateRecordingTranscript"
       }
-    },
-    "additionalProperties": false
+    }
   },
   "AmateRecordingEmptyProblem": {
-    "description": "Nobody speaks in the recording.",
+    "description": "RECORDING_EMPTY",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -49685,7 +49649,7 @@
     ]
   },
   "AmateRecordingNotFoundProblem": {
-    "description": "The organization has no recording with this id.",
+    "description": "RECORDING_NOT_FOUND",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -49707,7 +49671,6 @@
     ]
   },
   "AmateRecordingNotStoredProblem": {
-    "description": "The recording could not be stored. Its pieces are kept: try again.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -49757,7 +49720,6 @@
     "additionalProperties": false
   },
   "AmateRecordingStillOpenProblem": {
-    "description": "The recording is not stored yet: finish it first.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -49779,7 +49741,7 @@
     ]
   },
   "AmateRecordingStoredProblem": {
-    "description": "The recording is stored: nothing more is streamed to it, and it is not discarded.",
+    "description": "RECORDING_STORED",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -49820,6 +49782,7 @@
     "additionalProperties": false
   },
   "AmateRecordingTranscript": {
+    "description": "What has been heard so far, with `expand=transcript`.",
     "type": "object",
     "required": [
       "lines"
@@ -49836,7 +49799,7 @@
     "additionalProperties": false
   },
   "AmateRequestTooLargeProblem": {
-    "description": "The request exceeds the allowed size.",
+    "description": "REQUEST_TOO_LARGE",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -49873,6 +49836,7 @@
     "additionalProperties": false
   },
   "AmateSex": {
+    "description": "Sex, as RIPS registers it.",
     "anyOf": [
       {
         "type": "string",
@@ -49963,7 +49927,6 @@
     "additionalProperties": false
   },
   "AmateSiteAccessDeniedProblem": {
-    "description": "You cannot start consultations at this site.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -49985,7 +49948,7 @@
     ]
   },
   "AmateSiteArchivedProblem": {
-    "description": "The site is archived: it takes nobody new.",
+    "description": "SITE_ARCHIVED",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -50007,7 +49970,7 @@
     ]
   },
   "AmateSiteExistsProblem": {
-    "description": "A site with this name already exists.",
+    "description": "SITE_EXISTS",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -50029,7 +49992,7 @@
     ]
   },
   "AmateSiteNotFoundProblem": {
-    "description": "The site is not in this organization.",
+    "description": "SITE_NOT_FOUND",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -50079,7 +50042,7 @@
     "additionalProperties": false
   },
   "AmateSiteRequiredProblem": {
-    "description": "The caller works at several sites: say at which one.",
+    "description": "SITE_REQUIRED",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -50126,7 +50089,6 @@
     "additionalProperties": false
   },
   "AmateSpeechFailedProblem": {
-    "description": "The answer could not be read aloud.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -50142,6 +50104,28 @@
           },
           "code": {
             "const": "SPEECH_FAILED"
+          }
+        }
+      }
+    ]
+  },
+  "AmateSubscriptionRequiredProblem": {
+    "description": "SUBSCRIPTION_REQUIRED",
+    "allOf": [
+      {
+        "$ref": "#/components/schemas/AmateProblem"
+      },
+      {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "https://docs.getarbol.com/problems/amate/subscription-required"
+          },
+          "status": {
+            "const": 402
+          },
+          "code": {
+            "const": "SUBSCRIPTION_REQUIRED"
           }
         }
       }
@@ -50165,6 +50149,7 @@
       "sections",
       "outputSchema"
     ],
+    "additionalProperties": false,
     "properties": {
       "id": {
         "type": "string",
@@ -50206,8 +50191,7 @@
         "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
       },
       "status": {
-        "$ref": "#/components/schemas/AmateTemplateStatus",
-        "description": "Whether it is offered."
+        "$ref": "#/components/schemas/AmateTemplateStatus"
       },
       "language": {
         "type": "string",
@@ -50262,25 +50246,22 @@
         "description": "The sections, in the order the note shows them."
       },
       "outputSchema": {
+        "description": "The JSON Schema of the values its notes hold, with `expand=outputSchema`; null otherwise. Generate types from it, or validate a note before pushing it to an EMR.",
         "anyOf": [
           {
             "type": "object",
-            "patternProperties": {
-              "^.*$": {}
-            },
-            "description": "A JSON Schema (2020-12) document."
+            "description": "A JSON Schema (2020-12) document.",
+            "additionalProperties": {}
           },
           {
             "type": "null"
           }
-        ],
-        "description": "The JSON Schema of the values its notes hold, with `expand=outputSchema`; null otherwise. Generate types from it, or validate a note before pushing it to an EMR."
+        ]
       }
-    },
-    "additionalProperties": false
+    }
   },
   "AmateTemplateInvalidProblem": {
-    "description": "The template breaks one of its rules; `data.issues` names each problem by the field’s path.",
+    "description": "TEMPLATE_INVALID",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -50332,6 +50313,7 @@
         "description": "The field by its keys from the top, `vitalSigns.heartRate`; empty for the template itself."
       },
       "code": {
+        "type": "string",
         "enum": [
           "KEY_DUPLICATE",
           "NO_SECTION_ENABLED",
@@ -50388,7 +50370,7 @@
     "additionalProperties": false
   },
   "AmateTemplateNotFoundProblem": {
-    "description": "The organization has no template with this id.",
+    "description": "TEMPLATE_NOT_FOUND",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -50410,7 +50392,6 @@
     ]
   },
   "AmateTemplateRetiredProblem": {
-    "description": "The template is retired: make it active before starting a consultation with it.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -50432,6 +50413,7 @@
     ]
   },
   "AmateTemplateStatus": {
+    "description": "Whether it is offered.",
     "anyOf": [
       {
         "type": "string",
@@ -50506,8 +50488,7 @@
         "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
       },
       "status": {
-        "$ref": "#/components/schemas/AmateTemplateStatus",
-        "description": "Whether it is offered."
+        "$ref": "#/components/schemas/AmateTemplateStatus"
       },
       "language": {
         "type": "string",
@@ -50542,6 +50523,7 @@
     "additionalProperties": false
   },
   "AmateTemplateVersionChanges": {
+    "description": "What the change did.",
     "type": "object",
     "required": [
       "created",
@@ -50593,7 +50575,6 @@
     "additionalProperties": false
   },
   "AmateTemplateVersionNotFoundProblem": {
-    "description": "The template’s history has no version with this number.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -50672,13 +50653,13 @@
         "description": "Who saved it."
       },
       "changes": {
-        "$ref": "#/components/schemas/AmateTemplateVersionChanges",
-        "description": "What the change did."
+        "$ref": "#/components/schemas/AmateTemplateVersionChanges"
       }
     },
     "additionalProperties": false
   },
   "AmateTerminologyId": {
+    "description": "The terminology: `icd-10-co` (CIE-10, Colombian edition), `cups` (CUPS), `cum` (CUM) or `atc` (ATC active ingredients).",
     "enum": [
       "icd-10-co",
       "cups",
@@ -50760,8 +50741,7 @@
     ],
     "properties": {
       "id": {
-        "$ref": "#/components/schemas/AmateTerminologyId",
-        "description": "The terminology: `icd-10-co` (CIE-10, Colombian edition), `cups` (CUPS), `cum` (CUM) or `atc` (ATC active ingredients)."
+        "$ref": "#/components/schemas/AmateTerminologyId"
       },
       "system": {
         "type": "string",
@@ -50826,7 +50806,6 @@
     "additionalProperties": false
   },
   "AmateTranscriptionFailedProblem": {
-    "description": "The recording could not be transcribed.",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -50848,7 +50827,7 @@
     ]
   },
   "AmateUnauthorizedProblem": {
-    "description": "A valid access token is required.",
+    "description": "UNAUTHORIZED",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -50870,6 +50849,7 @@
     ]
   },
   "AmateUnit": {
+    "description": "`integer` and `number`: the unit of the value.",
     "type": "object",
     "required": [
       "code"
@@ -50892,7 +50872,7 @@
     "additionalProperties": false
   },
   "AmateUnsupportedMediaTypeProblem": {
-    "description": "The request content type is not supported.",
+    "description": "UNSUPPORTED_MEDIA_TYPE",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -50916,6 +50896,7 @@
   "AmateUpdateConsultationBody": {
     "type": "object",
     "required": [],
+    "additionalProperties": false,
     "properties": {
       "patientId": {
         "$ref": "#/components/schemas/AmatePatientId",
@@ -50932,13 +50913,11 @@
       },
       "values": {
         "type": "object",
-        "patternProperties": {
-          "^.*$": {
-            "$ref": "#/components/schemas/AmateNoteValuePatch"
-          }
-        },
         "minProperties": 1,
-        "description": "A JSON Merge Patch (RFC 7396) of the note’s values: an object merges into what is there, any other value replaces it, null clears it."
+        "description": "A JSON Merge Patch (RFC 7396) of the note’s values: an object merges into what is there, any other value replaces it, null clears it.",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/AmateNoteValuePatch"
+        }
       },
       "templateId": {
         "type": "string",
@@ -50983,8 +50962,7 @@
         ],
         "description": "When each line of the notes and the history was first written, instead of what it had; null clears it."
       }
-    },
-    "additionalProperties": false
+    }
   },
   "AmateUpdateOrganizationBody": {
     "type": "object",
@@ -51044,8 +51022,7 @@
       "coding": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateItemCoding",
-            "description": "What it is, as a FHIR Coding."
+            "$ref": "#/components/schemas/AmateItemCoding"
           },
           {
             "type": "null"
@@ -51078,6 +51055,7 @@
       "criticality": {
         "anyOf": [
           {
+            "type": "string",
             "enum": [
               "low",
               "high",
@@ -51092,6 +51070,7 @@
         "description": "How dangerous, or null when nobody said."
       },
       "clinicalStatus": {
+        "type": "string",
         "enum": [
           "active",
           "inactive",
@@ -51100,6 +51079,7 @@
         "description": "Whether it holds today, as FHIR’s AllergyIntolerance.clinicalStatus."
       },
       "verificationStatus": {
+        "type": "string",
         "enum": [
           "unconfirmed",
           "confirmed",
@@ -51131,8 +51111,7 @@
       "phone": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmatePhoneNumber",
-            "description": "Phone number in E.164 format."
+            "$ref": "#/components/schemas/AmatePhoneNumber"
           },
           {
             "type": "null"
@@ -51143,8 +51122,7 @@
       "email": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateEmailAddress",
-            "description": "Email address."
+            "$ref": "#/components/schemas/AmateEmailAddress"
           },
           {
             "type": "null"
@@ -51167,8 +51145,7 @@
       "sex": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateSex",
-            "description": "Sex, as RIPS registers it."
+            "$ref": "#/components/schemas/AmateSex"
           },
           {
             "type": "null"
@@ -51205,8 +51182,7 @@
       "coding": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateItemCoding",
-            "description": "What it is, as a FHIR Coding."
+            "$ref": "#/components/schemas/AmateItemCoding"
           },
           {
             "type": "null"
@@ -51222,6 +51198,7 @@
         "description": "What a person reads: the concept’s name, or the words."
       },
       "clinicalStatus": {
+        "type": "string",
         "enum": [
           "active",
           "recurrence",
@@ -51233,6 +51210,7 @@
         "description": "Its course, as FHIR’s Condition.clinicalStatus."
       },
       "verificationStatus": {
+        "type": "string",
         "enum": [
           "unconfirmed",
           "provisional",
@@ -51294,8 +51272,7 @@
       "coding": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/AmateItemCoding",
-            "description": "What it is, as a FHIR Coding."
+            "$ref": "#/components/schemas/AmateItemCoding"
           },
           {
             "type": "null"
@@ -51326,6 +51303,7 @@
         "description": "Dose, route and frequency, as prescribed, or null."
       },
       "status": {
+        "type": "string",
         "enum": [
           "active",
           "completed",
@@ -51339,6 +51317,7 @@
         "description": "Whether it is taken, as FHIR’s MedicationStatement.status: `completed` for a course that ended as planned, `stopped` for one halted early, `entered-in-error` for an item that should not be there."
       },
       "verificationStatus": {
+        "type": "string",
         "enum": [
           "unconfirmed",
           "confirmed"
@@ -51556,8 +51535,7 @@
         "description": "The specialties it is meant for, in kebab-case: `cardiology`, `family-medicine`. Empty: any."
       },
       "status": {
-        "$ref": "#/components/schemas/AmateTemplateStatus",
-        "description": "Whether it is offered."
+        "$ref": "#/components/schemas/AmateTemplateStatus"
       },
       "language": {
         "type": "string",
@@ -51591,7 +51569,7 @@
     "additionalProperties": false
   },
   "AmateUpstreamTimeoutProblem": {
-    "description": "The upstream service did not respond before its deadline.",
+    "description": "UPSTREAM_TIMEOUT",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -51613,7 +51591,7 @@
     ]
   },
   "AmateUpstreamUnavailableProblem": {
-    "description": "The upstream service could not complete the request.",
+    "description": "UPSTREAM_UNAVAILABLE",
     "allOf": [
       {
         "$ref": "#/components/schemas/AmateProblem"
@@ -51856,7 +51834,8 @@
       },
       "asOf": {
         "type": "string",
-        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "format": "date",
+        "pattern": "^(19|20)[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
         "description": "The Bogotá day to answer for; today when absent."
       },
       "cursor": {
@@ -51958,7 +51937,8 @@
       },
       "asOf": {
         "type": "string",
-        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "format": "date",
+        "pattern": "^(19|20)[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
         "description": "The Bogotá day to answer for; today when absent."
       }
     },
@@ -52080,12 +52060,14 @@
       },
       "since": {
         "type": "string",
-        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "format": "date",
+        "pattern": "^(19|20)[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
         "description": "Read facts and followers from this Bogotá day; 366 days back when absent."
       },
       "asOf": {
         "type": "string",
-        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "format": "date",
+        "pattern": "^(19|20)[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
         "description": "The Bogotá day to answer for; today when absent."
       },
       "cursor": {
@@ -53062,6 +53044,7 @@
       },
       "nextReview": {
         "type": "string",
+        "format": "date",
         "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
         "description": "The day the item is looked at again; required for a waiting action."
       },
@@ -53301,6 +53284,7 @@
       },
       "at": {
         "type": "string",
+        "format": "date",
         "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
         "description": "Only for kind snapshot: the day it is taken at, read to its end in timeZone. from and to are its month."
       },
@@ -61236,11 +61220,13 @@
       },
       "from": {
         "type": "string",
+        "format": "date",
         "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
         "description": "The day it starts holding."
       },
       "until": {
         "type": "string",
+        "format": "date",
         "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
         "description": "The day it stops holding; absent while it holds."
       },
@@ -83903,10 +83889,28 @@
   "IntegrationsIntegrationList": {
     "type": "object",
     "required": [
-      "unavailable",
-      "data"
+      "object",
+      "data",
+      "hasMore",
+      "unavailable"
     ],
     "properties": {
+      "object": {
+        "type": "string",
+        "const": "list",
+        "description": "Always \"list\"."
+      },
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/IntegrationsIntegration"
+        },
+        "description": "The items of this page, in the list’s order."
+      },
+      "hasMore": {
+        "type": "boolean",
+        "description": "Whether more items lie beyond this page."
+      },
       "unavailable": {
         "type": "array",
         "items": {
@@ -83915,13 +83919,6 @@
           "description": "The integration, by its id in Nido’s catalog: `oficlinic`."
         },
         "description": "Integrations whose current state could not be verified. Do not infer absence."
-      },
-      "data": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/IntegrationsIntegration"
-        },
-        "description": "Available integrations with their installation status."
       }
     },
     "additionalProperties": false
@@ -83929,6 +83926,7 @@
   "IntegrationsIntegration": {
     "type": "object",
     "required": [
+      "object",
       "id",
       "name",
       "connected",
@@ -83938,6 +83936,11 @@
       "review"
     ],
     "properties": {
+      "object": {
+        "type": "string",
+        "const": "integration",
+        "description": "Always \"integration\"."
+      },
       "id": {
         "type": "string",
         "pattern": "^[a-z][a-z0-9-]{0,63}$",
@@ -83963,12 +83966,12 @@
         "description": "The accounts the organization connected, for example one for each site. With one, every operation uses it. With several, each operation needs the `connectionId` of one."
       },
       "kind": {
-        "description": "`login` needs an account of the organization. `registry` is public and only has to be turned on.",
         "type": "string",
         "enum": [
           "registry",
           "login"
-        ]
+        ],
+        "description": "`login` needs an account of the organization. `registry` is public and only has to be turned on."
       },
       "review": {
         "type": "boolean",
@@ -83980,11 +83983,17 @@
   "IntegrationsConnectedAccount": {
     "type": "object",
     "required": [
+      "object",
       "id",
       "name",
       "ready"
     ],
     "properties": {
+      "object": {
+        "type": "string",
+        "const": "integration_account",
+        "description": "Always \"integration_account\"."
+      },
       "id": {
         "type": "string",
         "description": "What an operation takes as `connectionId` to use this account."
@@ -84004,21 +84013,7 @@
     "additionalProperties": false
   },
   "IntegrationsInvalidInputProblem": {
-    "description": "The request does not match the published schema.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/invalid-input",
-        "status": 400,
-        "title": "The request does not match the published schema.",
-        "code": "INVALID_INPUT",
-        "errors": [
-          {
-            "pointer": "/field",
-            "detail": "must be present"
-          }
-        ]
-      }
-    ],
+    "description": "INVALID_INPUT",
     "allOf": [
       {
         "$ref": "#/components/schemas/IntegrationsProblem"
@@ -84027,7 +84022,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/invalid-input"
+            "const": "urn:nube:problem:nube:invalid-input"
           },
           "status": {
             "const": 400
@@ -84037,7 +84032,7 @@
           },
           "errors": {
             "type": "array",
-            "maxItems": 10,
+            "maxItems": 100,
             "items": {
               "type": "object",
               "required": [
@@ -84061,23 +84056,38 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:invalid-input",
+        "status": 400,
+        "code": "INVALID_INPUT",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a",
+        "errors": [
+          {
+            "pointer": "/name",
+            "detail": "must be a string"
+          }
+        ]
+      }
     ]
   },
   "IntegrationsProblem": {
     "type": "object",
+    "description": "RFC 9457 problem details. Branch on `code`, which says what happened: whoever shows it to people words it.",
     "required": [
       "type",
       "status",
-      "title",
-      "code"
+      "code",
+      "retryable",
+      "requestId"
     ],
     "properties": {
       "type": {
         "type": "string",
-        "format": "uri"
-      },
-      "title": {
-        "type": "string"
+        "format": "uri",
+        "description": "Names the failure by its code."
       },
       "status": {
         "type": "integer",
@@ -84085,27 +84095,22 @@
         "maximum": 599
       },
       "code": {
-        "type": "string"
-      },
-      "detail": {
-        "type": "string"
-      },
-      "instance": {
         "type": "string",
-        "format": "uri-reference"
+        "description": "The failure code, stable across releases."
+      },
+      "retryable": {
+        "type": "boolean",
+        "description": "Whether repeating the same request may succeed."
+      },
+      "requestId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "The id `X-Request-Id` repeats, which the service logs carry."
       }
     }
   },
   "IntegrationsUnauthorizedProblem": {
-    "description": "A valid access token is required.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/unauthorized",
-        "status": 401,
-        "title": "A valid access token is required.",
-        "code": "UNAUTHORIZED"
-      }
-    ],
+    "description": "UNAUTHORIZED",
     "allOf": [
       {
         "$ref": "#/components/schemas/IntegrationsProblem"
@@ -84114,7 +84119,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/unauthorized"
+            "const": "urn:nube:problem:nube:unauthorized"
           },
           "status": {
             "const": 401
@@ -84124,18 +84129,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:unauthorized",
+        "status": 401,
+        "code": "UNAUTHORIZED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "IntegrationsForbiddenProblem": {
-    "description": "The token does not authorize this operation.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/forbidden",
-        "status": 403,
-        "title": "The token does not authorize this operation.",
-        "code": "FORBIDDEN"
-      }
-    ],
+    "description": "FORBIDDEN",
     "allOf": [
       {
         "$ref": "#/components/schemas/IntegrationsProblem"
@@ -84144,7 +84150,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/forbidden"
+            "const": "urn:nube:problem:nube:forbidden"
           },
           "status": {
             "const": 403
@@ -84154,18 +84160,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:forbidden",
+        "status": 403,
+        "code": "FORBIDDEN",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "IntegrationsRateLimitedProblem": {
-    "description": "The request rate limit was exceeded. Try again later.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/rate-limited",
-        "status": 429,
-        "title": "The request rate limit was exceeded. Try again later.",
-        "code": "RATE_LIMITED"
-      }
-    ],
+    "description": "RATE_LIMITED",
     "allOf": [
       {
         "$ref": "#/components/schemas/IntegrationsProblem"
@@ -84174,7 +84181,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/rate-limited"
+            "const": "urn:nube:problem:nube:rate-limited"
           },
           "status": {
             "const": 429
@@ -84184,18 +84191,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:rate-limited",
+        "status": 429,
+        "code": "RATE_LIMITED",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "IntegrationsInternalErrorProblem": {
-    "description": "The service could not complete the operation.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/internal-error",
-        "status": 500,
-        "title": "The service could not complete the operation.",
-        "code": "INTERNAL_ERROR"
-      }
-    ],
+    "description": "INTERNAL_ERROR",
     "allOf": [
       {
         "$ref": "#/components/schemas/IntegrationsProblem"
@@ -84204,7 +84212,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/internal-error"
+            "const": "urn:nube:problem:nube:internal-error"
           },
           "status": {
             "const": 500
@@ -84214,18 +84222,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:internal-error",
+        "status": 500,
+        "code": "INTERNAL_ERROR",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "IntegrationsOutcomeUnknownProblem": {
-    "description": "The operation may have been applied; check its result before repeating it.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/outcome-unknown",
-        "status": 502,
-        "title": "The operation may have been applied; check its result before repeating it.",
-        "code": "OUTCOME_UNKNOWN"
-      }
-    ],
+    "description": "OUTCOME_UNKNOWN",
     "allOf": [
       {
         "$ref": "#/components/schemas/IntegrationsProblem"
@@ -84234,7 +84243,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/outcome-unknown"
+            "const": "urn:nube:problem:nube:outcome-unknown"
           },
           "status": {
             "const": 502
@@ -84244,18 +84253,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:outcome-unknown",
+        "status": 502,
+        "code": "OUTCOME_UNKNOWN",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "IntegrationsUpstreamUnavailableProblem": {
-    "description": "The upstream service could not complete the request.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/upstream-unavailable",
-        "status": 503,
-        "title": "The upstream service could not complete the request.",
-        "code": "UPSTREAM_UNAVAILABLE"
-      }
-    ],
+    "description": "UPSTREAM_UNAVAILABLE",
     "allOf": [
       {
         "$ref": "#/components/schemas/IntegrationsProblem"
@@ -84264,7 +84274,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/upstream-unavailable"
+            "const": "urn:nube:problem:nube:upstream-unavailable"
           },
           "status": {
             "const": 503
@@ -84274,18 +84284,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:upstream-unavailable",
+        "status": 503,
+        "code": "UPSTREAM_UNAVAILABLE",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "IntegrationsUpstreamTimeoutProblem": {
-    "description": "The upstream service did not respond before its deadline.",
-    "examples": [
-      {
-        "type": "https://docs.getarbol.com/problems/maximus/upstream-timeout",
-        "status": 504,
-        "title": "The upstream service did not respond before its deadline.",
-        "code": "UPSTREAM_TIMEOUT"
-      }
-    ],
+    "description": "UPSTREAM_TIMEOUT",
     "allOf": [
       {
         "$ref": "#/components/schemas/IntegrationsProblem"
@@ -84294,7 +84305,7 @@
         "type": "object",
         "properties": {
           "type": {
-            "const": "https://docs.getarbol.com/problems/maximus/upstream-timeout"
+            "const": "urn:nube:problem:nube:upstream-timeout"
           },
           "status": {
             "const": 504
@@ -84303,6 +84314,15 @@
             "const": "UPSTREAM_TIMEOUT"
           }
         }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:upstream-timeout",
+        "status": 504,
+        "code": "UPSTREAM_TIMEOUT",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
@@ -93035,7 +93055,7 @@
     "additionalProperties": false
   },
   "LibertyHdiInvalidInputProblem": {
-    "description": "The request does not match the published schema.",
+    "description": "INVALID_INPUT",
     "allOf": [
       {
         "$ref": "#/components/schemas/LibertyHdiProblem"
@@ -93078,15 +93098,29 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:invalid-input",
+        "status": 400,
+        "code": "INVALID_INPUT",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a",
+        "errors": [
+          {
+            "pointer": "/name",
+            "detail": "must be a string"
+          }
+        ]
+      }
     ]
   },
   "LibertyHdiProblem": {
     "type": "object",
-    "description": "RFC 9457 problem details. Branch on `code`; show `title` to people; `detail` tells a developer what to do next.",
+    "description": "RFC 9457 problem details. Branch on `code`, which says what happened: whoever shows it to people words it.",
     "required": [
       "type",
       "status",
-      "title",
       "code",
       "retryable",
       "requestId"
@@ -93095,11 +93129,7 @@
       "type": {
         "type": "string",
         "format": "uri",
-        "description": "Names the failure, whatever language `title` is in."
-      },
-      "title": {
-        "type": "string",
-        "description": "What went wrong, for people; it never contains input values."
+        "description": "Names the failure by its code."
       },
       "status": {
         "type": "integer",
@@ -93109,10 +93139,6 @@
       "code": {
         "type": "string",
         "description": "The failure code, stable across releases."
-      },
-      "detail": {
-        "type": "string",
-        "description": "What a developer does next about this occurrence."
       },
       "retryable": {
         "type": "boolean",
@@ -93126,7 +93152,7 @@
     }
   },
   "LibertyHdiUnauthorizedProblem": {
-    "description": "A valid access token is required.",
+    "description": "UNAUTHORIZED",
     "allOf": [
       {
         "$ref": "#/components/schemas/LibertyHdiProblem"
@@ -93145,10 +93171,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:unauthorized",
+        "status": 401,
+        "code": "UNAUTHORIZED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "LibertyHdiForbiddenProblem": {
-    "description": "The token does not authorize this operation.",
+    "description": "FORBIDDEN",
     "allOf": [
       {
         "$ref": "#/components/schemas/LibertyHdiProblem"
@@ -93167,10 +93202,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:forbidden",
+        "status": 403,
+        "code": "FORBIDDEN",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "LibertyHdiConnectionNotFoundProblem": {
-    "description": "The organization has not connected this HDI/Liberty account. An administrator connects it in Nido.",
+    "description": "CONNECTION_NOT_FOUND",
     "allOf": [
       {
         "$ref": "#/components/schemas/LibertyHdiProblem"
@@ -93189,10 +93233,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:liberty-hdi:connection-not-found",
+        "status": 404,
+        "code": "CONNECTION_NOT_FOUND",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "LibertyHdiConnectionRequiredProblem": {
-    "description": "The organization has several HDI/Liberty accounts. Choose one with connectionId: GET /v1/integrations lists them.",
+    "description": "CONNECTION_REQUIRED",
     "allOf": [
       {
         "$ref": "#/components/schemas/LibertyHdiProblem"
@@ -93211,10 +93264,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:liberty-hdi:connection-required",
+        "status": 409,
+        "code": "CONNECTION_REQUIRED",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "LibertyHdiRateLimitedProblem": {
-    "description": "The request rate limit was exceeded. Try again later.",
+    "description": "RATE_LIMITED",
     "allOf": [
       {
         "$ref": "#/components/schemas/LibertyHdiProblem"
@@ -93233,10 +93295,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:rate-limited",
+        "status": 429,
+        "code": "RATE_LIMITED",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "LibertyHdiInternalErrorProblem": {
-    "description": "The service could not complete the operation.",
+    "description": "INTERNAL_ERROR",
     "allOf": [
       {
         "$ref": "#/components/schemas/LibertyHdiProblem"
@@ -93255,10 +93326,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:internal-error",
+        "status": 500,
+        "code": "INTERNAL_ERROR",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "LibertyHdiOutcomeUnknownProblem": {
-    "description": "The operation may have been applied; check its result before repeating it.",
+    "description": "OUTCOME_UNKNOWN",
     "allOf": [
       {
         "$ref": "#/components/schemas/LibertyHdiProblem"
@@ -93277,10 +93357,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:outcome-unknown",
+        "status": 502,
+        "code": "OUTCOME_UNKNOWN",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "LibertyHdiUpstreamUnavailableProblem": {
-    "description": "The upstream service could not complete the request.",
+    "description": "UPSTREAM_UNAVAILABLE",
     "allOf": [
       {
         "$ref": "#/components/schemas/LibertyHdiProblem"
@@ -93298,6 +93387,15 @@
             "const": "UPSTREAM_UNAVAILABLE"
           }
         }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:upstream-unavailable",
+        "status": 503,
+        "code": "UPSTREAM_UNAVAILABLE",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
@@ -93320,10 +93418,19 @@
           }
         }
       }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:liberty-hdi:authorizations-unavailable",
+        "status": 503,
+        "code": "AUTHORIZATIONS_UNAVAILABLE",
+        "retryable": false,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
+      }
     ]
   },
   "LibertyHdiUpstreamTimeoutProblem": {
-    "description": "The upstream service did not respond before its deadline.",
+    "description": "UPSTREAM_TIMEOUT",
     "allOf": [
       {
         "$ref": "#/components/schemas/LibertyHdiProblem"
@@ -93341,6 +93448,15 @@
             "const": "UPSTREAM_TIMEOUT"
           }
         }
+      }
+    ],
+    "examples": [
+      {
+        "type": "urn:nube:problem:nube:upstream-timeout",
+        "status": 504,
+        "code": "UPSTREAM_TIMEOUT",
+        "retryable": true,
+        "requestId": "0190f1a2-7b3c-7d4e-8f5a-6b7c8d9e0f1a"
       }
     ]
   },
