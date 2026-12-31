@@ -256,6 +256,8 @@ test("a command is where its resource is, and its action is the API's own word",
     ["saman.conversations.messages.list", "/v1/saman/conversations/{conversationId}/messages", "saman conversations messages list"],
     ["saman.reports.sendDaily", "/v1/saman/reports/send-daily", "saman reports send-daily"],
     ["saman.testSessions.create", "/v1/saman/test-sessions", "saman test-sessions create"],
+    // What it reads is a word of its own, and never fused to the action.
+    ["amate.embed.getDraft", "/v1/amate/embed/encounters/{encounterId}/draft", "amate embed draft get"],
     ["caoba.changeAppointmentStatus", "/v1/caoba/appointments/{id}/change-status", "caoba appointments change-status"],
     ["manglar.runSql", "/v1/manglar/sql", "manglar sql run"],
     ["manglar.getMedicine", "/v1/manglar/catalogs/{country}/{source}/medicines/{code}", "manglar catalogs medicines get"],

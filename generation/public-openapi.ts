@@ -1,6 +1,6 @@
 import { optionsFor } from './fields';
 import type { InputField, Need } from './fields';
-import { asks, fieldsOf, idPattern, inspection, listing, outcome } from './results';
+import { asks, fieldsOf, idPattern, inspection, limitsOf, listing, outcome } from './results';
 import type { Inspection, Listing } from './results';
 import { commandOf, partsOf, plural, selector, singular } from './names';
 import { kebab, queryKind } from './projection';
@@ -494,8 +494,9 @@ const schemaAt = (input: JsonObject, at: string, schemas: JsonObject): unknown =
  * The command that lists what an id names: the one its description speaks of by its route, the one its own route goes
  * through, or the service's list of that name, its own before one inside another resource (`resource` and `resourceIds`
  * are in `caoba resources list`, and not in `caoba availability resources list`). A field that does not say in its name
- * that it takes an id is known by its pattern, and one called otherwise (`subjectContact`) is in the list beside the
- * `get` that takes one like it.
+ * that it takes an id is known by its pattern, or because it takes what the `get` of its name does (`template` and
+ * `templates/{templateId}`). One called otherwise (`subjectContact`) is in the list beside the `get` that takes one like
+ * it.
  */
 const source = (
   op: Operation,
@@ -504,7 +505,10 @@ const source = (
   schemas: JsonObject
 ): string[] | undefined => {
   const field = name.split('.').at(-1) ?? name;
-  const isId = /Ids?$/.test(field);
+  const limits = (input: JsonObject, place: string) => limitsOf(schemaAt(input, place, schemas), schemas);
+  const own = limits(op.inputSchema, at);
+  const isId = /Ids?$/.test(field) || operations.some((other) => own && other.namespace === op.namespace &&
+    other.command.at(-1) === 'get' && other.pathFields.at(-1)?.name === `${field}Id` && limits(other.inputSchema, `/${field}Id`) === own);
   const pattern = isId ? undefined : idPattern(schemaAt(op.inputSchema, at, schemas), schemas);
   // Where a page starts is in the page before.
   if (['next', 'previous'].includes(flag ?? '') || !(isId || pattern)) {

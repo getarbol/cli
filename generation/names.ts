@@ -8,7 +8,8 @@ import { kebab } from './projection';
  *   POST /v1/manglar/sql                              manglar.runSql                    manglar sql run
  *   GET  /v1/integrations/sura/services               integrations.sura.services.list   sura services list
  *
- * An `operationId` that names its resource is the command. In any other the groups are the route's collections, so a
+ * An `operationId` that names its resource is the command, with what it reads or writes as a word of its own:
+ * `amate.embed.getDraft` is `amate embed draft get`. In any other the groups are the route's collections, so a
  * command is found where its resource is, and the action is the word the API uses for it: the route's own when it
  * names one, else the first of the `operationId`.
  */
@@ -22,6 +23,8 @@ const ACTIONS: ReadonlySet<string> = new Set([
 ]);
 
 const firstWord = (text: string) => text.split(/-|(?=[A-Z])/)[0];
+/** What is done to any resource alike, and the resource when it is said with it: `getDraft`. */
+const PLAIN = /^(create|delete|get|list|update)([A-Z].*)$/;
 const isParameter = (segment: string) => segment.startsWith('{');
 
 /**
@@ -41,7 +44,9 @@ export const commandOf = (id: string, path: string): string[] => {
   // An integration is named by itself: `sura`, and not `integrations sura`.
   const named = service.length > 1 ? service.slice(1) : service;
   if (resource.length) {
-    return [...named, ...[...resource, verb].map(kebab)];
+    const [, action, held] = PLAIN.exec(verb) ?? [];
+    const done = held ? [held.charAt(0).toLowerCase() + held.slice(1), action] : [verb];
+    return [...named, ...[...resource, ...done].map(kebab)];
   }
   // `/v1/<service>/…`, or `/v1/integrations/<provider>/…`.
   const segments = path.split('/').slice(2 + service.length).filter((segment) => !isParameter(segment));

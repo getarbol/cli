@@ -20,7 +20,7 @@ export interface Inspection {
 const OUTCOMES: Readonly<Record<string, string | null>> = {
   add: 'added', assign: 'assigned', authorize: 'authorized', book: 'booked', cancel: 'canceled', close: 'closed', complete: 'completed',
   connect: 'connected', continue: 'continued', correct: 'corrected', create: 'created', delete: 'deleted',
-  fill: 'filled', finish: 'finished', import: 'imported', merge: 'merged', pause: 'paused', place: 'placed',
+  fill: 'filled', finish: 'finished', import: 'imported', initialize: 'initialized', merge: 'merged', pause: 'paused', place: 'placed',
   process: 'processed', promote: 'promoted', publish: 'published', rebase: 'rebased', record: 'recorded',
   renew: 'renewed', replace: 'replaced', reschedule: 'rescheduled', restore: 'restored', resume: 'resumed', retry: 'retried',
   rewrite: 'rewritten', save: 'saved', send: 'sent', stage: 'staged', start: 'started', submit: 'submitted',
@@ -28,9 +28,9 @@ const OUTCOMES: Readonly<Record<string, string | null>> = {
   withdraw: 'withdrawn', make: 'made', activate: 'activated', answer: 'answered', approve: 'approved', archive: 'archived',
   change: 'updated', confirm: 'confirmed', deactivate: 'deactivated', end: 'ended', issue: 'issued', join: 'added',
   overbook: 'booked', register: 'registered', release: 'released', remove: 'removed', reopen: 'reopened', resend: 'resent',
-  resolve: 'resolved', review: 'reviewed', revoke: 'revoked', sign: 'signed', sync: 'synced', void: 'voided',
-  ask: null, dictation: null, discover: null, draft: null, export: null, find: null, get: null, list: null, lookup: null,
-  map: null, prepare: null, run: null, search: null, speech: null,
+  resolve: 'resolved', retire: 'retired', review: 'reviewed', revoke: 'revoked', sign: 'signed', sync: 'synced', void: 'voided',
+  ask: null, dictate: null, discover: null, draft: null, export: null, find: null, get: null, list: null, lookup: null,
+  map: null, prepare: null, run: null, scan: null, search: null, speak: null,
 };
 
 const words = (verb: string) => verb.split(/(?=[A-Z])/);
@@ -57,6 +57,11 @@ export const idPattern = (schema: unknown, schemas: JsonObject): string | undefi
   const value = plain(schema, schemas);
   const pattern = patternOf(value.type === 'array' ? value.items : value, schemas);
   return pattern && /^\^(?:\(\?:)?[a-z]+_/.test(pattern) ? pattern : undefined;
+};
+/** What a text may be, its length and its pattern. None when it may be anything. */
+export const limitsOf = (schema: unknown, schemas: JsonObject): string | undefined => {
+  const { type, minLength, maxLength, pattern } = plain(schema, schemas);
+  return type === 'string' && (maxLength || pattern) ? JSON.stringify([minLength, maxLength, pattern]) : undefined;
 };
 const idOf = ({ pathFields, inputSchema }: Operation, schemas: JsonObject) => {
   const name = pathFields.at(-1)?.name;
