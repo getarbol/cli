@@ -621,18 +621,30 @@ pub fn parse(arguments: &[String], words: &[String]) -> Result<ArgMatches> {
 }
 
 /// The command somebody meant who knows the operation from the API, an SDK or the documentation:
-/// `list-appointments` and `caoba.listAppointments` are `caoba appointments list`.
+/// `list-appointments` and `caoba.appointments.list` are `caoba appointments list`. Of several, it is the one of the
+/// service itself and not of something inside it.
 fn by_operation(path: &str, word: &str) -> Option<String> {
-    let wanted = kebab(word);
+    // The same words in any order: `listAppointments` is `appointments.list`.
+    let words = |name: &str| {
+        let mut words: Vec<String> = kebab(name).split(['.', '-']).map(singular).collect();
+        words.sort_unstable();
+        words
+    };
+    let wanted = words(word);
+    let is_meant = |operation: &str| {
+        let mut starts = std::iter::once(0).chain(operation.match_indices('.').map(|(at, _)| at + 1));
+        starts.any(|start| words(&operation[start..]) == wanted)
+    };
     let entries = catalog::index()
         .iter()
         .filter(|entry| path.is_empty() || entry.name.starts_with(&format!("{path} ")));
-    let mut found = entries.filter(|entry| {
-        let own = kebab(&entry.operation);
-        own == wanted || own.ends_with(&format!(".{wanted}"))
-    });
-    match (found.next(), found.next()) {
-        (Some(only), None) => Some(only.name.clone()),
+    let mut found: Vec<&str> =
+        entries.filter(|entry| is_meant(&entry.operation)).map(|entry| entry.name.as_str()).collect();
+    let depth = |name: &str| split(name).len();
+    found.sort_by_key(|name| depth(name));
+    match found.as_slice() {
+        [only] => Some(only.to_string()),
+        [first, second, ..] if depth(first) < depth(second) => Some(first.to_string()),
         _ => None,
     }
 }
@@ -662,14 +674,16 @@ fn meant(path: &str, typed: &str) -> Option<String> {
     // `--startedAt[gte]` is the bound `startedAt.gte`.
     let name = kebab(typed.trim_start_matches('-')).replace('[', ".").replace(']', "");
     if let Some(command) = catalog::command(path) {
-        // `--patient.name` is `--patient-name`, and `--settings.voice` is somewhere in `--settings`.
-        let holder = name.split('.').next().unwrap_or_default();
-        let mut fields = command.fields.iter();
-        let is_named =
-            |field: &&Field| [kebab(&field.name), kebab(&field.name).replace('.', "-")].contains(&name);
-        let field = fields.find(is_named).or_else(|| {
-            command.fields.iter().find(|field| name.contains('.') && kebab(&field.name) == holder)
-        });
+        // `--patient.name` is `--patient-name`, `--resource-id` is `--resource`, and `--settings.voice` is somewhere
+        // in `--settings`.
+        let named = |name: &str| {
+            let is_named = |own: String| own == name || own.replace('.', "-") == name;
+            command.fields.iter().find(|field| is_named(kebab(&field.name)))
+        };
+        let holder = name.split_once('.').map(|(holder, _)| holder);
+        let field = named(&name)
+            .or_else(|| named(name.strip_suffix("-id")?))
+            .or_else(|| named(holder?).filter(|field| matches!(field.kind, Kind::Json | Kind::Map)));
         if let Some(field) = field {
             return Some(format!("--{}", field.flag));
         }
@@ -683,8 +697,16 @@ fn meant(path: &str, typed: &str) -> Option<String> {
     let options = || found.get_arguments().filter_map(Arg::get_long);
     let has = |option: &str| options().any(|name| Some(name) == option.strip_prefix("--"));
     let synonym = SYNONYMS.iter().find(|(option, names)| names.contains(&typed) && has(option));
-    let close = || closest(&name, options()).map(|name| format!("--{name}"));
-    synonym.map(|(option, _)| option.to_string()).or_else(close)
+    let close = || closest(&name, options());
+    // The only one that has all its words: `--patient-name` is `--patient-identity-name`.
+    let longer = || {
+        let has_all =
+            |option: &&str| name.split(['-', '.']).all(|word| option.split('-').any(|own| own == word));
+        let mut found = options().filter(has_all);
+        found.next().filter(|_| found.next().is_none())
+    };
+    let option = || close().or_else(longer).map(|name| format!("--{name}"));
+    synonym.map(|(option, _)| option.to_string()).or_else(option)
 }
 
 /// `agentId` as `agent-id`.

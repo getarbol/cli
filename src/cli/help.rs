@@ -22,7 +22,7 @@ const DOCS: &str = "https://docs.getarbol.com/en/developers/cli/";
 const NAME: Style = Style::new().bold();
 const SUMMARY: Style = Style::new().dimmed();
 
-/// The page of an operation in the API's reference: `caoba.listAppointments` is `caoba/list-appointments`, and
+/// The page of an operation in the API's reference: `manglar.runSql` is `manglar/run-sql`, and
 /// `saman.agents.versions.list` is `saman/agents/versions/list`. An integration's starts with its own name.
 fn page(operation: &str) -> String {
     let own = catalog::provider(operation).and_then(|_| operation.strip_prefix("integrations."));
@@ -54,7 +54,7 @@ fn root_help() -> String {
     };
     let examples = [
         ("Find a command by what it does", "arbol help search \"list appointments\""),
-        ("Read a list", "arbol caoba appointments list --limit 10"),
+        ("Read a list", "arbol caoba appointments list --since today --until today"),
         (
             "Read a week of it, with the columns you need",
             "arbol caoba appointments list --since today --until +7d --all --fields id,startsAt,status",

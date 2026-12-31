@@ -1,6 +1,6 @@
 /**
  * The options that fill a command's input. Every field has one, or several when it holds more than a value: one for
- * each field of an object (`--patient-name`) and each part of a message (`--text`), and one for a file (`--file`), a
+ * each field of an object (`--patient-identity-name`) and each part of a message (`--text`), and one for a file (`--file`), a
  * list, or the entries of a map (`--variables city=Cali`). What is deeper, such as a list of objects, is JSON.
  */
 import { canonical, object } from './json';
@@ -103,6 +103,15 @@ const formatOf = (way: JsonObject): string | undefined => {
   return typeof way.format === 'string' ? way.format : isDay ? 'date' : isMoment ? 'moment' : undefined;
 };
 
+const TIMES: readonly (string | undefined)[] = ['date', 'date-time', 'moment'];
+
+/** The same for a value that may be several things: a day or an instant is a `moment`. */
+const formatIn = (ways: readonly JsonObject[]): string | undefined => {
+  const formats = [...new Set(ways.map(formatOf))];
+  return formats.length > 1 && formats.every((format) => TIMES.includes(format)) ? 'moment'
+    : ways.length === 1 ? formats[0] : undefined;
+};
+
 const described = (schema: unknown): string =>
   object(schema) && typeof schema.description === 'string' ? schema.description : '';
 
@@ -114,10 +123,10 @@ const descriptionOf = (schema: JsonObject, schemas: JsonObject): string => {
 
 /** Whether a field says when: an instant, a day, or a text described as one. */
 const isTime = (schema: JsonObject, schemas: JsonObject): boolean => {
-  const [way, ...others] = waysOf(schema, schemas);
+  const ways = waysOf(schema, schemas);
   return (
-    way?.type === 'string' && !others.length &&
-    (['date', 'date-time', 'moment'].includes(formatOf(way) ?? '') || /\b(?:date|day|instant|month)\b/i.test(described(schema)))
+    scalarOf(ways) === 'string' &&
+    (TIMES.includes(formatIn(ways)) || (ways.length === 1 && /\b(?:date|day|instant|month)\b/i.test(described(schema))))
   );
 };
 
@@ -140,6 +149,8 @@ const propertiesOf = (branches: readonly JsonObject[]): Property[] => {
  * time, the two options every question about a range of time has.
  */
 const BOUNDS: Readonly<Record<string, string | null>> = { gt: null, gte: 'since', lt: null, lte: 'until' };
+/** When a record was written, and not when what it tells happens. */
+const WRITTEN: readonly string[] = ['createdAt', 'updatedAt'];
 
 /** The bounds an object has when it is a range, and none when it is anything else. */
 const boundsOf = (schema: JsonObject, schemas: JsonObject): Property[] => {
@@ -249,7 +260,7 @@ const fieldsAt = (path: string[], flag: string, prefix: string, property: Proper
   }
   if (scalar) {
     const fallback = schema.default ?? ways.find((way) => 'default' in way)?.default;
-    const format = scalar === 'string' && ways.length === 1 ? formatOf(ways[0]) : undefined;
+    const format = scalar === 'string' ? formatIn(ways) : undefined;
     return field(scalar, {
       ...(format ? { format } : {}),
       ...(isSecret(path, ways) ? { secret: true } : {}),
@@ -292,10 +303,14 @@ const fieldsAt = (path: string[], flag: string, prefix: string, property: Proper
   const owner = `${spoken(path.at(-1) ?? '')}${/s$/.test(path.at(-1) ?? '') ? "'" : "'s"}`;
   const named = ({ name }: InputField) => `The ${owner} ${spoken(name.split('.').at(-1) ?? '')}.`;
   const untold = options.flat().filter((option) => !option.description);
-  // A bound that speaks of `this value` says of what: `Started at: only what is this value or above it.`
+  // A bound that speaks of `this value` says of what: `Started at: only what is this value or above it.` The first one
+  // says of the whole range what no other option does: `The window of the appointments; at most 93 days.`
   const range = spoken(path.at(-1) ?? '').replace(/^./, (letter) => letter.toUpperCase());
-  const told = ({ name, description: said }: InputField) =>
-    (name.split('.').at(-1) ?? '') in BOUNDS && /\bthis value\b/.test(said) ? `${range}: ${said.replace(/^./, (letter) => letter.toLowerCase())}` : said;
+  const isRange = inner.length > 0 && inner.every(({ name }) => name in BOUNDS);
+  const told = ({ name, description: said }: InputField) => sentences(
+    isRange && /\bthis value\b/.test(said) ? `${range}: ${said.replace(/^./, (letter) => letter.toLowerCase())}` : said,
+    isRange && name.endsWith('.gte') && said !== description ? description : '',
+  );
   return options.every((found) => found.length)
     ? options.flat().map((option) => ({
         ...option,
@@ -347,7 +362,9 @@ export const optionsFor = (
     const bounds = boundsOf(schema, schemas);
     return bounds.length > 0 && bounds.every((bound) => isTime(bound.schema, schemas));
   }) : [];
-  const range = ranges.length === 1 && !own.includes('since') && !own.includes('until') ? ranges[0].name : undefined;
+  // Of two, it is when the thing happens and not when it was written down: `startsAt` before `createdAt`.
+  const about = ranges.length > 1 ? ranges.filter(({ name }) => !WRITTEN.includes(name)) : ranges;
+  const range = about.length === 1 && !own.includes('since') && !own.includes('until') ? about[0].name : undefined;
   const flagOf = ({ name, flag }: InputField): string => {
     const [holder, bound = ''] = name.split('.');
     return (holder === range && BOUNDS[bound]) || flag;

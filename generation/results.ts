@@ -25,7 +25,10 @@ const OUTCOMES: Readonly<Record<string, string | null>> = {
   renew: 'renewed', replace: 'replaced', reschedule: 'rescheduled', restore: 'restored', resume: 'resumed', retry: 'retried',
   rewrite: 'rewritten', save: 'saved', send: 'sent', stage: 'staged', start: 'started', submit: 'submitted',
   take: 'taken', update: 'updated', upload: 'uploaded', validate: 'validated', verify: 'verified',
-  withdraw: 'withdrawn', make: 'made',
+  withdraw: 'withdrawn', make: 'made', activate: 'activated', answer: 'answered', approve: 'approved', archive: 'archived',
+  change: 'updated', confirm: 'confirmed', deactivate: 'deactivated', end: 'ended', issue: 'issued', join: 'added',
+  overbook: 'booked', register: 'registered', release: 'released', remove: 'removed', reopen: 'reopened', resend: 'resent',
+  resolve: 'resolved', review: 'reviewed', revoke: 'revoked', sign: 'signed', sync: 'synced', void: 'voided',
   ask: null, dictation: null, discover: null, draft: null, export: null, find: null, get: null, list: null, lookup: null,
   map: null, prepare: null, run: null, search: null, speech: null,
 };

@@ -28,7 +28,7 @@ arbol login
 ```
 
 ```bash
-arbol caoba appointments list --limit 10
+arbol caoba appointments list --since today --until today
 ```
 
 It is one native binary, and needs nothing else. `arbol upgrade` brings the latest version. The
@@ -72,11 +72,11 @@ arbol caoba appointments list --help
 ```
 
 Search understands English and Spanish, and the name of an operation in the API leads to its command too:
-`arbol help search caoba.listAppointments`. For what you want to send exactly as it is, `arbol api` takes any
+`arbol help search caoba.appointments.list`. For what you want to send exactly as it is, `arbol api` takes any
 path:
 
 ```bash
-arbol api /v1/caoba/appointments --method GET --field limit=2
+arbol api /v1/caoba/services --method GET --field limit=2
 ```
 
 Your shell completes commands, options, their values, paths, and your own organizations. Add the line of yours to its
@@ -142,7 +142,7 @@ arbol caoba appointments list --since today --until +7d --all
 
 - A terminal shows tables that fit it. A pipe gets the same columns every time, separated by tabs, with every
   value whole. `--json` prints the API's own answer as one document, anywhere.
-- `--fields id,patient.name` chooses the columns and their order.
+- `--fields id,patientIdentity.name` chooses the columns and their order.
 - `--limit 200` brings that many items, whatever pages it takes, and `--all` brings every one, or fails with none.
   When there are more, the answer gives the command that goes on: with `--next`, or with `--previous` in a list you
   read back from an item.
@@ -151,9 +151,10 @@ arbol caoba appointments list --since today --until +7d --all
 - The other ends of a range, and the ranges of numbers, are `-gt`, `-gte`, `-lt` and `-lte` after the field's name:
   `--started-at-lt 2026-12-24`, `--message-count-gte 3`.
 - `--expand data.contact,data.agent` brings what an answer only names, where the API can.
-- Every field of the API has an option, also what an object holds: `--patient-name Ana --patient-document-number 123`.
-  A map takes `--parameters city=Cali`, once for each entry. What is deeper takes JSON, and its help shows what it
-  looks like: `--records '[{…}]'`, or `--records @records.json`.
+- Every field of the API has an option, also what an object holds:
+  `--patient-identity-name Ana --patient-identity-document-number 123`. A map takes `--parameters city=Cali`, once for
+  each entry. What is deeper takes JSON, and its help shows what it looks like: `--records '[{…}]'`, or
+  `--records @records.json`.
 - `--data '{"name": "Ana"}'` or `--input input.json` give a whole input at once, and `-` reads a pipe.
 - A value that starts with a hyphen goes after an equals sign: `--text="- Bring your order"`.
 - `--dry-run` shows a request without sending it. Deleting, cancelling an appointment and starting a campaign show

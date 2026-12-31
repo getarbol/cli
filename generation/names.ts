@@ -4,7 +4,7 @@ import { kebab } from './projection';
  * How an operation is spelled in the terminal, from its route and its `operationId` alone:
  *
  *   GET  /v1/saman/agents/{agentId}/versions          saman.agents.versions.list        saman agents versions list <agent>
- *   GET  /v1/caoba/appointments/{appointmentId}       caoba.getAppointment              caoba appointments get <appointment>
+ *   GET  /v1/caoba/appointments/{appointmentId}       caoba.appointments.get            caoba appointments get <appointment>
  *   POST /v1/manglar/sql                              manglar.runSql                    manglar sql run
  *   GET  /v1/integrations/sura/services               integrations.sura.services.list   sura services list
  *

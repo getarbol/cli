@@ -41,7 +41,7 @@ arbol whoami
    `--organization "<name>"` on **every** command, for the one the person asked for. If it is not clear which one they
    mean, ask them. Never guess: another organization is another clinic.
 2. **Find the command.** `arbol help search "<what it does>"` answers in English and in Spanish. `arbol <service>`
-   lists what a service has. Names from the API work too: `arbol help search caoba.listAppointments`.
+   lists what a service has. Names from the API work too: `arbol help search caoba.appointments.list`.
 3. **Read what it takes.** `arbol <command> --help` says it, with the command that lists each id it asks for.
    That is enough for most commands. Add `--json` for the schema of the input, to build a deep one. The schemas of the
    answer are longer: `arbol help <command> --all --json` adds them.
@@ -52,7 +52,7 @@ arbol whoami
 ## Read
 
 - Without `--json`, a list is a heading and one line per item, with tabs between a few columns and the
-  organization's hours. `--fields id,status,patient.name` chooses the columns and their order.
+  organization's hours. `--fields id,status,patientIdentity.name` chooses the columns and their order.
 - `--json` is the API's own answer, whole. Its times are as the API writes them, usually in UTC: turn them to the
   organization's time zone, which `arbol whoami --organization "<name>"` says, before you tell anybody an hour.
 - `--limit 200` brings that many items, whatever pages it takes, and `--all` every one. When there are more, the
@@ -71,7 +71,7 @@ arbol whoami
 
 ## Change
 
-- Every field has an option, also what an object holds: `--patient-name`, `--template-language`. A map takes
+- Every field has an option, also what an object holds: `--patient-identity-name`, `--template-language`. A map takes
   `--metadata key=value`, repeated. A deeper one takes JSON, or `@file.json`, and its help shows what it looks like:
   `--recipients '[{"address": "+573001112233"}]'`.
 - `--data '{"…": …}'` or `--input input.json` give a whole input at once (`-` reads a pipe); options replace its fields.
