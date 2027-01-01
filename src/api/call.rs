@@ -197,6 +197,57 @@ fn code(problem: &Value) -> &Value {
     problem.pointer("/error/code").unwrap_or(&problem["code"])
 }
 
+/// A problem's own `detail`, whole: it may echo what was sent, and so name a patient, to whoever sent it. Only a
+/// credential in it is covered. It reads the body, and leaves it as it was.
+fn detail(response: &mut Response) -> Option<String> {
+    let mut bytes = Vec::new();
+    let _ = response.body.read_to_end(&mut bytes);
+    let problem: Value = serde_json::from_slice(&bytes).unwrap_or_default();
+    response.body = Box::new(Cursor::new(bytes));
+    let said = problem["detail"].as_str().map(output::clean).filter(|said| !said.trim().is_empty())?;
+    Some(without_credentials(&said))
+}
+
+/// A text with its tokens, keys and passwords covered, and nothing else: `password=x`, `token: x`, `Bearer x`.
+fn without_credentials(text: &str) -> String {
+    const NAMES: [&str; 8] =
+        ["authorization", "bearer", "cookie", "key", "password", "secret", "signature", "token"];
+    #[derive(PartialEq)]
+    enum Last {
+        Word,
+        Name,
+        /// The next word is the credential.
+        Asks,
+    }
+    let bare = |word: &str| word.trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase();
+    let names = |word: &str| NAMES.iter().any(|name| bare(word).ends_with(name));
+    // An address names one in its query: `?signature=x`.
+    let holds = |word: &str| {
+        let mut parts = word.split(['?', '&', ',', ';', '{']);
+        parts.any(|part| {
+            part.split_once(['=', ':']).is_some_and(|(name, value)| names(name) && !bare(value).is_empty())
+        })
+    };
+    let mut last = Last::Word;
+    let words = text.split_whitespace().map(|word| {
+        let (is, own) = (bare(word), names(word));
+        let scheme = is == "bearer" || is == "basic" && last == Last::Asks;
+        let covered = holds(word)
+            || last == Last::Asks && !own && !scheme && !is.is_empty()
+            || is.starts_with("eyj")
+            || is.starts_with("sk_");
+        let asks = scheme || (own || last != Last::Word) && word.ends_with([':', '=']);
+        last = match () {
+            () if covered => Last::Word,
+            () if asks => Last::Asks,
+            () if own => Last::Name,
+            () => Last::Word,
+        };
+        if covered { "[hidden]" } else { word }
+    });
+    words.collect::<Vec<_>>().join(" ")
+}
+
 /// Whether a failure says not to repeat the request, or that an insurer or system does not take the account. It reads
 /// the body, and leaves it as it was.
 fn is_final(response: &mut Response) -> bool {
@@ -253,7 +304,14 @@ pub fn run(cx: &Context, call: &Call, caller: &Caller, request: &Request, input:
     let Exchange { answer, retries } = exchange(cx, request, call.reads(), call.command.question);
     let failure = match answer {
         Ok(response) if response.ok() => return Ok(response),
-        Ok(response) => refused(cx, call, caller, response, input),
+        Ok(mut response) => {
+            let detail = detail(&mut response);
+            let failure = refused(cx, call, caller, response, input);
+            match detail {
+                Some(detail) => failure.row("API detail", &detail).data("remoteDetail", json!(detail)),
+                None => failure,
+            }
+        }
         Err(lost) if call.command.question || matches!(lost, Lost::Unsent(_)) => {
             unreachable(&request.url, lost)
         }
@@ -312,7 +370,7 @@ pub fn unreachable(url: &str, lost: Lost) -> Box<Failure> {
 }
 
 /// What a refused call means, in this CLI's words. What the API says travels apart, as its own: a problem's
-/// `title`, `code` and `errors` (RFC 9457), and never its own `detail`, which may echo what was sent.
+/// `title`, `code` and `errors` (RFC 9457). Its `detail` is added by `run`.
 fn refused(cx: &Context, call: &Call, caller: &Caller, response: Response, input: &Input) -> Box<Failure> {
     let status = response.status;
     let wait = retry_after(&response);
@@ -589,8 +647,26 @@ pub fn inspection(command: &Command, input: &Input, answer: &Value) -> Option<Ne
 mod tests {
     use serde_json::{Map, Value, json};
 
-    use super::address;
+    use super::{address, without_credentials};
     use crate::api::catalog;
+
+    #[test]
+    fn a_detail_loses_its_credentials_and_nothing_else() {
+        for (said, shown) in [
+            ("The document 1234567 of Ana is not valid.", "The document 1234567 of Ana is not valid."),
+            ("The token expired yesterday.", "The token expired yesterday."),
+            ("Refused Bearer abc.def today", "Refused Bearer [hidden] today"),
+            ("Authorization: Bearer abc.def", "Authorization: Bearer [hidden]"),
+            ("password=hunter2 was refused", "[hidden] was refused"),
+            ("api_key: 99 and user ana", "api_key: [hidden] and user ana"),
+            ("password = hunter2", "password = [hidden]"),
+            ("Authorization: Basic YW5h and more", "Authorization: Basic [hidden] and more"),
+            ("See https://x.example.com/a?id=1&signature=ab", "See [hidden]"),
+            ("Got (eyJhbGciOi.x.y) and sk_live_1", "Got [hidden] and [hidden]"),
+        ] {
+            assert_eq!(without_credentials(said), shown);
+        }
+    }
 
     /// No published operation takes a range yet: `issuedOn` arrives with the insurers' authorizations.
     #[test]

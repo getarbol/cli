@@ -77,7 +77,8 @@ And it keeps these rules:
 
 - stdout is the answer; everything else is stderr.
 - A change is sent once. A lost answer is `unknown_outcome`, never a success or a retry.
-- An error never repeats the value it refuses: it may be a patient's.
+- An error of the CLI's own never repeats the value it refuses: it may be a patient's. What the API says of a refusal is
+  shown whole, without credentials, and may.
 - An agent with several organizations names one, and never changes the current one.
 - A secret comes from a pipe or a variable, and never from an argument.
 - Each reason in `src/failure.rs` is a contract. Add one; do not rename one.
