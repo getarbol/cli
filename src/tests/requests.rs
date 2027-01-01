@@ -585,11 +585,12 @@ fn what_the_api_refuses_is_said_in_this_clis_words() {
             (&failure["data"]["code"], &failure["requestId"]),
             (&json!("THE_CODE"), &json!("req_fixture"))
         );
-        assert!(!contains(&failure, "private detail"));
+        assert_eq!(failure["data"]["remoteDetail"], "private detail");
     }
     assert_eq!(refuse(404)["message"], format!("Couldn't find appointment {APPOINTMENT} in Clinic A."));
     let shown = machine.run(&format!("caoba appointments get {APPOINTMENT}")).err;
     assert!(shown.contains("Detail") && shown.contains("Arbol API: What the API says."), "{shown}");
+    assert!(shown.contains("API detail") && shown.contains("private detail"), "{shown}");
     // A person asks for the permission. A key may have it, and the operation be only for people.
     machine.answers(|_| answer(403, &[], ""));
     let get = format!("caoba appointments get {APPOINTMENT}");
@@ -644,7 +645,7 @@ fn a_refused_input_says_which_options_to_correct() {
         ])
     );
     assert_eq!(failure["next"][0]["command"], "arbol caoba appointments create --help");
-    assert!(!contains(&failure, "private detail"));
+    assert_eq!(failure["data"]["remoteDetail"], "private detail");
     let shown = machine.run(create).err;
     for (label, message) in [
         ("The input", "Provide holdId or slotToken"),

@@ -23,7 +23,9 @@ new release of the current major version.
 
 - Sending a session, an application's secret or an API key anywhere but the environment it belongs to.
 - Reading a stored login without the system's credential store.
-- Showing a credential or a patient's data in an error, in `--debug`, or in a log.
+- Showing a credential in an error, in `--debug`, or in a log.
+- Showing a patient's data in `--debug` or in a log, or in an error beyond what the API answered to whoever ran the
+  command.
 - Letting an agent act in an organization that nobody named, or change the current one.
 - Text from the API controlling the terminal, or passing for the CLI's own.
 - Running a program other than the one intended, such as at login or while upgrading.

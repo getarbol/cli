@@ -100,7 +100,7 @@ With `--json`, a failure is one JSON line on stderr, and stdout is empty. Read `
 
 | Reason                                      | What to do                                                             |
 | ------------------------------------------- | ---------------------------------------------------------------------- |
-| `invalid_arguments`, `invalid_request`      | Correct what `data.issues`, `message` or `data.remoteMessage` says     |
+| `invalid_arguments`, `invalid_request`      | Correct what `data.issues`, `message` or `data.remoteDetail` says      |
 | `unknown_command`, `unknown_option`         | Use `data.suggestion`, or search                                       |
 | `missing_organization`, `ambiguous_profile` | Name the organization, or the profile, the person asked for            |
 | `missing_connection`                        | Name the account in `data.connections` they asked for: `--connection`  |
