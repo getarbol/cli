@@ -7,3 +7,5 @@ target/
 openapi.json
 # What `cf` builds of site/.
 .cloudflare/
+# The local databases `cf` and Wrangler keep while site/ is developed.
+.wrangler/
