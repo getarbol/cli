@@ -257,7 +257,7 @@ pub fn run(cx: &Context, call: &Call, caller: &Caller, request: &Request, input:
         Err(lost) if call.command.question || matches!(lost, Lost::Unsent(_)) => {
             unreachable(&request.url, lost)
         }
-        Err(lost) => unknown_outcome(cx, call, input, None).row("Cause", format!("{lost}.")),
+        Err(lost) => unknown_outcome(cx, call, input, None).because(format!("{lost}.")),
     };
     Err(match retries {
         0 => failure,
@@ -317,8 +317,13 @@ fn refused(cx: &Context, call: &Call, caller: &Caller, response: Response, input
     let status = response.status;
     let wait = retry_after(&response);
     let header = response.header("x-request-id").map(String::from);
-    let body: Value =
-        response.bytes().ok().and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default();
+    let kind = content_type(&response);
+    let bytes = response.bytes().unwrap_or_default();
+    let (body, unread) = match serde_json::from_slice::<Value>(&bytes) {
+        Ok(body) => (body, None),
+        // The page of a proxy or a firewall, which is not shown, or nothing at all.
+        Err(_) => (Value::Null, Some(format!("The API answered {status} with {}.", other(&bytes, &kind)))),
+    };
     let text =
         |value: &Value| value.as_str().map(output::clean).filter(|text| (1..=500).contains(&text.len()));
     let code = text(code(&body));
@@ -328,7 +333,15 @@ fn refused(cx: &Context, call: &Call, caller: &Caller, response: Response, input
     let unknown = status >= 500 || code.as_deref() == Some("OUTCOME_UNKNOWN");
     // With no account to work with, nothing was changed.
     if !call.command.question && unknown && unconnected.is_none() {
-        return unknown_outcome(cx, call, input, request_id);
+        let mut failure = unknown_outcome(cx, call, input, request_id).data("httpStatus", json!(status));
+        failure = failure.because(unread.unwrap_or_else(|| format!("The API answered {status}.")));
+        if let Some(said) = said {
+            failure = failure.row("Detail", format!("Arbol API: {said}")).data("remoteMessage", json!(said));
+        }
+        return match code {
+            Some(code) => failure.row("Code", &code).data("code", json!(code)),
+            None => failure,
+        };
     }
     let noun = call.noun();
     let target: Vec<String> = call
@@ -422,7 +435,23 @@ fn refused(cx: &Context, call: &Call, caller: &Caller, response: Response, input
         failure = if plain { failure } else { failure.row("Code", &code) };
         failure = failure.data("code", json!(code));
     }
+    if let Some(unread) = unread {
+        failure = failure.because(unread);
+    }
     failure.data("httpStatus", json!(status))
+}
+
+/// The type an answer says it has.
+fn content_type(response: &Response) -> String {
+    response.header("content-type").map_or("no content type".into(), output::clean)
+}
+
+/// What an answer that is not JSON is, without what it says.
+fn other(bytes: &[u8], kind: &str) -> String {
+    match bytes.len() {
+        0 => "no body".into(),
+        size => format!("{size} bytes that are not JSON ({kind})"),
+    }
 }
 
 /// Only a person connects an organization to an insurer, and outside the CLI: it says who, and where.
@@ -518,15 +547,18 @@ pub fn peek(cx: &Context, api: &str, command: &str, token: &str) -> std::result:
 /// answer is returned as it is.
 pub fn decode(response: Response) -> Result<Value> {
     let request_id = response.header("x-request-id").map(String::from);
+    let kind = content_type(&response);
     let bytes = response.bytes()?;
     if bytes.is_empty() {
         return Ok(Value::Null);
     }
-    let mut answer: Value = serde_json::from_slice(&bytes).unwrap_or_default();
+    let Ok(mut answer) = serde_json::from_slice::<Value>(&bytes) else {
+        return Err(unreadable(request_id, &format!("It answered {}.", other(&bytes, &kind))));
+    };
     match answer["success"].as_bool() {
         Some(true) if answer.get("data").is_some() => Ok(answer["data"].take()),
         _ if answer.is_object() || answer.is_array() => Ok(answer),
-        _ => Err(unreadable(request_id)),
+        _ => Err(unreadable(request_id, "It answered JSON that is neither an object nor a list.")),
     }
 }
 
@@ -535,16 +567,18 @@ pub fn decode(response: Response) -> Result<Value> {
 pub fn promised(command: &Command, response: Response) -> Result<Value> {
     let request_id = response.header("x-request-id").map(String::from);
     let answer = decode(response)?;
-    let lacks = |items: &String| !answer[items].is_array() && catalog::always_lists(command, items);
-    match command.question && answer.is_null() || command.items.as_ref().is_some_and(lacks) {
-        true => Err(unreadable(request_id)),
-        false => Ok(answer),
+    let lacks = |items: &&String| !answer[*items].is_array() && catalog::always_lists(command, items);
+    match command.items.as_ref().filter(lacks) {
+        Some(items) => Err(unreadable(request_id, &format!("It answered without its list, `{items}`."))),
+        None if command.question && answer.is_null() => Err(unreadable(request_id, "It answered nothing.")),
+        None => Ok(answer),
     }
 }
 
-fn unreadable(request_id: Option<String>) -> Box<Failure> {
+fn unreadable(request_id: Option<String>, cause: &str) -> Box<Failure> {
     let mut failure =
         Failure::new(Reason::InvalidResponse, "The API answered something this CLI can't read.")
+            .because(cause)
             .next(Next::new("Check for a newer CLI", ["upgrade", "--check"]));
     failure.request_id = request_id;
     failure

@@ -333,7 +333,10 @@ fn resolve(
         Ok(found) => Ok(output::telling(&found)),
         Err(failure) if failure.reason == Reason::NotFound => Err(failure),
         // Whoever may change it and not read it approves its id.
-        Err(_) => Ok(Map::new()),
+        Err(failure) => {
+            cx.debug(|| format!("what it changes could not be read: {}", failure.reason.code()));
+            Ok(Map::new())
+        }
     }
 }
 

@@ -136,10 +136,11 @@ pub fn run(cx: &Context, matches: &ArgMatches) -> Result<()> {
         use crate::api::http::Lost;
         match lost {
             lost if reads || matches!(lost, Lost::Unsent(_)) => unreachable(&request.url, lost),
-            _ => Failure::new(
+            lost => Failure::new(
                 Reason::UnknownOutcome,
                 "Can't confirm whether the request finished. Check before you repeat it.",
             )
+            .because(format!("{lost}."))
             .retryable(false),
         }
     })?;

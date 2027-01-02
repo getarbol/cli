@@ -14,7 +14,7 @@ use url::Url;
 
 use crate::{
     api::http::{Request, Response},
-    failure::{Failure, Next, Reason, Result},
+    failure::{Failure, Next, Reason, Result, cause},
     terminal::{context::Context, interrupt},
 };
 
@@ -125,8 +125,11 @@ fn program(cx: &Context, version: &str) -> Result<Vec<u8>> {
     let name = if cfg!(windows) { "arbol.exe" } else { "arbol" };
     let mut archive = tar::Archive::new(GzDecoder::new(bytes.as_slice()));
     let mut found = Vec::new();
-    for mut entry in archive.entries().into_iter().flatten().flatten() {
-        if entry.path().is_ok_and(|path| path == Path::new(name)) && entry.read_to_end(&mut found).is_ok() {
+    let unread = |error: std::io::Error| failed(&format!("{file} cannot be read: {}.", cause(&error)));
+    for entry in archive.entries().map_err(unread)? {
+        let mut entry = entry.map_err(unread)?;
+        if entry.path().is_ok_and(|path| path == Path::new(name)) {
+            entry.read_to_end(&mut found).map_err(unread)?;
             return Ok(found);
         }
     }

@@ -85,6 +85,15 @@ fn an_archive_the_release_does_not_list_changes_nothing() {
 }
 
 #[test]
+fn an_archive_that_cannot_be_read_says_why() {
+    let broken = packed(b"new")[..40].to_vec();
+    let (machine, program) = installed(github(broken.clone(), &broken));
+    let refused = machine.run("upgrade --json").failure();
+    assert!(refused["message"].as_str().unwrap().contains("cannot be read: "), "{refused}");
+    assert_eq!(fs::read(&program).unwrap(), b"old");
+}
+
+#[test]
 fn an_upgrade_never_leaves_github() {
     for away in ["https://github.com.example.com/x", "http://github.com/x", "https://example.com/v6.2.0"] {
         let (machine, _) = installed(move |_| answer(302, &[("location", away)], ""));

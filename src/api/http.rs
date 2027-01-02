@@ -152,6 +152,23 @@ pub fn unread_proxy<'a>(variable: impl Fn(&str) -> Option<&'a str>) -> Option<&'
     }
 }
 
+/// The authorities of a PEM file, which may be none.
+fn authorities(pem: &[u8]) -> Vec<Certificate<'static>> {
+    let read = parse_pem(pem).filter_map(Result::ok).filter_map(|item| match item {
+        PemItem::Certificate(certificate) => Some(certificate.to_owned()),
+        _ => None,
+    });
+    read.collect()
+}
+
+/// Why the PEM file that SSL_CERT_FILE names gives no authority.
+pub fn unread_authorities(path: &str) -> Option<String> {
+    match fs::read(path) {
+        Err(error) => Some(format!("Couldn't read {path}: {}.", cause(&error))),
+        Ok(pem) => authorities(&pem).is_empty().then(|| format!("{path} holds no certificate in PEM.")),
+    }
+}
+
 /// The network. It honors HTTPS_PROXY and NO_PROXY, and trusts Mozilla's authorities and those of the PEM
 /// file SSL_CERT_FILE names, as an office's inspecting proxy needs.
 pub struct Network(Agent);
@@ -159,16 +176,9 @@ pub struct Network(Agent);
 impl Network {
     pub fn new(version: &str) -> Self {
         let pem = std::env::var_os("SSL_CERT_FILE").and_then(|path| fs::read(path).ok()).unwrap_or_default();
-        let extra: Vec<Certificate> = parse_pem(&pem)
-            .filter_map(Result::ok)
-            .filter_map(|item| match item {
-                PemItem::Certificate(certificate) => Some(certificate.to_owned()),
-                _ => None,
-            })
-            .collect();
         let mozilla =
             webpki_root_certs::TLS_SERVER_ROOT_CERTS.iter().map(|der| Certificate::from_der(der).to_owned());
-        let roots = RootCerts::Specific(Arc::new(mozilla.chain(extra).collect()));
+        let roots = RootCerts::Specific(Arc::new(mozilla.chain(authorities(&pem)).collect()));
         let seconds = |count| Some(Duration::from_secs(count));
         let config = Config::builder()
             .https_only(true)

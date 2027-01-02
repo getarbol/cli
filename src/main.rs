@@ -10,6 +10,7 @@ mod terminal;
 mod tests;
 
 use std::{
+    any::Any,
     cell::{Cell, RefCell},
     io::{self, IsTerminal},
     process::ExitCode,
@@ -41,18 +42,27 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     std::panic::set_hook(Box::new(|panic| {
-        // Its place in the source, and never what it held.
+        // Its place in the source and the words written there, and never what it held.
         let place =
             panic.location().map(|place| format!("{}:{}", place.file(), place.line())).unwrap_or_default();
         let version = format!("Arbol CLI {VERSION}, {}-{}", std::env::consts::OS, std::env::consts::ARCH);
         let json = std::env::args_os().take_while(|word| word != "--").any(|word| word == "--json");
-        let failure = Failure::new(Reason::InternalError, "Unexpected error. This is a bug in Arbol CLI.");
+        let mut failure =
+            Failure::new(Reason::InternalError, "Unexpected error. This is a bug in Arbol CLI.");
+        if let Some(words) = written(panic.payload()) {
+            failure = failure.because(words);
+        }
+        let cause = failure
+            .data
+            .get("cause")
+            .and_then(|cause| cause.as_str())
+            .unwrap_or("Not said, as it may hold a value");
         match json {
             true => {
                 eprintln!("{}", failure.data("place", place.into()).data("version", version.into()).json())
             }
             false => eprintln!(
-                "Error: {}\n  Error           {place}\n  Version         {version}\n\n  Report it:\n    {ISSUES}",
+                "Error: {}\n  Error           {place}\n  Cause           {cause}\n  Version         {version}\n\n  Report it:\n    {ISSUES}",
                 failure.message
             ),
         }
@@ -91,6 +101,11 @@ fn main() -> ExitCode {
     let json = asked(&cx, &["--json"]);
     interrupt::watch(json, cx.terminals.stderr && !json, cx.terminals.stdout || cx.terminals.stderr);
     ExitCode::from(run(&cx))
+}
+
+/// The words of a panic when they are written in the source. Any other was made while running, and may hold a value.
+fn written(payload: &dyn Any) -> Option<&'static str> {
+    payload.downcast_ref::<&'static str>().copied()
 }
 
 /// Run what was typed, and say how it ended: the exit code.
@@ -182,4 +197,16 @@ fn own_command(cx: &Context, path: &[&str], leaf: &ArgMatches) -> Option<Result<
         ["help"] => help::help(cx, leaf),
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod said {
+    use super::written;
+
+    #[test]
+    fn a_bug_says_the_words_of_the_source_and_never_a_value() {
+        let made = format!("no patient {}", 1_234_567);
+        assert_eq!(written(&"the catalog has no command"), Some("the catalog has no command"));
+        assert_eq!(written(&made), None);
+    }
 }

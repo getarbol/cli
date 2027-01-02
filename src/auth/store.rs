@@ -221,13 +221,19 @@ impl Config {
             Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Self::default()),
             text => text.explain(Reason::InvalidConfig, &format!("Couldn't read {}", path.display()))?,
         };
-        serde_json::from_str::<Self>(&text).ok().filter(|config| config.version == 1).ok_or_else(|| {
-            Failure::new(
-                Reason::InvalidConfig,
-                format!("{} is not a configuration of this CLI.", path.display()),
-            )
-            .row("Fix", "Delete it and sign in again.")
-        })
+        let cause = match serde_json::from_str::<Self>(&text) {
+            Ok(config) if config.version == 1 => return Ok(config),
+            Ok(config) => format!("Its version is {}, and this CLI reads version 1.", config.version),
+            // Where it is wrong, and not what is there: it holds names and emails.
+            Err(error) if error.is_data() => {
+                format!("A field is missing or wrong, at line {}, column {}.", error.line(), error.column())
+            }
+            Err(error) => format!("It is not JSON, at line {}, column {}.", error.line(), error.column()),
+        };
+        let message = format!("{} is not a configuration of this CLI.", path.display());
+        Err(Failure::new(Reason::InvalidConfig, message)
+            .because(cause)
+            .row("Fix", "Delete it and sign in again."))
     }
 
     /// The organization somebody may have meant by a name nobody has: the only one with it in its own, or the one

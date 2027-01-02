@@ -598,7 +598,19 @@ fn only_a_direct_session_for_this_cli_is_kept() {
         json!({ "iss": "https://other.invalid" }),
     ] {
         workos.borrow_mut().claims = claims.clone();
-        assert_eq!(machine.run("login").code, 1, "{claims}");
+        let ran = machine.run("login");
+        assert_eq!(ran.code, 1, "{claims}");
+        assert!(!ran.err.contains("client_another") && !ran.err.contains("other.invalid"), "{ran:?}");
+    }
+    // What is wrong with it is named.
+    for (claims, cause) in [
+        (json!({ "iss": "https://other.invalid" }), "Another issuer gave it"),
+        (json!({ "sid": "" }), "sid"),
+        (json!({ "act": {} }), "impersonator"),
+    ] {
+        workos.borrow_mut().claims = claims;
+        let ran = machine.run("login");
+        assert!(ran.err.contains(cause), "{cause}: {ran:?}");
     }
     // One of another time is of a machine whose clock is wrong, and says so.
     workos.borrow_mut().claims = json!({ "exp": 1 });
@@ -608,7 +620,9 @@ fn only_a_direct_session_for_this_cli_is_kept() {
     assert_eq!((machine.run("login").code, machine.run("logout --all").code), (0, 0));
     workos.borrow_mut().claims = json!({});
     workos.borrow_mut().forge = true;
-    assert!(machine.run("login").err.contains("signature"));
+    assert!(
+        machine.run("login").err.contains("signature is not WorkOS's. It does not match the published key")
+    );
     workos.borrow_mut().forge = false;
     for (code, message) in [("access_denied", "denied"), ("expired_token", "expired")] {
         workos.borrow_mut().poll_error = Some(code);
