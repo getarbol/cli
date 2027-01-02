@@ -427,6 +427,68 @@ fn a_lost_change_says_why_and_where_to_look() {
     assert!(lost.err.contains("arbol saman files list"), "{lost:?}");
 }
 
+/// A program reads `data`, and a person the rows.
+#[test]
+fn a_change_that_may_have_been_made_says_what_the_api_answered() {
+    let machine = Machine::new();
+    machine.logged_in("clinic", "A");
+    let line = "api /v1/saman/agents/1 -X PATCH -F a=1 --json";
+    machine.answers(|_| Err(Lost::Unknown("The connection was reset".into())));
+    let lost = machine.run(line).failure();
+    assert_eq!(
+        (&lost["reason"], &lost["data"]["cause"]),
+        (&json!("unknown_outcome"), &json!("The connection was reset."))
+    );
+    let delete = format!("saman bulletins delete {BULLETIN} --yes");
+    let problem = json!({ "status": 503, "code": "DATABASE_BUSY", "title": "Busy." });
+    machine.answers(move |_| answer(503, &[("x-request-id", "req_1")], problem.to_string()));
+    let failure = machine.run(&format!("{delete} --json")).failure();
+    assert_eq!((&failure["reason"], &failure["requestId"]), (&json!("unknown_outcome"), &json!("req_1")));
+    for (field, value) in [
+        ("httpStatus", json!(503)),
+        ("code", json!("DATABASE_BUSY")),
+        ("remoteMessage", json!("Busy.")),
+        ("cause", json!("The API answered 503.")),
+    ] {
+        assert_eq!(failure["data"][field], value, "{field}");
+    }
+    let shown = machine.run(&delete).err;
+    for said in ["The API answered 503.", "Arbol API: Busy.", "DATABASE_BUSY", "req_1"] {
+        assert!(shown.contains(said), "{said}: {shown}");
+    }
+}
+
+#[test]
+fn an_answer_that_is_not_json_says_what_it_is_and_not_what_it_says() {
+    let machine = Machine::new();
+    machine.logged_in("clinic", "A");
+    let page = "<p>1234567</p>";
+    for status in [200, 403, 502] {
+        machine.answers(move |_| answer(status, &[("content-type", "text/html")], page));
+        let failure = machine.run(&format!("caoba appointments get {APPOINTMENT} --json")).failure();
+        let cause = failure["data"]["cause"].as_str().unwrap();
+        assert!(cause.contains("14 bytes that are not JSON (text/html)"), "{status}: {failure}");
+        assert!(!contains(&failure, "1234567"), "{failure}");
+    }
+}
+
+#[test]
+fn a_file_of_authorities_that_cannot_be_used_is_said_once() {
+    let machine = Machine::with(whose);
+    let line = "caoba appointments list --limit 1";
+    let empty = machine.save("empty.pem", b"nothing");
+    machine.set("ARBOL_API_KEY", "key");
+    for (path, cause) in [("/nowhere/office.pem", "Couldn't read"), (empty.as_str(), "no certificate in PEM")]
+    {
+        let shown = machine.set("SSL_CERT_FILE", path).run(line).err;
+        assert_eq!(shown.matches("Warning: SSL_CERT_FILE is not used.").count(), 1, "{shown}");
+        assert!(shown.contains(cause), "{shown}");
+        let document = machine.run(&format!("{line} --json")).json();
+        assert_eq!(document["warnings"][0]["reason"], "authorities_ignored");
+    }
+    assert!(!machine.unset("SSL_CERT_FILE").run(line).err.contains("SSL_CERT_FILE"));
+}
+
 #[test]
 fn a_value_goes_in_its_option_and_a_field_is_one_the_answer_has() {
     let machine = Machine::new();
@@ -590,6 +652,7 @@ fn what_the_api_refuses_is_said_in_this_clis_words() {
     assert_eq!(refuse(404)["message"], format!("Couldn't find appointment {APPOINTMENT} in Clinic A."));
     let shown = machine.run(&format!("caoba appointments get {APPOINTMENT}")).err;
     assert!(shown.contains("Detail") && shown.contains("Arbol API: What the API says."), "{shown}");
+    assert!(shown.contains("Request ID      req_fixture"), "{shown}");
     // A person asks for the permission. A key may have it, and the operation be only for people.
     machine.answers(|_| answer(403, &[], ""));
     let get = format!("caoba appointments get {APPOINTMENT}");
@@ -980,7 +1043,7 @@ fn debug_says_the_route_of_a_request_and_not_the_ids_in_it() {
         ("api /v1/amate/patients/CC-00000?q=CC-00000", "GET uva.getarbol.com/v1/amate/patients/{patientId}"),
         ("api /v1/saman/knowledge/search", "GET uva.getarbol.com/v1/saman/knowledge/search"),
         // No operation has it, so nothing tells an id from a name.
-        ("api /v1/unknown/CC-00000", "GET uva.getarbol.com"),
+        ("api /v1/unknown/CC-00000", "GET uva.getarbol.com (a path that no command of this CLI has)"),
     ] {
         let ran = machine.run(&format!("{line} --debug"));
         assert_eq!(ran.code, 0, "{ran:?}");

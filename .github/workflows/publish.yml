@@ -193,7 +193,7 @@ jobs:
           TAG: v${{ needs.version.outputs.version }}
         run: |
           # The nearest one behind this commit: a job run again late must not compare with a newer release.
-          previous="$(git describe --tags --abbrev=0 --match 'v0.0.*' 2> /dev/null || true)"
+          previous="$(git describe --tags --abbrev=0 --match 'v0.0.*' || true)"
           if [ -n "$previous" ]; then
             git show "$previous:generated/commands.json" > "$RUNNER_TEMP/previous.json"
             bun scripts/release-notes.ts "$RUNNER_TEMP/previous.json" generated/commands.json > "$RUNNER_TEMP/notes.md"

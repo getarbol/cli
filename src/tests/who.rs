@@ -322,6 +322,22 @@ fn a_login_is_sealed_private_and_bound_to_its_name() {
 }
 
 #[test]
+fn a_configuration_that_cannot_be_read_says_where_and_not_what() {
+    let machine = two_clinics();
+    let path = machine.folder().join("config.json");
+    for (text, cause) in [
+        ("{\n  ana@example.com", "not JSON, at line 2"),
+        (r#"{"version": "ana@example.com"}"#, "missing or wrong, at line 1"),
+    ] {
+        fs::write(&path, text).unwrap();
+        let failure = machine.run("whoami --json").failure();
+        assert_eq!(failure["reason"], "invalid_config");
+        assert!(failure["data"]["cause"].as_str().unwrap().contains(cause), "{failure}");
+        assert!(!contains(&failure, "ana@example.com"), "{failure}");
+    }
+}
+
+#[test]
 fn two_commands_at_once_keep_both_changes() {
     let machine = Machine::new();
     let folder = machine.folder();

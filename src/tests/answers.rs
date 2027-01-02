@@ -232,13 +232,21 @@ fn a_feed_stops_when_there_is_no_more_and_says_where_to_go_on_another_day() {
 #[test]
 fn an_answer_without_its_list_is_never_an_empty_one() {
     let machine = many();
-    for body in ["{}", r#"{"message":"maintenance"}"#, r#"{"data":null}"#, "[]", ""] {
+    for (body, cause) in [
+        ("{}", "without its list"),
+        (r#"{"message":"maintenance"}"#, "without its list"),
+        (r#"{"data":null}"#, "without its list"),
+        ("[]", "without its list"),
+        ("", "without its list"),
+        ("3", "neither an object nor a list"),
+    ] {
         machine.answers(move |_| answer(200, &[("x-request-id", "req_1")], body));
         let failure = machine.run("caoba appointments list --json").failure();
         assert_eq!(
             (&failure["reason"], &failure["requestId"]),
             (&json!("invalid_response"), &json!("req_1"))
         );
+        assert!(failure["data"]["cause"].as_str().unwrap().contains(cause), "{failure}");
     }
     machine.answers(|_| answer(200, &[], ""));
     assert_eq!(machine.run("saman organization get --json").reason(), "invalid_response");
@@ -421,6 +429,8 @@ fn a_deletion_needs_a_person_who_sees_what_goes() {
     assert_eq!(machine.run(&format!("{delete} --json")).reason(), "not_found");
     machine.answers(|_| answer(403, &[], ""));
     assert_eq!(machine.run(&format!("{delete} --json")).reason(), "confirmation_required");
+    let shown = machine.run(&format!("{delete} --debug")).err;
+    assert!(shown.contains("debug: what it changes could not be read: permission_denied"), "{shown}");
 }
 
 #[test]

@@ -196,6 +196,12 @@ impl Failure {
         self
     }
 
+    /// What made it fail, for a person and for a program: never a value of the input or of the answer.
+    pub fn because(self: Box<Self>, cause: impl Into<String>) -> Box<Self> {
+        let cause = cause.into();
+        self.data("cause", json!(cause)).row("Cause", cause)
+    }
+
     /// The one document `--json` writes on stderr. Optional fields appear only when they apply.
     pub fn json(&self) -> Value {
         let fix = self.rows.iter().find(|(label, _)| label == "Fix");

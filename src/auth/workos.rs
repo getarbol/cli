@@ -245,7 +245,9 @@ struct Tokens {
 /// The session WorkOS answered, once its signature, issuer, client and expiry are verified.
 fn verified(cx: &Context, client: &Client, body: &Value) -> std::result::Result<Tokens, Refusal> {
     let invalid = |cause: &str| Refusal::Invalid(cause.into());
-    let not_a_session = || invalid("Expected a WorkOS user session for the Arbol CLI.");
+    // What is wrong with it is said by name, and never with what the token holds.
+    let not_a_session =
+        |cause: &str| invalid(&format!("Expected a WorkOS user session for the Arbol CLI. {cause}."));
     let text = |key: &str| body[key].as_str().filter(|value| !value.is_empty()).map(String::from);
     let (Some(access_token), Some(refresh_token)) = (text("access_token"), text("refresh_token")) else {
         return Err(invalid("WorkOS answered without a session."));
@@ -255,20 +257,22 @@ fn verified(cx: &Context, client: &Client, body: &Value) -> std::result::Result<
     let wrong_time =
         || unchecked("This machine's clock does not agree with WorkOS's. Set it, and try again.".into());
     let unsigned = |cause: String| unchecked(format!("Couldn't check the session's signature. {cause}."));
-    let jwks = endpoints_of(&client.issuer).ok_or_else(not_a_session)?.jwks;
+    let jwks = endpoints_of(&client.issuer).ok_or_else(|| not_a_session("Its issuer is not WorkOS"))?.jwks;
     let response = get(cx, &jwks).map_err(|lost| unsigned(lost.to_string()))?;
     if !response.ok() {
         return Err(unsigned(format!("WorkOS answered {}", response.status)));
     }
     let keys = json_of(response).and_then(|keys| serde_json::from_value::<JwkSet>(keys).ok());
     let keys = keys.ok_or_else(|| unsigned("WorkOS answered no keys".into()))?;
-    let bad_signature = || invalid("The session's signature is not WorkOS's.");
+    let bad_signature = |cause: &str| invalid(&format!("The session's signature is not WorkOS's. {cause}."));
     let kid = decode_header(&access_token).ok().and_then(|header| header.kid);
     let key = match &kid {
         Some(kid) => keys.find(kid),
         None => keys.keys.first().filter(|_| keys.keys.len() == 1),
     };
-    let key = key.and_then(|key| DecodingKey::from_jwk(key).ok()).ok_or_else(bad_signature)?;
+    let key = key
+        .and_then(|key| DecodingKey::from_jwk(key).ok())
+        .ok_or_else(|| bad_signature("None of its published keys signed it"))?;
     let mut validation = Validation::new(Algorithm::RS256);
     validation.set_issuer(&[&client.issuer]);
     validation.set_required_spec_claims(&["exp", "iss", "sub"]);
@@ -278,8 +282,11 @@ fn verified(cx: &Context, client: &Client, body: &Value) -> std::result::Result<
     let claims = decode::<Value>(&access_token, &key, &validation)
         .map_err(|error| match error.kind() {
             ErrorKind::ExpiredSignature => wrong_time(),
-            ErrorKind::InvalidIssuer | ErrorKind::MissingRequiredClaim(_) => not_a_session(),
-            _ => bad_signature(),
+            ErrorKind::InvalidIssuer => not_a_session("Another issuer gave it"),
+            ErrorKind::MissingRequiredClaim(claim) => not_a_session(&format!("It has no {claim}")),
+            ErrorKind::InvalidSignature => bad_signature("It does not match the published key"),
+            ErrorKind::InvalidAlgorithm => bad_signature("It is not signed with RS256"),
+            _ => bad_signature("The token cannot be read"),
         })?
         .claims;
     let claim = |key: &str| claims[key].as_str().filter(|value| !value.is_empty()).map(String::from);
@@ -298,10 +305,15 @@ fn verified(cx: &Context, client: &Client, body: &Value) -> std::result::Result<
     let (Some(user), Some(session_id), Some(issued), Some(expires)) =
         (user, claim("sid"), seconds("iat"), seconds("exp"))
     else {
-        return Err(not_a_session());
+        return Err(not_a_session("Its sub, sid, iat or exp is missing or wrong"));
     };
-    if !direct || expires <= issued {
-        return Err(not_a_session());
+    if !direct {
+        return Err(not_a_session(
+            "Its client_id, aud, act, impersonator or permissions are not those of a login here",
+        ));
+    }
+    if expires <= issued {
+        return Err(not_a_session("It ends before it starts"));
     }
     if issued > now() / 1000 + 60 {
         return Err(wrong_time());

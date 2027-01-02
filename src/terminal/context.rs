@@ -17,7 +17,7 @@ use super::{
 use crate::{
     api::{
         catalog,
-        http::{Http, Lost, Request, Response, unread_proxy},
+        http::{Http, Lost, Request, Response, unread_authorities, unread_proxy},
     },
     auth::keys::KeyStore,
     failure::{Failure, Next, Reason, Result},
@@ -234,17 +234,19 @@ impl Context {
 
     /// Send one request, saying `what` a person waits for. With --debug it says what was sent and answered: never a
     /// value, a body or a credential. A path of the API may hold a patient's id, so its route is said instead, or
-    /// only the host when no operation has it.
+    /// only the host, and why, when no operation has it.
     pub fn send(&self, request: &Request, what: Option<&str>) -> std::result::Result<Response, Lost> {
         self.warn_of_the_proxy();
+        self.warn_of_the_authorities();
         self.debug(|| {
             let url = url::Url::parse(&request.url).ok();
             let place = url.map(|url| {
                 let path = match url.path() {
-                    path if path.starts_with("/v1/") => catalog::route(&request.method, path),
-                    path => Some(path.into()),
+                    path if path.starts_with("/v1/") => catalog::route(&request.method, path)
+                        .unwrap_or_else(|| " (a path that no command of this CLI has)".into()),
+                    path => path.into(),
                 };
-                format!("{}{}", url.host_str().unwrap_or_default(), path.unwrap_or_default())
+                format!("{}{path}", url.host_str().unwrap_or_default())
             });
             format!("{} {}", request.method, place.unwrap_or_default())
         });
@@ -276,6 +278,15 @@ impl Context {
         if let Some(name) = unread_proxy(|name| self.variable(name)).filter(|_| !warned) {
             let fix = "Write it as http://host:port or socks5://host:port.";
             self.warn(reason, &format!("{name} is not a proxy's address, so no proxy is used. {fix}"));
+        }
+    }
+
+    /// Say once that the file of authorities somebody named is not used, before a certificate is refused for it.
+    fn warn_of_the_authorities(&self) {
+        let reason = "authorities_ignored";
+        let warned = self.warnings.borrow().iter().any(|(said, _)| *said == reason);
+        if let Some(cause) = self.variable("SSL_CERT_FILE").filter(|_| !warned).and_then(unread_authorities) {
+            self.warn(reason, &format!("SSL_CERT_FILE is not used. {cause}"));
         }
     }
 
@@ -484,11 +495,8 @@ impl Context {
             self.mark("✗", AnsiColor::Red, "Error:"),
             self.wrapped(&failure.message, 2)
         ));
-        // Support needs it for what the platform did; a person who mistyped an id does not.
-        let platform =
-            [Reason::ApiError, Reason::InvalidResponse, Reason::UnknownOutcome].contains(&failure.reason);
-        let request = failure.request_id.iter().filter(|_| platform);
-        let request = request.map(|id| ("Request ID".to_string(), clean(id)));
+        // Support finds any request by it, also one that was refused.
+        let request = failure.request_id.iter().map(|id| ("Request ID".to_string(), clean(id)));
         let rows: Vec<(String, String)> = failure.rows.iter().cloned().chain(request).collect();
         self.rows(&rows);
         failure.next.iter().for_each(|next| self.suggest(next));
